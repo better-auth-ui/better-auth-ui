@@ -55,13 +55,13 @@ describe("locale bundles", () => {
   it.each(otherLocales)(
     "$languageTag exports complete localization trees",
     (locale) => {
-      expect(Object.keys(locale.localization.auth)).toEqual(
+      expect(Object.keys(locale.localization.auth)).toStrictEqual(
         Object.keys(enUS.localization.auth)
       )
-      expect(Object.keys(locale.localization.settings)).toEqual(
+      expect(Object.keys(locale.localization.settings)).toStrictEqual(
         Object.keys(enUS.localization.settings)
       )
-      expect(Object.keys(locale.plugins ?? {})).toEqual(
+      expect(Object.keys(locale.plugins ?? {})).toStrictEqual(
         Object.keys(enUS.plugins)
       )
     }
@@ -79,12 +79,12 @@ describe("locale bundles", () => {
         plugins: locale.plugins ?? {}
       })
 
-      expect(Object.keys(translated).sort()).toEqual(
+      expect(Object.keys(translated).sort()).toStrictEqual(
         Object.keys(english).sort()
       )
 
       for (const [path, message] of Object.entries(english)) {
-        expect(placeholders(translated[path] ?? ""), path).toEqual(
+        expect(placeholders(translated[path] ?? ""), path).toStrictEqual(
           placeholders(message)
         )
       }

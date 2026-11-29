@@ -9,13 +9,13 @@ describe("agentAuthPlugin (heroui)", () => {
     const plugin = agentAuthPlugin({ adapter: {} as never })
 
     expect(plugin.views.auth.agentApproval).toBe(AgentApproval)
-    expect(plugin.securityCards).toEqual([AgentAuthorizations])
+    expect(plugin.securityCards).toStrictEqual([AgentAuthorizations])
   })
 
   it("can hide grant settings without removing approval", () => {
     const plugin = agentAuthPlugin({ adapter: {} as never, grants: false })
 
     expect(plugin.views.auth.agentApproval).toBe(AgentApproval)
-    expect(plugin.securityCards).toEqual([])
+    expect(plugin.securityCards).toStrictEqual([])
   })
 })

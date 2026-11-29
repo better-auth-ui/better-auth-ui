@@ -80,13 +80,13 @@ describe("useAuth", () => {
     it("should have default basePaths", () => {
       const { result } = renderHook(() => useAuth(), { wrapper })
 
-      expect(result.current.basePaths).toEqual(basePaths)
+      expect(result.current.basePaths).toStrictEqual(basePaths)
     })
 
     it("should have default viewPaths", () => {
       const { result } = renderHook(() => useAuth(), { wrapper })
 
-      expect(result.current.viewPaths).toEqual(viewPaths)
+      expect(result.current.viewPaths).toStrictEqual(viewPaths)
     })
 
     it("should have default redirectTo", () => {
@@ -195,7 +195,7 @@ describe("useAuth", () => {
 
       const { result } = renderHook(() => useAuth(), { wrapper })
 
-      expect(result.current.socialProviders).toEqual(["github", "google"])
+      expect(result.current.socialProviders).toStrictEqual(["github", "google"])
     })
 
     it("accepts custom provider metadata", () => {
@@ -213,7 +213,7 @@ describe("useAuth", () => {
 
       const { result } = renderHook(() => useAuth(), { wrapper })
 
-      expect(result.current.socialProviders?.[1]).toEqual(provider)
+      expect(result.current.socialProviders?.[1]).toStrictEqual(provider)
     })
   })
 })

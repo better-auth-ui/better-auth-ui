@@ -20,8 +20,10 @@ describe("admin mutation options", () => {
       admin: { stopImpersonating }
     } as never)
 
-    expect(options.mutationKey).toEqual(adminMutationKeys.stopImpersonating)
-    expect(options.meta).toEqual({ awaits: [authQueryKeys.session] })
+    expect(options.mutationKey).toStrictEqual(
+      adminMutationKeys.stopImpersonating
+    )
+    expect(options.meta).toStrictEqual({ awaits: [authQueryKeys.session] })
 
     await expect(
       (
@@ -31,7 +33,7 @@ describe("admin mutation options", () => {
       ).mutationFn({
         fetchOptions: { credentials: "include" }
       })
-    ).resolves.toEqual({
+    ).resolves.toStrictEqual({
       data: { credentials: "include", throw: true }
     })
     expect(stopImpersonating).toHaveBeenCalledWith({

@@ -91,10 +91,12 @@ describe("set active organization", () => {
     })
 
     await waitFor(() => {
-      expect(queryClient.getQueryData(sessionOrganizationKey)).toEqual(beta)
+      expect(queryClient.getQueryData(sessionOrganizationKey)).toStrictEqual(
+        beta
+      )
     })
-    expect(queryClient.getQueryData(slugOrganizationKey)).toEqual(acme)
-    expect(queryClient.getQueryData(idOrganizationKey)).toEqual(acme)
+    expect(queryClient.getQueryData(slugOrganizationKey)).toStrictEqual(acme)
+    expect(queryClient.getQueryData(idOrganizationKey)).toStrictEqual(acme)
 
     act(() => {
       resolveSetActive?.(beta)

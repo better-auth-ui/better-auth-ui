@@ -36,12 +36,12 @@ it("passes explicit organization ownership and keeps client secrets out of the l
   const options = oauthClientsOptions(manager, owner, "org")
   const clients = await queryClient.fetchQuery(options)
   expect(list).toHaveBeenCalledWith(owner, expect.any(AbortSignal))
-  expect(clients[0]).toEqual({
+  expect(clients[0]).toStrictEqual({
     client_id: "client",
     client_name: "Native",
     redirect_uris: ["myapp://oauth/callback"]
   })
-  expect(queryClient.getQueryData(options.queryKey)).toEqual(clients)
+  expect(queryClient.getQueryData(options.queryKey)).toStrictEqual(clients)
   expect(returned.client_secret).toBe("secret")
   expect(createOAuthClientOptions(manager, owner, "org").gcTime).toBe(0)
   expect(rotateOAuthClientSecretOptions(manager, owner, "org").gcTime).toBe(0)

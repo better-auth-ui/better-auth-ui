@@ -166,7 +166,7 @@ export function EditMemberRolesDialog({
                               return
                             }
                             const index = selectedRoles.indexOf(role)
-                            if (index >= 0) field.removeValue(index)
+                            if (index !== -1) field.removeValue(index)
                           }}
                         />
                       ) : (

@@ -84,7 +84,7 @@ describe("oauthProviderPlugin", () => {
     })
     // Every contributed path is namespaced — the plugin never claims a
     // built-in view key like `signUp`.
-    expect(Object.keys(plugin.viewPaths.auth)).toEqual([
+    expect(Object.keys(plugin.viewPaths.auth)).toStrictEqual([
       "oauthConsent",
       "oauthSignUp",
       "oauthSelectAccount"
@@ -143,7 +143,7 @@ describe("oauthProviderPlugin", () => {
       parseOAuthAuthorizationRequest(
         "?client_id=client-123&scope=openid%20email%20openid&prompt=login%20consent&sig=signed"
       )
-    ).toEqual({
+    ).toStrictEqual({
       clientId: "client-123",
       scopes: ["openid", "email"],
       prompts: ["login", "consent"]
@@ -153,7 +153,7 @@ describe("oauthProviderPlugin", () => {
   it("treats blank request values as absent", () => {
     expect(
       parseOAuthAuthorizationRequest("?client_id=%20%20&scope=%20%20")
-    ).toEqual({
+    ).toStrictEqual({
       clientId: undefined,
       scopes: [],
       prompts: []
@@ -182,35 +182,37 @@ describe("oauthProviderPlugin", () => {
   })
 
   it("keeps query and mutation keys under the auth namespace", () => {
-    expect(oauthProviderQueryKeys.publicClient("client-123")).toEqual([
+    expect(oauthProviderQueryKeys.publicClient("client-123")).toStrictEqual([
       "auth",
       "oauthProvider",
       "publicClient",
       "client-123"
     ])
-    expect(oauthProviderQueryKeys.consents("user-1")).toEqual([
+    expect(oauthProviderQueryKeys.consents("user-1")).toStrictEqual([
       "auth",
       "user",
       "user-1",
       "oauthProvider",
       "consents"
     ])
-    expect(oauthProviderMutationKeys.consent).toEqual([
+    expect(oauthProviderMutationKeys.consent).toStrictEqual([
       "auth",
       "oauthProvider",
       "consent"
     ])
-    expect(oauthProviderMutationKeys.continue).toEqual([
+    expect(oauthProviderMutationKeys.continue).toStrictEqual([
       "auth",
       "oauthProvider",
       "continue"
     ])
-    expect(oauthProviderMutationKeys.deleteConsent).toEqual([
+    expect(oauthProviderMutationKeys.deleteConsent).toStrictEqual([
       "auth",
       "oauthProvider",
       "deleteConsent"
     ])
-    expect(oauthProviderQueryKeys.clients("organization:org-1:acme")).toEqual([
+    expect(
+      oauthProviderQueryKeys.clients("organization:org-1:acme")
+    ).toStrictEqual([
       "auth",
       "oauthProvider",
       "clients",
@@ -219,7 +221,7 @@ describe("oauthProviderPlugin", () => {
   })
 
   it("scopes consent queries per user so caches cannot leak", () => {
-    expect(oauthProviderQueryKeys.listConsents("user-1")).not.toEqual(
+    expect(oauthProviderQueryKeys.listConsents("user-1")).not.toStrictEqual(
       oauthProviderQueryKeys.listConsents("user-2")
     )
   })
@@ -233,7 +235,7 @@ describe("resolveOAuthScopeMetadata", () => {
         "calendar",
         context
       )
-    ).toEqual({ label: "Calendar", description: "Read events." })
+    ).toStrictEqual({ label: "Calendar", description: "Read events." })
   })
 
   it("resolves from a static list", () => {
@@ -242,7 +244,7 @@ describe("resolveOAuthScopeMetadata", () => {
       { scope: "files", label: "Files" }
     ]
 
-    expect(resolveOAuthScopeMetadata(list, "files", context)).toEqual({
+    expect(resolveOAuthScopeMetadata(list, "files", context)).toStrictEqual({
       scope: "files",
       label: "Files"
     })
@@ -261,15 +263,17 @@ describe("resolveOAuthScopeMetadata", () => {
       context
     )
 
-    expect(metadata).toEqual({ label: "client-123:calendar" })
-    expect(seen).toEqual([{ scope: "calendar", resolverContext: context }])
+    expect(metadata).toStrictEqual({ label: "client-123:calendar" })
+    expect(seen).toStrictEqual([
+      { scope: "calendar", resolverContext: context }
+    ])
   })
 
   it("falls back to built-in metadata when a source does not resolve", () => {
     expect(
       resolveOAuthScopeMetadata(() => undefined, "email", context)
-    ).toEqual(oauthProviderScopeMetadata["email"])
-    expect(resolveOAuthScopeMetadata({}, "openid", context)).toEqual(
+    ).toStrictEqual(oauthProviderScopeMetadata["email"])
+    expect(resolveOAuthScopeMetadata({}, "openid", context)).toStrictEqual(
       oauthProviderScopeMetadata["openid"]
     )
   })
@@ -277,10 +281,10 @@ describe("resolveOAuthScopeMetadata", () => {
   it("keeps unknown scopes visible under their raw value", () => {
     expect(
       resolveOAuthScopeMetadata(undefined, "custom:scope", context)
-    ).toEqual({ label: "custom:scope" })
+    ).toStrictEqual({ label: "custom:scope" })
     expect(
       resolveOAuthScopeMetadata(() => undefined, "custom:scope", context)
-    ).toEqual({ label: "custom:scope" })
+    ).toStrictEqual({ label: "custom:scope" })
   })
 
   it("never resolves a scope through Object.prototype", () => {
@@ -295,9 +299,11 @@ describe("resolveOAuthScopeMetadata", () => {
       "valueOf"
     ]) {
       for (const source of [undefined, {}, [] as const, () => undefined]) {
-        expect(resolveOAuthScopeMetadata(source, scope, context)).toEqual({
-          label: scope
-        })
+        expect(resolveOAuthScopeMetadata(source, scope, context)).toStrictEqual(
+          {
+            label: scope
+          }
+        )
       }
     }
   })
@@ -309,7 +315,7 @@ describe("resolveOAuthScopeMetadata", () => {
         "constructor",
         context
       )
-    ).toEqual({ label: "Build things" })
+    ).toStrictEqual({ label: "Build things" })
   })
 
   it("lets a consumer source override built-in metadata", () => {
@@ -319,7 +325,7 @@ describe("resolveOAuthScopeMetadata", () => {
         "email",
         context
       )
-    ).toEqual({ label: "Your email" })
+    ).toStrictEqual({ label: "Your email" })
   })
 })
 
@@ -345,13 +351,13 @@ describe("groupOAuthConsents", () => {
     ])
 
     expect(applications).toHaveLength(2)
-    expect(applications[0]).toEqual({
+    expect(applications[0]).toStrictEqual({
       clientId: "client-a",
       consentIds: ["consent-1", "consent-2"],
       scopes: ["openid", "email", "calendar"],
       updatedAt: newer
     })
-    expect(applications[1]?.consentIds).toEqual(["consent-3"])
+    expect(applications[1]?.consentIds).toStrictEqual(["consent-3"])
   })
 
   it("keeps the most recent timestamp regardless of record order", () => {
@@ -361,7 +367,7 @@ describe("groupOAuthConsents", () => {
     ])
 
     assert.exists(application)
-    expect(application.updatedAt).toEqual(newer)
+    expect(application.updatedAt).toStrictEqual(newer)
   })
 
   it("accepts serialized dates and falls back to createdAt", () => {
@@ -370,7 +376,7 @@ describe("groupOAuthConsents", () => {
     ])
 
     assert.exists(application)
-    expect(application.updatedAt).toEqual(older)
+    expect(application.updatedAt).toStrictEqual(older)
   })
 
   it("leaves updatedAt unset when no record carries a usable date", () => {
@@ -383,8 +389,8 @@ describe("groupOAuthConsents", () => {
   })
 
   it("handles an empty or missing list", () => {
-    expect(groupOAuthConsents([])).toEqual([])
-    expect(groupOAuthConsents(undefined)).toEqual([])
+    expect(groupOAuthConsents([])).toStrictEqual([])
+    expect(groupOAuthConsents(undefined)).toStrictEqual([])
   })
 })
 

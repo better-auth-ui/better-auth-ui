@@ -32,7 +32,7 @@ describe("organization user team query", () => {
         query: { organizationId }
       } as never).queryKey
 
-    expect(key("org-1")).not.toEqual(key("org-2"))
+    expect(key("org-1")).not.toStrictEqual(key("org-2"))
   })
 })
 
@@ -50,7 +50,7 @@ describe("set active team mutation", () => {
       teamId: "team-1",
       fetchOptions: { throw: true }
     })
-    expect(options.meta).toEqual(
+    expect(options.meta).toStrictEqual(
       expect.objectContaining({
         invalidates: [organizationQueryKeys.teams.all("user-1")]
       })

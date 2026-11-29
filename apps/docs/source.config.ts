@@ -50,7 +50,7 @@ function readTypeTableSnapshot(): TypeTableSnapshot {
     return typeTableSnapshotSchema.parse(
       JSON.parse(
         readFileSync(
-          new URL("./type-table-snapshot.json", import.meta.url),
+          new URL("type-table-snapshot.json", import.meta.url),
           "utf8"
         )
       )

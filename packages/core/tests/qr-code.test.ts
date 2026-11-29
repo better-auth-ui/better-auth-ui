@@ -9,10 +9,10 @@ describe("createQrCodeSvgData", () => {
     expect(qrCode.size).toBeGreaterThan(21)
     expect(qrCode.path).toMatch(/^(?:M\d+ \d+h\d+v1H\d+z)+$/u)
     expect(qrCode.path).not.toContain(gmailUrl)
-    expect(createQrCodeSvgData(gmailUrl)).toEqual(qrCode)
-    expect(createQrCodeSvgData("https://outlook.live.com/mail/")).not.toEqual(
-      qrCode
-    )
+    expect(createQrCodeSvgData(gmailUrl)).toStrictEqual(qrCode)
+    expect(
+      createQrCodeSvgData("https://outlook.live.com/mail/")
+    ).not.toStrictEqual(qrCode)
   })
 
   it("reduces markup-like input to numeric module coordinates", () => {

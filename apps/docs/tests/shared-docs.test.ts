@@ -79,7 +79,7 @@ describe("shared documentation", () => {
       })
     }
 
-    expect(failures).toEqual([])
+    expect(failures).toStrictEqual([])
   })
 
   it("resolves includes on every routed page with the native Fumadocs transform", async () => {

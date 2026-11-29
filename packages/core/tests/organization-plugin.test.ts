@@ -41,12 +41,12 @@ describe("organizationPlugin", () => {
         dynamicAccessControl: { permissions },
         modelFields: { role: additionalFields }
       }).dynamicAccessControl
-    ).toEqual({ enabled: true, permissions })
+    ).toStrictEqual({ enabled: true, permissions })
 
     expect(
       organizationPlugin({ modelFields: { role: additionalFields } })
         .modelFields.role
-    ).toEqual(additionalFields)
+    ).toStrictEqual(additionalFields)
   })
 
   it("exposes team and policy controls", () => {

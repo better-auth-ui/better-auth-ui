@@ -9,7 +9,10 @@ const level = (password: string, minLength?: number) =>
 
 describe("evaluatePasswordStrength", () => {
   it("reports nothing for an empty box", () => {
-    expect(evaluatePasswordStrength("")).toEqual({ score: 0, level: "empty" })
+    expect(evaluatePasswordStrength("")).toStrictEqual({
+      score: 0,
+      level: "empty"
+    })
   })
 
   it("caps anything under the form's own minimum at weak", () => {

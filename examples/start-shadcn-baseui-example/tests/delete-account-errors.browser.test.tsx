@@ -140,7 +140,7 @@ it("keeps a pending deletion open and clears its failure before reopening", asyn
   const pending = new Promise<never>((_resolve, reject) => {
     rejectDeletion = reject
   })
-  app.deleteUser.mockImplementationOnce(() => pending)
+  app.deleteUser.mockReturnValueOnce(pending)
   const open = screen.getByRole("button", { name: "Delete account" })
   await waitFor(() => expect(open).toBeEnabled())
   await app.user.click(open)

@@ -68,15 +68,17 @@ describe("dashPlugin", () => {
   it("keeps each user and audit-log access level in separate caches", () => {
     const params = { organizationId: "org-1", limit: 20, offset: 0 }
 
-    expect(dashQueryKeys.auditLogs("user-1", params)).not.toEqual(
+    expect(dashQueryKeys.auditLogs("user-1", params)).not.toStrictEqual(
       dashQueryKeys.auditLogs("user-2", params)
     )
-    expect(dashQueryKeys.auditLogs("user-1", params)).not.toEqual(
+    expect(dashQueryKeys.auditLogs("user-1", params)).not.toStrictEqual(
       dashQueryKeys.allAuditLogs("user-1", params)
     )
     expect(
       dashQueryKeys.userAuditLogs("admin-1", "user-1", params)
-    ).not.toEqual(dashQueryKeys.userAuditLogs("admin-1", "user-2", params))
+    ).not.toStrictEqual(
+      dashQueryKeys.userAuditLogs("admin-1", "user-2", params)
+    )
   })
 
   it("waits for a session and forwards explicit organization filters", async () => {

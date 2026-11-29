@@ -113,13 +113,13 @@ describe("organization table state", () => {
     act(() => result.current.getColumn("group")?.toggleSorting(false))
     act(() => result.current.getColumn("name")?.toggleSorting(false, true))
 
-    expect(result.current.state.sorting).toEqual([
+    expect(result.current.state.sorting).toStrictEqual([
       { desc: false, id: "group" },
       { desc: false, id: "name" }
     ])
     expect(
       result.current.getRowModel().rows.map((row) => row.original.id)
-    ).toEqual(["3", "2", "1"])
+    ).toStrictEqual(["3", "2", "1"])
   })
 
   it("renders TanStack multi-sort state through HeroUI columns", async () => {
@@ -190,7 +190,7 @@ describe("organization table state", () => {
 
     expect(
       clientResult.current.getRowModel().rows.map((row) => row.original.id)
-    ).toEqual(["1", "2"])
+    ).toStrictEqual(["1", "2"])
 
     act(() => {
       clientResult.current.nextPage()
@@ -198,7 +198,7 @@ describe("organization table state", () => {
 
     expect(
       clientResult.current.getRowModel().rows.map((row) => row.original.id)
-    ).toEqual(["3"])
+    ).toStrictEqual(["3"])
 
     const { result: serverResult } = renderHook(() =>
       useOrganizationTable({
@@ -213,7 +213,7 @@ describe("organization table state", () => {
 
     expect(
       serverResult.current.getRowModel().rows.map((row) => row.original.id)
-    ).toEqual(["2", "3"])
+    ).toStrictEqual(["2", "3"])
     expect(serverResult.current.getPageCount()).toBe(3)
     expect(serverResult.current.getCanPreviousPage()).toBe(true)
     expect(serverResult.current.getCanNextPage()).toBe(true)
@@ -234,24 +234,24 @@ describe("organization table state", () => {
     })
     expect(
       result.current.getRowModel().rows.map((row) => row.original.id)
-    ).toEqual(["1", "2", "3"])
+    ).toStrictEqual(["1", "2", "3"])
 
     act(() => result.current.getColumn("group")?.setFilterValue("a"))
     expect(
       result.current.getRowModel().rows.map((row) => row.original.id)
-    ).toEqual(["2", "3"])
+    ).toStrictEqual(["2", "3"])
 
     act(() => result.current.getColumn("group")?.toggleVisibility(false))
     expect(
       result.current.getVisibleLeafColumns().map((column) => column.id)
-    ).toEqual(["name"])
+    ).toStrictEqual(["name"])
 
     act(() => {
       result.current.toggleAllPageRowsSelected(true)
     })
     expect(
       result.current.getSelectedRowModel().rows.map((row) => row.id)
-    ).toEqual(["2", "3"])
+    ).toStrictEqual(["2", "3"])
   })
 
   it("shares URL-owned state with the table through external atoms", async () => {
@@ -278,8 +278,10 @@ describe("organization table state", () => {
     await waitFor(() => {
       expect(result.current.state.ready).toBe(true)
     })
-    expect(result.current.state.sorting).toEqual([{ desc: true, id: "name" }])
-    expect(result.current.state.columnFilters).toEqual([
+    expect(result.current.state.sorting).toStrictEqual([
+      { desc: true, id: "name" }
+    ])
+    expect(result.current.state.columnFilters).toStrictEqual([
       { id: "group", value: "a" }
     ])
     expect(result.current.table.getRowModel().rows[0]?.original.id).toBe("2")
@@ -293,10 +295,12 @@ describe("organization table state", () => {
     })
 
     expect(result.current.state.pagination.pageIndex).toBe(0)
-    expect(result.current.state.rowSelection).toEqual({})
+    expect(result.current.state.rowSelection).toStrictEqual({})
 
     act(() => result.current.table.getColumn("group")?.toggleVisibility(false))
-    expect(result.current.state.columnVisibility).toEqual({ group: false })
+    expect({ ...result.current.state.columnVisibility }).toStrictEqual({
+      group: false
+    })
 
     await waitFor(() => {
       expect(
@@ -340,7 +344,7 @@ describe("organization table state", () => {
 
     await waitFor(() => {
       expect(result.current.globalFilter).toBe("restored")
-      expect(result.current.sorting).toEqual([{ desc: true, id: "name" }])
+      expect(result.current.sorting).toStrictEqual([{ desc: true, id: "name" }])
       expect(result.current.pagination.pageIndex).toBe(1)
     })
   })

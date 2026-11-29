@@ -39,7 +39,7 @@ describe("providerIcons", () => {
       // providerIcons should match all providers from core providerNames (bidirectional check)
       const expectedKeys = [...coreProviderKeys].sort()
       const actualKeys = [...iconKeys].sort()
-      expect(actualKeys).toEqual(expectedKeys)
+      expect(actualKeys).toStrictEqual(expectedKeys)
     })
   })
 })

@@ -67,7 +67,7 @@ it("passes configured dimensions and encoding through a custom resize/upload pip
   )
   expect(config.resize).toHaveBeenCalledWith(asset, 128, "webp")
   expect(config.upload).toHaveBeenCalledWith(resized)
-  config.pick = vi.fn<() => Promise<null>>(() => Promise.resolve(null))
+  vi.spyOn(config, "pick").mockResolvedValue(null)
   await expect(prepareNativeImage(config)).resolves.toBeNull()
   expect(config.upload).toHaveBeenCalledTimes(1)
 })

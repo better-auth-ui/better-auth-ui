@@ -17,8 +17,8 @@ describe("siwePlugin (heroui)", () => {
       uri: "https://app.example.com"
     })
 
-    expect(plugin.authButtons).toEqual([SignInEthereumButton])
-    expect(plugin.securityCards).toEqual([])
+    expect(plugin.authButtons).toStrictEqual([SignInEthereumButton])
+    expect(plugin.securityCards).toStrictEqual([])
   })
 
   it("adds wallet settings when a server-backed manager is configured", () => {
@@ -29,7 +29,7 @@ describe("siwePlugin (heroui)", () => {
       walletManager: {} as never
     })
 
-    expect(plugin.securityCards).toEqual([WalletAccounts])
+    expect(plugin.securityCards).toStrictEqual([WalletAccounts])
   })
 
   it("does not connect a wallet when required email is empty", async () => {

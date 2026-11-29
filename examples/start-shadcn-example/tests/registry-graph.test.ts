@@ -121,7 +121,9 @@ describe("React registry import graph", () => {
   it("provides every registry entry for every component base", () => {
     const names = radixRegistry.items.map((entry) => entry.name).sort()
     for (const registry of [baseRegistry, ariaRegistry]) {
-      expect(registry.items.map((entry) => entry.name).sort()).toEqual(names)
+      expect(registry.items.map((entry) => entry.name).sort()).toStrictEqual(
+        names
+      )
     }
     expect(item(ariaRegistry, "additional-field").dependencies).toContain(
       "@internationalized/date"
@@ -142,11 +144,11 @@ describe("React registry import graph", () => {
   it("derives UI dependencies from imports instead of stale metadata", () => {
     const admin = item(radixRegistry, "admin")
 
-    expect(admin.registryDependencies).toEqual(
+    expect(admin.registryDependencies).toStrictEqual(
       expect.arrayContaining(["checkbox", "separator", "switch", "tabs"])
     )
     expect(admin.registryDependencies).not.toContain("sheet")
-    expect(admin.dependencies).toEqual(
+    expect(admin.dependencies).toStrictEqual(
       expect.arrayContaining([
         "@better-auth-ui/core@latest",
         "@better-auth-ui/react@latest",

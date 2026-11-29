@@ -7,8 +7,8 @@ export type SiweConnectedWallet = {
 export type SiweWalletConnector = {
   readonly id: string
   readonly label: string
-  connect(): Promise<SiweConnectedWallet>
-  signMessage(input: { address: string; message: string }): Promise<string>
+  connect: () => Promise<SiweConnectedWallet>
+  signMessage: (input: { address: string; message: string }) => Promise<string>
 }
 
 export type Eip1193Request = {
@@ -17,7 +17,7 @@ export type Eip1193Request = {
 }
 
 export type Eip1193Provider = {
-  request(request: Eip1193Request): Promise<unknown>
+  request: (request: Eip1193Request) => Promise<unknown>
 }
 
 const resolveInjectedProvider = (provider?: Eip1193Provider) => {
@@ -133,11 +133,11 @@ export type SiweWalletLinkInput = SiweConnectedWallet & {
  * Implementations must authorize every operation from the server session.
  */
 export type SiweWalletManager = {
-  list(signal?: AbortSignal): Promise<SiweWalletAccount[]>
-  createLinkChallenge(
+  list: (signal?: AbortSignal) => Promise<SiweWalletAccount[]>
+  createLinkChallenge: (
     wallet: SiweConnectedWallet
-  ): Promise<SiweWalletLinkChallenge>
-  link(input: SiweWalletLinkInput): Promise<void>
-  unlink(walletId: string): Promise<void>
-  setPrimary(walletId: string): Promise<void>
+  ) => Promise<SiweWalletLinkChallenge>
+  link: (input: SiweWalletLinkInput) => Promise<void>
+  unlink: (walletId: string) => Promise<void>
+  setPrimary: (walletId: string) => Promise<void>
 }

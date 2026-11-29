@@ -102,8 +102,10 @@ export function OrganizationInvitations(
     },
     {
       email: (a, b) => a.email.localeCompare(b.email),
-      newest: (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt),
-      oldest: (a, b) => +new Date(a.createdAt) - +new Date(b.createdAt)
+      newest: (a, b) =>
+        Number(new Date(b.createdAt)) - Number(new Date(a.createdAt)),
+      oldest: (a, b) =>
+        Number(new Date(a.createdAt)) - Number(new Date(b.createdAt))
     },
     tableState,
     {

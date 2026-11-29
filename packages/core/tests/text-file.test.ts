@@ -71,7 +71,7 @@ describe("text file browser actions", () => {
     })
     revokeObjectURL = vi
       .spyOn(URL, "revokeObjectURL")
-      .mockImplementation(() => undefined)
+      .mockReturnValue(undefined)
   })
 
   afterEach(() => {

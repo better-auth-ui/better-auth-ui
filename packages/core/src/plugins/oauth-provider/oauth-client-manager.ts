@@ -39,30 +39,30 @@ export type OAuthClientUpdate = Partial<OAuthClientInput>
  * relying on Better Auth's active-organization session state.
  */
 export type OAuthClientManager = {
-  list(
+  list: (
     owner: OAuthClientOwner,
     signal?: AbortSignal
-  ): Promise<ManagedOAuthClient[]>
-  create(
+  ) => Promise<ManagedOAuthClient[]>
+  create: (
     owner: OAuthClientOwner,
     input: OAuthClientInput
-  ): Promise<ManagedOAuthClient>
-  update(
+  ) => Promise<ManagedOAuthClient>
+  update: (
     owner: OAuthClientOwner,
     clientId: string,
     update: OAuthClientUpdate
-  ): Promise<ManagedOAuthClient>
-  delete(owner: OAuthClientOwner, clientId: string): Promise<void>
-  rotateSecret(
+  ) => Promise<ManagedOAuthClient>
+  delete: (owner: OAuthClientOwner, clientId: string) => Promise<void>
+  rotateSecret: (
     owner: OAuthClientOwner,
     clientId: string
-  ): Promise<ManagedOAuthClient>
+  ) => Promise<ManagedOAuthClient>
   /** Optional because Better Auth 1.7 only exposes disable through admin APIs. */
-  setDisabled?(
+  setDisabled?: (
     owner: OAuthClientOwner,
     clientId: string,
     disabled: boolean
-  ): Promise<ManagedOAuthClient>
+  ) => Promise<ManagedOAuthClient>
 }
 
 /**

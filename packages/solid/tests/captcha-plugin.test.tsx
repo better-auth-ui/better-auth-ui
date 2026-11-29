@@ -119,16 +119,16 @@ it("preserves custom fetch options when CAPTCHA tokens rotate, expire, and reset
   const Captcha = plugin.captchaComponent
   function CheckTokens() {
     controls.setToken("first")
-    expect(options.fetchOptions()).toEqual({
+    expect(options.fetchOptions()).toStrictEqual({
       ...customOptions,
       headers: { ...customOptions.headers, "x-captcha-response": "first" }
     })
     options.resetCaptcha()
-    expect(options.fetchOptions()).toEqual(customOptions)
+    expect(options.fetchOptions()).toStrictEqual(customOptions)
     expect(reset).toHaveBeenCalledOnce()
     controls.setToken("second")
     controls.clearToken()
-    expect(options.fetchOptions()).toEqual(customOptions)
+    expect(options.fetchOptions()).toStrictEqual(customOptions)
     return null
   }
   renderToString(() => (

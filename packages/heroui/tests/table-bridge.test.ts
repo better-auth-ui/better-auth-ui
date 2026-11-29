@@ -11,14 +11,14 @@ describe("HeroUI table bridge", () => {
     const sorting = [{ desc: true, id: "createdAt" }]
     const descriptor = getHeroUISortDescriptor(sorting)
 
-    expect(descriptor).toEqual({
+    expect(descriptor).toStrictEqual({
       column: "createdAt",
       direction: "descending"
     })
     if (!descriptor) {
       throw new Error("Expected a HeroUI sort descriptor")
     }
-    expect(getTanStackSorting(descriptor)).toEqual(sorting)
+    expect(getTanStackSorting(descriptor)).toStrictEqual(sorting)
   })
 
   it("honors HeroUI direction changes without dropping secondary sorts", () => {
@@ -27,7 +27,7 @@ describe("HeroUI table bridge", () => {
         { id: "createdAt", desc: true },
         { id: "name", desc: false }
       ])
-    ).toEqual([
+    ).toStrictEqual([
       { id: "name", desc: true },
       { id: "createdAt", desc: true }
     ])
@@ -39,11 +39,11 @@ describe("HeroUI table bridge", () => {
         first: true,
         ignored: false
       } as unknown as Parameters<typeof getHeroUISelection>[0])
-    ).toEqual(new Set(["first"]))
+    ).toStrictEqual(new Set(["first"]))
     expect(
       getTanStackRowSelection(new Set(["second"]), ["first", "second"])
-    ).toEqual({ second: true })
-    expect(getTanStackRowSelection("all", ["first", "second"])).toEqual({
+    ).toStrictEqual({ second: true })
+    expect(getTanStackRowSelection("all", ["first", "second"])).toStrictEqual({
       first: true,
       second: true
     })

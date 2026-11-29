@@ -24,20 +24,20 @@ function resolveQuery(routeSlug?: string, configuredSlug?: string | null) {
 
 describe("native organization selection", () => {
   it("uses explicit route slugs instead of a session organization", () => {
-    expect(resolveQuery("first-team", "configured-team")).toEqual({
+    expect(resolveQuery("first-team", "configured-team")).toStrictEqual({
       organizationSlug: "first-team"
     })
-    expect(resolveQuery("second-team", "configured-team")).toEqual({
+    expect(resolveQuery("second-team", "configured-team")).toStrictEqual({
       organizationSlug: "second-team"
     })
   })
 
   it("selects personal access when no organization is configured", () => {
-    expect(resolveQuery()).toEqual({ organizationSlug: null })
+    expect(resolveQuery()).toStrictEqual({ organizationSlug: null })
   })
 
   it("preserves explicitly configured slugs outside organization routes", () => {
-    expect(resolveQuery(undefined, "configured-team")).toEqual({
+    expect(resolveQuery(undefined, "configured-team")).toStrictEqual({
       organizationSlug: "configured-team"
     })
   })

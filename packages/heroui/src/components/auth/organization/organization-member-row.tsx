@@ -140,10 +140,12 @@ export function OrganizationMemberRow({
       <Table.Cell key="teams">
         {memberTeams.isPending ? (
           <Skeleton className="h-4 w-24 rounded-lg" />
-        ) : memberTeams.isError ? null : teamNames ? (
-          teamNames
-        ) : (
-          <span className="text-muted">{organizationLocalization.noTeams}</span>
+        ) : memberTeams.isError ? null : (
+          teamNames || (
+            <span className="text-muted">
+              {organizationLocalization.noTeams}
+            </span>
+          )
         )}
       </Table.Cell>
     ),

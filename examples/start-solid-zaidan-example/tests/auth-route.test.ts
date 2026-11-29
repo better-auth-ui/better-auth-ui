@@ -58,47 +58,49 @@ const isSimpleReExportOnly = (source: string) => {
 
 describe("Solid auth route component selection", () => {
   it("maps supported auth paths to their existing Solid components", () => {
-    expect(resolveAuthRoute(viewPaths.auth.redirect)).toEqual({
+    expect(resolveAuthRoute(viewPaths.auth.redirect)).toStrictEqual({
       component: AuthRedirect,
       title: "Redirecting"
     })
-    expect(resolveAuthRoute(viewPaths.auth.signIn)).toEqual({
+    expect(resolveAuthRoute(viewPaths.auth.signIn)).toStrictEqual({
       component: SignIn,
       title: "Sign in"
     })
-    expect(resolveAuthRoute(viewPaths.auth.signUp)).toEqual({
+    expect(resolveAuthRoute(viewPaths.auth.signUp)).toStrictEqual({
       component: SignUp,
       title: "Sign up"
     })
-    expect(resolveAuthRoute(viewPaths.auth.signOut)).toEqual({
+    expect(resolveAuthRoute(viewPaths.auth.signOut)).toStrictEqual({
       component: SignOut,
       title: "Sign out"
     })
-    expect(resolveAuthRoute(viewPaths.auth.forgotPassword)).toEqual({
+    expect(resolveAuthRoute(viewPaths.auth.forgotPassword)).toStrictEqual({
       component: ForgotPassword,
       title: "Forgot password"
     })
-    expect(resolveAuthRoute(viewPaths.auth.resetPassword)).toEqual({
+    expect(resolveAuthRoute(viewPaths.auth.resetPassword)).toStrictEqual({
       component: ResetPassword,
       title: "Reset password"
     })
   })
 
   it("keeps invalid auth paths on the existing redirect-to-home behavior", () => {
-    expect(resolveAuthRoute("unknown-auth-path")).toEqual({ redirectTo: "/" })
+    expect(resolveAuthRoute("unknown-auth-path")).toStrictEqual({
+      redirectTo: "/"
+    })
   })
 
   it("removes the auth route-local component facade like the shadcn example", () => {
     const authRoute = readFileSync(
-      resolve(__dirname, "../src/routes/auth/$path.tsx"),
+      resolve(import.meta.dirname, "../src/routes/auth/$path.tsx"),
       "utf8"
     )
     const authComponentPath = resolve(
-      __dirname,
+      import.meta.dirname,
       "../src/routes/auth/-route-components.tsx"
     )
     const authComponent = readFileSync(
-      resolve(__dirname, "../src/components/auth/auth.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/auth.tsx"),
       "utf8"
     )
 
@@ -124,19 +126,19 @@ describe("Solid auth route component selection", () => {
 
   it("wires Solid app providers like shadcn with TanStack navigation and the redirect target", () => {
     const providers = readFileSync(
-      resolve(__dirname, "../src/components/providers.tsx"),
+      resolve(import.meta.dirname, "../src/components/providers.tsx"),
       "utf8"
     )
     const authProvider = readFileSync(
-      resolve(__dirname, "../src/components/auth/auth-provider.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/auth-provider.tsx"),
       "utf8"
     )
     const authClient = readFileSync(
-      resolve(__dirname, "../src/lib/auth-client.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth-client.ts"),
       "utf8"
     )
     const authServer = readFileSync(
-      resolve(__dirname, "../src/lib/auth.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth.ts"),
       "utf8"
     )
 
@@ -265,7 +267,7 @@ describe("Solid auth route component selection", () => {
 
   it("drives the organization plugin from the current route slug", () => {
     const providers = readFileSync(
-      resolve(__dirname, "../src/components/providers.tsx"),
+      resolve(import.meta.dirname, "../src/components/providers.tsx"),
       "utf8"
     )
 
@@ -282,7 +284,7 @@ describe("Solid auth route component selection", () => {
 
   it("loads the example-local env file into server-side auth config when Vite runs from the workspace", () => {
     const viteConfig = readFileSync(
-      resolve(__dirname, "../vite.config.ts"),
+      resolve(import.meta.dirname, "../vite.config.ts"),
       "utf8"
     )
 
@@ -299,34 +301,34 @@ describe("Solid auth route component selection", () => {
 
   it("surfaces magic-link through provider wiring and plugin auth-route support", () => {
     const authRoute = readFileSync(
-      resolve(__dirname, "../src/routes/auth/$path.tsx"),
+      resolve(import.meta.dirname, "../src/routes/auth/$path.tsx"),
       "utf8"
     )
     const authComponent = readFileSync(
-      resolve(__dirname, "../src/components/auth/auth.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/auth.tsx"),
       "utf8"
     )
     const signInUsername = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/username/sign-in-username.tsx"
       ),
       "utf8"
     )
     const providers = readFileSync(
-      resolve(__dirname, "../src/components/providers.tsx"),
+      resolve(import.meta.dirname, "../src/components/providers.tsx"),
       "utf8"
     )
     const authClient = readFileSync(
-      resolve(__dirname, "../src/lib/auth-client.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth-client.ts"),
       "utf8"
     )
     const authServer = readFileSync(
-      resolve(__dirname, "../src/lib/auth.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth.ts"),
       "utf8"
     )
     const magicLinkPlugin = readFileSync(
-      resolve(__dirname, "../src/lib/auth/magic-link-plugin.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth/magic-link-plugin.ts"),
       "utf8"
     )
 
@@ -345,24 +347,30 @@ describe("Solid auth route component selection", () => {
 
   it("surfaces shadcn-visible GitHub and passkey auth entry points in Solid", () => {
     const providers = readFileSync(
-      resolve(__dirname, "../src/components/providers.tsx"),
+      resolve(import.meta.dirname, "../src/components/providers.tsx"),
       "utf8"
     )
     const passkeyPlugin = readFileSync(
-      resolve(__dirname, "../src/lib/auth/passkey-plugin.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth/passkey-plugin.ts"),
       "utf8"
     )
     const providerButtons = readFileSync(
-      resolve(__dirname, "../src/components/auth/provider-buttons.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/provider-buttons.tsx"
+      ),
       "utf8"
     )
     const providerButton = readFileSync(
-      resolve(__dirname, "../src/components/auth/provider-button.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/provider-button.tsx"
+      ),
       "utf8"
     )
     const signInUsername = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/username/sign-in-username.tsx"
       ),
       "utf8"
@@ -396,14 +404,14 @@ describe("Solid auth route component selection", () => {
 
     expect(
       resolveSocialAuthURLs({ ...sharedAuthContext, view: "signIn" })
-    ).toEqual({
+    ).toStrictEqual({
       callbackURL: "http://localhost:5173/settings/account",
       errorCallbackURL: "http://localhost:5173/auth/sign-in"
     })
 
     expect(
       resolveSocialAuthURLs({ ...sharedAuthContext, view: "signUp" })
-    ).toEqual({
+    ).toStrictEqual({
       callbackURL: "http://localhost:5173/settings/account",
       errorCallbackURL: "http://localhost:5173/auth/sign-up",
       newUserCallbackURL: "http://localhost:5173/settings/account"
@@ -415,7 +423,7 @@ describe("Solid auth route component selection", () => {
         provider: "github",
         view: "signUp"
       })
-    ).toEqual({
+    ).toStrictEqual({
       callbackURL: "http://localhost:5173/settings/account",
       errorCallbackURL: "http://localhost:5173/auth/sign-up",
       newUserCallbackURL: "http://localhost:5173/settings/account",
@@ -425,15 +433,15 @@ describe("Solid auth route component selection", () => {
 
   it("shares the router QueryClient with Solid auth queries across navigation", () => {
     const rootRoute = readFileSync(
-      resolve(__dirname, "../src/routes/__root.tsx"),
+      resolve(import.meta.dirname, "../src/routes/__root.tsx"),
       "utf8"
     )
     const providers = readFileSync(
-      resolve(__dirname, "../src/components/providers.tsx"),
+      resolve(import.meta.dirname, "../src/components/providers.tsx"),
       "utf8"
     )
     const authProvider = readFileSync(
-      resolve(__dirname, "../src/components/auth/auth-provider.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/auth-provider.tsx"),
       "utf8"
     )
 
@@ -463,7 +471,7 @@ describe("Solid auth route component selection", () => {
   it("redirects Solid sign-in success like shadcn and refreshes the session query", () => {
     const signIn = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/username/sign-in-username.tsx"
       ),
       "utf8"
@@ -483,7 +491,10 @@ describe("Solid auth route component selection", () => {
     expect(signIn).toContain("continueSignIn(data)")
 
     const continuation = readFileSync(
-      resolve(__dirname, "../src/lib/auth/use-sign-in-continuation.ts"),
+      resolve(
+        import.meta.dirname,
+        "../src/lib/auth/use-sign-in-continuation.ts"
+      ),
       "utf8"
     )
 
@@ -497,15 +508,15 @@ describe("Solid auth route component selection", () => {
   it("selects Better Auth email sign-in for email identifiers even when username auth is enabled", () => {
     expect(
       resolveSignInPath({ identifier: " andres@test.com ", usernameAuth: true })
-    ).toEqual({ kind: "email", email: "andres@test.com" })
+    ).toStrictEqual({ kind: "email", email: "andres@test.com" })
 
     expect(
       resolveSignInPath({ identifier: "andres", usernameAuth: true })
-    ).toEqual({ kind: "username", username: "andres" })
+    ).toStrictEqual({ kind: "username", username: "andres" })
 
     expect(
       resolveSignInPath({ identifier: "andres@test.com", usernameAuth: false })
-    ).toEqual({ kind: "email", email: "andres@test.com" })
+    ).toStrictEqual({ kind: "email", email: "andres@test.com" })
   })
 
   it("resolves submitted sign-in from current form values instead of stale Solid signals", () => {
@@ -513,7 +524,9 @@ describe("Solid auth route component selection", () => {
     formData.set("username", " andres@test.com ")
     formData.set("password", "current-password")
 
-    expect(resolveSubmittedSignIn({ formData, usernameAuth: true })).toEqual({
+    expect(
+      resolveSubmittedSignIn({ formData, usernameAuth: true })
+    ).toStrictEqual({
       password: "current-password",
       signInPath: { email: "andres@test.com", kind: "email" }
     })
@@ -524,7 +537,9 @@ describe("Solid auth route component selection", () => {
     formData.set("username", " andres ")
     formData.set("password", "username-password")
 
-    expect(resolveSubmittedSignIn({ formData, usernameAuth: true })).toEqual({
+    expect(
+      resolveSubmittedSignIn({ formData, usernameAuth: true })
+    ).toStrictEqual({
       password: "username-password",
       signInPath: { kind: "username", username: "andres" }
     })
@@ -532,7 +547,7 @@ describe("Solid auth route component selection", () => {
 
   it("redirects Solid sign-up success with the same verification branch as shadcn", () => {
     const signUp = readFileSync(
-      resolve(__dirname, "../src/components/auth/sign-up.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/sign-up.tsx"),
       "utf8"
     )
 
@@ -553,11 +568,11 @@ describe("Solid auth route component selection", () => {
 
   it("keeps the shadcn redirect target routable in the Solid example", () => {
     const settingsRoutePath = resolve(
-      __dirname,
+      import.meta.dirname,
       "../src/routes/settings/$path.tsx"
     )
     const routeTree = readFileSync(
-      resolve(__dirname, "../src/routeTree.gen.ts"),
+      resolve(import.meta.dirname, "../src/routeTree.gen.ts"),
       "utf8"
     )
 
@@ -569,11 +584,11 @@ describe("Solid auth route component selection", () => {
   })
 
   it("maps supported settings paths to real Solid settings panels", () => {
-    expect(resolveSettingsRoute(viewPaths.settings.account)).toEqual({
+    expect(resolveSettingsRoute(viewPaths.settings.account)).toStrictEqual({
       component: AccountSettings,
       title: "Account"
     })
-    expect(resolveSettingsRoute(viewPaths.settings.security)).toEqual({
+    expect(resolveSettingsRoute(viewPaths.settings.security)).toStrictEqual({
       component: SecuritySettings,
       title: "Security"
     })
@@ -591,23 +606,32 @@ describe("Solid auth route component selection", () => {
 
   it("removes the route compatibility facade while shared contracts live in the extracted module", () => {
     const settingsRoute = readFileSync(
-      resolve(__dirname, "../src/routes/settings/$path.tsx"),
+      resolve(import.meta.dirname, "../src/routes/settings/$path.tsx"),
       "utf8"
     )
     const settingsComponentsPath = resolve(
-      __dirname,
+      import.meta.dirname,
       "../src/routes/settings/-route-components.tsx"
     )
     const settingsComponents = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
     const sharedHelpers = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/shared/helpers.ts"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/shared/helpers.ts"
+      ),
       "utf8"
     )
     const sharedTypes = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/shared/types.ts"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/shared/types.ts"
+      ),
       "utf8"
     )
 
@@ -647,11 +671,11 @@ describe("Solid auth route component selection", () => {
 
   it("keeps Solid settings route validation route-level and shares the auth client", () => {
     const settingsRoute = readFileSync(
-      resolve(__dirname, "../src/routes/settings/$path.tsx"),
+      resolve(import.meta.dirname, "../src/routes/settings/$path.tsx"),
       "utf8"
     )
     const authClient = readFileSync(
-      resolve(__dirname, "../src/lib/auth-client.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth-client.ts"),
       "utf8"
     )
 
@@ -680,15 +704,21 @@ describe("Solid auth route component selection", () => {
 
   it("gates Solid settings navigation at the route instead of redirecting from the component", () => {
     const settingsRoute = readFileSync(
-      resolve(__dirname, "../src/routes/settings/$path.tsx"),
+      resolve(import.meta.dirname, "../src/routes/settings/$path.tsx"),
       "utf8"
     )
     const settingsComponents = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
     const settingsShell = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
 
@@ -710,7 +740,7 @@ describe("Solid auth route component selection", () => {
     expect(
       readFileSync(
         resolve(
-          __dirname,
+          import.meta.dirname,
           "../src/components/auth/multi-session/manage-accounts.tsx"
         ),
         "utf8"
@@ -720,60 +750,66 @@ describe("Solid auth route component selection", () => {
 
   it("uses colocated session queries instead of drilling session through settings sections", () => {
     const settingsComponents = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
     const accountSettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/account-settings.tsx"
       ),
       "utf8"
     )
     const manageAccounts = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/multi-session/manage-accounts.tsx"
       ),
       "utf8"
     )
     const userProfile = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/user-profile.tsx"
       ),
       "utf8"
     )
     const changeEmail = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/change-email.tsx"
       ),
       "utf8"
     )
     const securitySettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/security-settings.tsx"
       ),
       "utf8"
     )
     const activeSessions = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/active-sessions.tsx"
       ),
       "utf8"
     )
     const changePassword = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/change-password.tsx"
       ),
       "utf8"
     )
     const dangerZone = readFileSync(
-      resolve(__dirname, "../src/components/auth/delete-user/danger-zone.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/delete-user/danger-zone.tsx"
+      ),
       "utf8"
     )
 
@@ -801,27 +837,27 @@ describe("Solid auth route component selection", () => {
   it("keeps Settings runtime and standalone registry parity fixes", () => {
     const accountSettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/account-settings.tsx"
       ),
       "utf8"
     )
     const securitySettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/security-settings.tsx"
       ),
       "utf8"
     )
     const changeEmail = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/change-email.tsx"
       ),
       "utf8"
     )
     const manifest = readFileSync(
-      resolve(__dirname, "../registry.manifest.ts"),
+      resolve(import.meta.dirname, "../registry.manifest.ts"),
       "utf8"
     )
 
@@ -847,11 +883,17 @@ describe("Solid auth route component selection", () => {
 
   it("extracts Zaidan Tabs settings navigation into the settings shell without document anchors", () => {
     const settingsComponents = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
     const settingsShell = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
 
@@ -886,30 +928,39 @@ describe("Solid auth route component selection", () => {
 
   it("wires Theme through the local plugin instead of hard-coded user/account surfaces", () => {
     const providers = readFileSync(
-      resolve(__dirname, "../src/components/providers.tsx"),
+      resolve(import.meta.dirname, "../src/components/providers.tsx"),
       "utf8"
     )
     const userButton = readFileSync(
-      resolve(__dirname, "../src/components/auth/user/user-button.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/user/user-button.tsx"
+      ),
       "utf8"
     )
     const accountSettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/account-settings.tsx"
       ),
       "utf8"
     )
     const appearanceSettings = readFileSync(
-      resolve(__dirname, "../src/components/auth/theme/appearance.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/theme/appearance.tsx"
+      ),
       "utf8"
     )
     const themeToggleItem = readFileSync(
-      resolve(__dirname, "../src/components/auth/theme/theme-toggle-item.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/theme/theme-toggle-item.tsx"
+      ),
       "utf8"
     )
     const themePluginPath = resolve(
-      __dirname,
+      import.meta.dirname,
       "../src/lib/auth/theme-plugin.ts"
     )
     const themePlugin = existsSync(themePluginPath)
@@ -919,7 +970,10 @@ describe("Solid auth route component selection", () => {
     expect(existsSync(themePluginPath)).toBe(true)
     expect(themePlugin).toContain("export const themePlugin")
     const themePluginState = readFileSync(
-      resolve(__dirname, "../src/components/auth/theme/theme-plugin-state.ts"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/theme/theme-plugin-state.ts"
+      ),
       "utf8"
     )
 
@@ -1022,7 +1076,7 @@ describe("Solid auth route component selection", () => {
 
     for (const wrapper of canonicalWrappers) {
       const source = readFileSync(
-        resolve(__dirname, `../src/components/auth/${wrapper.file}`),
+        resolve(import.meta.dirname, `../src/components/auth/${wrapper.file}`),
         "utf8"
       )
 
@@ -1050,7 +1104,7 @@ describe("Solid auth route component selection", () => {
 
     for (const wrapper of compatibilityWrappers) {
       const source = readFileSync(
-        resolve(__dirname, `../src/components/auth/${wrapper.file}`),
+        resolve(import.meta.dirname, `../src/components/auth/${wrapper.file}`),
         "utf8"
       ).trim()
       const normalizedSource = source.replaceAll(/\s+/gu, " ")
@@ -1060,7 +1114,10 @@ describe("Solid auth route component selection", () => {
     }
 
     const userButton = readFileSync(
-      resolve(__dirname, "../src/components/auth/user/user-button.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/user/user-button.tsx"
+      ),
       "utf8"
     )
     expect(userButton).not.toContain(
@@ -1072,14 +1129,14 @@ describe("Solid auth route component selection", () => {
 
     const accountSettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/account-settings.tsx"
       ),
       "utf8"
     )
     const securitySettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/security-settings.tsx"
       ),
       "utf8"
@@ -1102,14 +1159,14 @@ describe("Solid auth route component selection", () => {
 
     const activeSessionsSettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/active-sessions.tsx"
       ),
       "utf8"
     )
     const linkedAccountsSettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/linked-accounts.tsx"
       ),
       "utf8"
@@ -1122,16 +1179,16 @@ describe("Solid auth route component selection", () => {
 
   it("wires multi-session through a local Solid plugin wrapper and plugin account cards", () => {
     const providers = readFileSync(
-      resolve(__dirname, "../src/components/providers.tsx"),
+      resolve(import.meta.dirname, "../src/components/providers.tsx"),
       "utf8"
     )
     const multiSessionPlugin = readFileSync(
-      resolve(__dirname, "../src/lib/auth/multi-session-plugin.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth/multi-session-plugin.ts"),
       "utf8"
     )
     const accountSettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/account-settings.tsx"
       ),
       "utf8"
@@ -1155,15 +1212,15 @@ describe("Solid auth route component selection", () => {
 
   it("adds a real multi-session switch-account submenu and user-button plugin menu rendering", () => {
     const switchAccountSubmenuPath = resolve(
-      __dirname,
+      import.meta.dirname,
       "../src/components/auth/multi-session/switch-account-submenu.tsx"
     )
     const switchAccountSubmenuContentPath = resolve(
-      __dirname,
+      import.meta.dirname,
       "../src/components/auth/multi-session/switch-account-submenu-content.tsx"
     )
     const switchAccountSubmenuItemPath = resolve(
-      __dirname,
+      import.meta.dirname,
       "../src/components/auth/multi-session/switch-account-submenu-item.tsx"
     )
 
@@ -1181,7 +1238,10 @@ describe("Solid auth route component selection", () => {
       "utf8"
     )
     const userButton = readFileSync(
-      resolve(__dirname, "../src/components/auth/user/user-button.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/user/user-button.tsx"
+      ),
       "utf8"
     )
 
@@ -1251,7 +1311,9 @@ describe("Solid auth route component selection", () => {
 
     for (const file of canonicalFiles) {
       expect(
-        existsSync(resolve(__dirname, `../src/components/auth/${file}`)),
+        existsSync(
+          resolve(import.meta.dirname, `../src/components/auth/${file}`)
+        ),
         file
       ).toBe(true)
     }
@@ -1309,7 +1371,10 @@ describe("Solid auth route component selection", () => {
 
     for (const implementation of expectedImplementations) {
       const source = readFileSync(
-        resolve(__dirname, `../src/components/auth/${implementation.file}`),
+        resolve(
+          import.meta.dirname,
+          `../src/components/auth/${implementation.file}`
+        ),
         "utf8"
       )
 
@@ -1318,52 +1383,67 @@ describe("Solid auth route component selection", () => {
     }
 
     const signIn = readFileSync(
-      resolve(__dirname, "../src/components/auth/sign-in.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/sign-in.tsx"),
       "utf8"
     )
     const signInUsername = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/username/sign-in-username.tsx"
       ),
       "utf8"
     )
     const userProfile = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/user-profile.tsx"
       ),
       "utf8"
     )
     const changeAvatar = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/change-avatar.tsx"
       ),
       "utf8"
     )
     const providerButton = readFileSync(
-      resolve(__dirname, "../src/components/auth/provider-button.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/provider-button.tsx"
+      ),
       "utf8"
     )
     const providerButtons = readFileSync(
-      resolve(__dirname, "../src/components/auth/provider-buttons.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/provider-buttons.tsx"
+      ),
       "utf8"
     )
     const additionalField = readFileSync(
-      resolve(__dirname, "../src/components/auth/additional-field.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/additional-field.tsx"
+      ),
       "utf8"
     )
     const passkeyButton = readFileSync(
-      resolve(__dirname, "../src/components/auth/passkey/passkey-button.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/passkey/passkey-button.tsx"
+      ),
       "utf8"
     )
     const magicLink = readFileSync(
-      resolve(__dirname, "../src/components/auth/magic-link.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/magic-link.tsx"),
       "utf8"
     )
     const magicLinkButton = readFileSync(
-      resolve(__dirname, "../src/components/auth/magic-link-button.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/magic-link-button.tsx"
+      ),
       "utf8"
     )
 
@@ -1430,7 +1510,9 @@ describe("Solid auth route component selection", () => {
 
     for (const file of removedCompatibilityWrappers) {
       expect(
-        existsSync(resolve(__dirname, `../src/components/auth/${file}`)),
+        existsSync(
+          resolve(import.meta.dirname, `../src/components/auth/${file}`)
+        ),
         file
       ).toBe(false)
     }
@@ -1452,7 +1534,10 @@ describe("Solid auth route component selection", () => {
 
     for (const implementation of canonicalImplementations) {
       const source = readFileSync(
-        resolve(__dirname, `../src/components/auth/${implementation.file}`),
+        resolve(
+          import.meta.dirname,
+          `../src/components/auth/${implementation.file}`
+        ),
         "utf8"
       )
 
@@ -1463,22 +1548,22 @@ describe("Solid auth route component selection", () => {
 
   it("keeps Auth, SignIn, and SignUp props aligned with the shadcn parity surface", () => {
     const authComponent = readFileSync(
-      resolve(__dirname, "../src/components/auth/auth.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/auth.tsx"),
       "utf8"
     )
     const signIn = readFileSync(
-      resolve(__dirname, "../src/components/auth/sign-in.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/sign-in.tsx"),
       "utf8"
     )
     const signInUsername = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/username/sign-in-username.tsx"
       ),
       "utf8"
     )
     const signUp = readFileSync(
-      resolve(__dirname, "../src/components/auth/sign-up.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/sign-up.tsx"),
       "utf8"
     )
 
@@ -1543,18 +1628,21 @@ describe("Solid auth route component selection", () => {
 
   it("wires captcha slots and fetch options into protected Solid auth forms", () => {
     const signUp = readFileSync(
-      resolve(__dirname, "../src/components/auth/sign-up.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/sign-up.tsx"),
       "utf8"
     )
     const signInUsername = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/username/sign-in-username.tsx"
       ),
       "utf8"
     )
     const forgotPassword = readFileSync(
-      resolve(__dirname, "../src/components/auth/forgot-password.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/forgot-password.tsx"
+      ),
       "utf8"
     )
 
@@ -1575,12 +1663,12 @@ describe("Solid auth route component selection", () => {
 
   it("wires additional fields into Solid sign-up and profile submissions", () => {
     const signUp = readFileSync(
-      resolve(__dirname, "../src/components/auth/sign-up.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/sign-up.tsx"),
       "utf8"
     )
     const userProfile = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/user-profile.tsx"
       ),
       "utf8"
@@ -1604,7 +1692,7 @@ describe("Solid auth route component selection", () => {
 
   it("keeps Auth view resolution reactive when the external view prop changes", () => {
     const authComponent = readFileSync(
-      resolve(__dirname, "../src/components/auth/auth.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/auth.tsx"),
       "utf8"
     )
 
@@ -1616,7 +1704,10 @@ describe("Solid auth route component selection", () => {
 
   it("keeps Settings props aligned with the shadcn parity surface", () => {
     const settings = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
 
@@ -1642,63 +1733,69 @@ describe("Solid auth route component selection", () => {
     const files = {
       accountSettings: readFileSync(
         resolve(
-          __dirname,
+          import.meta.dirname,
           "../src/components/auth/settings/account/account-settings.tsx"
         ),
         "utf8"
       ),
       userProfile: readFileSync(
         resolve(
-          __dirname,
+          import.meta.dirname,
           "../src/components/auth/settings/account/user-profile.tsx"
         ),
         "utf8"
       ),
       changeEmail: readFileSync(
         resolve(
-          __dirname,
+          import.meta.dirname,
           "../src/components/auth/settings/account/change-email.tsx"
         ),
         "utf8"
       ),
       securitySettings: readFileSync(
         resolve(
-          __dirname,
+          import.meta.dirname,
           "../src/components/auth/settings/security/security-settings.tsx"
         ),
         "utf8"
       ),
       changePassword: readFileSync(
         resolve(
-          __dirname,
+          import.meta.dirname,
           "../src/components/auth/settings/security/change-password.tsx"
         ),
         "utf8"
       ),
       linkedAccounts: readFileSync(
         resolve(
-          __dirname,
+          import.meta.dirname,
           "../src/components/auth/settings/security/linked-accounts.tsx"
         ),
         "utf8"
       ),
       activeSessions: readFileSync(
         resolve(
-          __dirname,
+          import.meta.dirname,
           "../src/components/auth/settings/security/active-sessions.tsx"
         ),
         "utf8"
       ),
       forgotPassword: readFileSync(
-        resolve(__dirname, "../src/components/auth/forgot-password.tsx"),
+        resolve(
+          import.meta.dirname,
+          "../src/components/auth/forgot-password.tsx"
+        ),
         "utf8"
       ),
       resetPassword: readFileSync(
-        resolve(__dirname, "../src/components/auth/reset-password.tsx"),
+        resolve(
+          import.meta.dirname,
+          "../src/components/auth/reset-password.tsx"
+        ),
         "utf8"
       ),
       signOut: readFileSync(
-        resolve(__dirname, "../src/components/auth/sign-out.tsx"),
+        resolve(import.meta.dirname, "../src/components/auth/sign-out.tsx"),
         "utf8"
       )
     }
@@ -1741,15 +1838,21 @@ describe("Solid auth route component selection", () => {
 
   it("keeps User surface props aligned with the shadcn parity surface", () => {
     const userButton = readFileSync(
-      resolve(__dirname, "../src/components/auth/user/user-button.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/user/user-button.tsx"
+      ),
       "utf8"
     )
     const userAvatar = readFileSync(
-      resolve(__dirname, "../src/components/auth/user/user-avatar.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/user/user-avatar.tsx"
+      ),
       "utf8"
     )
     const userView = readFileSync(
-      resolve(__dirname, "../src/components/auth/user/user-view.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/user/user-view.tsx"),
       "utf8"
     )
 
@@ -1783,44 +1886,50 @@ describe("Solid auth route component selection", () => {
 
   it("renders the account tab like the shadcn settings baseline", () => {
     const settingsComponents = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
     const accountSettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/account-settings.tsx"
       ),
       "utf8"
     )
     const userProfile = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/user-profile.tsx"
       ),
       "utf8"
     )
     const changeEmail = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/change-email.tsx"
       ),
       "utf8"
     )
     const appearanceSettings = readFileSync(
-      resolve(__dirname, "../src/components/auth/theme/appearance.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/theme/appearance.tsx"
+      ),
       "utf8"
     )
     const manageAccountRow = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/multi-session/manage-account.tsx"
       ),
       "utf8"
     )
     const manageAccounts = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/multi-session/manage-accounts.tsx"
       ),
       "utf8"
@@ -1872,21 +1981,21 @@ describe("Solid auth route component selection", () => {
   it("wires manage accounts to Solid multi-session switch and sign-out actions", () => {
     const accountSettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/account-settings.tsx"
       ),
       "utf8"
     )
     const manageAccountRow = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/multi-session/manage-account.tsx"
       ),
       "utf8"
     )
     const manageAccounts = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/multi-session/manage-accounts.tsx"
       ),
       "utf8"
@@ -1929,7 +2038,7 @@ describe("Solid auth route component selection", () => {
   it("wires profile save to Solid updateUser mutation like the shadcn user profile", () => {
     const userProfile = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/user-profile.tsx"
       ),
       "utf8"
@@ -1957,7 +2066,7 @@ describe("Solid auth route component selection", () => {
   it("wires avatar upload and delete to Solid updateUser mutation like shadcn ChangeAvatar", () => {
     const changeAvatar = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/change-avatar.tsx"
       ),
       "utf8"
@@ -1990,7 +2099,7 @@ describe("Solid auth route component selection", () => {
   it("wires change email to the Solid changeEmail mutation like the shadcn account form", () => {
     const changeEmail = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/account/change-email.tsx"
       ),
       "utf8"
@@ -2025,7 +2134,10 @@ describe("Solid auth route component selection", () => {
 
   it("uses the exact shadcn theme preview SVG shapes for the Solid appearance cards", () => {
     const appearanceSettings = readFileSync(
-      resolve(__dirname, "../src/components/auth/theme/appearance.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/theme/appearance.tsx"
+      ),
       "utf8"
     )
 
@@ -2054,40 +2166,43 @@ describe("Solid auth route component selection", () => {
 
   it("renders the security tab like the shadcn settings baseline", () => {
     const settingsComponents = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
     const securitySettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/security-settings.tsx"
       ),
       "utf8"
     )
     const changePassword = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/change-password.tsx"
       ),
       "utf8"
     )
     const linkedAccounts = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/linked-accounts.tsx"
       ),
       "utf8"
     )
     const activeSessions = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/active-sessions.tsx"
       ),
       "utf8"
     )
     const activeSession = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/active-session.tsx"
       ),
       "utf8"
@@ -2144,7 +2259,7 @@ describe("Solid auth route component selection", () => {
   it("wires change password to Solid mutations and account detection like shadcn", () => {
     const changePassword = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/change-password.tsx"
       ),
       "utf8"
@@ -2198,14 +2313,23 @@ describe("Solid auth route component selection", () => {
   })
 
   it("provides the local Solid Zaidan Item primitive used by settings rows", () => {
-    const itemPath = resolve(__dirname, "../src/components/ui/item.tsx")
+    const itemPath = resolve(
+      import.meta.dirname,
+      "../src/components/ui/item.tsx"
+    )
     const item = readFileSync(itemPath, "utf8")
     const settingsComponents = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
     const passkeys = readFileSync(
-      resolve(__dirname, "../src/components/auth/passkey/passkeys.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/passkey/passkeys.tsx"
+      ),
       "utf8"
     )
 
@@ -2249,7 +2373,7 @@ describe("Solid auth route component selection", () => {
   it("does not invent placeholder active-session rows when only the current session is known", () => {
     const activeSession = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/active-session.tsx"
       ),
       "utf8"
@@ -2263,20 +2387,20 @@ describe("Solid auth route component selection", () => {
   it("wires active sessions to real Solid session queries and revoke/sign-out parity", () => {
     const activeSessions = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/active-sessions.tsx"
       ),
       "utf8"
     )
     const activeSession = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/active-session.tsx"
       ),
       "utf8"
     )
     const solidIndex = readFileSync(
-      resolve(__dirname, "../../../packages/solid/src/index.ts"),
+      resolve(import.meta.dirname, "../../../packages/solid/src/index.ts"),
       "utf8"
     )
 
@@ -2321,14 +2445,14 @@ describe("Solid auth route component selection", () => {
   it("wires linked accounts to real Solid account queries and link/unlink parity", () => {
     const linkedAccounts = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/linked-accounts.tsx"
       ),
       "utf8"
     )
     const linkedAccount = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/linked-account.tsx"
       ),
       "utf8"
@@ -2382,16 +2506,19 @@ describe("Solid auth route component selection", () => {
 
   it("renders registered security plugin sections with shadcn-like API keys, passkeys, and danger-zone structure", () => {
     const providers = readFileSync(
-      resolve(__dirname, "../src/components/providers.tsx"),
+      resolve(import.meta.dirname, "../src/components/providers.tsx"),
       "utf8"
     )
     const settingsComponents = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
     const securitySettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/security-settings.tsx"
       ),
       "utf8"
@@ -2429,7 +2556,7 @@ describe("Solid auth route component selection", () => {
     for (const file of apiKeyFiles) {
       expect(
         existsSync(
-          resolve(__dirname, `../src/components/auth/api-key/${file}`)
+          resolve(import.meta.dirname, `../src/components/auth/api-key/${file}`)
         ),
         file
       ).toBe(true)
@@ -2438,7 +2565,7 @@ describe("Solid auth route component selection", () => {
     for (const file of passkeyFiles) {
       expect(
         existsSync(
-          resolve(__dirname, `../src/components/auth/passkey/${file}`)
+          resolve(import.meta.dirname, `../src/components/auth/passkey/${file}`)
         ),
         file
       ).toBe(true)
@@ -2447,93 +2574,117 @@ describe("Solid auth route component selection", () => {
     for (const file of deleteUserFiles) {
       expect(
         existsSync(
-          resolve(__dirname, `../src/components/auth/delete-user/${file}`)
+          resolve(
+            import.meta.dirname,
+            `../src/components/auth/delete-user/${file}`
+          )
         ),
         file
       ).toBe(true)
     }
 
     const apiKeys = readFileSync(
-      resolve(__dirname, "../src/components/auth/api-key/api-keys.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/api-key/api-keys.tsx"
+      ),
       "utf8"
     )
     const apiKey = readFileSync(
-      resolve(__dirname, "../src/components/auth/api-key/api-key.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/api-key/api-key.tsx"
+      ),
       "utf8"
     )
     const apiKeysEmpty = readFileSync(
-      resolve(__dirname, "../src/components/auth/api-key/api-keys-empty.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/api-key/api-keys-empty.tsx"
+      ),
       "utf8"
     )
     const createApiKeyDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/api-key/create-api-key-dialog.tsx"
       ),
       "utf8"
     )
     const newApiKeyDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/api-key/new-api-key-dialog.tsx"
       ),
       "utf8"
     )
     const deleteApiKeyDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/api-key/delete-api-key-dialog.tsx"
       ),
       "utf8"
     )
     const organizationApiKeys = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/api-key/organization-api-keys.tsx"
       ),
       "utf8"
     )
     const apiKeyPlugin = readFileSync(
-      resolve(__dirname, "../src/lib/auth/api-key-plugin.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth/api-key-plugin.ts"),
       "utf8"
     )
     const authServer = readFileSync(
-      resolve(__dirname, "../src/lib/auth.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth.ts"),
       "utf8"
     )
     const passkeys = readFileSync(
-      resolve(__dirname, "../src/components/auth/passkey/passkeys.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/passkey/passkeys.tsx"
+      ),
       "utf8"
     )
     const passkey = readFileSync(
-      resolve(__dirname, "../src/components/auth/passkey/passkey.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/passkey/passkey.tsx"
+      ),
       "utf8"
     )
     const passkeysEmpty = readFileSync(
-      resolve(__dirname, "../src/components/auth/passkey/passkeys-empty.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/passkey/passkeys-empty.tsx"
+      ),
       "utf8"
     )
     const addPasskeyDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/passkey/add-passkey-dialog.tsx"
       ),
       "utf8"
     )
     const deletePasskeyDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/passkey/delete-passkey-dialog.tsx"
       ),
       "utf8"
     )
     const dangerZone = readFileSync(
-      resolve(__dirname, "../src/components/auth/delete-user/danger-zone.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/delete-user/danger-zone.tsx"
+      ),
       "utf8"
     )
     const deleteAccount = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/delete-user/delete-account.tsx"
       ),
       "utf8"
@@ -2629,21 +2780,24 @@ describe("Solid auth route component selection", () => {
   })
 
   it("provides local Solid Zaidan Dialog primitives for auth dialogs", () => {
-    const dialogPath = resolve(__dirname, "../src/components/ui/dialog.tsx")
+    const dialogPath = resolve(
+      import.meta.dirname,
+      "../src/components/ui/dialog.tsx"
+    )
     const alertDialogPath = resolve(
-      __dirname,
+      import.meta.dirname,
       "../src/components/ui/alert-dialog.tsx"
     )
     const createApiKeyDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/api-key/create-api-key-dialog.tsx"
       ),
       "utf8"
     )
     const deleteAccount = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/delete-user/delete-account.tsx"
       ),
       "utf8"
@@ -2677,21 +2831,21 @@ describe("Solid auth route component selection", () => {
   it("wires API key create, new-key reveal, copy, and delete dialogs to Solid mutations", () => {
     const createApiKeyDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/api-key/create-api-key-dialog.tsx"
       ),
       "utf8"
     )
     const newApiKeyDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/api-key/new-api-key-dialog.tsx"
       ),
       "utf8"
     )
     const deleteApiKeyDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/api-key/delete-api-key-dialog.tsx"
       ),
       "utf8"
@@ -2735,14 +2889,14 @@ describe("Solid auth route component selection", () => {
   it("imports merged invitation and copy helpers from their public subpaths", () => {
     const acceptInvitation = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/accept-invitation.tsx"
       ),
       "utf8"
     )
     const enableTwoFactorDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/two-factor/enable-two-factor-dialog.tsx"
       ),
       "utf8"
@@ -2773,35 +2927,44 @@ describe("Solid auth route component selection", () => {
 
   it("wires passkey list, add, and delete dialogs to Solid passkey mutations", () => {
     const settingsComponents = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
     const securitySettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/security-settings.tsx"
       ),
       "utf8"
     )
 
     const passkeys = readFileSync(
-      resolve(__dirname, "../src/components/auth/passkey/passkeys.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/passkey/passkeys.tsx"
+      ),
       "utf8"
     )
     const passkey = readFileSync(
-      resolve(__dirname, "../src/components/auth/passkey/passkey.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/passkey/passkey.tsx"
+      ),
       "utf8"
     )
     const addPasskeyDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/passkey/add-passkey-dialog.tsx"
       ),
       "utf8"
     )
     const deletePasskeyDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/passkey/delete-passkey-dialog.tsx"
       ),
       "utf8"
@@ -2813,7 +2976,10 @@ describe("Solid auth route component selection", () => {
     expect(securitySettings).toContain("securityCards")
     expect(passkeys).toContain("passkeyLabels")
     const settingsTypes = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/shared/types.ts"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/shared/types.ts"
+      ),
       "utf8"
     )
 
@@ -2860,29 +3026,38 @@ describe("Solid auth route component selection", () => {
 
   it("wires delete-user danger-zone dialog to Solid mutation parity", () => {
     const settingsComponents = readFileSync(
-      resolve(__dirname, "../src/components/auth/settings/settings.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/settings/settings.tsx"
+      ),
       "utf8"
     )
     const securitySettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/settings/security/security-settings.tsx"
       ),
       "utf8"
     )
     const dangerZone = readFileSync(
-      resolve(__dirname, "../src/components/auth/delete-user/danger-zone.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/delete-user/danger-zone.tsx"
+      ),
       "utf8"
     )
     const deleteAccount = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/delete-user/delete-account.tsx"
       ),
       "utf8"
     )
     const deleteUserStory = readFileSync(
-      resolve(__dirname, "../src/stories/plugins/delete-user.stories.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/stories/plugins/delete-user.stories.tsx"
+      ),
       "utf8"
     )
 
@@ -2960,49 +3135,49 @@ describe("Solid auth route component selection", () => {
   it("keeps organization slug routes coherent with plugin-provided organization cards", () => {
     const organization = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization.tsx"
       ),
       "utf8"
     )
     const organizationSwitcher = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-switcher.tsx"
       ),
       "utf8"
     )
     const organizationRow = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-row.tsx"
       ),
       "utf8"
     )
     const organizationApiKeys = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/api-key/organization-api-keys.tsx"
       ),
       "utf8"
     )
     const activeOrganizationQuery = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../../../packages/solid/src/plugins/organization/hooks/queries/use-active-organization.ts"
       ),
       "utf8"
     )
     const coreActiveOrganizationQuery = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../../../packages/core/src/plugins/organization/active-organization-query.ts"
       ),
       "utf8"
     )
     const listMembersQuery = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../../../packages/solid/src/plugins/organization/hooks/queries/use-list-members.ts"
       ),
       "utf8"
@@ -3047,63 +3222,63 @@ describe("Solid auth route component selection", () => {
   it("adds Solid/Zaidan Organization profile settings parity", () => {
     const organization = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization.tsx"
       ),
       "utf8"
     )
     const organizationSettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-settings.tsx"
       ),
       "utf8"
     )
     const organizationProfile = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-profile.tsx"
       ),
       "utf8"
     )
     const changeLogo = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/change-organization-logo.tsx"
       ),
       "utf8"
     )
     const organizationLogo = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-logo.tsx"
       ),
       "utf8"
     )
     const organizationDangerZone = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-danger-zone.tsx"
       ),
       "utf8"
     )
     const deleteOrganization = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/delete-organization.tsx"
       ),
       "utf8"
     )
     const leaveOrganization = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/leave-organization.tsx"
       ),
       "utf8"
     )
     const deleteOrganizationDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/delete-organization-dialog.tsx"
       ),
       "utf8"
@@ -3172,35 +3347,35 @@ describe("Solid auth route component selection", () => {
   it("adds Solid/Zaidan Organization user invitations settings parity", () => {
     const organizationsSettings = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organizations-settings.tsx"
       ),
       "utf8"
     )
     const userInvitations = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/user-invitations.tsx"
       ),
       "utf8"
     )
     const userInvitationRow = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/user-invitation-row.tsx"
       ),
       "utf8"
     )
     const userInvitationRowSkeleton = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/user-invitation-row-skeleton.tsx"
       ),
       "utf8"
     )
     const userInvitationsEmpty = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/user-invitations-empty.tsx"
       ),
       "utf8"
@@ -3238,85 +3413,85 @@ describe("Solid auth route component selection", () => {
   it("adds Solid/Zaidan Organization people shell parity", () => {
     const organization = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization.tsx"
       ),
       "utf8"
     )
     const organizationPeople = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-people.tsx"
       ),
       "utf8"
     )
     const inviteMemberDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/invite-member-dialog.tsx"
       ),
       "utf8"
     )
     const organizationMembers = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-members.tsx"
       ),
       "utf8"
     )
     const organizationMemberRow = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-member-row.tsx"
       ),
       "utf8"
     )
     const editMemberRolesDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/edit-member-roles-dialog.tsx"
       ),
       "utf8"
     )
     const organizationInvitations = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-invitations.tsx"
       ),
       "utf8"
     )
     const organizationInvitationRow = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-invitation-row.tsx"
       ),
       "utf8"
     )
     const organizationInvitationsEmpty = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-invitations-empty.tsx"
       ),
       "utf8"
     )
     const table = readFileSync(
-      resolve(__dirname, "../src/components/ui/table.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/table.tsx"),
       "utf8"
     )
     const badge = readFileSync(
-      resolve(__dirname, "../src/components/ui/badge.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/badge.tsx"),
       "utf8"
     )
     const spinner = readFileSync(
-      resolve(__dirname, "../src/components/ui/spinner.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/spinner.tsx"),
       "utf8"
     )
     const inputGroup = readFileSync(
-      resolve(__dirname, "../src/components/ui/input-group.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/input-group.tsx"),
       "utf8"
     )
     const textarea = readFileSync(
-      resolve(__dirname, "../src/components/ui/textarea.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/textarea.tsx"),
       "utf8"
     )
 
@@ -3554,7 +3729,7 @@ describe("Solid auth route component selection", () => {
   it("aligns OrganizationSwitcher focused API and behavior with shadcn", () => {
     const organizationSwitcher = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-switcher.tsx"
       ),
       "utf8"
@@ -3596,18 +3771,21 @@ describe("Solid auth route component selection", () => {
   it("adds Solid/Zaidan Organization create dialog and slug field parity", () => {
     const createDialog = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/create-organization-dialog.tsx"
       ),
       "utf8"
     )
     const slugField = readFileSync(
-      resolve(__dirname, "../src/components/auth/organization/slug-field.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/organization/slug-field.tsx"
+      ),
       "utf8"
     )
     const organizations = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organizations.tsx"
       ),
       "utf8"
@@ -3638,7 +3816,7 @@ describe("Solid auth route component selection", () => {
 
   it("adds a Zaidan Magic Link Storybook preview story", () => {
     const magicLinkStoryPath = resolve(
-      __dirname,
+      import.meta.dirname,
       "../src/stories/plugins/magic-link.stories.tsx"
     )
 

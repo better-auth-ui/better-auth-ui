@@ -46,7 +46,7 @@ describe("SIWE", () => {
       label: "Browser wallet"
     })
 
-    await expect(connector.connect()).resolves.toEqual({
+    await expect(connector.connect()).resolves.toStrictEqual({
       address: "0xabc",
       chainId: 137
     })
@@ -123,7 +123,9 @@ describe("SIWE", () => {
     })
     await mutation.mutationFn("wallet-1")
     expect(manager.unlink).toHaveBeenCalledWith("wallet-1")
-    expect(mutation.meta.awaits).toEqual([siweQueryKeys.wallets("user-1")])
+    expect(mutation.meta.awaits).toStrictEqual([
+      siweQueryKeys.wallets("user-1")
+    ])
   })
 
   it("proves wallet ownership before linking it to the current session", async () => {
@@ -204,11 +206,10 @@ it("authenticates through the installed Better Auth SIWE client using throw-awar
     }
   }).mutationFn({ email: "ada@example.com" })
   expect(result.success).toBe(true)
-  expect(requests.map((request) => new URL(request.url).pathname)).toEqual([
-    "/api/auth/siwe/nonce",
-    "/api/auth/siwe/verify"
-  ])
-  expect(requests[1]?.body).toEqual(
+  expect(
+    requests.map((request) => new URL(request.url).pathname)
+  ).toStrictEqual(["/api/auth/siwe/nonce", "/api/auth/siwe/verify"])
+  expect(requests[1]?.body).toStrictEqual(
     expect.objectContaining({
       signature: "signature",
       email: "ada@example.com",

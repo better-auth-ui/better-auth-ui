@@ -648,10 +648,10 @@ export function createCreemBillingAdapter(
   // The Creem client types some of its methods as any. The adapter reads
   // their results as unknown and normalizes them.
   const creem: {
-    cancelSubscription(request: { id: string }): Promise<unknown>
-    createCheckout(request: Record<string, unknown>): Promise<unknown>
-    createPortal(): Promise<unknown>
-    hasAccessGranted(): Promise<unknown>
+    cancelSubscription: (request: { id: string }) => Promise<unknown>
+    createCheckout: (request: Record<string, unknown>) => Promise<unknown>
+    createPortal: () => Promise<unknown>
+    hasAccessGranted: () => Promise<unknown>
   } = client.creem
   const portal = async (scope: BillingScope) => {
     userOnlyScope(scope, "Creem")

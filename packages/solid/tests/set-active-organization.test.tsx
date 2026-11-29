@@ -89,10 +89,12 @@ describe("set active organization", () => {
     const mutation = mutateAsync?.({ organizationId: beta.id })
 
     await vi.waitFor(() => {
-      expect(queryClient.getQueryData(sessionOrganizationKey)).toEqual(beta)
+      expect(queryClient.getQueryData(sessionOrganizationKey)).toStrictEqual(
+        beta
+      )
     })
-    expect(queryClient.getQueryData(slugOrganizationKey)).toEqual(acme)
-    expect(queryClient.getQueryData(idOrganizationKey)).toEqual(acme)
+    expect(queryClient.getQueryData(slugOrganizationKey)).toStrictEqual(acme)
+    expect(queryClient.getQueryData(idOrganizationKey)).toStrictEqual(acme)
 
     resolveSetActive?.(beta)
     await mutation

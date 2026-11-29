@@ -123,24 +123,24 @@ it("sorts and pages native rows, clears selection on changes, and restores prefe
   }
   const first = renderHook(useList, { wrapper })
   await waitFor(() => {
-    expect(first.result.current.state.sorting.length).toBe(1)
+    expect(first.result.current.state.sorting).toHaveLength(1)
   })
   act(() => {
     first.result.current.list.setPage(1)
   })
-  expect(first.result.current.list.rows.map((row) => row.id)).toEqual([
+  expect(first.result.current.list.rows.map((row) => row.id)).toStrictEqual([
     "person-10",
     "person-11"
   ])
   act(() => {
     first.result.current.list.setSelected(["person-10"])
   })
-  expect(first.result.current.list.selected).toEqual(["person-10"])
+  expect(first.result.current.list.selected).toStrictEqual(["person-10"])
   act(() => {
     first.result.current.list.setSort("descending")
   })
   expect(first.result.current.list.page).toBe(0)
-  expect(first.result.current.list.selected).toEqual([])
+  expect(first.result.current.list.selected).toStrictEqual([])
   expect(first.result.current.list.rows[0]?.id).toBe("person-11")
   expect(
     first.result.current.list.table.getRowModel().rows[0]?.getValue("name")
@@ -159,7 +159,7 @@ it("sorts and pages native rows, clears selection on changes, and restores prefe
   })
   expect(second.result.current.list.page).toBe(1)
   expect(second.result.current.list.sort).toBe("descending")
-  expect(second.result.current.list.visible).toEqual([])
+  expect(second.result.current.list.visible).toStrictEqual([])
 })
 
 it("requests API key pages with a lookahead row and advances the server offset", async () => {
@@ -233,7 +233,7 @@ it("debounces admin search before changing server query parameters", async () =>
   const user = userEvent.setup()
   const before = listUsers.mock.calls.length
   await user.type(screen.getByRole("textbox", { name: "Search" }), "ada")
-  expect(listUsers.mock.calls.length).toBe(before)
+  expect(listUsers).toHaveBeenCalledTimes(before)
   await waitFor(() => {
     expect(listUsers).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -241,7 +241,7 @@ describe("oauthProviderPlugin (heroui)", () => {
     expect(plugin.views.auth.oauthConsent).toBe(OAuthConsent)
     expect(plugin.views.auth.oauthSignUp).toBe(OAuthSignUp)
     expect(plugin.views.auth.oauthSelectAccount).toBe(OAuthSelectAccount)
-    expect(plugin.securityCards).toEqual([AuthorizedApplications])
+    expect(plugin.securityCards).toStrictEqual([AuthorizedApplications])
     expect(plugin.viewPaths.auth.oauthConsent).toBe("oauth-consent")
     expect(plugin.viewPaths.auth.oauthSignUp).toBe("oauth-sign-up")
     expect(plugin.viewPaths.auth.oauthSelectAccount).toBe("select-account")
@@ -695,10 +695,9 @@ describe("<AuthorizedApplications />", () => {
     await waitFor(() => {
       expect(deleteConsent).toHaveBeenCalledTimes(2)
     })
-    expect(deleteConsent.mock.calls.map(([params]) => params.id)).toEqual([
-      "consent-1",
-      "consent-2"
-    ])
+    expect(deleteConsent.mock.calls.map(([params]) => params.id)).toStrictEqual(
+      ["consent-1", "consent-2"]
+    )
     expect(authClient.oauth2.getConsents).toHaveBeenCalled()
   })
 

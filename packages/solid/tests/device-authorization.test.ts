@@ -29,13 +29,13 @@ describe("device authorization mutation options", () => {
     const approveOptions = approveDeviceOptions(authClient as never)
     const denyOptions = denyDeviceOptions(authClient as never)
 
-    expect(verifyOptions.mutationKey).toEqual(
+    expect(verifyOptions.mutationKey).toStrictEqual(
       deviceAuthorizationMutationKeys.verify
     )
-    expect(approveOptions.mutationKey).toEqual(
+    expect(approveOptions.mutationKey).toStrictEqual(
       deviceAuthorizationMutationKeys.approve
     )
-    expect(denyOptions.mutationKey).toEqual(
+    expect(denyOptions.mutationKey).toStrictEqual(
       deviceAuthorizationMutationKeys.deny
     )
 

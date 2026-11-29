@@ -55,16 +55,16 @@ describe("shadcn/Solid feature parity", () => {
       (entry) => !shadcn.has(entry) && !solidOnlyComponentDirectories.has(entry)
     )
 
-    expect(missingFromSolid).toEqual([])
-    expect(unexpectedSolidOnly).toEqual([])
+    expect(missingFromSolid).toStrictEqual([])
+    expect(unexpectedSolidOnly).toStrictEqual([])
   })
 
   it("gives every shadcn plugin page a Zaidan page", () => {
     const shadcn = pluginDocSlugs("shadcn")
     const zaidan = pluginDocSlugs("zaidan")
 
-    expect([...shadcn].filter((slug) => !zaidan.has(slug))).toEqual([])
-    expect([...zaidan].filter((slug) => !shadcn.has(slug))).toEqual([])
+    expect([...shadcn].filter((slug) => !zaidan.has(slug))).toStrictEqual([])
+    expect([...zaidan].filter((slug) => !shadcn.has(slug))).toStrictEqual([])
   })
 
   it("gives every shadcn registry item a Solid registry item", async () => {
@@ -80,6 +80,6 @@ describe("shadcn/Solid feature parity", () => {
       .map((item) => item.name)
       .filter((name) => !shadcnOnlyRegistryItems.has(name))
 
-    expect(shadcn.filter((name) => !solid.has(name))).toEqual([])
+    expect(shadcn.filter((name) => !solid.has(name))).toStrictEqual([])
   })
 })

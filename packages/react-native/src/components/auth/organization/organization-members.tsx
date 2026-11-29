@@ -140,8 +140,8 @@ export function OrganizationMembers({
         : {}),
       role: (a, b) =>
         memberRoleLabels(a.role, roles)
-          .join()
-          .localeCompare(memberRoleLabels(b.role, roles).join())
+          .join(",")
+          .localeCompare(memberRoleLabels(b.role, roles).join(","))
     },
     tableState,
     {

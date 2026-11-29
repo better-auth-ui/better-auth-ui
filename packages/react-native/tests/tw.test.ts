@@ -26,12 +26,14 @@ const DARK_THEME: ThemeColors = { ...LIGHT_THEME, surface: "#0a0a0a" }
  */
 describe("tw", () => {
   it("returns an empty style for no class", () => {
-    expect(tw(undefined, LIGHT_THEME)).toEqual({})
-    expect(tw("", LIGHT_THEME)).toEqual({})
+    expect(tw(undefined, LIGHT_THEME)).toStrictEqual({})
+    expect(tw("", LIGHT_THEME)).toStrictEqual({})
   })
 
   it("resolves fixed layout utilities", () => {
-    expect(tw("flex-row items-center justify-between", LIGHT_THEME)).toEqual({
+    expect(
+      tw("flex-row items-center justify-between", LIGHT_THEME)
+    ).toStrictEqual({
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between"
@@ -47,61 +49,63 @@ describe("tw", () => {
   })
 
   it("supports negative, fractional, full and px spacing", () => {
-    expect(tw("-mx-4", LIGHT_THEME)).toEqual({ marginHorizontal: -16 })
-    expect(tw("w-1/2", LIGHT_THEME)).toEqual({ width: "50%" })
-    expect(tw("w-full", LIGHT_THEME)).toEqual({ width: "100%" })
-    expect(tw("h-px", LIGHT_THEME)).toEqual({ height: 1 })
+    expect(tw("-mx-4", LIGHT_THEME)).toStrictEqual({ marginHorizontal: -16 })
+    expect(tw("w-1/2", LIGHT_THEME)).toStrictEqual({ width: "50%" })
+    expect(tw("w-full", LIGHT_THEME)).toStrictEqual({ width: "100%" })
+    expect(tw("h-px", LIGHT_THEME)).toStrictEqual({ height: 1 })
   })
 
   it("expands size-* to both dimensions", () => {
-    expect(tw("size-5", LIGHT_THEME)).toEqual({ width: 20, height: 20 })
+    expect(tw("size-5", LIGHT_THEME)).toStrictEqual({ width: 20, height: 20 })
   })
 
   it("resolves colors against the active theme", () => {
-    expect(tw("bg-surface", LIGHT_THEME)).toEqual({
+    expect(tw("bg-surface", LIGHT_THEME)).toStrictEqual({
       backgroundColor: LIGHT_THEME.surface
     })
-    expect(tw("bg-surface", DARK_THEME)).toEqual({
+    expect(tw("bg-surface", DARK_THEME)).toStrictEqual({
       backgroundColor: DARK_THEME.surface
     })
     // Same class, different theme -> different value (cache stays scheme-aware).
-    expect(tw("bg-surface", LIGHT_THEME)).not.toEqual(
+    expect(tw("bg-surface", LIGHT_THEME)).not.toStrictEqual(
       tw("bg-surface", DARK_THEME)
     )
   })
 
   it("distinguishes border width from border color", () => {
-    expect(tw("border-2", LIGHT_THEME)).toEqual({ borderWidth: 2 })
-    expect(tw("border-border", LIGHT_THEME)).toEqual({
+    expect(tw("border-2", LIGHT_THEME)).toStrictEqual({ borderWidth: 2 })
+    expect(tw("border-border", LIGHT_THEME)).toStrictEqual({
       borderColor: LIGHT_THEME.border
     })
   })
 
   it("distinguishes text size from text color", () => {
     expect(tw("text-sm", LIGHT_THEME)).toMatchObject({ fontSize: 14 })
-    expect(tw("text-foreground", LIGHT_THEME)).toEqual({
+    expect(tw("text-foreground", LIGHT_THEME)).toStrictEqual({
       color: LIGHT_THEME.foreground
     })
   })
 
   it("resolves radius and opacity", () => {
-    expect(tw("rounded", LIGHT_THEME)).toEqual({ borderRadius: 4 })
-    expect(tw("rounded-full", LIGHT_THEME)).toEqual({ borderRadius: 9999 })
-    expect(tw("opacity-50", LIGHT_THEME)).toEqual({ opacity: 0.5 })
+    expect(tw("rounded", LIGHT_THEME)).toStrictEqual({ borderRadius: 4 })
+    expect(tw("rounded-full", LIGHT_THEME)).toStrictEqual({
+      borderRadius: 9999
+    })
+    expect(tw("opacity-50", LIGHT_THEME)).toStrictEqual({ opacity: 0.5 })
   })
 
   it("ignores unknown tokens instead of throwing", () => {
-    expect(tw("not-a-real-class flex-row", LIGHT_THEME)).toEqual({
+    expect(tw("not-a-real-class flex-row", LIGHT_THEME)).toStrictEqual({
       flexDirection: "row"
     })
   })
 
   it("lets later classes win, so callers can override", () => {
-    expect(tw("p-2 p-4", LIGHT_THEME)).toEqual({ padding: 16 })
+    expect(tw("p-2 p-4", LIGHT_THEME)).toStrictEqual({ padding: 16 })
   })
 
   it("tolerates extra whitespace from conditional class strings", () => {
-    expect(tw("  flex-row   items-center  ", LIGHT_THEME)).toEqual({
+    expect(tw("  flex-row   items-center  ", LIGHT_THEME)).toStrictEqual({
       flexDirection: "row",
       alignItems: "center"
     })

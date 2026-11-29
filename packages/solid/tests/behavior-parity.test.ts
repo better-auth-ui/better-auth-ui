@@ -110,12 +110,12 @@ describe("Solid auth behavior parity", () => {
       viewPaths: { auth: { signIn: "custom-sign-in" } }
     } as never)
 
-    expect(config.basePaths).toEqual(basePaths)
-    expect(config.viewPaths.auth).toEqual({
+    expect(config.basePaths).toStrictEqual(basePaths)
+    expect(config.viewPaths.auth).toStrictEqual({
       ...viewPaths.auth,
       signIn: "custom-sign-in"
     })
-    expect(config.viewPaths.settings).toEqual(viewPaths.settings)
+    expect(config.viewPaths.settings).toStrictEqual(viewPaths.settings)
     expect(config.redirectTo).toBe("/settings")
 
     window.location.search = "?redirectTo=%2Fdashboard"
@@ -165,22 +165,24 @@ describe("Solid auth behavior parity", () => {
     )
     const apiKeys = listApiKeysOptions(authClient as never, "user-1")
 
-    expect(accountInfo.queryKey).toEqual(
+    expect(accountInfo.queryKey).toStrictEqual(
       authQueryKeys.accountInfo("user-1", { accountId: "acct-1" })
     )
-    expect(listAccounts.queryKey).toEqual(authQueryKeys.listAccounts("user-1"))
-    expect(passkeys.queryKey).toEqual(passkeyQueryKeys.list("user-1"))
-    expect(deviceSessions.queryKey).toEqual(
+    expect(listAccounts.queryKey).toStrictEqual(
+      authQueryKeys.listAccounts("user-1")
+    )
+    expect(passkeys.queryKey).toStrictEqual(passkeyQueryKeys.list("user-1"))
+    expect(deviceSessions.queryKey).toStrictEqual(
       multiSessionQueryKeys.list("user-1")
     )
-    expect(apiKeys.queryKey).toEqual(apiKeyQueryKeys.list("user-1"))
+    expect(apiKeys.queryKey).toStrictEqual(apiKeyQueryKeys.list("user-1"))
     await expect(
       (
         accountInfo as unknown as {
           queryFn?: (context: { signal: AbortSignal }) => unknown
         }
       ).queryFn?.({ signal })
-    ).resolves.toEqual({
+    ).resolves.toStrictEqual({
       data: "acct-1"
     })
     expect(authClient.accountInfo).toHaveBeenCalledWith({
@@ -195,7 +197,7 @@ describe("Solid auth behavior parity", () => {
 
   it("keeps user-scoped base query wrappers thin around core readiness", () => {
     const listAccountsQuery = readFileSync(
-      resolve(__dirname, "../src/hooks/queries/use-list-accounts.ts"),
+      resolve(import.meta.dirname, "../src/hooks/queries/use-list-accounts.ts"),
       "utf8"
     )
 
@@ -212,11 +214,11 @@ describe("Solid auth behavior parity", () => {
     expect(listAccountsQuery).not.toContain("query: never")
 
     const accountInfoQuery = readFileSync(
-      resolve(__dirname, "../src/hooks/queries/use-account-info.ts"),
+      resolve(import.meta.dirname, "../src/hooks/queries/use-account-info.ts"),
       "utf8"
     )
     const listSessionsQuery = readFileSync(
-      resolve(__dirname, "../src/hooks/queries/use-list-sessions.ts"),
+      resolve(import.meta.dirname, "../src/hooks/queries/use-list-sessions.ts"),
       "utf8"
     )
 
@@ -257,7 +259,7 @@ describe("Solid auth behavior parity", () => {
     ]
 
     for (const file of baseFiles) {
-      const source = readFileSync(resolve(__dirname, file), "utf8")
+      const source = readFileSync(resolve(import.meta.dirname, file), "utf8")
 
       expect(source).not.toContain("createAuthMutationOptions")
       expect(source).not.toContain("createUserScopedQuery")
@@ -289,7 +291,7 @@ describe("Solid auth behavior parity", () => {
     ]
 
     for (const file of queryFiles) {
-      const source = readFileSync(resolve(__dirname, file), "utf8")
+      const source = readFileSync(resolve(import.meta.dirname, file), "utf8")
 
       expect(source).toMatch(/useQuery\([\s\S]*,\s*queryClient\s*\)/u)
       expect(source).not.toContain("createQuery")
@@ -312,7 +314,7 @@ describe("Solid auth behavior parity", () => {
     ]
 
     for (const file of guardedQueryFiles) {
-      const source = readFileSync(resolve(__dirname, file), "utf8")
+      const source = readFileSync(resolve(import.meta.dirname, file), "utf8")
 
       expect(source).not.toContain("skipToken")
       expect(source).not.toContain("queryFn:")
@@ -352,7 +354,7 @@ describe("Solid auth behavior parity", () => {
     ]
 
     for (const file of mutationFiles) {
-      const source = readFileSync(resolve(__dirname, file), "utf8")
+      const source = readFileSync(resolve(import.meta.dirname, file), "utf8")
 
       expect(source).toMatch(/useMutation\([\s\S]*,\s*queryClient\s*\)/u)
       expect(source).toContain("queryClient?: Accessor<QueryClient>")
@@ -388,7 +390,7 @@ describe("Solid auth behavior parity", () => {
     ]
 
     for (const file of sessionScopedFiles) {
-      const source = readFileSync(resolve(__dirname, file), "utf8")
+      const source = readFileSync(resolve(import.meta.dirname, file), "utf8")
 
       expect(source).toContain("useSession(authClient, undefined, queryClient)")
     }
@@ -400,7 +402,7 @@ describe("Solid auth behavior parity", () => {
     ]
 
     for (const file of activeOrganizationScopedFiles) {
-      const source = readFileSync(resolve(__dirname, file), "utf8")
+      const source = readFileSync(resolve(import.meta.dirname, file), "utf8")
 
       expect(source).toMatch(
         /useActiveOrganization\(\s*authClient,\s*undefined,\s*queryClient\s*\)/u
@@ -409,7 +411,7 @@ describe("Solid auth behavior parity", () => {
 
     const setActiveOrganizationSource = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/plugins/organization/hooks/mutations/use-set-active-organization.ts"
       ),
       "utf8"
@@ -491,17 +493,21 @@ describe("Solid auth behavior parity", () => {
     const requestReset = requestPasswordResetOptions(authClient as never)
     const resetPassword = resetPasswordOptions(authClient as never)
 
-    expect(signInEmail.mutationKey).toEqual(authMutationKeys.signIn.email)
-    expect(signInSocial.mutationKey).toEqual(authMutationKeys.signIn.social)
-    expect(signUpEmail.mutationKey).toEqual(authMutationKeys.signUp.email)
-    expect(signOut.mutationKey).toEqual(authMutationKeys.signOut)
-    expect(verification.mutationKey).toEqual(
+    expect(signInEmail.mutationKey).toStrictEqual(authMutationKeys.signIn.email)
+    expect(signInSocial.mutationKey).toStrictEqual(
+      authMutationKeys.signIn.social
+    )
+    expect(signUpEmail.mutationKey).toStrictEqual(authMutationKeys.signUp.email)
+    expect(signOut.mutationKey).toStrictEqual(authMutationKeys.signOut)
+    expect(verification.mutationKey).toStrictEqual(
       authMutationKeys.sendVerificationEmail
     )
-    expect(requestReset.mutationKey).toEqual(
+    expect(requestReset.mutationKey).toStrictEqual(
       authMutationKeys.requestPasswordReset
     )
-    expect(resetPassword.mutationKey).toEqual(authMutationKeys.resetPassword)
+    expect(resetPassword.mutationKey).toStrictEqual(
+      authMutationKeys.resetPassword
+    )
     await expect(
       (
         signInEmail as { mutationFn?: (variables: unknown) => unknown }
@@ -509,7 +515,7 @@ describe("Solid auth behavior parity", () => {
         email: "ada@example.com",
         fetchOptions: { credentials: "include" }
       })
-    ).resolves.toEqual({ data: "ada@example.com" })
+    ).resolves.toStrictEqual({ data: "ada@example.com" })
     expect(authClient.signIn.email).toHaveBeenCalledWith({
       email: "ada@example.com",
       fetchOptions: { credentials: "include", throw: true }
@@ -607,55 +613,55 @@ describe("Solid auth behavior parity", () => {
       }
     }
 
-    expect(addPasskeyOptions(authClient as never).mutationKey).toEqual(
+    expect(addPasskeyOptions(authClient as never).mutationKey).toStrictEqual(
       passkeyMutationKeys.addPasskey
     )
-    expect(deletePasskeyOptions(authClient as never).mutationKey).toEqual(
+    expect(deletePasskeyOptions(authClient as never).mutationKey).toStrictEqual(
       passkeyMutationKeys.deletePasskey
     )
-    expect(signInPasskeyOptions(authClient as never).mutationKey).toEqual(
+    expect(signInPasskeyOptions(authClient as never).mutationKey).toStrictEqual(
       passkeyMutationKeys.signIn
     )
-    expect(signInMagicLinkOptions(authClient as never).mutationKey).toEqual(
-      magicLinkMutationKeys.signIn
-    )
-    expect(signInUsernameOptions(authClient as never).mutationKey).toEqual(
-      usernameMutationKeys.signIn
-    )
-    expect(revokeMultiSessionOptions(authClient as never).mutationKey).toEqual(
-      multiSessionMutationKeys.revoke
-    )
-    expect(setActiveSessionOptions(authClient as never).mutationKey).toEqual(
-      multiSessionMutationKeys.setActive
-    )
-    expect(revokeSessionOptions(authClient as never).mutationKey).toEqual(
+    expect(
+      signInMagicLinkOptions(authClient as never).mutationKey
+    ).toStrictEqual(magicLinkMutationKeys.signIn)
+    expect(
+      signInUsernameOptions(authClient as never).mutationKey
+    ).toStrictEqual(usernameMutationKeys.signIn)
+    expect(
+      revokeMultiSessionOptions(authClient as never).mutationKey
+    ).toStrictEqual(multiSessionMutationKeys.revoke)
+    expect(
+      setActiveSessionOptions(authClient as never).mutationKey
+    ).toStrictEqual(multiSessionMutationKeys.setActive)
+    expect(revokeSessionOptions(authClient as never).mutationKey).toStrictEqual(
       authMutationKeys.revokeSession
     )
-    expect(changeEmailOptions(authClient as never).mutationKey).toEqual(
+    expect(changeEmailOptions(authClient as never).mutationKey).toStrictEqual(
       authMutationKeys.changeEmail
     )
-    expect(changePasswordOptions(authClient as never).mutationKey).toEqual(
-      authMutationKeys.changePassword
-    )
-    expect(deleteUserOptions(authClient as never).mutationKey).toEqual(
+    expect(
+      changePasswordOptions(authClient as never).mutationKey
+    ).toStrictEqual(authMutationKeys.changePassword)
+    expect(deleteUserOptions(authClient as never).mutationKey).toStrictEqual(
       deleteUserMutationKeys.deleteUser
     )
-    expect(linkSocialOptions(authClient as never).mutationKey).toEqual(
+    expect(linkSocialOptions(authClient as never).mutationKey).toStrictEqual(
       authMutationKeys.linkSocial
     )
-    expect(unlinkAccountOptions(authClient as never).mutationKey).toEqual(
+    expect(unlinkAccountOptions(authClient as never).mutationKey).toStrictEqual(
       authMutationKeys.unlinkAccount
     )
-    expect(updateUserOptions(authClient as never).mutationKey).toEqual(
+    expect(updateUserOptions(authClient as never).mutationKey).toStrictEqual(
       authMutationKeys.updateUser
     )
-    expect(isUsernameAvailableOptions(authClient as never).mutationKey).toEqual(
-      usernameMutationKeys.isUsernameAvailable
-    )
-    expect(createApiKeyOptions(authClient as never).mutationKey).toEqual(
+    expect(
+      isUsernameAvailableOptions(authClient as never).mutationKey
+    ).toStrictEqual(usernameMutationKeys.isUsernameAvailable)
+    expect(createApiKeyOptions(authClient as never).mutationKey).toStrictEqual(
       apiKeyMutationKeys.create
     )
-    expect(deleteApiKeyOptions(authClient as never).mutationKey).toEqual(
+    expect(deleteApiKeyOptions(authClient as never).mutationKey).toStrictEqual(
       apiKeyMutationKeys.delete
     )
 
@@ -668,7 +674,7 @@ describe("Solid auth behavior parity", () => {
         name: "CLI",
         fetchOptions: { credentials: "include" }
       })
-    ).resolves.toEqual({ data: "CLI" })
+    ).resolves.toStrictEqual({ data: "CLI" })
     expect(authClient.apiKey.create).toHaveBeenCalledWith({
       name: "CLI",
       fetchOptions: { credentials: "include", throw: true }
@@ -750,52 +756,52 @@ describe("Solid auth behavior parity", () => {
       }
     }
 
-    expect(sendVerificationOtpOptions(authClient as never).mutationKey).toEqual(
-      emailOtpMutationKeys.sendVerificationOtp
-    )
-    expect(signInEmailOtpOptions(authClient as never).mutationKey).toEqual(
-      emailOtpMutationKeys.signIn
-    )
-    expect(verifyEmailOtpOptions(authClient as never).mutationKey).toEqual(
-      emailOtpMutationKeys.verifyEmail
-    )
+    expect(
+      sendVerificationOtpOptions(authClient as never).mutationKey
+    ).toStrictEqual(emailOtpMutationKeys.sendVerificationOtp)
+    expect(
+      signInEmailOtpOptions(authClient as never).mutationKey
+    ).toStrictEqual(emailOtpMutationKeys.signIn)
+    expect(
+      verifyEmailOtpOptions(authClient as never).mutationKey
+    ).toStrictEqual(emailOtpMutationKeys.verifyEmail)
     expect(
       requestPasswordResetOtpOptions(authClient as never).mutationKey
-    ).toEqual(emailOtpMutationKeys.requestPasswordReset)
-    expect(resetPasswordOtpOptions(authClient as never).mutationKey).toEqual(
-      emailOtpMutationKeys.resetPassword
-    )
+    ).toStrictEqual(emailOtpMutationKeys.requestPasswordReset)
+    expect(
+      resetPasswordOtpOptions(authClient as never).mutationKey
+    ).toStrictEqual(emailOtpMutationKeys.resetPassword)
     expect(
       requestEmailChangeOtpOptions(authClient as never).mutationKey
-    ).toEqual(emailOtpMutationKeys.requestEmailChange)
-    expect(changeEmailOtpOptions(authClient as never).mutationKey).toEqual(
-      emailOtpMutationKeys.changeEmail
-    )
+    ).toStrictEqual(emailOtpMutationKeys.requestEmailChange)
+    expect(
+      changeEmailOtpOptions(authClient as never).mutationKey
+    ).toStrictEqual(emailOtpMutationKeys.changeEmail)
 
-    expect(enableTwoFactorOptions(authClient as never).mutationKey).toEqual(
-      twoFactorMutationKeys.enable
-    )
-    expect(disableTwoFactorOptions(authClient as never).mutationKey).toEqual(
-      twoFactorMutationKeys.disable
-    )
-    expect(getTotpUriOptions(authClient as never).mutationKey).toEqual(
+    expect(
+      enableTwoFactorOptions(authClient as never).mutationKey
+    ).toStrictEqual(twoFactorMutationKeys.enable)
+    expect(
+      disableTwoFactorOptions(authClient as never).mutationKey
+    ).toStrictEqual(twoFactorMutationKeys.disable)
+    expect(getTotpUriOptions(authClient as never).mutationKey).toStrictEqual(
       twoFactorMutationKeys.getTotpUri
     )
-    expect(generateBackupCodesOptions(authClient as never).mutationKey).toEqual(
-      twoFactorMutationKeys.generateBackupCodes
-    )
-    expect(sendTwoFactorOtpOptions(authClient as never).mutationKey).toEqual(
-      twoFactorMutationKeys.sendOtp
-    )
-    expect(verifyTotpOptions(authClient as never).mutationKey).toEqual(
+    expect(
+      generateBackupCodesOptions(authClient as never).mutationKey
+    ).toStrictEqual(twoFactorMutationKeys.generateBackupCodes)
+    expect(
+      sendTwoFactorOtpOptions(authClient as never).mutationKey
+    ).toStrictEqual(twoFactorMutationKeys.sendOtp)
+    expect(verifyTotpOptions(authClient as never).mutationKey).toStrictEqual(
       twoFactorMutationKeys.verifyTotp
     )
-    expect(verifyTwoFactorOtpOptions(authClient as never).mutationKey).toEqual(
-      twoFactorMutationKeys.verifyOtp
-    )
-    expect(verifyBackupCodeOptions(authClient as never).mutationKey).toEqual(
-      twoFactorMutationKeys.verifyBackupCode
-    )
+    expect(
+      verifyTwoFactorOtpOptions(authClient as never).mutationKey
+    ).toStrictEqual(twoFactorMutationKeys.verifyOtp)
+    expect(
+      verifyBackupCodeOptions(authClient as never).mutationKey
+    ).toStrictEqual(twoFactorMutationKeys.verifyBackupCode)
   })
 
   it("creates organization query and mutation options with plugin-scoped keys", () => {
@@ -838,24 +844,24 @@ describe("Solid auth behavior parity", () => {
       "user-1"
     )
 
-    expect(listOrganizations.queryKey).toEqual(
+    expect(listOrganizations.queryKey).toStrictEqual(
       organizationQueryKeys.list("user-1")
     )
-    expect(listMembers.queryKey).toEqual(
+    expect(listMembers.queryKey).toStrictEqual(
       organizationQueryKeys.members.list("user-1", {
         organizationId: "org-1"
       })
     )
-    expect(permissions.queryKey).toEqual(
+    expect(permissions.queryKey).toStrictEqual(
       organizationQueryKeys.permissions.has("user-1", {
         organizationId: "org-1",
         permissions: { organization: ["update"] }
       })
     )
-    expect(createOrganization.mutationKey).toEqual(
+    expect(createOrganization.mutationKey).toStrictEqual(
       organizationMutationKeys.create
     )
-    expect(createOrganization.meta).toEqual({
+    expect(createOrganization.meta).toStrictEqual({
       awaits: [organizationQueryKeys.lists("user-1")],
       invalidates: [
         organizationQueryKeys.details("user-1"),
@@ -867,7 +873,7 @@ describe("Solid auth behavior parity", () => {
 
   it("delegates provider-level mutation invalidation to core", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/lib/mutation-invalidator.tsx"),
+      resolve(import.meta.dirname, "../src/lib/mutation-invalidator.tsx"),
       "utf8"
     )
 
@@ -1008,7 +1014,7 @@ describe("Solid auth behavior parity", () => {
       const meta = { awaits: [authQueryKeys.session] }
       const options = signInEmailOptions(authClient as never)
 
-      expect(options.meta).toEqual(meta)
+      expect(options.meta).toStrictEqual(meta)
     })
 
     it("createAuthMutationOptions omits meta when not provided", () => {
@@ -1019,32 +1025,32 @@ describe("Solid auth behavior parity", () => {
 
     it("signInEmail has awaits: [session]", () => {
       const options = signInEmailOptions(authClient as never)
-      expect(options.meta).toEqual({ awaits: [authQueryKeys.session] })
+      expect(options.meta).toStrictEqual({ awaits: [authQueryKeys.session] })
     })
 
     it("signUpEmail has awaits: [session]", () => {
       const options = signUpEmailOptions(authClient as never)
-      expect(options.meta).toEqual({ awaits: [authQueryKeys.session] })
+      expect(options.meta).toStrictEqual({ awaits: [authQueryKeys.session] })
     })
 
     it("updateUser has awaits: [session]", () => {
       const options = updateUserOptions(authClient as never)
-      expect(options.meta).toEqual({ awaits: [authQueryKeys.session] })
+      expect(options.meta).toStrictEqual({ awaits: [authQueryKeys.session] })
     })
 
     it("changeEmail has awaits: [session]", () => {
       const options = changeEmailOptions(authClient as never)
-      expect(options.meta).toEqual({ awaits: [authQueryKeys.session] })
+      expect(options.meta).toStrictEqual({ awaits: [authQueryKeys.session] })
     })
 
     it("signInPasskey has awaits: [session]", () => {
       const options = signInPasskeyOptions(authClient as never)
-      expect(options.meta).toEqual({ awaits: [authQueryKeys.session] })
+      expect(options.meta).toStrictEqual({ awaits: [authQueryKeys.session] })
     })
 
     it("signInUsername has awaits: [session]", () => {
       const options = signInUsernameOptions(authClient as never)
-      expect(options.meta).toEqual({ awaits: [authQueryKeys.session] })
+      expect(options.meta).toStrictEqual({ awaits: [authQueryKeys.session] })
     })
 
     it("mutations without cache needs have no meta", () => {
@@ -1067,33 +1073,45 @@ describe("Solid auth behavior parity", () => {
     it("userId-scoped mutations define meta at factory level", () => {
       const userId = "user-1"
 
-      expect(addPasskeyOptions(authClient as never, userId).meta).toEqual({
-        awaits: [passkeyQueryKeys.lists(userId)],
-        errorPresentation: "inline"
-      })
-      expect(deletePasskeyOptions(authClient as never, userId).meta).toEqual({
+      expect(addPasskeyOptions(authClient as never, userId).meta).toStrictEqual(
+        {
+          awaits: [passkeyQueryKeys.lists(userId)],
+          errorPresentation: "inline"
+        }
+      )
+      expect(
+        deletePasskeyOptions(authClient as never, userId).meta
+      ).toStrictEqual({
         awaits: [passkeyQueryKeys.lists(userId)]
       })
-      expect(revokeSessionOptions(authClient as never, userId).meta).toEqual({
+      expect(
+        revokeSessionOptions(authClient as never, userId).meta
+      ).toStrictEqual({
         awaits: [authQueryKeys.listSessions(userId)]
       })
-      expect(unlinkAccountOptions(authClient as never, userId).meta).toEqual({
+      expect(
+        unlinkAccountOptions(authClient as never, userId).meta
+      ).toStrictEqual({
         awaits: [authQueryKeys.listAccounts(userId)]
       })
-      expect(createApiKeyOptions(authClient as never, userId).meta).toEqual({
+      expect(
+        createApiKeyOptions(authClient as never, userId).meta
+      ).toStrictEqual({
         awaits: [apiKeyQueryKeys.lists(userId)]
       })
-      expect(deleteApiKeyOptions(authClient as never, userId).meta).toEqual({
+      expect(
+        deleteApiKeyOptions(authClient as never, userId).meta
+      ).toStrictEqual({
         awaits: [apiKeyQueryKeys.all(userId)]
       })
       expect(
         revokeMultiSessionOptions(authClient as never, userId).meta
-      ).toEqual({ awaits: [multiSessionQueryKeys.lists(userId)] })
-      expect(setActiveSessionOptions(authClient as never, userId).meta).toEqual(
-        {
-          awaits: [authQueryKeys.session, multiSessionQueryKeys.lists(userId)]
-        }
-      )
+      ).toStrictEqual({ awaits: [multiSessionQueryKeys.lists(userId)] })
+      expect(
+        setActiveSessionOptions(authClient as never, userId).meta
+      ).toStrictEqual({
+        awaits: [authQueryKeys.session, multiSessionQueryKeys.lists(userId)]
+      })
     })
   })
 })

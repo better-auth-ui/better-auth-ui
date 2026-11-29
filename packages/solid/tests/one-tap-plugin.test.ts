@@ -12,9 +12,9 @@ describe("oneTapPlugin (Solid)", () => {
       views: ["signIn", "signUp"]
     })
 
-    expect(plugin.promptViews).toEqual(["signIn", "signUp"])
-    expect(plugin.actionOptions).toEqual({ autoSelect: true })
-    expect(plugin.authPrompts).toEqual([
+    expect(plugin.promptViews).toStrictEqual(["signIn", "signUp"])
+    expect(plugin.actionOptions).toStrictEqual({ autoSelect: true })
+    expect(plugin.authPrompts).toStrictEqual([
       { id: "google", component: expect.any(Function) }
     ])
   })
@@ -25,7 +25,7 @@ describe("oneTapPlugin (Solid)", () => {
     )
     const options = promptOneTapOptions({ oneTap } as never)
 
-    expect(options.mutationKey).toEqual(oneTapMutationKeys.prompt)
+    expect(options.mutationKey).toStrictEqual(oneTapMutationKeys.prompt)
 
     await expect(
       (

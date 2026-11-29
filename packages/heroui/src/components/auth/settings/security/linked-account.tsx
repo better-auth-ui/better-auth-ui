@@ -105,11 +105,7 @@ export function LinkedAccount({
             !account && "opacity-50"
           )}
         >
-          {providerIcon ? (
-            providerIcon
-          ) : (
-            <PlugConnection className="size-4.5" />
-          )}
+          {providerIcon || <PlugConnection className="size-4.5" />}
         </div>
 
         <div className="flex flex-col min-w-0">

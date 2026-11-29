@@ -103,11 +103,11 @@ describe("resolveAuthConfig localization", () => {
 
     expect(config.localization.auth.signIn).toBe("Bei Acme anmelden")
     expect(config.localization.auth.signOut).toBe("Abmelden")
-    expect(config.plugins[0]?.localization).toEqual({
+    expect(config.plugins[0]?.localization).toStrictEqual({
       description: "Beschreibung",
       label: "Custom label"
     })
-    expect(plugin.localization).toEqual({
+    expect(plugin.localization).toStrictEqual({
       description: "Description",
       label: "Custom label"
     })
@@ -124,10 +124,9 @@ describe("resolveAuthConfig localization", () => {
       (plugin) => plugin.id === "organization"
     )
 
-    expect(username?.additionalFields?.map((field) => field.label)).toEqual([
-      "Benutzername",
-      "Anzeigename"
-    ])
+    expect(
+      username?.additionalFields?.map((field) => field.label)
+    ).toStrictEqual(["Benutzername", "Anzeigename"])
     expect(organization).toMatchObject({
       roles: {
         admin: "Administrator",

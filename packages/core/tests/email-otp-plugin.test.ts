@@ -48,6 +48,10 @@ describe("emailOtpPlugin", () => {
   })
 
   it("keeps sign-in under the shared sign-in namespace", () => {
-    expect(emailOtpMutationKeys.signIn).toEqual(["auth", "signIn", "emailOtp"])
+    expect(emailOtpMutationKeys.signIn).toStrictEqual([
+      "auth",
+      "signIn",
+      "emailOtp"
+    ])
   })
 })

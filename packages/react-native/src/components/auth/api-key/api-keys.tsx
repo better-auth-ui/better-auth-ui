@@ -57,7 +57,8 @@ const columns = helper.columns([
     id: "createdAt",
     enableGlobalFilter: false,
     sortFn: (a, b) =>
-      +new Date(a.original.createdAt) - +new Date(b.original.createdAt)
+      Number(new Date(a.original.createdAt)) -
+      Number(new Date(b.original.createdAt))
   })
 ])
 const EMPTY_KEYS: ListedApiKey[] = []

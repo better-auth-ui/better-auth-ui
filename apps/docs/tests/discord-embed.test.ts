@@ -18,7 +18,9 @@ describe("Discord component embeds", () => {
     const scripts = discordEmbedScript(options)
     const card = createDiscordEmbed(options)
     if (!card) throw new Error("Expected a component embed")
-    expect(JSON.parse(scripts[0]?.children ?? "")).toEqual({ component: card })
+    expect(JSON.parse(scripts[0]?.children ?? "")).toStrictEqual({
+      component: card
+    })
     expect(card.type).toBe(ComponentType.Container)
     const [text, gallery] = card.components
     const actions = card.components.at(-1)
@@ -56,7 +58,7 @@ describe("Discord component embeds", () => {
     }
     const [script] = discordEmbedScript(options)
     expect(script?.children ?? "").not.toContain("<")
-    expect(JSON.parse(script?.children ?? "")).toEqual({
+    expect(JSON.parse(script?.children ?? "")).toStrictEqual({
       component: createDiscordEmbed(options)
     })
     expect(createDiscordEmbed(options)?.components[0]).toMatchObject({
@@ -93,13 +95,13 @@ describe("Discord component embeds", () => {
   test("rejects unsafe URLs and omits invalid media and buttons", () => {
     expect(
       discordEmbedScript({ title: "Private", url: "javascript:alert(1)" })
-    ).toEqual([])
+    ).toStrictEqual([])
     expect(
       discordEmbedScript({
         title: "Private",
         url: "https://user:password@example.com"
       })
-    ).toEqual([])
+    ).toStrictEqual([])
     const [script] = discordEmbedScript({
       title: "Safe",
       url: "https://example.com",

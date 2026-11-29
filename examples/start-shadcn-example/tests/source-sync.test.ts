@@ -89,29 +89,33 @@ describe("shadcn source sync", () => {
       // Run twice to catch overrides that only survive the first copy.
       for (let run = 0; run < 2; run++) {
         execFileSync("bash", [script], { stdio: "pipe" })
-        expect(readFileSync(resolve(base, dialogPath))).toEqual(
+        expect(readFileSync(resolve(base, dialogPath))).toStrictEqual(
           originalBaseDialog
         )
         for (const [path, content] of ariaSources) {
-          expect(readFileSync(resolve(aria, path)), path).toEqual(content)
+          expect(readFileSync(resolve(aria, path)), path).toStrictEqual(content)
         }
-        expect(readFileSync(resolve(aria, dialogPath))).toEqual(ariaDialog)
-        expect(readFileSync(resolve(aria, "lib/auth/aria.ts"))).toEqual(
+        expect(readFileSync(resolve(aria, dialogPath))).toStrictEqual(
+          ariaDialog
+        )
+        expect(readFileSync(resolve(aria, "lib/auth/aria.ts"))).toStrictEqual(
           ariaPlacement
         )
-        expect(readFileSync(resolve(docs, dialogPath))).toEqual(
+        expect(readFileSync(resolve(docs, dialogPath))).toStrictEqual(
           originalBaseDialog
         )
-        expect(readFileSync(resolve(next, dialogPath))).toEqual(
+        expect(readFileSync(resolve(next, dialogPath))).toStrictEqual(
           originalRadixDialog
         )
-        expect(readFileSync(resolve(docs, uiPath))).toEqual(baseUiContent)
-        expect(readFileSync(resolve(next, uiPath))).toEqual(radixUiContent)
+        expect(readFileSync(resolve(docs, uiPath))).toStrictEqual(baseUiContent)
+        expect(readFileSync(resolve(next, uiPath))).toStrictEqual(
+          radixUiContent
+        )
         expect(
           existsSync(resolve(docs, "components/ui/deleted-fixture.ts"))
         ).toBe(false)
         for (const target of [base, aria, ...mirrors]) {
-          expect(readFileSync(resolve(target, sharedPath))).toEqual(
+          expect(readFileSync(resolve(target, sharedPath))).toStrictEqual(
             sharedContent
           )
           expect(

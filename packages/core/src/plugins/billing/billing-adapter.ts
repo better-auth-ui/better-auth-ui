@@ -88,26 +88,29 @@ export type BillingAdapter = {
   readonly supports: BillingCapabilities
   /** Billing scopes supported by the provider client. Omit for custom adapters. */
   readonly scopes?: BillingScopeCapabilities
-  listPlans(scope: BillingScope, signal?: AbortSignal): Promise<BillingPlan[]>
-  getState(scope: BillingScope, signal?: AbortSignal): Promise<BillingState>
-  checkout(
+  listPlans: (
+    scope: BillingScope,
+    signal?: AbortSignal
+  ) => Promise<BillingPlan[]>
+  getState: (scope: BillingScope, signal?: AbortSignal) => Promise<BillingState>
+  checkout: (
     scope: BillingScope,
     input: BillingCheckoutInput
-  ): Promise<BillingActionResult>
-  openPortal(scope: BillingScope): Promise<BillingActionResult>
-  cancel(
+  ) => Promise<BillingActionResult>
+  openPortal: (scope: BillingScope) => Promise<BillingActionResult>
+  cancel: (
     scope: BillingScope,
     subscriptionId: string
-  ): Promise<BillingActionResult>
-  restore(
+  ) => Promise<BillingActionResult>
+  restore: (
     scope: BillingScope,
     subscriptionId: string
-  ): Promise<BillingActionResult>
-  updateSeats(
+  ) => Promise<BillingActionResult>
+  updateSeats: (
     scope: BillingScope,
     subscriptionId: string,
     seats: number
-  ): Promise<BillingActionResult>
+  ) => Promise<BillingActionResult>
 }
 
 export const billingScopeKey = (scope: BillingScope): string =>

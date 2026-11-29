@@ -90,9 +90,7 @@ export function BillingSettings({
   const subscription = state.data?.subscription
   const intervals = [
     ...new Set(
-      plans.data?.flatMap((plan) =>
-        plan.prices.map((price) => price.interval)
-      ) ?? []
+      plans.data?.flatMap((plan) => plan.prices.map((price) => price.interval))
     )
   ]
   const currentInterval = intervals.includes(interval) ? interval : intervals[0]

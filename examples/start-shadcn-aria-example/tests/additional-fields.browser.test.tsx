@@ -208,6 +208,6 @@ describe("React Aria additional fields", () => {
       value.getDate(),
       value.getHours(),
       value.getMinutes()
-    ]).toEqual([2026, 10, 3, 11, 45])
+    ]).toStrictEqual([2026, 10, 3, 11, 45])
   })
 })

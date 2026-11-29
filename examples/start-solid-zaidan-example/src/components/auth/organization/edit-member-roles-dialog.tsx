@@ -228,7 +228,8 @@ export function EditMemberRolesDialog(props: EditMemberRolesDialogProps) {
 
                                       const index =
                                         selectedRoles().indexOf(role)
-                                      if (index >= 0) field().removeValue(index)
+                                      if (index !== -1)
+                                        field().removeValue(index)
                                     }}
                                   />
                                 </Field>

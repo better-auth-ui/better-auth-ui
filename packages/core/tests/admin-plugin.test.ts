@@ -33,8 +33,8 @@ describe("adminPlugin", () => {
       { id: "activity", path: "activity" }
     ]
 
-    expect(resolveAdminPath("", entries)).toEqual(entries[0])
-    expect(resolveAdminPath("users", entries)).toEqual(entries[1])
+    expect(resolveAdminPath("", entries)).toStrictEqual(entries[0])
+    expect(resolveAdminPath("users", entries)).toStrictEqual(entries[1])
     expect(resolveAdminPath("users/example", entries)).toBeUndefined()
     expect(resolveAdminPath("unknown", entries)).toBeUndefined()
   })
@@ -88,9 +88,9 @@ describe("adminPlugin", () => {
       adminRoles: ["admin", "super-admin"],
       adminUserIds: ["user-1", "user-2"]
     })
-    expect(adminPlugin({ adminRoles: "super-admin" }).adminRoles).toEqual([
-      "super-admin"
-    ])
+    expect(adminPlugin({ adminRoles: "super-admin" }).adminRoles).toStrictEqual(
+      ["super-admin"]
+    )
   })
 
   it("recognizes administrator targets by role or explicit user ID", () => {
@@ -109,17 +109,17 @@ describe("adminPlugin", () => {
 
   it("keeps mutation keys under the shared auth namespace", () => {
     for (const key of Object.values(adminMutationKeys)) {
-      expect(key.slice(0, 2)).toEqual(["auth", "admin"])
+      expect(key.slice(0, 2)).toStrictEqual(["auth", "admin"])
     }
   })
 
   it("partitions user lists by acting user and request parameters", () => {
     const params = { limit: 20, offset: 0, searchField: "email" as const }
 
-    expect(adminQueryKeys.users.list("admin-1", params)).not.toEqual(
+    expect(adminQueryKeys.users.list("admin-1", params)).not.toStrictEqual(
       adminQueryKeys.users.list("admin-2", params)
     )
-    expect(adminQueryKeys.users.list("admin-1", params)).not.toEqual(
+    expect(adminQueryKeys.users.list("admin-1", params)).not.toStrictEqual(
       adminQueryKeys.users.list("admin-1", { ...params, offset: 20 })
     )
   })
@@ -162,12 +162,12 @@ describe("adminPlugin", () => {
   })
 
   it("keeps mutation invalidation scoped to affected admin data", () => {
-    expect(createAdminUserOptions({} as never, "admin-1").meta).toEqual({
+    expect(createAdminUserOptions({} as never, "admin-1").meta).toStrictEqual({
       awaits: [adminQueryKeys.users.lists("admin-1")]
     })
     expect(
       revokeAdminUserSessionOptions({} as never, "admin-1", "user-1").meta
-    ).toEqual({
+    ).toStrictEqual({
       awaits: [adminQueryKeys.users.sessions("admin-1", "user-1")]
     })
   })
@@ -185,7 +185,7 @@ describe("adminPlugin", () => {
     )
     const password = "a-secret-that-must-not-be-cached"
 
-    expect(options.mutationKey).toEqual(adminMutationKeys.setUserPassword)
+    expect(options.mutationKey).toStrictEqual(adminMutationKeys.setUserPassword)
     expect(options).not.toHaveProperty("meta")
     expect(JSON.stringify(options.mutationKey)).not.toContain(password)
 

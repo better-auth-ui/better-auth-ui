@@ -169,10 +169,10 @@ describe("React/Solid docs parity", () => {
       ...organizationQueryPages
     ]
 
-    expect(reactQueriesMeta.pages).toEqual(
+    expect(reactQueriesMeta.pages).toStrictEqual(
       expect.arrayContaining(["index", "---Settings---", ...expectedReact])
     )
-    expect(solidQueriesMeta.pages).toEqual(
+    expect(solidQueriesMeta.pages).toStrictEqual(
       expect.arrayContaining(["index", "---Settings---", ...expectedSolid])
     )
 
@@ -197,10 +197,10 @@ describe("React/Solid docs parity", () => {
       ...organizationMutationPagesSolid
     ]
 
-    expect(reactMutationsMeta.pages).toEqual(
+    expect(reactMutationsMeta.pages).toStrictEqual(
       expect.arrayContaining(["index", "---Settings---", ...expectedReact])
     )
-    expect(solidMutationsMeta.pages).toEqual(
+    expect(solidMutationsMeta.pages).toStrictEqual(
       expect.arrayContaining(["index", "---Settings---", ...expectedSolid])
     )
 
@@ -213,7 +213,7 @@ describe("React/Solid docs parity", () => {
     const authStart = solidMutationsMeta.pages.indexOf("---Auth---") + 1
     const authEnd = solidMutationsMeta.pages.indexOf("---Settings---")
 
-    expect(solidMutationsMeta.pages.slice(authStart, authEnd)).toEqual(
+    expect(solidMutationsMeta.pages.slice(authStart, authEnd)).toStrictEqual(
       sharedAuthMutationPages
     )
 

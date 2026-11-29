@@ -62,7 +62,7 @@ export function ManageAccountRow(props: {
       <ItemContent class="p-0">
         <ItemTitle>
           <Show fallback={label()} when={props.isCurrentSession}>
-            {props.name ? props.name : null}
+            {props.name || null}
           </Show>
         </ItemTitle>
         <ItemDescription>{props.email}</ItemDescription>

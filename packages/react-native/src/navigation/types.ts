@@ -51,20 +51,20 @@ export type Navigation = {
    * Navigate to a view. Pass a bare `AuthView` for the auth flow, or a
    * section-qualified {@link ViewTarget} for settings / organization.
    */
-  push(target: PushTarget, options?: AuthNavigateOptions): void
+  push: (target: PushTarget, options?: AuthNavigateOptions) => void
   /**
    * The currently active target, when the adapter tracks it (state adapter and
    * name-based routers). Path-based routers that read the view from the URL
    * return `undefined` and rely on the `view`/`path` prop passed to the host.
    */
-  current(): ViewTarget | undefined
+  current: () => ViewTarget | undefined
   /** Current configured path, or the path of a supplied view. */
   getPath?: (target?: ViewTarget) => string | undefined
   /**
    * Read a navigation param (e.g. the `token` for reset-password or the
    * `redirectTo` after sign-in). Sourced from route params / deep links.
    */
-  getParam(key: string): string | undefined
+  getParam: (key: string) => string | undefined
   /**
    * The {@link NavigateFn} handed to the underlying `@better-auth-ui/react`
    * `AuthProvider`. Shared logic (e.g. `useAuthenticate`) calls this.

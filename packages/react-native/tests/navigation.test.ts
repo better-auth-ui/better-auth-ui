@@ -28,8 +28,8 @@ describe("native route resolution", () => {
       redirectTo: "/settings?tab=keys",
       token: "a+b"
     })
-    expect(resolveNavigationTarget({ to: path }, config)).toEqual(target)
-    expect(getNavigationParams(path)).toEqual({
+    expect(resolveNavigationTarget({ to: path }, config)).toStrictEqual(target)
+    expect(getNavigationParams(path)).toStrictEqual({
       redirectTo: "/settings?tab=keys",
       token: "a+b"
     })
@@ -38,7 +38,7 @@ describe("native route resolution", () => {
         { to: "/login/link?email=ada%40example.com" },
         config
       )
-    ).toEqual({ section: "auth", view: "magicLink" })
+    ).toStrictEqual({ section: "auth", view: "magicLink" })
   })
 
   it("does not confuse paths that share a final segment or a base-path prefix", () => {
@@ -50,7 +50,7 @@ describe("native route resolution", () => {
     ).toBeUndefined()
     expect(
       resolveNavigationTarget({ to: "/teams/@acme/members" }, config)
-    ).toEqual({ section: "organization", slug: "acme", view: "people" })
+    ).toStrictEqual({ section: "organization", slug: "acme", view: "people" })
   })
 
   it("matches same-origin absolute routes while preserving external application destinations", () => {
@@ -59,7 +59,7 @@ describe("native route resolution", () => {
         { to: "https://app.example.com/login/email" },
         config
       )
-    ).toEqual({ section: "auth", view: "signIn" })
+    ).toStrictEqual({ section: "auth", view: "signIn" })
     expect(
       resolveNavigationTarget(
         { to: "https://other.example.com/login/email" },
@@ -74,7 +74,7 @@ describe("native route resolution", () => {
         "/login?token=a%3Db&token=second&name=Ada+Lovelace#ignored",
         { token: "override" }
       )
-    ).toEqual({ token: "override", name: "Ada Lovelace" })
+    ).toStrictEqual({ token: "override", name: "Ada Lovelace" })
   })
 
   it("composes default plugin paths without emitting undefined segments", () => {
@@ -131,7 +131,7 @@ it("resolves React Navigation organization routes, identity, and deep-link param
     slug: "other",
     invite: "a+b"
   })
-  expect(navigation.current()).toEqual({
+  expect(navigation.current()).toStrictEqual({
     section: "organization",
     view: "people",
     slug: "acme"
@@ -161,7 +161,7 @@ it("does not treat different native schemes as the same origin", () => {
   const nativeConfig = { baseURL: "myapp://", basePaths: { auth: "/auth" } }
   expect(
     resolveNavigationTarget({ to: "myapp:///auth/sign-in" }, nativeConfig)
-  ).toEqual({ section: "auth", view: "signIn" })
+  ).toStrictEqual({ section: "auth", view: "signIn" })
   expect(
     resolveNavigationTarget({ to: "otherapp:///auth/sign-in" }, nativeConfig)
   ).toBeUndefined()

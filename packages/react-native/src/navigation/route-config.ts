@@ -102,10 +102,13 @@ export function getNavigationParams(
     if (!entry) continue
     const separator = entry.indexOf("=")
     const key = decode(
-      (separator < 0 ? entry : entry.slice(0, separator)).replaceAll("+", " ")
+      (separator === -1 ? entry : entry.slice(0, separator)).replaceAll(
+        "+",
+        " "
+      )
     )
     const value = decode(
-      (separator < 0 ? "" : entry.slice(separator + 1)).replaceAll("+", " ")
+      (separator === -1 ? "" : entry.slice(separator + 1)).replaceAll("+", " ")
     )
     if (!Object.hasOwn(params, key)) params[key] = value
   }

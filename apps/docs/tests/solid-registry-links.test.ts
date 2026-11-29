@@ -45,7 +45,11 @@ describe("Solid registry documentation", () => {
       )
     )
 
-    expect([...expectedLinks].filter((link) => !links.has(link))).toEqual([])
-    expect([...links].filter((link) => !expectedLinks.has(link))).toEqual([])
+    expect([...expectedLinks].filter((link) => !links.has(link))).toStrictEqual(
+      []
+    )
+    expect([...links].filter((link) => !expectedLinks.has(link))).toStrictEqual(
+      []
+    )
   })
 })

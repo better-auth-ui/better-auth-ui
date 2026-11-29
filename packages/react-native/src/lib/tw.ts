@@ -190,58 +190,58 @@ function token(raw: string, colors: ThemeColors): Style | null {
     const n = typeof val === "number" && neg ? -val : val
     return { [prop]: n }
   }
-  const [, sizeValue] = tok.match(/^size-(.+)$/u) ?? []
+  const [, sizeValue] = /^size-(.+)$/u.exec(tok) ?? []
   if (sizeValue) {
     const val = space(sizeValue)
     return val === undefined ? null : { width: val, height: val }
   }
-  const rounded = tok.match(/^rounded(?:-(.+))?$/u)
+  const rounded = /^rounded(?:-(.+))?$/u.exec(tok)
   if (rounded) return { borderRadius: RADIUS[rounded[1] ?? "DEFAULT"] ?? 4 }
 
-  const [, opacity] = tok.match(/^opacity-(\d+)$/u) ?? []
+  const [, opacity] = /^opacity-(\d+)$/u.exec(tok) ?? []
   if (opacity) return { opacity: Number(opacity) / 100 }
 
-  const [, text] = tok.match(/^text-(.+)$/u) ?? []
+  const [, text] = /^text-(.+)$/u.exec(tok) ?? []
   if (text) {
     const fs = FONT_SIZE[text]
     if (fs) return { fontSize: fs[0], lineHeight: fs[1] }
     const color = COLOR[text]
     return color ? { color: colors[color] } : null
   }
-  const [, font] = tok.match(/^font-(.+)$/u) ?? []
+  const [, font] = /^font-(.+)$/u.exec(tok) ?? []
   if (font) {
     const fontWeight = FONT_WEIGHT[font]
     return fontWeight ? { fontWeight } : null
   }
 
-  const [, leading] = tok.match(/^leading-(.+)$/u) ?? []
+  const [, leading] = /^leading-(.+)$/u.exec(tok) ?? []
   if (leading) {
     const lineHeight = LEADING[leading]
     return lineHeight ? { lineHeight } : null
   }
 
-  const [, tracking] = tok.match(/^tracking-(.+)$/u) ?? []
+  const [, tracking] = /^tracking-(.+)$/u.exec(tok) ?? []
   if (tracking) {
     const letterSpacing = TRACKING[tracking]
     return letterSpacing === undefined ? null : { letterSpacing }
   }
 
-  const [, bg] = tok.match(/^bg-(.+)$/u) ?? []
+  const [, bg] = /^bg-(.+)$/u.exec(tok) ?? []
   if (bg) {
     const color = COLOR[bg]
     return color ? { backgroundColor: colors[color] } : null
   }
 
-  const [, borderWidth] = tok.match(/^border-(\d+)$/u) ?? []
+  const [, borderWidth] = /^border-(\d+)$/u.exec(tok) ?? []
   if (borderWidth) return { borderWidth: Number(borderWidth) }
 
-  const [, borderColor] = tok.match(/^border-(.+)$/u) ?? []
+  const [, borderColor] = /^border-(.+)$/u.exec(tok) ?? []
   if (borderColor) {
     const color = COLOR[borderColor]
     return color ? { borderColor: colors[color] } : null
   }
 
-  const [, zIndex] = tok.match(/^z-(\d+)$/u) ?? []
+  const [, zIndex] = /^z-(\d+)$/u.exec(tok) ?? []
   if (zIndex) return { zIndex: Number(zIndex) }
 
   return null

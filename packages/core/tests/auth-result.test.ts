@@ -38,7 +38,7 @@ describe("parseAuthResult", () => {
       parseAuthResult(
         "?result=success&flow=email-verification&redirectTo=%2Fdashboard"
       )
-    ).toEqual({
+    ).toStrictEqual({
       action: "continue",
       flow: "emailVerification",
       intent: "success",
@@ -52,7 +52,7 @@ describe("parseAuthResult", () => {
       parseAuthResult(
         "?result=%20&status=success&flow=email-verification&redirectTo=%2Fdashboard"
       )
-    ).toEqual({
+    ).toStrictEqual({
       action: "continue",
       flow: "emailVerification",
       intent: "success",
