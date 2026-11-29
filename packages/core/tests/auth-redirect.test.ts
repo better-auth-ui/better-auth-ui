@@ -133,7 +133,7 @@ describe("getAuthRedirectAction", () => {
       "/auth/sign-in"
     )
 
-    expect(action).toEqual({
+    expect(action).toStrictEqual({
       type: "redirect",
       to: "/api/auth/delete-user/callback?token=abc"
     })
@@ -162,6 +162,6 @@ describe("getAuthRedirectAction", () => {
       "/auth/sign-in"
     )
 
-    expect(action).toEqual({ type: "redirect", to: "/" })
+    expect(action).toStrictEqual({ type: "redirect", to: "/" })
   })
 })

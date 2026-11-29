@@ -24,7 +24,7 @@ describe("active organization cache reads", () => {
     expect(
       getActiveOrganization(queryClient, authClient, userId)
     ).toBeUndefined()
-    expect(options.queryKey).not.toEqual(
+    expect(options.queryKey).not.toStrictEqual(
       organizationQueryKeys.activeOrganization(userId)
     )
   })
@@ -39,7 +39,7 @@ describe("active organization cache reads", () => {
 
     expect(
       getActiveOrganization(queryClient, authClient, userId, params)
-    ).toEqual(organization)
+    ).toStrictEqual(organization)
     expect(
       getActiveOrganization(queryClient, authClient, userId, {
         query: { organizationSlug: null }
@@ -69,19 +69,21 @@ describe("active organization selection", () => {
     [{ organizationId: "org-1", membersLimit: 25 }, "route-org"],
     [{ organizationSlug: "explicit-org", membersLimit: 25 }, "route-org"]
   ])("keeps the explicit selector in %#", (query, pluginSlug) => {
-    expect(resolveActiveOrganizationQuery(query as never, pluginSlug)).toEqual(
-      query
-    )
+    expect(
+      resolveActiveOrganizationQuery(query as never, pluginSlug)
+    ).toStrictEqual(query)
   })
 
   it("adds the plugin slug without dropping other query fields", () => {
     expect(
       resolveActiveOrganizationQuery({ membersLimit: 25 }, "route-org")
-    ).toEqual({ membersLimit: 25, organizationSlug: "route-org" })
+    ).toStrictEqual({ membersLimit: 25, organizationSlug: "route-org" })
   })
 
   it("uses a null plugin slug only when no explicit selector exists", () => {
-    expect(resolveActiveOrganizationQuery({ membersLimit: 25 }, null)).toEqual({
+    expect(
+      resolveActiveOrganizationQuery({ membersLimit: 25 }, null)
+    ).toStrictEqual({
       membersLimit: 25,
       organizationSlug: null
     })
@@ -91,7 +93,7 @@ describe("active organization selection", () => {
         { organizationId: "org-1", membersLimit: 25 },
         null
       )
-    ).toEqual({ organizationId: "org-1", membersLimit: 25 })
+    ).toStrictEqual({ organizationId: "org-1", membersLimit: 25 })
   })
 
   it.each([
@@ -114,7 +116,7 @@ describe("active organization selection", () => {
           params
         )
       )
-    ).resolves.toEqual(organization)
+    ).resolves.toStrictEqual(organization)
 
     expect(getFullOrganization).toHaveBeenCalledWith(
       expect.objectContaining(query ? { query } : {})

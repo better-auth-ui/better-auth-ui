@@ -44,7 +44,7 @@ describe("admin table state", () => {
 
     expect(
       result.current.getRowModel().rows.map((row) => row.original.id)
-    ).toEqual(["2", "3"])
+    ).toStrictEqual(["2", "3"])
     expect(result.current.getPageCount()).toBe(3)
     expect(result.current.getCanPreviousPage()).toBe(true)
     expect(result.current.getCanNextPage()).toBe(true)
@@ -55,8 +55,10 @@ describe("admin table state", () => {
       result.current.setGlobalFilter("charlie")
     })
 
-    expect(result.current.state.sorting).toEqual([{ desc: false, id: "name" }])
-    expect(result.current.state.columnFilters).toEqual([
+    expect(result.current.state.sorting).toStrictEqual([
+      { desc: false, id: "name" }
+    ])
+    expect(result.current.state.columnFilters).toStrictEqual([
       { id: "status", value: "banned" }
     ])
     expect(result.current.state.globalFilter).toBe("charlie")

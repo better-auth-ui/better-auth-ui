@@ -64,7 +64,7 @@ describe("error toaster cache integration", () => {
           return Promise.reject({ error })
         }
       })
-    ).rejects.toEqual({ error })
+    ).rejects.toStrictEqual({ error })
     expect(danger).toHaveBeenCalledTimes(2)
     expect(danger).toHaveBeenLastCalledWith(error.message)
     client.clear()

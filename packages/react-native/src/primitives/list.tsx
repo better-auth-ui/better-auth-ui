@@ -58,7 +58,7 @@ function ListBoxBase({
   children,
   ...props
 }: ListBoxProps) {
-  const selected = useMemo(() => new Set(selectedKeys ?? []), [selectedKeys])
+  const selected = useMemo(() => new Set(selectedKeys), [selectedKeys])
 
   const context = useMemo<ListBoxContextValue>(
     () => ({

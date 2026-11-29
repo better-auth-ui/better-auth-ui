@@ -36,7 +36,7 @@ describe("declaration module resolution", () => {
       import legacy = require('./legacy');
     `)
       )
-    ).toEqual([
+    ).toStrictEqual([
       "./config/index.js",
       "./view-paths.js",
       "./helpers.mjs",
@@ -52,7 +52,10 @@ describe("declaration module resolution", () => {
       content,
       files
     )
-    expect(specifiers(output)).toEqual(["../view-paths.js", "../index.js"])
+    expect(specifiers(output)).toStrictEqual([
+      "../view-paths.js",
+      "../index.js"
+    ])
   })
 
   it("leaves bare imports, explicit extensions, comments and string literal types intact", () => {
@@ -72,9 +75,9 @@ describe("declaration module resolution", () => {
   })
 
   it("resolves dotted basenames", () => {
-    expect(specifiers(rewrite(`export * from './config.shared';`))).toEqual([
-      "./config.shared.js"
-    ])
+    expect(
+      specifiers(rewrite(`export * from './config.shared';`))
+    ).toStrictEqual(["./config.shared.js"])
   })
 
   it("is idempotent", () => {

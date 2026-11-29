@@ -59,13 +59,13 @@ describe("phoneNumberPlugin", () => {
       localization: { sendCode: "Text me a code" }
     })
 
-    expect(plugin.viewPaths.auth).toEqual({
+    expect(plugin.viewPaths.auth).toStrictEqual({
       phoneNumber: "phone",
       phoneNumberForgotPassword: "phone-forgot",
       phoneNumberResetPassword: "phone-reset"
     })
     expect(plugin.otpLength).toBe(8)
-    expect(plugin.countries).toEqual(["CH", "DE"])
+    expect(plugin.countries).toStrictEqual(["CH", "DE"])
     expect(plugin.defaultCountry).toBe("CH")
     expect(plugin.locale).toBe("de-CH")
     expect(plugin.signIn).toBe(false)
@@ -101,7 +101,7 @@ describe("phoneNumberPlugin", () => {
   })
 
   it("formats and normalizes national numbers to E.164", () => {
-    expect(createPhoneNumberValue("2025550123", "US")).toEqual({
+    expect(createPhoneNumberValue("2025550123", "US")).toStrictEqual({
       country: "US",
       display: "(202) 555-0123",
       e164: "+12025550123",
@@ -124,7 +124,7 @@ describe("phoneNumberPlugin", () => {
   })
 
   it("localizes and limits the country list", () => {
-    expect(getPhoneNumberCountries("de", ["US", "DE"])).toEqual([
+    expect(getPhoneNumberCountries("de", ["US", "DE"])).toStrictEqual([
       {
         callingCode: "+49",
         code: "DE",
@@ -141,7 +141,9 @@ describe("phoneNumberPlugin", () => {
   })
 
   it("falls back to English names and sorting for an invalid locale", () => {
-    expect(getPhoneNumberCountries("invalid locale", ["US", "DE"])).toEqual([
+    expect(
+      getPhoneNumberCountries("invalid locale", ["US", "DE"])
+    ).toStrictEqual([
       { callingCode: "+49", code: "DE", flag: "🇩🇪", label: "Germany" },
       {
         callingCode: "+1",
@@ -153,7 +155,7 @@ describe("phoneNumberPlugin", () => {
   })
 
   it("keeps password sign-in under the shared sign-in namespace", () => {
-    expect(phoneNumberMutationKeys.signIn).toEqual([
+    expect(phoneNumberMutationKeys.signIn).toStrictEqual([
       "auth",
       "signIn",
       "phoneNumber"
@@ -251,12 +253,12 @@ describe("phoneNumberPlugin", () => {
         verifyPhoneNumberOptions(authClient as never)
           .meta as MutationOptions["meta"]
       )?.awaits
-    ).toEqual([authQueryKeys.session])
+    ).toStrictEqual([authQueryKeys.session])
     expect(
       (
         signInPhoneNumberOptions(authClient as never)
           .meta as MutationOptions["meta"]
       )?.awaits
-    ).toEqual([authQueryKeys.session])
+    ).toStrictEqual([authQueryKeys.session])
   })
 })

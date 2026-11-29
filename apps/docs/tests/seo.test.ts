@@ -9,7 +9,7 @@ import {
 describe("search and social metadata", () => {
   test("gives the homepage an explicit canonical URL and preview", () => {
     const head = pageHead("/", "Better Auth UI", siteDescription)
-    expect(head.links).toEqual([
+    expect(head.links).toStrictEqual([
       { rel: "canonical", href: "https://better-auth-ui.com/" }
     ])
     expect(head.meta).toContainEqual({

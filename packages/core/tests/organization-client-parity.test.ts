@@ -49,7 +49,7 @@ describe("organization client parity", () => {
     expect(authClient.organization.getOrganization).toHaveBeenCalledWith(
       expect.objectContaining({ query: { organizationSlug: "acme" } })
     )
-    expect(options.queryKey).toEqual(
+    expect(options.queryKey).toStrictEqual(
       organizationQueryKeys.detail("user-1", {
         organizationSlug: "acme"
       })

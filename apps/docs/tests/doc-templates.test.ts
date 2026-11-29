@@ -110,7 +110,7 @@ describe("documentation page templates", () => {
         expect(query).toHaveBeenCalledWith(options)
       }
       expect(factory).toHaveBeenCalledWith(authClient)
-      expect(require.mock.calls.map(([module]) => module)).toEqual([
+      expect(require.mock.calls.map(([module]) => module)).toStrictEqual([
         `@better-auth-ui/core/plugins/${definition.plugin}`,
         `@tanstack/${variant}-query`
       ])
@@ -132,7 +132,7 @@ A section inside the template.
 </MutationPage>`,
         variant
       )
-      expect(references(tree, file)).toEqual([
+      expect(references(tree, file)).toStrictEqual([
         mutationDefinitions["sign-in-email"]?.params
       ])
       await remark().use(remarkHeading).use(remarkStructure).run(tree, file)
@@ -177,7 +177,7 @@ A section inside the template.
             import.meta.url
           ).pathname
         )
-        expect(references(compiled.tree, compiled.file)).toEqual(
+        expect(references(compiled.tree, compiled.file)).toStrictEqual(
           references(tree, file)
         )
       }

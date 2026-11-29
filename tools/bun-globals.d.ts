@@ -8,7 +8,7 @@ interface ImportMeta {
 }
 
 declare const Bun: {
-  spawnSync(
+  spawnSync: (
     command: string[],
     options: {
       cwd?: string
@@ -16,8 +16,8 @@ declare const Bun: {
       stdout?: "pipe" | "inherit" | "ignore"
       stderr?: "pipe" | "inherit" | "ignore"
     }
-  ): { exitCode: number | null; stdout: Buffer; stderr: Buffer }
+  ) => { exitCode: number | null; stdout: Buffer; stderr: Buffer }
   YAML: {
-    parse(input: string): unknown
+    parse: (input: string) => unknown
   }
 }

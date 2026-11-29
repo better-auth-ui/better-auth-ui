@@ -117,7 +117,7 @@ function generateBatch(
 ): Promise<Record<string, TypeTableSnapshotEntry>> {
   return new Promise((resolveBatch, rejectBatch) => {
     const worker = new Worker(
-      new URL("./generate-type-table-worker.ts", import.meta.url).href
+      new URL("generate-type-table-worker.ts", import.meta.url).href
     )
 
     worker.addEventListener(

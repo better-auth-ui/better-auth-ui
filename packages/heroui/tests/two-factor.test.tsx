@@ -148,7 +148,7 @@ describe("sign-in continuation", () => {
       resolve = finish
     })
     const authClient = createMockAuthClient()
-    authClient.signIn.email.mockImplementation(() => promise)
+    authClient.signIn.email.mockReturnValue(promise)
     renderWithProvider(<SignIn />, authClient)
 
     await user.type(screen.getByLabelText(/email/iu), "user@example.com")

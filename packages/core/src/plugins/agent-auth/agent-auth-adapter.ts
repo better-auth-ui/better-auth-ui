@@ -48,14 +48,14 @@ export type AgentAuthPasskeyCeremony = (
 ) => Promise<Record<string, unknown>>
 
 export type AgentAuthAdapter = {
-  getApproval(
+  getApproval: (
     request: AgentApprovalRequest,
     signal?: AbortSignal
-  ): Promise<AgentApproval>
-  approve(decision: AgentApprovalDecision): Promise<void>
-  deny(decision: AgentApprovalDecision): Promise<void>
-  listAgents(signal?: AbortSignal): Promise<AgentAuthorization[]>
-  revoke(agentId: string, capabilities: string[]): Promise<void>
+  ) => Promise<AgentApproval>
+  approve: (decision: AgentApprovalDecision) => Promise<void>
+  deny: (decision: AgentApprovalDecision) => Promise<void>
+  listAgents: (signal?: AbortSignal) => Promise<AgentAuthorization[]>
+  revoke: (agentId: string, capabilities: string[]) => Promise<void>
 }
 
 export type AgentAuthClientAdapterOptions = {
@@ -73,13 +73,13 @@ type AgentAuthRequest = Record<string, unknown>
  */
 type AgentAuthClientMethods = {
   agent: {
-    approveCapability(request: AgentAuthRequest): Promise<unknown>
-    get(request: AgentAuthRequest): Promise<unknown>
-    list(request: AgentAuthRequest): Promise<unknown>
-    revokeCapability(request: AgentAuthRequest): Promise<unknown>
+    approveCapability: (request: AgentAuthRequest) => Promise<unknown>
+    get: (request: AgentAuthRequest) => Promise<unknown>
+    list: (request: AgentAuthRequest) => Promise<unknown>
+    revokeCapability: (request: AgentAuthRequest) => Promise<unknown>
   }
   capability: {
-    list(request: AgentAuthRequest): Promise<unknown>
+    list: (request: AgentAuthRequest) => Promise<unknown>
   }
 }
 

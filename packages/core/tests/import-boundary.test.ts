@@ -57,7 +57,7 @@ describe("core query boundary", () => {
         tsBuildInfoFile: ".typecheck/tsconfig.tsbuildinfo"
       }
     })
-    expect(packageJson.nx.targets.typecheck).toEqual({
+    expect(packageJson.nx.targets.typecheck).toStrictEqual({
       command: "tsc --build tsconfig.typecheck.json --emitDeclarationOnly",
       options: { cwd: "packages/core" },
       outputs: ["{projectRoot}/.typecheck"]
@@ -103,6 +103,6 @@ describe("core query boundary", () => {
         .map((specifier) => `${file}: ${specifier}`)
     })
 
-    expect(offenders).toEqual([])
+    expect(offenders).toStrictEqual([])
   })
 })

@@ -30,8 +30,8 @@ async function createLargeAvatar() {
   for (let offset = 0; offset < imageData.data.length; offset += 4) {
     value = (value * 75 + 74) % 65_537
     imageData.data[offset] = value % 256
-    imageData.data[offset + 1] = (value >> 4) % 256
-    imageData.data[offset + 2] = (value >> 8) % 256
+    imageData.data[offset + 1] = Math.floor(value / 16) % 256
+    imageData.data[offset + 2] = Math.floor(value / 256) % 256
     imageData.data[offset + 3] = 255
   }
 

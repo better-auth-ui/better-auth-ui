@@ -111,7 +111,7 @@ describe("Agent Auth", () => {
     const approval = await adapter.getApproval({ agentId: "agent-1" })
 
     expect(approval.hostName).toBe("Desktop agent")
-    expect(approval.requestedCapabilities).toEqual([
+    expect(approval.requestedCapabilities).toStrictEqual([
       expect.objectContaining({
         capability: "invoices:read",
         description: "Read invoices",
@@ -203,6 +203,8 @@ describe("Agent Auth", () => {
         capabilities: ["invoices:pay"]
       })
     )
-    expect(mutation.meta.awaits).toEqual([agentAuthQueryKeys.all("user-1")])
+    expect(mutation.meta.awaits).toStrictEqual([
+      agentAuthQueryKeys.all("user-1")
+    ])
   })
 })

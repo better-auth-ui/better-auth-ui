@@ -52,9 +52,11 @@ describe("documentation variants", () => {
         visit(root, "heading", (node) => result.push(node.data))
         return result
       }
-      expect(headings(selected)).toEqual(headings(expected))
-      expect(file.data.structuredData).toEqual(expectedFile.data.structuredData)
-      expect(selected.children.map((node) => node.type)).toEqual(
+      expect(headings(selected)).toStrictEqual(headings(expected))
+      expect(file.data.structuredData).toStrictEqual(
+        expectedFile.data.structuredData
+      )
+      expect(selected.children.map((node) => node.type)).toStrictEqual(
         expected.children.map((node) => node.type)
       )
     }
@@ -94,8 +96,8 @@ describe("documentation variants", () => {
         )
       })
     )
-    expect(codes).toEqual([{ meta: metadata, value: "1" }])
-    expect(elements).toEqual([
+    expect(codes).toStrictEqual([{ meta: metadata, value: "1" }])
+    expect(elements).toStrictEqual([
       { name: "Steps", attributes: [] },
       { name: "Preview", attributes: ["height"] }
     ])
@@ -142,7 +144,7 @@ describe("documentation variants", () => {
         if (node.name === "type-table")
           references.push(getTypeTableReference(node, file, directory))
       })
-      expect(references).toEqual([
+      expect(references).toStrictEqual([
         {
           key: "packages/solid.ts#Props",
           name: "Props",

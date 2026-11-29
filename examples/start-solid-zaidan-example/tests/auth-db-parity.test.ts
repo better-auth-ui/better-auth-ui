@@ -8,8 +8,8 @@ import * as solidSchema from "../src/lib/schema"
 vi.mock("better-auth/adapters/drizzle", { spy: true })
 vi.mock("../src/lib/db", () => ({ db: {} }))
 
-const exampleRoot = resolve(__dirname, "..")
-const shadcnRoot = resolve(__dirname, "../../start-shadcn-example")
+const exampleRoot = resolve(import.meta.dirname, "..")
+const shadcnRoot = resolve(import.meta.dirname, "../../start-shadcn-example")
 
 const readExampleFile = (path: string) =>
   readFileSync(resolve(exampleRoot, path), "utf8")

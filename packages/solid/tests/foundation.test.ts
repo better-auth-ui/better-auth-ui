@@ -55,11 +55,13 @@ function parsePackageJson(source: string): PackageJson {
 }
 
 const packageJson = () =>
-  parsePackageJson(readFileSync(resolve(__dirname, "../package.json"), "utf8"))
+  parsePackageJson(
+    readFileSync(resolve(import.meta.dirname, "../package.json"), "utf8")
+  )
 
 const typeScriptConfig = (name: string) =>
   JSON.parse(
-    readFileSync(resolve(__dirname, `../${name}`), "utf8")
+    readFileSync(resolve(import.meta.dirname, `../${name}`), "utf8")
   ) as TypeScriptConfig
 
 describe("@better-auth-ui/solid foundation", () => {
@@ -68,7 +70,7 @@ describe("@better-auth-ui/solid foundation", () => {
 
     expect(metadata.name).toBe("@better-auth-ui/solid")
     expect(metadata.version).toMatch(/^\d+\.\d+\.\d+/u)
-    expect(Object.keys(metadata.exports).sort()).toEqual([
+    expect(Object.keys(metadata.exports).sort()).toStrictEqual([
       ".",
       "./email",
       "./plugins/admin",
@@ -101,7 +103,7 @@ describe("@better-auth-ui/solid foundation", () => {
   it("declares Solid runtime peers needed by the public surface", () => {
     const peers = packageJson().peerDependencies
 
-    expect(Object.keys(peers)).toEqual(
+    expect(Object.keys(peers)).toStrictEqual(
       expect.arrayContaining([
         "@better-auth-ui/core",
         "@solidjs-email/main",
@@ -115,7 +117,7 @@ describe("@better-auth-ui/solid foundation", () => {
   it("isolates typecheck artifacts from build and publish outputs", () => {
     const metadata = packageJson()
     const nxConfig = JSON.parse(
-      readFileSync(resolve(__dirname, "../../../nx.json"), "utf8")
+      readFileSync(resolve(import.meta.dirname, "../../../nx.json"), "utf8")
     ) as NxConfig
     const buildConfig = typeScriptConfig("tsconfig.json")
     const typecheckConfig = typeScriptConfig("tsconfig.typecheck.json")
@@ -128,14 +130,14 @@ describe("@better-auth-ui/solid foundation", () => {
       "{projectRoot}/.typecheck"
     )
     expect(buildConfig.compilerOptions.outDir).toBe("dist")
-    expect(typecheckConfig).toEqual({
+    expect(typecheckConfig).toStrictEqual({
       extends: "./tsconfig.json",
       compilerOptions: {
         outDir: ".typecheck",
         tsBuildInfoFile: ".typecheck/tsconfig.tsbuildinfo"
       }
     })
-    expect(typecheckTarget).toEqual({
+    expect(typecheckTarget).toStrictEqual({
       command: "tsc --build tsconfig.typecheck.json --emitDeclarationOnly",
       options: { cwd: "packages/solid" },
       outputs: ["{projectRoot}/.typecheck"]
@@ -153,7 +155,7 @@ describe("@better-auth-ui/solid foundation", () => {
   it("does not expose core-owned auth option factories from the Solid root", async () => {
     const solid = await import("../src")
     const indexSource = readFileSync(
-      resolve(__dirname, "../src/index.ts"),
+      resolve(import.meta.dirname, "../src/index.ts"),
       "utf8"
     )
 
@@ -168,8 +170,8 @@ describe("@better-auth-ui/solid foundation", () => {
     const authClient = createAuthClient({ baseURL: "http://localhost:3000" })
     const config = resolveAuthConfig({ authClient, navigate })
 
-    expect(config.basePaths).toEqual(basePaths)
-    expect(config.viewPaths).toEqual(viewPaths)
+    expect(config.basePaths).toStrictEqual(basePaths)
+    expect(config.viewPaths).toStrictEqual(viewPaths)
     expect(config.redirectTo).toBe("/")
     expect(config.baseURL).toBe("")
     expect(config.navigate).toBe(navigate)
@@ -195,7 +197,7 @@ describe("@better-auth-ui/solid foundation", () => {
 
     expect(config.emailAndPassword.rememberMe).toBe(true)
     expect(config.emailAndPassword.enabled).toBe(true)
-    expect(config.additionalFields).toEqual([
+    expect(config.additionalFields).toStrictEqual([
       { name: "displayName", type: "string", label: "Preferred name" }
     ])
   })
@@ -217,12 +219,16 @@ describe("@better-auth-ui/solid foundation", () => {
     })
     const signal = new AbortController().signal
 
-    expect(options.queryKey).toEqual(["auth", "getSession", { fresh: true }])
+    expect(options.queryKey).toStrictEqual([
+      "auth",
+      "getSession",
+      { fresh: true }
+    ])
     await expect(
       (
         options as { queryFn?: (context: { signal: AbortSignal }) => unknown }
       ).queryFn?.({ signal })
-    ).resolves.toEqual({
+    ).resolves.toStrictEqual({
       data: {
         query: { fresh: true },
         fetchOptions: expect.objectContaining({
@@ -250,7 +256,10 @@ describe("@better-auth-ui/solid foundation", () => {
         fetchOptions: { ...variables.fetchOptions, throw: true }
       })
 
-    expect({ mutationKey: ["auth", "signIn", "email"], mutationFn }).toEqual(
+    expect({
+      mutationKey: ["auth", "signIn", "email"],
+      mutationFn
+    }).toStrictEqual(
       expect.objectContaining({
         mutationKey: ["auth", "signIn", "email"]
       })
@@ -260,7 +269,7 @@ describe("@better-auth-ui/solid foundation", () => {
         email: "ada@example.com",
         fetchOptions: { credentials: "include" }
       })
-    ).resolves.toEqual({ data: "ada@example.com" })
+    ).resolves.toStrictEqual({ data: "ada@example.com" })
     expect(authFn).toHaveBeenCalledWith({
       email: "ada@example.com",
       fetchOptions: { credentials: "include", throw: true }
@@ -268,7 +277,7 @@ describe("@better-auth-ui/solid foundation", () => {
   })
 
   it("tracks every core social provider as a Solid icon registry placeholder", () => {
-    expect(providerIconNames).toEqual(Object.keys(providerNames).sort())
+    expect(providerIconNames).toStrictEqual(Object.keys(providerNames).sort())
     expect(providerIconNames).toHaveLength(socialProviderList.length)
   })
 })

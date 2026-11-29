@@ -73,7 +73,7 @@ describe("ssoPlugin", () => {
         throw: true
       }
     })
-    expect(mutation.mutationKey).toEqual(ssoMutationKeys.signIn)
+    expect(mutation.mutationKey).toStrictEqual(ssoMutationKeys.signIn)
   })
 
   it("registers providers with throw-enabled fetch options", async () => {
@@ -98,7 +98,7 @@ describe("ssoPlugin", () => {
         throw: true
       }
     })
-    expect(mutation.mutationKey).toEqual(ssoMutationKeys.register)
+    expect(mutation.mutationKey).toStrictEqual(ssoMutationKeys.register)
   })
 
   it("lists providers only after a session is available", async () => {
@@ -122,7 +122,7 @@ describe("ssoPlugin", () => {
       }) => Promise<{ providers: unknown[] }>
     )({ signal })
 
-    expect(data).toEqual({ providers: [] })
+    expect(data).toStrictEqual({ providers: [] })
     expect(providers).toHaveBeenCalledWith({ fetchOptions: { signal } })
   })
 
@@ -152,10 +152,10 @@ describe("ssoPlugin", () => {
       providerId: "acme",
       fetchOptions: { throw: true }
     })
-    expect(update.meta).toEqual({
+    expect(update.meta).toStrictEqual({
       awaits: [ssoQueryKeys.providers.all("user-1")]
     })
-    expect(remove.meta).toEqual(update.meta)
+    expect(remove.meta).toStrictEqual(update.meta)
   })
 
   it("manages domain verification with distinct mutations", async () => {
@@ -197,10 +197,10 @@ describe("ssoPlugin", () => {
         throw: true
       }
     })
-    expect(request.mutationKey).toEqual(
+    expect(request.mutationKey).toStrictEqual(
       ssoMutationKeys.requestDomainVerification
     )
-    expect(verify.mutationKey).toEqual(ssoMutationKeys.verifyDomain)
+    expect(verify.mutationKey).toStrictEqual(ssoMutationKeys.verifyDomain)
   })
 
   it("carries the discovered email into fallback views", () => {

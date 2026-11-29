@@ -12,7 +12,7 @@ describe("set active organization mutation", () => {
       "user-1"
     )
 
-    expect(options.meta).toEqual({
+    expect(options.meta).toStrictEqual({
       awaits: [
         authQueryKeys.session,
         organizationQueryKeys.activeOrganization("user-1")

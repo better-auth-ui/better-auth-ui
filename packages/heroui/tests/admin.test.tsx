@@ -111,7 +111,7 @@ describe("adminPlugin", () => {
     })
 
     expect(plugin.localization.stopImpersonating).toBe("Return to admin")
-    expect(plugin.userMenuItems).toEqual([StopImpersonating])
+    expect(plugin.userMenuItems).toStrictEqual([StopImpersonating])
   })
 
   it("hides the stop action outside an impersonation session", () => {

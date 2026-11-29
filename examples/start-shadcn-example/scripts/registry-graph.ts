@@ -239,7 +239,7 @@ const createRegistryItem = ({
 
     for (const specifier of importsFor(file.sourcePath)) {
       const [, uiComponent] =
-        specifier.match(/^@\/components\/ui\/([^/]+)$/u) ?? []
+        /^@\/components\/ui\/([^/]+)$/u.exec(specifier) ?? []
 
       if (uiComponent) {
         registryDependencies.add(uiComponent)

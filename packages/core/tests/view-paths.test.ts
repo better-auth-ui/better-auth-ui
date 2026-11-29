@@ -10,7 +10,7 @@ describe("viewPaths.admin", () => {
   it("exposes one finite built-in user-management route", () => {
     const view: AdminView = "users"
 
-    expect(viewPaths.admin).toEqual({ users: "users" })
+    expect(viewPaths.admin).toStrictEqual({ users: "users" })
     expect(viewPaths.admin[view]).toBe("users")
   })
 })
@@ -88,7 +88,7 @@ describe("authPaths (derived)", () => {
   it("should be able to derive array of auth path values", () => {
     const authPaths = Object.values({ ...viewPaths.auth })
     expect(Array.isArray(authPaths)).toBe(true)
-    expect(authPaths.length).toBe(10)
+    expect(authPaths).toHaveLength(10)
   })
 
   it("should contain all built-in path values", () => {
@@ -108,7 +108,7 @@ describe("authPaths (derived)", () => {
   it("should have no duplicates", () => {
     const authPaths = Object.values({ ...viewPaths.auth })
     const uniquePaths = [...new Set(authPaths)]
-    expect(authPaths).toEqual(uniquePaths)
+    expect(authPaths).toStrictEqual(uniquePaths)
   })
 })
 

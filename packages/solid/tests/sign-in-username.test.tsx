@@ -53,7 +53,9 @@ describe("username sign-in mutation options", () => {
       expect(defaultClient.getMutationCache().getAll()).toHaveLength(0)
       const mutations = queryClient.getMutationCache().getAll()
       expect(mutations).toHaveLength(1)
-      expect(mutations[0]?.meta?.["awaits"]).toEqual([authQueryKeys.session])
+      expect(mutations[0]?.meta?.["awaits"]).toStrictEqual([
+        authQueryKeys.session
+      ])
       expect(getAuthErrorPresentation(mutations[0]?.meta)).toBe(
         errorPresentation ?? "toast"
       )

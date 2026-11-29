@@ -75,7 +75,7 @@ describe("billingPlugin", () => {
   it("keeps user and explicit organization cache scopes separate", () => {
     expect(billingScopeKey(userScope)).toBe("user:user-1")
     expect(billingScopeKey(organizationScope)).toBe("organization:org-1:acme")
-    expect(billingQueryKeys.state(organizationScope)).toEqual([
+    expect(billingQueryKeys.state(organizationScope)).toStrictEqual([
       "auth",
       "billing",
       "organization:org-1:acme",
@@ -97,11 +97,13 @@ describe("billingPlugin", () => {
       planId: "pro",
       priceId: "pro-month"
     })
-    expect(mutation.meta.awaits).toEqual([billingQueryKeys.state(userScope)])
-    expect(mutation.mutationKey).toEqual(
+    expect(mutation.meta.awaits).toStrictEqual([
+      billingQueryKeys.state(userScope)
+    ])
+    expect(mutation.mutationKey).toStrictEqual(
       billingMutationKeys.checkout(userScope)
     )
-    expect(billingMutationKeys.checkout(userScope)).not.toEqual(
+    expect(billingMutationKeys.checkout(userScope)).not.toStrictEqual(
       billingMutationKeys.checkout(organizationScope)
     )
   })
@@ -197,8 +199,8 @@ describe("vendor billing adapters", () => {
         disableRedirect: true
       })
     )
-    expect(checkout).toEqual({ url: "/stripe-checkout" })
-    expect(adapter.supports).toEqual({
+    expect(checkout).toStrictEqual({ url: "/stripe-checkout" })
+    expect(adapter.supports).toStrictEqual({
       cancel: true,
       restore: true,
       seats: true
@@ -429,8 +431,8 @@ describe("vendor billing adapters", () => {
         redirect: false
       })
     )
-    expect(result).toEqual({ url: "/polar-checkout" })
-    expect(adapter.supports).toEqual({
+    expect(result).toStrictEqual({ url: "/polar-checkout" })
+    expect(adapter.supports).toStrictEqual({
       cancel: false,
       restore: false,
       seats: false
@@ -462,13 +464,15 @@ describe("vendor billing adapters", () => {
       }
     )
 
-    await expect(adapter.cancel(userScope, "sub-1")).resolves.toEqual({
+    await expect(adapter.cancel(userScope, "sub-1")).resolves.toStrictEqual({
       url: "/portal"
     })
-    await expect(adapter.restore(userScope, "sub-1")).resolves.toEqual({
+    await expect(adapter.restore(userScope, "sub-1")).resolves.toStrictEqual({
       url: "/portal"
     })
-    await expect(adapter.updateSeats(userScope, "sub-1", 5)).resolves.toEqual({
+    await expect(
+      adapter.updateSeats(userScope, "sub-1", 5)
+    ).resolves.toStrictEqual({
       url: "/portal"
     })
     expect(portal).toHaveBeenCalledTimes(3)
@@ -559,7 +563,7 @@ describe("vendor billing adapters", () => {
       subscription: { id: "autumn-sub", planId: "pro", seats: 4 },
       usage: [{ id: "messages", label: "Messages", used: 25, limit: 100 }]
     })
-    expect(checkout).toEqual({ url: "/autumn-checkout" })
+    expect(checkout).toStrictEqual({ url: "/autumn-checkout" })
     expect(attach).toHaveBeenCalledWith(
       expect.objectContaining({
         planId: "pro",
@@ -580,7 +584,7 @@ describe("vendor billing adapters", () => {
         licenseQuantities: [{ licensePlanId: "team-seat", quantity: 8 }]
       })
     )
-    expect(adapter.scopes).toEqual({ user: true, organization: false })
+    expect(adapter.scopes).toStrictEqual({ user: true, organization: false })
   })
 
   it("connects Creem checkout, subscription state, cancellation, and portal", async () => {
@@ -651,7 +655,7 @@ describe("vendor billing adapters", () => {
       planId: "pro",
       status: "active"
     })
-    expect(checkout).toEqual({ url: "/creem-checkout" })
+    expect(checkout).toStrictEqual({ url: "/creem-checkout" })
     expect(createCheckout).toHaveBeenCalledWith(
       expect.objectContaining({ productId: "creem-pro", units: 3 })
     )
@@ -725,7 +729,7 @@ describe("vendor billing adapters", () => {
       planId: "pro",
       seats: 6
     })
-    expect(checkout).toEqual({ url: "/dodo-checkout" })
+    expect(checkout).toStrictEqual({ url: "/dodo-checkout" })
     expect(checkoutSession).toHaveBeenCalledWith(
       expect.objectContaining({
         product_cart: [{ product_id: "dodo-pro", quantity: 6 }],
@@ -840,7 +844,7 @@ describe("vendor billing adapters", () => {
       },
       usage: [{ id: "api-calls", used: 40, limit: 100 }]
     })
-    expect(checkout).toEqual({ url: "/commet-portal" })
+    expect(checkout).toStrictEqual({ url: "/commet-portal" })
     expect(cancel).toHaveBeenCalledWith({ immediate: false }, { throw: true })
     expect(setSeats).toHaveBeenCalledWith(
       { featureCode: "members", count: 9 },

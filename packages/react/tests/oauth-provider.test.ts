@@ -38,7 +38,9 @@ describe("OAuth provider query and mutation options", () => {
     const query = oauthClientsOptions(manager, owner, ownerKey)
     const create = createOAuthClientOptions(manager, owner, ownerKey)
 
-    expect(query.queryKey).toEqual(oauthProviderQueryKeys.clients(ownerKey))
+    expect(query.queryKey).toStrictEqual(
+      oauthProviderQueryKeys.clients(ownerKey)
+    )
     const queryQueryFn = query.queryFn
     if (queryQueryFn === skipToken) {
       throw new Error("Expected a query function")
@@ -72,7 +74,7 @@ describe("OAuth provider query and mutation options", () => {
       "desktop-client"
     )
 
-    expect(options.queryKey).toEqual(
+    expect(options.queryKey).toStrictEqual(
       oauthProviderQueryKeys.publicClient("desktop-client")
     )
 
@@ -97,7 +99,7 @@ describe("OAuth provider query and mutation options", () => {
     const authClient = { oauth2: { consent } }
     const options = oauthConsentOptions(authClient as never)
 
-    expect(options.mutationKey).toEqual(oauthProviderMutationKeys.consent)
+    expect(options.mutationKey).toStrictEqual(oauthProviderMutationKeys.consent)
 
     await (options as MutationOptions).mutationFn({ accept: true })
 
@@ -114,13 +116,15 @@ describe("OAuth provider query and mutation options", () => {
     const authClient = { oauth2: { continue: oauthContinue } }
     const options = oauthContinueOptions(authClient as never)
 
-    expect(options.mutationKey).toEqual(oauthProviderMutationKeys.continue)
+    expect(options.mutationKey).toStrictEqual(
+      oauthProviderMutationKeys.continue
+    )
 
     await (options as MutationOptions).mutationFn({ created: true })
     await (options as MutationOptions).mutationFn({ selected: true })
     await (options as MutationOptions).mutationFn({ postLogin: true })
 
-    expect(oauthContinue.mock.calls).toEqual([
+    expect(oauthContinue.mock.calls).toStrictEqual([
       [{ created: true, fetchOptions: { throw: true } }],
       [{ selected: true, fetchOptions: { throw: true } }],
       [{ postLogin: true, fetchOptions: { throw: true } }]
@@ -132,10 +136,10 @@ describe("OAuth provider query and mutation options", () => {
     const authClient = { oauth2: { getConsents } }
     const options = listOAuthConsentsOptions(authClient as never, "user-1")
 
-    expect(options.queryKey).toEqual(
+    expect(options.queryKey).toStrictEqual(
       oauthProviderQueryKeys.listConsents("user-1")
     )
-    expect(options.queryKey).not.toEqual(
+    expect(options.queryKey).not.toStrictEqual(
       listOAuthConsentsOptions(authClient as never, "user-2").queryKey
     )
 
@@ -159,7 +163,9 @@ describe("OAuth provider query and mutation options", () => {
     const authClient = { oauth2: { deleteConsent } }
     const options = deleteOAuthConsentOptions(authClient as never)
 
-    expect(options.mutationKey).toEqual(oauthProviderMutationKeys.deleteConsent)
+    expect(options.mutationKey).toStrictEqual(
+      oauthProviderMutationKeys.deleteConsent
+    )
 
     await (options as MutationOptions).mutationFn({ id: "consent-1" })
 

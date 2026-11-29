@@ -54,10 +54,10 @@ describe("twoFactorPlugin", () => {
     expect(
       twoFactorPlugin({ enrollmentMethods: ["otp", "totp", "otp"] })
         .enrollmentMethods
-    ).toEqual(["totp", "otp"])
+    ).toStrictEqual(["totp", "otp"])
     expect(
       twoFactorPlugin({ enrollmentMethods: [] }).enrollmentMethods
-    ).toEqual(["totp"])
+    ).toStrictEqual(["totp"])
   })
 })
 
@@ -92,12 +92,12 @@ describe("two-factor challenge helpers", () => {
   })
 
   it("keeps only methods the challenge view can render", () => {
-    expect(parseTwoFactorMethods(["otp", "sms", "totp"])).toEqual([
+    expect(parseTwoFactorMethods(["otp", "sms", "totp"])).toStrictEqual([
       "totp",
       "otp"
     ])
-    expect(parseTwoFactorMethods("totp")).toEqual([])
-    expect(parseTwoFactorMethods()).toEqual([])
+    expect(parseTwoFactorMethods("totp")).toStrictEqual([])
+    expect(parseTwoFactorMethods()).toStrictEqual([])
   })
 
   it("round-trips stored methods and falls back to every method", () => {
@@ -105,16 +105,16 @@ describe("two-factor challenge helpers", () => {
     expect(sessionStorage.getItem(TWO_FACTOR_METHODS_STORAGE_KEY)).toBe(
       '["otp"]'
     )
-    expect(readTwoFactorMethods()).toEqual(["otp"])
+    expect(readTwoFactorMethods()).toStrictEqual(["otp"])
 
     clearTwoFactorMethods()
-    expect(readTwoFactorMethods()).toEqual(["totp", "otp"])
+    expect(readTwoFactorMethods()).toStrictEqual(["totp", "otp"])
 
     sessionStorage.setItem(TWO_FACTOR_METHODS_STORAGE_KEY, "not json")
-    expect(readTwoFactorMethods()).toEqual(["totp", "otp"])
+    expect(readTwoFactorMethods()).toStrictEqual(["totp", "otp"])
 
     storeTwoFactorMethods(["sms"])
-    expect(readTwoFactorMethods()).toEqual(["totp", "otp"])
+    expect(readTwoFactorMethods()).toStrictEqual(["totp", "otp"])
   })
 
   it("survives storage that throws, so sign-in still reaches the challenge", () => {
@@ -133,6 +133,6 @@ describe("two-factor challenge helpers", () => {
     expect(() => {
       clearTwoFactorMethods()
     }).not.toThrow()
-    expect(readTwoFactorMethods()).toEqual(["totp", "otp"])
+    expect(readTwoFactorMethods()).toStrictEqual(["totp", "otp"])
   })
 })

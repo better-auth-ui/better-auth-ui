@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [solid({ ssr: true })],
   resolve: {
     alias: {
-      "@better-auth-ui/core": resolve(__dirname, "../core/src")
+      "@better-auth-ui/core": resolve(import.meta.dirname, "../core/src")
     }
   },
   test: {

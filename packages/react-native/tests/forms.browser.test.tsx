@@ -185,7 +185,7 @@ it("awaits async validation, reports its error, and keeps hidden defaults while 
     expect(app.signUp).toHaveBeenCalled()
   })
   const payload = app.signUp.mock.calls[0]?.[0]
-  expect(payload).toEqual(
+  expect(payload).toStrictEqual(
     expect.objectContaining({ invite: "valid", origin: "native" })
   )
   expect(payload).not.toHaveProperty("serverOnly")

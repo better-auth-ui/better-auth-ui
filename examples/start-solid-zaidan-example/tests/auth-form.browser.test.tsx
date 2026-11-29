@@ -515,7 +515,7 @@ describe("Solid organization table selection", () => {
         .getAllByRole("cell")
         .map((cell) => cell.textContent)
         .filter((value) => value === "Bea" || value === "Charlie")
-      expect(names).toEqual(["Charlie", "Bea"])
+      expect(names).toStrictEqual(["Charlie", "Bea"])
     })
   })
 

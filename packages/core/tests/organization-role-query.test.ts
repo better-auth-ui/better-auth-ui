@@ -68,8 +68,8 @@ describe("organization role query factories", () => {
         query: { organizationId: "org-1", roleId }
       } as never).queryKey
 
-    expect(listKey("org-1")).not.toEqual(listKey("org-2"))
-    expect(detailKey("role-1")).not.toEqual(detailKey("role-2"))
+    expect(listKey("org-1")).not.toStrictEqual(listKey("org-2"))
+    expect(detailKey("role-1")).not.toStrictEqual(detailKey("role-2"))
   })
 })
 
@@ -90,7 +90,7 @@ describe("organization role mutation factories", () => {
         fetchOptions: expect.objectContaining({ throw: true })
       })
     )
-    expect(options.meta).toEqual(
+    expect(options.meta).toStrictEqual(
       expect.objectContaining({
         awaits: expect.arrayContaining([
           organizationQueryKeys.roles.all("user-1"),

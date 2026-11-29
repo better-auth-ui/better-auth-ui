@@ -27,6 +27,13 @@ const failure = {
   error: { code: "INVALID_EMAIL_OR_PASSWORD", message }
 }
 
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  sessionStorage.clear()
+  window.history.replaceState({}, "", "/")
+})
+
 it.each(["email", "username"])(
   "keeps standalone %s sign-in hook failures as toasts",
   async (kind) => {
@@ -75,13 +82,6 @@ it.each(["email", "username"])(
     })
   }
 )
-
-afterEach(() => {
-  cleanup()
-  vi.restoreAllMocks()
-  sessionStorage.clear()
-  window.history.replaceState({}, "", "/")
-})
 
 describe.each([
   {

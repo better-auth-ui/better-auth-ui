@@ -227,8 +227,9 @@ export function validateAbsoluteUrlList(
       ? createFormFieldError(options.requiredMessage)
       : undefined
 
-  return entries.reduce<FormFieldError | undefined>(
-    (error, entry) => error ?? validateAbsoluteUrl(entry, options),
-    undefined
-  )
+  for (const entry of entries) {
+    const error = validateAbsoluteUrl(entry, options)
+    if (error) return error
+  }
+  return undefined
 }

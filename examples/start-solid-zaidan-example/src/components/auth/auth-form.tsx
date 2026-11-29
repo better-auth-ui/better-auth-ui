@@ -270,7 +270,7 @@ function AuthFormSubmitButton(
           {...others}
           aria-busy={local.isPending || state()[0] || undefined}
           aria-disabled={
-            props["disabled"] ||
+            props.disabled ||
             local.isPending ||
             state()[0] ||
             state()[1] ||
@@ -278,7 +278,7 @@ function AuthFormSubmitButton(
           }
           class={props.class}
           disabled={
-            props["disabled"] || local.isPending || state()[0] || state()[1]
+            props.disabled || local.isPending || state()[0] || state()[1]
           }
           type="submit"
         >

@@ -24,7 +24,7 @@ describe("popup sign-in session refresh", () => {
       >(() => Promise.resolve(session))
     } as unknown as OAuthPopupAuthClient
     const onSuccess = vi.fn<() => void>(() => {
-      expect(client.getQueryData(authQueryKeys.session)).toEqual(session)
+      expect(client.getQueryData(authQueryKeys.session)).toStrictEqual(session)
     })
     const mutation = client.getMutationCache().build(client, {
       ...signInOAuthPopupOptions(authClient),
@@ -69,7 +69,7 @@ describe("popup sign-in session refresh", () => {
     await oldRequest
 
     expect(oldSignal.aborted).toBe(true)
-    expect(client.getQueryData(authQueryKeys.session)).toEqual(session)
+    expect(client.getQueryData(authQueryKeys.session)).toStrictEqual(session)
     client.clear()
   })
 

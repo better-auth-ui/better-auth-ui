@@ -102,17 +102,23 @@ describe("core base endpoint option factories", () => {
     const listAccounts = listAccountsOptions(authClient as never, "user-1")
     const listSessions = listSessionsOptions(authClient as never, "user-1")
 
-    expect(accountInfo.queryKey).toEqual(
+    expect(accountInfo.queryKey).toStrictEqual(
       authQueryKeys.accountInfo("user-1", { accountId: "acct-1" })
     )
-    expect(listAccounts.queryKey).toEqual(authQueryKeys.listAccounts("user-1"))
-    expect(listSessions.queryKey).toEqual(authQueryKeys.listSessions("user-1"))
+    expect(listAccounts.queryKey).toStrictEqual(
+      authQueryKeys.listAccounts("user-1")
+    )
+    expect(listSessions.queryKey).toStrictEqual(
+      authQueryKeys.listSessions("user-1")
+    )
 
     const accountInfoQueryFn = accountInfo.queryFn
     if (accountInfoQueryFn === skipToken) {
       throw new Error("Expected a query function")
     }
-    await expect(accountInfoQueryFn({ signal } as never)).resolves.toEqual({
+    await expect(
+      accountInfoQueryFn({ signal } as never)
+    ).resolves.toStrictEqual({
       data: "acct-1"
     })
     expect(authClient.accountInfo).toHaveBeenCalledWith({
@@ -248,39 +254,57 @@ describe("core base endpoint option factories", () => {
     const updateSession = updateSessionOptions(authClient as never)
     const unlinkAccount = unlinkAccountOptions(authClient as never)
 
-    expect(requestReset.mutationKey).toEqual(
+    expect(requestReset.mutationKey).toStrictEqual(
       authMutationKeys.requestPasswordReset
     )
-    expect(resetPassword.mutationKey).toEqual(authMutationKeys.resetPassword)
-    expect(verification.mutationKey).toEqual(
+    expect(resetPassword.mutationKey).toStrictEqual(
+      authMutationKeys.resetPassword
+    )
+    expect(verification.mutationKey).toStrictEqual(
       authMutationKeys.sendVerificationEmail
     )
-    expect(signInEmail.mutationKey).toEqual(authMutationKeys.signIn.email)
-    expect(signInPopup.mutationKey).toEqual(authMutationKeys.signIn.popup)
-    expect(signInSocial.mutationKey).toEqual(authMutationKeys.signIn.social)
-    expect(signOut.mutationKey).toEqual(authMutationKeys.signOut)
-    expect(signUpEmail.mutationKey).toEqual(authMutationKeys.signUp.email)
-    expect(changeEmail.mutationKey).toEqual(authMutationKeys.changeEmail)
-    expect(changePassword.mutationKey).toEqual(authMutationKeys.changePassword)
-    expect(deleteUser.mutationKey).toEqual(deleteUserMutationKeys.deleteUser)
-    expect(linkSocial.mutationKey).toEqual(authMutationKeys.linkSocial)
-    expect(revokeSession.mutationKey).toEqual(authMutationKeys.revokeSession)
-    expect(revokeOtherSessions.mutationKey).toEqual(
+    expect(signInEmail.mutationKey).toStrictEqual(authMutationKeys.signIn.email)
+    expect(signInPopup.mutationKey).toStrictEqual(authMutationKeys.signIn.popup)
+    expect(signInSocial.mutationKey).toStrictEqual(
+      authMutationKeys.signIn.social
+    )
+    expect(signOut.mutationKey).toStrictEqual(authMutationKeys.signOut)
+    expect(signUpEmail.mutationKey).toStrictEqual(authMutationKeys.signUp.email)
+    expect(changeEmail.mutationKey).toStrictEqual(authMutationKeys.changeEmail)
+    expect(changePassword.mutationKey).toStrictEqual(
+      authMutationKeys.changePassword
+    )
+    expect(deleteUser.mutationKey).toStrictEqual(
+      deleteUserMutationKeys.deleteUser
+    )
+    expect(linkSocial.mutationKey).toStrictEqual(authMutationKeys.linkSocial)
+    expect(revokeSession.mutationKey).toStrictEqual(
+      authMutationKeys.revokeSession
+    )
+    expect(revokeOtherSessions.mutationKey).toStrictEqual(
       authMutationKeys.revokeOtherSessions
     )
-    expect(revokeSessions.mutationKey).toEqual(authMutationKeys.revokeSessions)
-    expect(updateSession.mutationKey).toEqual(authMutationKeys.updateSession)
-    expect(unlinkAccount.mutationKey).toEqual(authMutationKeys.unlinkAccount)
+    expect(revokeSessions.mutationKey).toStrictEqual(
+      authMutationKeys.revokeSessions
+    )
+    expect(updateSession.mutationKey).toStrictEqual(
+      authMutationKeys.updateSession
+    )
+    expect(unlinkAccount.mutationKey).toStrictEqual(
+      authMutationKeys.unlinkAccount
+    )
     expect("deleteUser" in authMutationKeys).toBe(false)
-    expect(signInEmail.meta).toEqual({ awaits: [authQueryKeys.session] })
-    expect(signOut.meta).toEqual({ removes: [authQueryKeys.all] })
-    expect(signUpEmail.meta).toEqual({ awaits: [authQueryKeys.session] })
-    expect(changeEmail.meta).toEqual({ awaits: [authQueryKeys.session] })
-    expect(revokeOtherSessions.meta).toEqual({
+    expect(signInEmail.meta).toStrictEqual({ awaits: [authQueryKeys.session] })
+    expect(signOut.meta).toStrictEqual({ removes: [authQueryKeys.all] })
+    expect(signUpEmail.meta).toStrictEqual({ awaits: [authQueryKeys.session] })
+    expect(changeEmail.meta).toStrictEqual({ awaits: [authQueryKeys.session] })
+    expect(revokeOtherSessions.meta).toStrictEqual({
       awaits: [authQueryKeys.listSessions("user-1")]
     })
-    expect(revokeSessions.meta).toEqual({ removes: [authQueryKeys.all] })
-    expect(updateSession.meta).toEqual({ awaits: [authQueryKeys.session] })
+    expect(revokeSessions.meta).toStrictEqual({ removes: [authQueryKeys.all] })
+    expect(updateSession.meta).toStrictEqual({
+      awaits: [authQueryKeys.session]
+    })
 
     await expect(
       (
@@ -289,7 +313,7 @@ describe("core base endpoint option factories", () => {
         email: "ada@example.com",
         fetchOptions: { credentials: "include" }
       })
-    ).resolves.toEqual({ data: "ada@example.com" })
+    ).resolves.toStrictEqual({ data: "ada@example.com" })
     expect(authClient.signIn.email).toHaveBeenCalledWith({
       email: "ada@example.com",
       fetchOptions: { credentials: "include", throw: true }
@@ -301,7 +325,7 @@ describe("core base endpoint option factories", () => {
         provider: "github",
         callbackURL: "/dashboard"
       })
-    ).resolves.toEqual({ data: { success: true }, error: null })
+    ).resolves.toStrictEqual({ data: { success: true }, error: null })
     queryClient.clear()
     expect(authClient.signIn.popup).toHaveBeenCalledWith({
       provider: "github",
@@ -342,7 +366,7 @@ describe("core base endpoint option factories", () => {
         callbackURL: "/goodbye",
         fetchOptions: { credentials: "include" }
       })
-    ).resolves.toEqual({ data: "/goodbye" })
+    ).resolves.toStrictEqual({ data: "/goodbye" })
     expect(authClient.deleteUser).toHaveBeenCalledWith({
       callbackURL: "/goodbye",
       fetchOptions: { credentials: "include", throw: true }
@@ -414,46 +438,48 @@ describe("core base endpoint option factories", () => {
     const signInPasskey = signInPasskeyOptions(authClient as never)
     const passkeyAutoFill = passkeyAutoFillOptions(authClient as never)
 
-    expect(createApiKey.mutationKey).toEqual(apiKeyMutationKeys.create)
-    expect(deleteApiKey.mutationKey).toEqual(apiKeyMutationKeys.delete)
-    expect(updateApiKey.mutationKey).toEqual(apiKeyMutationKeys.update)
-    expect(magicLink.mutationKey).toEqual(magicLinkMutationKeys.signIn)
-    expect(revokeMultiSession.mutationKey).toEqual(
+    expect(createApiKey.mutationKey).toStrictEqual(apiKeyMutationKeys.create)
+    expect(deleteApiKey.mutationKey).toStrictEqual(apiKeyMutationKeys.delete)
+    expect(updateApiKey.mutationKey).toStrictEqual(apiKeyMutationKeys.update)
+    expect(magicLink.mutationKey).toStrictEqual(magicLinkMutationKeys.signIn)
+    expect(revokeMultiSession.mutationKey).toStrictEqual(
       multiSessionMutationKeys.revoke
     )
-    expect(setActiveSession.mutationKey).toEqual(
+    expect(setActiveSession.mutationKey).toStrictEqual(
       multiSessionMutationKeys.setActive
     )
-    expect(addPasskey.mutationKey).toEqual(passkeyMutationKeys.addPasskey)
-    expect(deletePasskey.mutationKey).toEqual(passkeyMutationKeys.deletePasskey)
-    expect(signInPasskey.mutationKey).toEqual(passkeyMutationKeys.signIn)
-    expect(createApiKey.meta).toEqual({
+    expect(addPasskey.mutationKey).toStrictEqual(passkeyMutationKeys.addPasskey)
+    expect(deletePasskey.mutationKey).toStrictEqual(
+      passkeyMutationKeys.deletePasskey
+    )
+    expect(signInPasskey.mutationKey).toStrictEqual(passkeyMutationKeys.signIn)
+    expect(createApiKey.meta).toStrictEqual({
       awaits: [apiKeyQueryKeys.lists(userId)]
     })
-    expect(deleteApiKey.meta).toEqual({
+    expect(deleteApiKey.meta).toStrictEqual({
       awaits: [apiKeyQueryKeys.all(userId)]
     })
-    expect(updateApiKey.meta).toEqual({
+    expect(updateApiKey.meta).toStrictEqual({
       awaits: [apiKeyQueryKeys.all(userId)],
       errorPresentation: "inline"
     })
-    expect(revokeMultiSession.meta).toEqual({
+    expect(revokeMultiSession.meta).toStrictEqual({
       awaits: [multiSessionQueryKeys.lists(userId)]
     })
-    expect(setActiveSession.meta).toEqual({
+    expect(setActiveSession.meta).toStrictEqual({
       awaits: [authQueryKeys.session, multiSessionQueryKeys.lists(userId)]
     })
-    expect(addPasskey.meta).toEqual({
+    expect(addPasskey.meta).toStrictEqual({
       awaits: [passkeyQueryKeys.lists(userId)],
       errorPresentation: "inline"
     })
-    expect(deletePasskey.meta).toEqual({
+    expect(deletePasskey.meta).toStrictEqual({
       awaits: [passkeyQueryKeys.lists(userId)]
     })
-    expect(signInPasskey.meta).toEqual({
+    expect(signInPasskey.meta).toStrictEqual({
       awaits: [authQueryKeys.session]
     })
-    expect(passkeyAutoFill.meta).toEqual({
+    expect(passkeyAutoFill.meta).toStrictEqual({
       awaits: [authQueryKeys.session],
       errorPresentation: "silent"
     })
@@ -469,7 +495,7 @@ describe("core base endpoint option factories", () => {
         permissions: { project: ["write"] },
         fetchOptions: { credentials: "include" }
       })
-    ).resolves.toEqual({ data: "CI key" })
+    ).resolves.toStrictEqual({ data: "CI key" })
     expect(authClient.apiKey.create).toHaveBeenCalledWith({
       name: "CI key",
       metadata: { environment: "ci" },
@@ -487,7 +513,7 @@ describe("core base endpoint option factories", () => {
         metadata: { owner: "server" },
         fetchOptions: { credentials: "include" }
       })
-    ).resolves.toEqual({ data: "Renamed key" })
+    ).resolves.toStrictEqual({ data: "Renamed key" })
     expect(authClient.apiKey.update).toHaveBeenCalledWith({
       configId: "default",
       keyId: "key-1",
@@ -499,7 +525,7 @@ describe("core base endpoint option factories", () => {
       (
         addPasskey as { mutationFn?: (variables?: unknown) => unknown }
       ).mutationFn?.()
-    ).resolves.toEqual({ data: null })
+    ).resolves.toStrictEqual({ data: null })
     expect(authClient.passkey.addPasskey).toHaveBeenCalledWith({
       fetchOptions: { throw: true }
     })
@@ -511,7 +537,7 @@ describe("core base endpoint option factories", () => {
         name: "Security key",
         fetchOptions: { credentials: "include" }
       })
-    ).resolves.toEqual({ data: "Security key" })
+    ).resolves.toStrictEqual({ data: "Security key" })
     expect(authClient.passkey.addPasskey).toHaveBeenCalledWith({
       name: "Security key",
       fetchOptions: { credentials: "include", throw: true }

@@ -64,7 +64,7 @@ describe("Solid docs navigation", () => {
       await readDocsFile("solid", "mutations", "meta.json")
     ) as { pages: string[]; title: string }
 
-    expect(zaidanComponentsMeta.pages).toEqual([
+    expect(zaidanComponentsMeta.pages).toStrictEqual([
       "---Provider---",
       "auth-provider",
       "---User---",
@@ -302,7 +302,7 @@ describe("Solid docs navigation", () => {
       .filter((page) => page.endsWith(".mdx"))
       .sort()
 
-    expect(actualPages).toEqual([...expectedPages].sort())
+    expect(actualPages).toStrictEqual([...expectedPages].sort())
 
     const index = await readDocsFile("solid", "index.mdx")
     const ssr = await readDocsFile("solid", "ssr.mdx")

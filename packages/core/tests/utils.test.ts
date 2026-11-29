@@ -9,7 +9,7 @@ describe("deepmerge", () => {
       // @ts-expect-error intentional divergent shape
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: 1, b: 2, c: 3 })
+      expect(result).toStrictEqual({ a: 1, b: 2, c: 3 })
     })
 
     it("should override target properties with source properties", () => {
@@ -17,7 +17,7 @@ describe("deepmerge", () => {
       const source = { b: 3 }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: 1, b: 3 })
+      expect(result).toStrictEqual({ a: 1, b: 3 })
     })
 
     it("should handle empty target object", () => {
@@ -25,7 +25,7 @@ describe("deepmerge", () => {
       const source = { a: 1, b: 2 }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: 1, b: 2 })
+      expect(result).toStrictEqual({ a: 1, b: 2 })
     })
 
     it("should handle empty source object", () => {
@@ -33,7 +33,7 @@ describe("deepmerge", () => {
       const source = {}
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: 1, b: 2 })
+      expect(result).toStrictEqual({ a: 1, b: 2 })
     })
 
     it("should handle both empty objects", () => {
@@ -41,7 +41,7 @@ describe("deepmerge", () => {
       const source = {}
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({})
+      expect(result).toStrictEqual({})
     })
   })
 
@@ -51,7 +51,7 @@ describe("deepmerge", () => {
       const source = { a: { c: 3, d: 4 } }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: { b: 1, c: 3, d: 4 } })
+      expect(result).toStrictEqual({ a: { b: 1, c: 3, d: 4 } })
     })
 
     it("should merge deeply nested objects", () => {
@@ -59,7 +59,7 @@ describe("deepmerge", () => {
       const source = { a: { b: { d: 3, e: 4 } } }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: { b: { c: 1, d: 3, e: 4 } } })
+      expect(result).toStrictEqual({ a: { b: { c: 1, d: 3, e: 4 } } })
     })
 
     it("should handle multiple levels of nesting", () => {
@@ -84,7 +84,7 @@ describe("deepmerge", () => {
       }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({
+      expect(result).toStrictEqual({
         level1: {
           level2: {
             level3: {
@@ -102,7 +102,7 @@ describe("deepmerge", () => {
       // @ts-expect-error intentional divergent shape
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: { b: 1, e: 3 }, c: { d: 2, f: 4 } })
+      expect(result).toStrictEqual({ a: { b: 1, e: 3 }, c: { d: 2, f: 4 } })
     })
   })
 
@@ -112,7 +112,7 @@ describe("deepmerge", () => {
       const source = { b: undefined, d: 4 }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: 1, b: 2, c: 3, d: 4 })
+      expect(result).toStrictEqual({ a: 1, b: 2, c: 3, d: 4 })
     })
 
     it("should skip deeply nested undefined values", () => {
@@ -120,7 +120,7 @@ describe("deepmerge", () => {
       const source = { a: { b: undefined, d: 3 } }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: { b: 1, c: 2, d: 3 } })
+      expect(result).toStrictEqual({ a: { b: 1, c: 2, d: 3 } })
     })
 
     it("should handle all undefined values in source", () => {
@@ -128,7 +128,7 @@ describe("deepmerge", () => {
       const source = { a: undefined, b: undefined }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: 1, b: 2 })
+      expect(result).toStrictEqual({ a: 1, b: 2 })
     })
   })
 
@@ -139,7 +139,7 @@ describe("deepmerge", () => {
       // @ts-expect-error intentional divergent type
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: "string" })
+      expect(result).toStrictEqual({ a: "string" })
     })
 
     it("should override with boolean values", () => {
@@ -148,7 +148,7 @@ describe("deepmerge", () => {
       // @ts-expect-error intentional divergent type
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: false })
+      expect(result).toStrictEqual({ a: false })
     })
 
     it("should override with null values", () => {
@@ -157,7 +157,7 @@ describe("deepmerge", () => {
       // @ts-expect-error intentional divergent type
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: null })
+      expect(result).toStrictEqual({ a: null })
     })
 
     it("should handle number zero", () => {
@@ -165,7 +165,7 @@ describe("deepmerge", () => {
       const source = { a: 0 }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: 0 })
+      expect(result).toStrictEqual({ a: 0 })
     })
 
     it("should handle empty string", () => {
@@ -173,7 +173,7 @@ describe("deepmerge", () => {
       const source = { a: "" }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: "" })
+      expect(result).toStrictEqual({ a: "" })
     })
   })
 
@@ -183,7 +183,7 @@ describe("deepmerge", () => {
       const source = { arr: [4, 5] }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ arr: [4, 5] })
+      expect(result).toStrictEqual({ arr: [4, 5] })
     })
 
     it("should handle empty arrays", () => {
@@ -191,7 +191,7 @@ describe("deepmerge", () => {
       const source = { arr: [] }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ arr: [] })
+      expect(result).toStrictEqual({ arr: [] })
     })
 
     it("should handle arrays in nested objects", () => {
@@ -199,7 +199,7 @@ describe("deepmerge", () => {
       const source = { a: { arr: [3, 4] } }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({ a: { arr: [3, 4] } })
+      expect(result).toStrictEqual({ a: { arr: [3, 4] } })
     })
   })
 
@@ -216,7 +216,7 @@ describe("deepmerge", () => {
       }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({
+      expect(result).toStrictEqual({
         basePaths: { auth: "/auth", settings: "/settings" },
         redirectTo: "/dashboard",
         emailAndPassword: { enabled: true, minLength: 10, maxLength: 128 }
@@ -232,8 +232,8 @@ describe("deepmerge", () => {
       // @ts-expect-error intentional divergent shape
       deepmerge(target, source)
 
-      expect(target).toEqual(targetCopy)
-      expect(source).toEqual(sourceCopy)
+      expect(target).toStrictEqual(targetCopy)
+      expect(source).toStrictEqual(sourceCopy)
     })
 
     it("should handle mixed types in nested objects", () => {
@@ -253,7 +253,7 @@ describe("deepmerge", () => {
       }
       const result = deepmerge(target, source)
 
-      expect(result).toEqual({
+      expect(result).toStrictEqual({
         config: {
           enabled: false,
           options: { a: 1, b: 3, c: 4 },

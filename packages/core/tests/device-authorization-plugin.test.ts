@@ -56,7 +56,7 @@ describe("deviceAuthorizationPlugin", () => {
   })
 
   it("keeps mutation keys under the shared auth namespace", () => {
-    expect(deviceAuthorizationMutationKeys).toEqual({
+    expect(deviceAuthorizationMutationKeys).toStrictEqual({
       all: ["auth", "deviceAuthorization"],
       verify: ["auth", "deviceAuthorization", "verify"],
       approve: ["auth", "deviceAuthorization", "approve"],

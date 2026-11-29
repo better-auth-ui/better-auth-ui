@@ -10,17 +10,20 @@ import {
 
 describe("parseMemberRoles", () => {
   it("splits the comma-joined value Better Auth persists", () => {
-    expect(parseMemberRoles("admin,member")).toEqual(["admin", "member"])
-    expect(parseMemberRoles("owner")).toEqual(["owner"])
+    expect(parseMemberRoles("admin,member")).toStrictEqual(["admin", "member"])
+    expect(parseMemberRoles("owner")).toStrictEqual(["owner"])
   })
 
   it("tolerates padding and empty entries", () => {
-    expect(parseMemberRoles(" admin , , member ")).toEqual(["admin", "member"])
+    expect(parseMemberRoles(" admin , , member ")).toStrictEqual([
+      "admin",
+      "member"
+    ])
   })
 
   it("returns nothing for an absent role", () => {
-    expect(parseMemberRoles(undefined)).toEqual([])
-    expect(parseMemberRoles("")).toEqual([])
+    expect(parseMemberRoles(undefined)).toStrictEqual([])
+    expect(parseMemberRoles("")).toStrictEqual([])
   })
 })
 
@@ -35,16 +38,15 @@ describe("memberRoleLabels", () => {
   it("labels every role and falls back to the raw name", () => {
     expect(
       memberRoleLabels("admin,auditor", { admin: "Admin", member: "Member" })
-    ).toEqual(["Admin", "auditor"])
+    ).toStrictEqual(["Admin", "auditor"])
   })
 })
 
 describe("formatMemberRoles", () => {
   it("round-trips through parseMemberRoles", () => {
-    expect(parseMemberRoles(formatMemberRoles(["admin", "member"]))).toEqual([
-      "admin",
-      "member"
-    ])
+    expect(
+      parseMemberRoles(formatMemberRoles(["admin", "member"]))
+    ).toStrictEqual(["admin", "member"])
   })
 })
 
@@ -55,7 +57,7 @@ describe("dynamic organization roles", () => {
         { admin: "Administrator", auditor: "Audit team" },
         [{ role: "auditor" }, { role: "support" }]
       )
-    ).toEqual({
+    ).toStrictEqual({
       admin: "Administrator",
       auditor: "Audit team",
       support: "support"
@@ -85,6 +87,6 @@ describe("dynamic organization roles", () => {
 
     expect(
       membersWithRole(members, "support").map((member) => member.id)
-    ).toEqual(["one", "three"])
+    ).toStrictEqual(["one", "three"])
   })
 })

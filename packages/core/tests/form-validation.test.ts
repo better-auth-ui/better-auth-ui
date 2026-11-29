@@ -18,13 +18,13 @@ describe("form validation", () => {
         requiredMessage: "Required",
         trim: true
       })
-    ).toEqual({ message: "Required" })
+    ).toStrictEqual({ message: "Required" })
     expect(
       validateStringLength("short", {
         minLength: 8,
         minLengthMessage: "Too short"
       })
-    ).toEqual({ message: "Too short" })
+    ).toStrictEqual({ message: "Too short" })
     expect(
       validateStringLength("valid value", {
         maxLength: 20,
@@ -36,11 +36,15 @@ describe("form validation", () => {
   it("rejects malformed email addresses", () => {
     const messages = { invalidMessage: "Invalid", requiredMessage: "Required" }
 
-    expect(validateEmailAddress("", messages)).toEqual({ message: "Required" })
-    expect(validateEmailAddress("name@example", messages)).toEqual({
+    expect(validateEmailAddress("", messages)).toStrictEqual({
+      message: "Required"
+    })
+    expect(validateEmailAddress("name@example", messages)).toStrictEqual({
       message: "Invalid"
     })
-    expect(validateEmailAddress("name@other@example.com", messages)).toEqual({
+    expect(
+      validateEmailAddress("name@other@example.com", messages)
+    ).toStrictEqual({
       message: "Invalid"
     })
     expect(validateEmailAddress("name@example.com", messages)).toBeUndefined()
@@ -56,7 +60,7 @@ describe("form validation", () => {
   ])("rejects email syntax rejected by Better Auth: %s", (email) => {
     expect(
       validateEmailAddress(email, { invalidMessage: "Invalid email" })
-    ).toEqual({
+    ).toStrictEqual({
       message: "Invalid email"
     })
   })
@@ -70,11 +74,11 @@ describe("form validation", () => {
   })
 
   it("validates matching values and minimum collection sizes", () => {
-    expect(validateMatchingValue("one", "two", "Mismatch")).toEqual({
+    expect(validateMatchingValue("one", "two", "Mismatch")).toStrictEqual({
       message: "Mismatch"
     })
     expect(validateMatchingValue("same", "same", "Mismatch")).toBeUndefined()
-    expect(validateMinimumItems([], 1, "Choose one")).toEqual({
+    expect(validateMinimumItems([], 1, "Choose one")).toStrictEqual({
       message: "Choose one"
     })
     expect(validateMinimumItems(["member"], 1, "Choose one")).toBeUndefined()
@@ -87,7 +91,7 @@ describe("form validation", () => {
       requiredMessage: "Required"
     }
 
-    expect(validateAbsoluteUrl("javascript:alert(1)", options)).toEqual({
+    expect(validateAbsoluteUrl("javascript:alert(1)", options)).toStrictEqual({
       message: "Invalid URL"
     })
     expect(validateAbsoluteUrl("https://example.com", options)).toBeUndefined()
@@ -99,7 +103,7 @@ describe("form validation", () => {
     ).toBeUndefined()
     expect(
       validateAbsoluteUrlList("https://good.test\nnot a url", options)
-    ).toEqual({ message: "Invalid URL" })
+    ).toStrictEqual({ message: "Invalid URL" })
   })
 
   it("normalizes string and object validator errors", () => {
@@ -116,7 +120,7 @@ describe("form validation", () => {
         { message: "" },
         { other: true }
       ])
-    ).toEqual([{ message: "Invalid" }, { message: "Required" }])
+    ).toStrictEqual([{ message: "Invalid" }, { message: "Required" }])
   })
 
   it("normalizes form and field errors from mutation responses", () => {
@@ -132,12 +136,12 @@ describe("form validation", () => {
         },
         "Request failed"
       )
-    ).toEqual({
+    ).toStrictEqual({
       fields: { email: { message: "Email is already in use" } },
       form: { message: "Could not create the account" }
     })
 
-    expect(normalizeAuthFormServerError(null, "Request failed")).toEqual({
+    expect(normalizeAuthFormServerError(null, "Request failed")).toStrictEqual({
       fields: undefined,
       form: { message: "Request failed" }
     })
@@ -157,7 +161,7 @@ describe("form validation", () => {
         },
         "Request failed"
       )
-    ).toEqual({
+    ).toStrictEqual({
       fields: { email: { message: "Email cannot be used" } },
       form: { message: "Invalid email or password" }
     })
@@ -169,6 +173,6 @@ describe("form validation", () => {
         { status: 500, statusText: "Server Error", message: "Server Error" },
         "Request failed"
       ).form
-    ).toEqual({ message: "Request failed" })
+    ).toStrictEqual({ message: "Request failed" })
   })
 })

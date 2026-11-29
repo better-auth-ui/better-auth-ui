@@ -28,7 +28,7 @@ describe("anonymousPlugin", () => {
   })
 
   it("keeps anonymous sign-in under the shared sign-in namespace", () => {
-    expect(anonymousMutationKeys.signIn).toEqual([
+    expect(anonymousMutationKeys.signIn).toStrictEqual([
       "auth",
       "signIn",
       "anonymous"
@@ -43,7 +43,7 @@ describe("anonymousPlugin", () => {
       signIn: { anonymous }
     } as never)
 
-    expect(options.meta?.["awaits"]).toEqual([authQueryKeys.session])
+    expect(options.meta?.["awaits"]).toStrictEqual([authQueryKeys.session])
 
     await expect(
       options.mutationFn?.(

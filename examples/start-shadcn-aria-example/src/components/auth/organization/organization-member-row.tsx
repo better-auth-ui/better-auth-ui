@@ -137,12 +137,12 @@ export function OrganizationMemberRow({
       <TableCell key="teams" className="text-sm">
         {memberTeams.isPending ? (
           <Skeleton className="h-4 w-24 rounded-md" />
-        ) : memberTeams.isError ? null : teamNames ? (
-          teamNames
-        ) : (
-          <span className="text-muted-foreground">
-            {organizationLocalization.noTeams}
-          </span>
+        ) : memberTeams.isError ? null : (
+          teamNames || (
+            <span className="text-muted-foreground">
+              {organizationLocalization.noTeams}
+            </span>
+          )
         )}
       </TableCell>
     ),

@@ -50,7 +50,7 @@ describe("apiKeyPlugin", () => {
         defaultInterval: 90,
         allowNever: false
       })
-    ).toEqual({
+    ).toStrictEqual({
       intervals: [7, 30],
       defaultInterval: 7,
       allowNever: false
@@ -63,7 +63,7 @@ describe("apiKeyPlugin", () => {
         intervals: [7],
         defaultInterval: null
       })
-    ).toEqual({
+    ).toStrictEqual({
       intervals: [7],
       defaultInterval: null,
       allowNever: true
@@ -101,14 +101,14 @@ describe("apiKeyPlugin", () => {
     )
     const signal = new AbortController().signal
 
-    expect(options.queryKey).toEqual(
+    expect(options.queryKey).toStrictEqual(
       apiKeyQueryKeys.detail("user-1", params.query)
     )
     await expect(
       (options.queryFn as (context: { signal: AbortSignal }) => unknown)({
         signal
       })
-    ).resolves.toEqual({ id: "key-1", name: "Deploy" })
+    ).resolves.toStrictEqual({ id: "key-1", name: "Deploy" })
     expect(get).toHaveBeenCalledWith({
       query: params.query,
       fetchOptions: expect.objectContaining({

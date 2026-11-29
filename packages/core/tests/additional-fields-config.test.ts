@@ -31,13 +31,13 @@ describe("model field helpers", () => {
 
     const defaults = getAdditionalFieldDefaultValues(fields)
 
-    expect(defaults).toEqual({
+    expect(defaults).toStrictEqual({
       nickname: null,
       score: 7,
       enabled: false,
       internal: "secret"
     })
-    expect(getAdditionalFieldSubmitValues(fields, defaults)).toEqual({
+    expect(getAdditionalFieldSubmitValues(fields, defaults)).toStrictEqual({
       nickname: null,
       score: 7,
       enabled: false
@@ -75,9 +75,9 @@ describe("model field helpers", () => {
     formData.set("level", "4")
     formData.set("internal", "secret")
 
-    await expect(parseAdditionalFieldValues(fields, formData)).resolves.toEqual(
-      { title: "Engineer", level: 4 }
-    )
+    await expect(
+      parseAdditionalFieldValues(fields, formData)
+    ).resolves.toStrictEqual({ title: "Engineer", level: 4 })
     expect(validate).toHaveBeenCalledWith("Engineer")
   })
 

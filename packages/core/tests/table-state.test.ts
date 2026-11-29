@@ -29,7 +29,7 @@ describe("table state", () => {
         "name.asc,role.sideways,name.desc,createdAt.desc,unknown.asc",
         ["name", "createdAt"]
       )
-    ).toEqual([
+    ).toStrictEqual([
       { desc: false, id: "name" },
       { desc: true, id: "createdAt" }
     ])
@@ -37,20 +37,20 @@ describe("table state", () => {
 
   it("round trips versioned visibility while accepting legacy values", () => {
     const serialized = serializeTableColumnVisibility({ email: false })
-    expect(parseTableColumnVisibility(serialized, ["email"])).toEqual({
+    expect(parseTableColumnVisibility(serialized, ["email"])).toStrictEqual({
       email: false
     })
     expect(
       parseTableColumnVisibility('{"email":false,"unknown":true}', ["email"])
-    ).toEqual({ email: false })
-    expect(parseTableColumnVisibility('{"email":"false"}')).toEqual({})
+    ).toStrictEqual({ email: false })
+    expect(parseTableColumnVisibility('{"email":"false"}')).toStrictEqual({})
   })
 
   it("round trips scalar and multi-value filters without changing legacy strings", () => {
     expect(parseTableFilterValue("admin")).toBe("admin")
     expect(
       parseTableFilterValue(serializeTableFilterValue(["admin", "owner"]) ?? "")
-    ).toEqual(["admin", "owner"])
+    ).toStrictEqual(["admin", "owner"])
     expect(parseTableFilterValue(serializeTableFilterValue(7) ?? "")).toBe(7)
     expect(parseTableFilterValue(serializeTableFilterValue("~7") ?? "")).toBe(
       "~7"
@@ -60,11 +60,11 @@ describe("table state", () => {
   })
 
   it("splits a lookahead response into visible rows and next-page state", () => {
-    expect(getLookaheadPage([1, 2, 3], 2)).toEqual({
+    expect(getLookaheadPage([1, 2, 3], 2)).toStrictEqual({
       hasNextPage: true,
       rows: [1, 2]
     })
-    expect(getLookaheadPage([1, 2], 2)).toEqual({
+    expect(getLookaheadPage([1, 2], 2)).toStrictEqual({
       hasNextPage: false,
       rows: [1, 2]
     })
@@ -118,7 +118,7 @@ describe("table state", () => {
         [10, 20, 50],
         ["role", "name", "createdAt"]
       )
-    ).toEqual({
+    ).toStrictEqual({
       columnFilters: [{ id: "role", value: ["admin", "owner"] }],
       globalFilter: "Ada",
       pagination: { pageIndex: 2, pageSize: 20 },

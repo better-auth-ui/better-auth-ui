@@ -247,9 +247,9 @@ const expectedSolidRegistryPayloadNames = [
 
 const verifyLocalRegistryCoherence = () =>
   verifySolidRegistryCoherence({
-    exampleRoot: resolve(__dirname, ".."),
+    exampleRoot: resolve(import.meta.dirname, ".."),
     manifest: solidRegistryManifest,
-    repoRoot: resolve(__dirname, "../../..")
+    repoRoot: resolve(import.meta.dirname, "../../..")
   })
 
 const extractCssBlock = (css: string, selector: string) => {
@@ -305,7 +305,7 @@ describe("Solid registry isolation", () => {
     for (const item of solidRegistryManifest.items) {
       const importsCn = item.files.some((file) =>
         extractModuleSpecifiers(
-          readFileSync(resolve(__dirname, "..", file.path), "utf8")
+          readFileSync(resolve(import.meta.dirname, "..", file.path), "utf8")
         ).includes("cn")
       )
 
@@ -316,14 +316,14 @@ describe("Solid registry isolation", () => {
   })
 
   it("exposes registry payloads for implemented Solid auth surfaces", () => {
-    expect(solidRegistryManifest.items.map((item) => item.name)).toEqual(
+    expect(solidRegistryManifest.items.map((item) => item.name)).toStrictEqual(
       expectedSolidRegistryPayloadNames
     )
 
     const signInPayload = solidRegistryManifest.items.find(
       (item) => item.name === "sign-in"
     )
-    expect(signInPayload?.files.map((file) => file.path)).toEqual(
+    expect(signInPayload?.files.map((file) => file.path)).toStrictEqual(
       expect.arrayContaining([
         "src/components/auth/sign-in.tsx",
         "src/components/auth/username/sign-in-username.tsx",
@@ -336,7 +336,9 @@ describe("Solid registry isolation", () => {
     const deviceAuthorizationPayload = solidRegistryManifest.items.find(
       (item) => item.name === "device-authorization"
     )
-    expect(deviceAuthorizationPayload?.files.map((file) => file.path)).toEqual(
+    expect(
+      deviceAuthorizationPayload?.files.map((file) => file.path)
+    ).toStrictEqual(
       expect.arrayContaining([
         "src/lib/auth/device-authorization-plugin.ts",
         "src/components/auth/device-authorization/device-authorization.tsx"
@@ -349,9 +351,9 @@ describe("Solid registry isolation", () => {
       dependencies: Record<string, string>
       devDependencies: Record<string, string>
       scripts: Record<string, string>
-    }>(resolve(__dirname, "../package.json"))
+    }>(resolve(import.meta.dirname, "../package.json"))
     const viteConfig = readFileSync(
-      resolve(__dirname, "../vite.config.ts"),
+      resolve(import.meta.dirname, "../vite.config.ts"),
       "utf8"
     )
 
@@ -399,21 +401,21 @@ describe("Solid registry isolation", () => {
       menuColor: string
       rtl: boolean
       tsx: boolean
-    }>(resolve(__dirname, "../components.json"))
+    }>(resolve(import.meta.dirname, "../components.json"))
     const packageJson = readJson<{
       dependencies: Record<string, string>
       devDependencies: Record<string, string>
-    }>(resolve(__dirname, "../package.json"))
+    }>(resolve(import.meta.dirname, "../package.json"))
     const viteConfig = readFileSync(
-      resolve(__dirname, "../vite.config.ts"),
+      resolve(import.meta.dirname, "../vite.config.ts"),
       "utf8"
     )
     const rootRoute = readFileSync(
-      resolve(__dirname, "../src/routes/__root.tsx"),
+      resolve(import.meta.dirname, "../src/routes/__root.tsx"),
       "utf8"
     )
     const globals = readFileSync(
-      resolve(__dirname, "../src/styles/globals.css"),
+      resolve(import.meta.dirname, "../src/styles/globals.css"),
       "utf8"
     )
 
@@ -461,24 +463,24 @@ describe("Solid registry isolation", () => {
   it("sets up Zaidan Sonner as the Solid toast surface", () => {
     const packageJson = readJson<{
       dependencies: Record<string, string>
-    }>(resolve(__dirname, "../package.json"))
+    }>(resolve(import.meta.dirname, "../package.json"))
     const manifestDependencies = solidRegistryManifest.items.flatMap(
       (item) => item.dependencies
     )
     const toaster = readFileSync(
-      resolve(__dirname, "../src/components/ui/sonner.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/sonner.tsx"),
       "utf8"
     )
     const providers = readFileSync(
-      resolve(__dirname, "../src/components/providers.tsx"),
+      resolve(import.meta.dirname, "../src/components/providers.tsx"),
       "utf8"
     )
     const authProvider = readFileSync(
-      resolve(__dirname, "../src/components/auth/auth-provider.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/auth-provider.tsx"),
       "utf8"
     )
     const errorToaster = readFileSync(
-      resolve(__dirname, "../src/components/auth/error-toaster.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/error-toaster.tsx"),
       "utf8"
     )
 
@@ -502,7 +504,7 @@ describe("Solid registry isolation", () => {
 
   it("keeps auth children evaluation inside the Solid auth provider context", () => {
     const authProvider = readFileSync(
-      resolve(__dirname, "../src/components/auth/auth-provider.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/auth-provider.tsx"),
       "utf8"
     )
 
@@ -515,27 +517,30 @@ describe("Solid registry isolation", () => {
 
   it("shares the shadcn token and global CSS contract", () => {
     const shadcnGlobals = readFileSync(
-      resolve(__dirname, "../../start-shadcn-example/src/styles/app.css"),
+      resolve(
+        import.meta.dirname,
+        "../../start-shadcn-example/src/styles/app.css"
+      ),
       "utf8"
     )
     const solidGlobals = readFileSync(
-      resolve(__dirname, "../src/styles/globals.css"),
+      resolve(import.meta.dirname, "../src/styles/globals.css"),
       "utf8"
     )
     const packageJson = readJson<{
       dependencies: Record<string, string>
-    }>(resolve(__dirname, "../package.json"))
+    }>(resolve(import.meta.dirname, "../package.json"))
 
-    expect(extractCssImports(solidGlobals).slice(0, 5)).toEqual(
+    expect(extractCssImports(solidGlobals).slice(0, 5)).toStrictEqual(
       extractCssImports(shadcnGlobals).slice(0, 5)
     )
     expect(extractCssBlock(solidGlobals, "@theme inline")).toBe(
       extractCssBlock(shadcnGlobals, "@theme inline")
     )
-    expect(extractCssDeclarations(solidGlobals, ":root")).toEqual(
+    expect(extractCssDeclarations(solidGlobals, ":root")).toStrictEqual(
       extractCssDeclarations(shadcnGlobals, ":root")
     )
-    expect(extractCssDeclarations(solidGlobals, ".dark")).toEqual(
+    expect(extractCssDeclarations(solidGlobals, ".dark")).toStrictEqual(
       extractCssDeclarations(shadcnGlobals, ".dark")
     )
     expect(solidGlobals).toContain("@layer base")
@@ -551,55 +556,55 @@ describe("Solid registry isolation", () => {
 
   it("keeps Solid primitive metrics aligned with the shadcn class contract", () => {
     const solidBase = readFileSync(
-      resolve(__dirname, "../src/styles/base.css"),
+      resolve(import.meta.dirname, "../src/styles/base.css"),
       "utf8"
     )
     const shadcnButton = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../../start-shadcn-example/src/components/ui/button.tsx"
       ),
       "utf8"
     )
     const shadcnInput = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../../start-shadcn-example/src/components/ui/input.tsx"
       ),
       "utf8"
     )
     const shadcnCard = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../../start-shadcn-example/src/components/ui/card.tsx"
       ),
       "utf8"
     )
     const shadcnSeparator = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../../start-shadcn-example/src/components/ui/separator.tsx"
       ),
       "utf8"
     )
     const solidButton = readFileSync(
-      resolve(__dirname, "../src/components/ui/button.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/button.tsx"),
       "utf8"
     )
     const solidInput = readFileSync(
-      resolve(__dirname, "../src/components/ui/input.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/input.tsx"),
       "utf8"
     )
     const solidCard = readFileSync(
-      resolve(__dirname, "../src/components/ui/card.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/card.tsx"),
       "utf8"
     )
     const solidDropdown = readFileSync(
-      resolve(__dirname, "../src/components/ui/dropdown-menu.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/dropdown-menu.tsx"),
       "utf8"
     )
     const solidSeparator = readFileSync(
-      resolve(__dirname, "../src/components/ui/separator.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/separator.tsx"),
       "utf8"
     )
 
@@ -673,7 +678,10 @@ describe("Solid registry isolation", () => {
     expect(solidBase).toContain("bg-border -mx-1 my-1 h-px")
 
     const solidUserButton = readFileSync(
-      resolve(__dirname, "../src/components/auth/user/user-button.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/user/user-button.tsx"
+      ),
       "utf8"
     )
     expect(solidUserButton).toContain(
@@ -739,11 +747,14 @@ describe("Solid registry isolation", () => {
       }
     ]
     for (const file of uiFiles) {
-      expect(existsSync(resolve(__dirname, "..", file))).toBe(true)
+      expect(existsSync(resolve(import.meta.dirname, "..", file))).toBe(true)
     }
 
     for (const file of formAuthFiles) {
-      const content = readFileSync(resolve(__dirname, "..", file.path), "utf8")
+      const content = readFileSync(
+        resolve(import.meta.dirname, "..", file.path),
+        "utf8"
+      )
 
       for (const expectedImport of file.imports) {
         expect(content).toContain(expectedImport)
@@ -755,7 +766,7 @@ describe("Solid registry isolation", () => {
 
     const outputRoot = makeTempRoot()
     buildSolidRegistry({
-      exampleRoot: resolve(__dirname, ".."),
+      exampleRoot: resolve(import.meta.dirname, ".."),
       manifest: solidRegistryManifest,
       outputRoot
     })
@@ -766,14 +777,14 @@ describe("Solid registry isolation", () => {
       registryDependencies: string[]
     }>(join(outputRoot, "solid/sign-up.json"))
 
-    expect(signUp.registryDependencies).toEqual([
+    expect(signUp.registryDependencies).toStrictEqual([
       solidRegistryUrl("auth-provider"),
       solidRegistryUrl("additional-field")
     ])
     const authProvider = readJson<{
       registryDependencies: string[]
     }>(join(outputRoot, "solid/auth-provider.json"))
-    expect(authProvider.registryDependencies).toEqual(
+    expect(authProvider.registryDependencies).toStrictEqual(
       expect.arrayContaining([
         "@zaidan/font-inter",
         "@zaidan/neutral",
@@ -781,14 +792,14 @@ describe("Solid registry isolation", () => {
         ...upstreamFormUiDependencies
       ])
     )
-    expect(signUp.dependencies).toEqual(
+    expect(signUp.dependencies).toStrictEqual(
       expect.arrayContaining([
         "@kobalte/core",
         "class-variance-authority",
         "cn"
       ])
     )
-    expect(signUp.files.map((file) => file.path)).toEqual([
+    expect(signUp.files.map((file) => file.path)).toStrictEqual([
       "src/components/auth/sign-up.tsx",
       "src/components/auth/password-strength-meter.tsx",
       "src/components/auth/provider-button.tsx",
@@ -797,7 +808,7 @@ describe("Solid registry isolation", () => {
       "src/components/auth/auth-form.tsx",
       "src/components/auth/additional-field.tsx"
     ])
-    expect(signUp.files.map((file) => file.path)).not.toEqual(
+    expect(signUp.files.map((file) => file.path)).not.toStrictEqual(
       expect.arrayContaining(uiFiles.filter((file) => file.includes("/ui/")))
     )
     expect(signUp.files.map((file) => file.type)).not.toContain("registry:ui")
@@ -807,7 +818,7 @@ describe("Solid registry isolation", () => {
     const outputRoot = makeTempRoot()
 
     buildSolidRegistry({
-      exampleRoot: resolve(__dirname, ".."),
+      exampleRoot: resolve(import.meta.dirname, ".."),
       manifest: solidRegistryManifest,
       outputRoot
     })
@@ -867,7 +878,7 @@ describe("Solid registry isolation", () => {
     const outputRoot = makeTempRoot()
 
     buildSolidRegistry({
-      exampleRoot: resolve(__dirname, ".."),
+      exampleRoot: resolve(import.meta.dirname, ".."),
       manifest: solidRegistryManifest,
       outputRoot
     })
@@ -885,12 +896,13 @@ describe("Solid registry isolation", () => {
       ])
     )
     const localSolidRegistryDependencyName = (dependency: string) => {
-      const solidPrefixMatch = dependency.match(/^solid\/(.+)$/u)
+      const solidPrefixMatch = /^solid\/(.+)$/u.exec(dependency)
       if (solidPrefixMatch?.[1]) return solidPrefixMatch[1]
 
-      const directUrlMatch = dependency.match(
-        /^https:\/\/better-auth-ui\.com\/r\/solid\/(.+)\.json$/u
-      )
+      const directUrlMatch =
+        /^https:\/\/better-auth-ui\.com\/r\/solid\/(.+)\.json$/u.exec(
+          dependency
+        )
 
       return directUrlMatch?.[1]
     }
@@ -954,7 +966,7 @@ describe("Solid registry isolation", () => {
 
   it("keeps Solid registry assets out of the React docs module graph", () => {
     const docsRuntimeFiles = collectFiles(
-      resolve(__dirname, "../../../apps/docs/src")
+      resolve(import.meta.dirname, "../../../apps/docs/src")
     ).filter((path) => /\.(ts|tsx)$/u.test(path))
     const registryImports = docsRuntimeFiles.flatMap((path) =>
       extractModuleSpecifiers(readFileSync(path, "utf8"))
@@ -962,7 +974,7 @@ describe("Solid registry isolation", () => {
         .map((specifier) => ({ path, specifier }))
     )
 
-    expect(registryImports).toEqual([])
+    expect(registryImports).toStrictEqual([])
   })
 
   it("keeps Start auth and route source in the Solid example tree", () => {
@@ -980,7 +992,10 @@ describe("Solid registry isolation", () => {
     ]
 
     for (const file of expectedFiles) {
-      const content = readFileSync(resolve(__dirname, "..", file), "utf8")
+      const content = readFileSync(
+        resolve(import.meta.dirname, "..", file),
+        "utf8"
+      )
 
       expect(content).not.toContain("@tanstack/react")
       expect(content).not.toContain("@better-auth-ui/react")
@@ -988,39 +1003,42 @@ describe("Solid registry isolation", () => {
     }
 
     const signOut = readFileSync(
-      resolve(__dirname, "../src/components/auth/sign-out.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/sign-out.tsx"),
       "utf8"
     )
     const forgotPassword = readFileSync(
-      resolve(__dirname, "../src/components/auth/forgot-password.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/forgot-password.tsx"
+      ),
       "utf8"
     )
     const resetPassword = readFileSync(
-      resolve(__dirname, "../src/components/auth/reset-password.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/reset-password.tsx"),
       "utf8"
     )
     const signUp = readFileSync(
-      resolve(__dirname, "../src/components/auth/sign-up.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/sign-up.tsx"),
       "utf8"
     )
     const authClient = readFileSync(
-      resolve(__dirname, "../src/lib/auth-client.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth-client.ts"),
       "utf8"
     )
     const providers = readFileSync(
-      resolve(__dirname, "../src/components/providers.tsx"),
+      resolve(import.meta.dirname, "../src/components/providers.tsx"),
       "utf8"
     )
     const rootRoute = readFileSync(
-      resolve(__dirname, "../src/routes/__root.tsx"),
+      resolve(import.meta.dirname, "../src/routes/__root.tsx"),
       "utf8"
     )
     const homeRoute = readFileSync(
-      resolve(__dirname, "../src/routes/index.tsx"),
+      resolve(import.meta.dirname, "../src/routes/index.tsx"),
       "utf8"
     )
     const authRoute = readFileSync(
-      resolve(__dirname, "../src/routes/auth/$path.tsx"),
+      resolve(import.meta.dirname, "../src/routes/auth/$path.tsx"),
       "utf8"
     )
 
@@ -1067,19 +1085,19 @@ describe("Solid registry isolation", () => {
 
   it("matches the shadcn example route shell for layout parity", () => {
     const rootRoute = readFileSync(
-      resolve(__dirname, "../src/routes/__root.tsx"),
+      resolve(import.meta.dirname, "../src/routes/__root.tsx"),
       "utf8"
     )
     const homeRoute = readFileSync(
-      resolve(__dirname, "../src/routes/index.tsx"),
+      resolve(import.meta.dirname, "../src/routes/index.tsx"),
       "utf8"
     )
     const authRoute = readFileSync(
-      resolve(__dirname, "../src/routes/auth/$path.tsx"),
+      resolve(import.meta.dirname, "../src/routes/auth/$path.tsx"),
       "utf8"
     )
     const header = readFileSync(
-      resolve(__dirname, "../src/components/header.tsx"),
+      resolve(import.meta.dirname, "../src/components/header.tsx"),
       "utf8"
     )
 
@@ -1114,7 +1132,7 @@ describe("Solid registry isolation", () => {
 
   it("uses card slots around auth forms like the shadcn example", () => {
     const card = readFileSync(
-      resolve(__dirname, "../src/components/ui/card.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/card.tsx"),
       "utf8"
     )
     const authForms = [
@@ -1130,7 +1148,10 @@ describe("Solid registry isolation", () => {
     expect(card).toContain('data-slot="card-content"')
 
     for (const formPath of authForms) {
-      const content = readFileSync(resolve(__dirname, "..", formPath), "utf8")
+      const content = readFileSync(
+        resolve(import.meta.dirname, "..", formPath),
+        "utf8"
+      )
 
       expect(content).toContain('from "@/components/ui/card"')
       expect(content).toContain("<Card")
@@ -1144,21 +1165,24 @@ describe("Solid registry isolation", () => {
   it("moves auth forms closer to the shadcn field and footer structure", () => {
     const signIn = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/username/sign-in-username.tsx"
       ),
       "utf8"
     )
     const signUp = readFileSync(
-      resolve(__dirname, "../src/components/auth/sign-up.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/sign-up.tsx"),
       "utf8"
     )
     const forgotPassword = readFileSync(
-      resolve(__dirname, "../src/components/auth/forgot-password.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/forgot-password.tsx"
+      ),
       "utf8"
     )
     const resetPassword = readFileSync(
-      resolve(__dirname, "../src/components/auth/reset-password.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/reset-password.tsx"),
       "utf8"
     )
 
@@ -1216,21 +1240,24 @@ describe("Solid registry isolation", () => {
   it("adds password visibility toggles and inline field feedback parity", () => {
     const signIn = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/username/sign-in-username.tsx"
       ),
       "utf8"
     )
     const signUp = readFileSync(
-      resolve(__dirname, "../src/components/auth/sign-up.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/sign-up.tsx"),
       "utf8"
     )
     const forgotPassword = readFileSync(
-      resolve(__dirname, "../src/components/auth/forgot-password.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/forgot-password.tsx"
+      ),
       "utf8"
     )
     const resetPassword = readFileSync(
-      resolve(__dirname, "../src/components/auth/reset-password.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/reset-password.tsx"),
       "utf8"
     )
 
@@ -1296,22 +1323,22 @@ describe("Solid registry isolation", () => {
 
   it("adds username auth parity to the Solid sign-in surface", () => {
     const authConfig = readFileSync(
-      resolve(__dirname, "../src/lib/auth.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth.ts"),
       "utf8"
     )
     const authClient = readFileSync(
-      resolve(__dirname, "../src/lib/auth-client.ts"),
+      resolve(import.meta.dirname, "../src/lib/auth-client.ts"),
       "utf8"
     )
     const signIn = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/username/sign-in-username.tsx"
       ),
       "utf8"
     )
     const signUp = readFileSync(
-      resolve(__dirname, "../src/components/auth/sign-up.tsx"),
+      resolve(import.meta.dirname, "../src/components/auth/sign-up.tsx"),
       "utf8"
     )
 
@@ -1355,78 +1382,84 @@ describe("Solid registry isolation", () => {
 
   it("uses a root user trigger surface instead of rendering the sign-in form directly", () => {
     const homeRoute = readFileSync(
-      resolve(__dirname, "../src/routes/index.tsx"),
+      resolve(import.meta.dirname, "../src/routes/index.tsx"),
       "utf8"
     )
     const userButton = readFileSync(
-      resolve(__dirname, "../src/components/auth/user/user-button.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/user/user-button.tsx"
+      ),
       "utf8"
     )
     const theme = readFileSync(
-      resolve(__dirname, "../src/lib/theme.ts"),
+      resolve(import.meta.dirname, "../src/lib/theme.ts"),
       "utf8"
     )
     const header = readFileSync(
-      resolve(__dirname, "../src/components/header.tsx"),
+      resolve(import.meta.dirname, "../src/components/header.tsx"),
       "utf8"
     )
     const organizationSwitcher = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../src/components/auth/organization/organization-switcher.tsx"
       ),
       "utf8"
     )
     const rootRoute = readFileSync(
-      resolve(__dirname, "../src/routes/__root.tsx"),
+      resolve(import.meta.dirname, "../src/routes/__root.tsx"),
       "utf8"
     )
     const providers = readFileSync(
-      resolve(__dirname, "../src/components/providers.tsx"),
+      resolve(import.meta.dirname, "../src/components/providers.tsx"),
       "utf8"
     )
     const avatar = readFileSync(
-      resolve(__dirname, "../src/components/ui/avatar.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/avatar.tsx"),
       "utf8"
     )
     const dropdownMenu = readFileSync(
-      resolve(__dirname, "../src/components/ui/dropdown-menu.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/dropdown-menu.tsx"),
       "utf8"
     )
     const separator = readFileSync(
-      resolve(__dirname, "../src/components/ui/separator.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/separator.tsx"),
       "utf8"
     )
     const skeleton = readFileSync(
-      resolve(__dirname, "../src/components/ui/skeleton.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/skeleton.tsx"),
       "utf8"
     )
     const item = readFileSync(
-      resolve(__dirname, "../src/components/ui/item.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/item.tsx"),
       "utf8"
     )
     const tabs = readFileSync(
-      resolve(__dirname, "../src/components/ui/tabs.tsx"),
+      resolve(import.meta.dirname, "../src/components/ui/tabs.tsx"),
       "utf8"
     )
     const baseCss = readFileSync(
-      resolve(__dirname, "../src/styles/base.css"),
+      resolve(import.meta.dirname, "../src/styles/base.css"),
       "utf8"
     )
     const shadcnThemeToggleItem = readFileSync(
       resolve(
-        __dirname,
+        import.meta.dirname,
         "../../start-shadcn-example/src/components/auth/theme/theme-toggle-item.tsx"
       ),
       "utf8"
     )
     const themeToggleItem = readFileSync(
-      resolve(__dirname, "../src/components/auth/theme/theme-toggle-item.tsx"),
+      resolve(
+        import.meta.dirname,
+        "../src/components/auth/theme/theme-toggle-item.tsx"
+      ),
       "utf8"
     )
     const packageJson = readJson<{
       dependencies: Record<string, string>
-    }>(resolve(__dirname, "../package.json"))
+    }>(resolve(import.meta.dirname, "../package.json"))
 
     expect(homeRoute).toContain('from "@/components/auth/user/user-button"')
     expect(homeRoute).toContain("<UserButton />")
@@ -1601,12 +1634,12 @@ describe("Solid registry isolation", () => {
     writeFileSync(untouchedRootRegistry, '{"name":"existing-shadcn"}\n')
 
     const result = buildSolidRegistry({
-      exampleRoot: resolve(__dirname, ".."),
+      exampleRoot: resolve(import.meta.dirname, ".."),
       manifest: solidRegistryManifest,
       outputRoot
     })
 
-    expect(result.files.sort()).toEqual(
+    expect(result.files.sort()).toStrictEqual(
       [
         join(outputRoot, "solid/README.md"),
         join(outputRoot, "solid/registry.json"),
@@ -1626,7 +1659,7 @@ describe("Solid registry isolation", () => {
     }>(join(outputRoot, "solid/registry.json"))
     expect(registry.name).toBe("better-auth-ui-solid")
     expect(registry.namespace).toBe("solid")
-    expect(registry.items.map((item) => item.name)).toEqual(
+    expect(registry.items.map((item) => item.name)).toStrictEqual(
       expectedSolidRegistryPayloadNames
     )
 
@@ -1636,7 +1669,7 @@ describe("Solid registry isolation", () => {
       registryDependencies: string[]
     }>(join(outputRoot, "solid/auth.json"))
     expect(auth.name).toBe("auth")
-    expect(auth.registryDependencies).toEqual([
+    expect(auth.registryDependencies).toStrictEqual([
       solidRegistryUrl("auth-provider"),
       solidRegistryUrl("sign-in"),
       solidRegistryUrl("sign-up"),
@@ -1646,7 +1679,7 @@ describe("Solid registry isolation", () => {
       solidRegistryUrl("auth-redirect"),
       solidRegistryUrl("sign-out")
     ])
-    expect(auth.files).toEqual([
+    expect(auth.files).toStrictEqual([
       expect.objectContaining({
         content: expect.stringContaining("export function Auth"),
         path: "src/components/auth/auth.tsx"
@@ -1662,7 +1695,7 @@ describe("Solid registry isolation", () => {
       registryDependencies: string[]
     }>(join(outputRoot, "solid/settings.json"))
     expect(settings.name).toBe("settings")
-    expect(settings.registryDependencies).toEqual([
+    expect(settings.registryDependencies).toStrictEqual([
       solidRegistryUrl("account-settings"),
       solidRegistryUrl("security-settings")
     ])
@@ -1676,7 +1709,7 @@ describe("Solid registry isolation", () => {
       registryDependencies: string[]
     }>(join(outputRoot, "solid/user-button.json"))
     expect(userButton.name).toBe("user-button")
-    expect(userButton.registryDependencies).toEqual([
+    expect(userButton.registryDependencies).toStrictEqual([
       solidRegistryUrl("user-view")
     ])
     expect(userButton.registryDependencies).not.toContain(
@@ -1695,7 +1728,7 @@ describe("Solid registry isolation", () => {
     expect(signIn.dependencies).toContain("@better-auth-ui/solid@latest")
     expect(signIn.dependencies).toContain("lucide-solid")
     expect(signIn.dependencies).toContain("solid-sonner")
-    expect(signIn.files).toEqual(
+    expect(signIn.files).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
           content: expect.stringContaining("<SignInUsername"),
@@ -1720,7 +1753,7 @@ describe("Solid registry isolation", () => {
     }>(join(outputRoot, "solid/magic-link.json"))
     expect(magicLink.name).toBe("magic-link")
     expect(magicLink.description).toContain("magic-link sign-in")
-    expect(magicLink.files).toEqual(
+    expect(magicLink.files).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
           path: "src/lib/auth/magic-link-plugin.ts"
@@ -1761,11 +1794,11 @@ describe("Solid registry isolation", () => {
       registryDependencies: string[]
     }>(join(outputRoot, "solid/multi-session.json"))
     expect(multiSession.name).toBe("multi-session")
-    expect(multiSession.registryDependencies).toEqual([
+    expect(multiSession.registryDependencies).toStrictEqual([
       solidRegistryUrl("auth-provider"),
       solidRegistryUrl("user-view")
     ])
-    expect(multiSession.files).toEqual(
+    expect(multiSession.files).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
           path: "src/lib/auth/multi-session-plugin.ts"
@@ -1836,7 +1869,7 @@ describe("Solid registry isolation", () => {
       registryDependencies: string[]
     }>(join(outputRoot, "solid/account-settings.json"))
     expect(accountSettingsRegistry.name).toBe("account-settings")
-    expect(accountSettingsRegistry.registryDependencies).toEqual([
+    expect(accountSettingsRegistry.registryDependencies).toStrictEqual([
       solidRegistryUrl("user-profile"),
       solidRegistryUrl("change-email"),
       solidRegistryUrl("delete-user")
@@ -1844,7 +1877,7 @@ describe("Solid registry isolation", () => {
     expect(accountSettingsRegistry.registryDependencies).not.toContain(
       solidRegistryUrl("theme")
     )
-    expect(accountSettingsRegistry.files).not.toEqual(
+    expect(accountSettingsRegistry.files).not.toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
           path: "src/components/auth/settings/account/manage-account-row.tsx"
@@ -1876,7 +1909,7 @@ describe("Solid registry isolation", () => {
       name: string
     }>(join(outputRoot, "solid/theme.json"))
     expect(themeRegistry.name).toBe("theme")
-    expect(themeRegistry.files).toEqual(
+    expect(themeRegistry.files).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({ path: "src/lib/auth/theme-plugin.ts" }),
         expect.objectContaining({ path: "src/lib/theme.ts" }),
@@ -1904,10 +1937,10 @@ describe("Solid registry isolation", () => {
       registryDependencies: string[]
     }>(join(outputRoot, "solid/sign-out.json"))
     expect(signOut.name).toBe("sign-out")
-    expect(signOut.registryDependencies).toEqual([
+    expect(signOut.registryDependencies).toStrictEqual([
       solidRegistryUrl("auth-provider")
     ])
-    expect(signOut.files).toEqual([
+    expect(signOut.files).toStrictEqual([
       expect.objectContaining({
         content: expect.stringContaining("export function SignOut"),
         path: "src/components/auth/sign-out.tsx"
@@ -1922,7 +1955,7 @@ describe("Solid registry isolation", () => {
     }>(join(outputRoot, "solid/auth-provider.json"))
     expect(authProvider.dependencies).toContain("solid-sonner")
     expect(authProvider.dependencies).toContain("lucide-solid")
-    expect(authProvider.registryDependencies).toEqual(
+    expect(authProvider.registryDependencies).toStrictEqual(
       expect.arrayContaining([
         "@zaidan/font-inter",
         "@zaidan/neutral",
@@ -1930,7 +1963,7 @@ describe("Solid registry isolation", () => {
         "@zaidan/toast"
       ])
     )
-    expect(authProvider.files).toEqual(
+    expect(authProvider.files).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
           content: expect.stringContaining("<ErrorToaster />"),
@@ -1960,11 +1993,11 @@ describe("Solid registry isolation", () => {
     expect(forgotPassword.dependencies).toContain(
       "@better-auth-ui/solid@latest"
     )
-    expect(forgotPassword.registryDependencies).toEqual([
+    expect(forgotPassword.registryDependencies).toStrictEqual([
       solidRegistryUrl("auth-provider"),
       "@zaidan/tooltip"
     ])
-    expect(forgotPassword.files).toEqual(
+    expect(forgotPassword.files).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
           content: expect.stringContaining("export function ForgotPassword"),
@@ -1993,10 +2026,10 @@ describe("Solid registry isolation", () => {
     }>(join(outputRoot, "solid/reset-password.json"))
     expect(resetPassword.name).toBe("reset-password")
     expect(resetPassword.dependencies).toContain("@better-auth-ui/solid@latest")
-    expect(resetPassword.registryDependencies).toEqual([
+    expect(resetPassword.registryDependencies).toStrictEqual([
       solidRegistryUrl("auth-provider")
     ])
-    expect(resetPassword.files).toEqual(
+    expect(resetPassword.files).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
           content: expect.stringContaining("export function ResetPassword"),
@@ -2027,11 +2060,11 @@ describe("Solid registry isolation", () => {
     }>(join(outputRoot, "solid/sign-up.json"))
     expect(signUp.name).toBe("sign-up")
     expect(signUp.dependencies).toContain("@better-auth-ui/solid@latest")
-    expect(signUp.registryDependencies).toEqual([
+    expect(signUp.registryDependencies).toStrictEqual([
       solidRegistryUrl("auth-provider"),
       solidRegistryUrl("additional-field")
     ])
-    expect(signUp.files).toEqual(
+    expect(signUp.files).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
           content: expect.stringContaining("export function SignUp"),
@@ -2053,7 +2086,10 @@ describe("Solid registry isolation", () => {
   })
 
   it("installs complete Email OTP and Two-Factor dependency closures", () => {
-    const registryRoot = resolve(__dirname, "../../../apps/docs/public/r")
+    const registryRoot = resolve(
+      import.meta.dirname,
+      "../../../apps/docs/public/r"
+    )
     const shadcnRegistryRoot = resolve(registryRoot, "radix-nova")
     const registries = [
       {
@@ -2078,8 +2114,8 @@ describe("Solid registry isolation", () => {
         solid: registry.solid
       })
 
-      expect(emailOtpInstall.unresolvedImports).toEqual([])
-      expect(twoFactorInstall.unresolvedImports).toEqual([])
+      expect(emailOtpInstall.unresolvedImports).toStrictEqual([])
+      expect(twoFactorInstall.unresolvedImports).toStrictEqual([])
       expect(emailOtpInstall.itemNames).toContain("account-settings")
       expect(emailOtpInstall.registryDependencies).toContain(
         registry.solid ? "@zaidan/tooltip" : "tooltip"
@@ -2126,7 +2162,10 @@ describe("Solid registry isolation", () => {
   })
 
   it("includes organization for dependent Solid registry plugins", () => {
-    const registryRoot = resolve(__dirname, "../../../apps/docs/public/r")
+    const registryRoot = resolve(
+      import.meta.dirname,
+      "../../../apps/docs/public/r"
+    )
     const solidRegistryRoot = resolve(registryRoot, "solid")
 
     for (const entry of ["billing", "dash", "oauth-provider"]) {
@@ -2152,7 +2191,7 @@ describe("Solid registry isolation", () => {
 
   it("installs every Solid registry item through all", () => {
     const solidRegistryRoot = resolve(
-      __dirname,
+      import.meta.dirname,
       "../../../apps/docs/public/r/solid"
     )
     const install = collectRegistryInstall({
@@ -2164,7 +2203,7 @@ describe("Solid registry isolation", () => {
       .map(({ name }) => name)
       .toSorted()
 
-    expect([...install.itemNames].toSorted()).toEqual(expectedItemNames)
+    expect([...install.itemNames].toSorted()).toStrictEqual(expectedItemNames)
   })
 
   it("rejects manifest files that escape the Solid example source tree", () => {
@@ -2186,7 +2225,7 @@ describe("Solid registry isolation", () => {
 
     expect(() =>
       buildSolidRegistry({
-        exampleRoot: resolve(__dirname, ".."),
+        exampleRoot: resolve(import.meta.dirname, ".."),
         manifest: unsafeManifest as SolidRegistryManifest,
         outputRoot
       })
@@ -2198,7 +2237,7 @@ describe("Solid registry isolation", () => {
     const report = verifyLocalRegistryCoherence()
 
     expect(report.packageName).toBe("@better-auth-ui/solid")
-    expect(report.packageExports).toEqual([
+    expect(report.packageExports).toStrictEqual([
       ".",
       "./email",
       "./plugins/admin",
@@ -2223,12 +2262,17 @@ describe("Solid registry isolation", () => {
       "./plugins/username"
     ])
     expect(report.exampleSolidDependency).toBe("*")
-    expect(report.staticItemNames).toEqual(expectedSolidRegistryPayloadNames)
-    expect(report.missingStaticFiles).toEqual([])
+    expect(report.staticItemNames).toStrictEqual(
+      expectedSolidRegistryPayloadNames
+    )
+    expect(report.missingStaticFiles).toStrictEqual([])
   })
 
   it("keeps Solid and Zaidan docs cross-links resolvable without stale registry ownership", () => {
-    const docsRoot = resolve(__dirname, "../../../apps/docs/content/docs")
+    const docsRoot = resolve(
+      import.meta.dirname,
+      "../../../apps/docs/content/docs"
+    )
     const solidAndZaidanDocs = collectFiles(docsRoot).filter(
       (path) =>
         /\/docs\/(solid|zaidan)\//u.test(path) && /\.(mdx|json)$/u.test(path)
@@ -2281,7 +2325,7 @@ describe("Solid registry isolation", () => {
     const report = verifyLocalRegistryCoherence()
 
     expect(report.shadcnRegistryName).toBe("better-auth-ui")
-    expect(report.shadcnCouplingFindings).toEqual([])
+    expect(report.shadcnCouplingFindings).toStrictEqual([])
     expect(report.staticItemNames).toHaveLength(
       expectedSolidRegistryPayloadNames.length
     )
