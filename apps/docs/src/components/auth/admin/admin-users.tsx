@@ -1187,11 +1187,7 @@ function UserInspector({
         email: user?.email ?? "",
         emailVerified: user?.emailVerified ?? false,
         name: user?.name ?? "",
-        roles: parseAdminRoles(
-          user?.role,
-          config.defaultRole,
-          config.allowMultipleRoles
-        )
+        roles: parseAdminRoles(user?.role, config.allowMultipleRoles)
       },
       { keepDefaultValues: true }
     )

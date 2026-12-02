@@ -143,7 +143,7 @@ it("leaves the role of a user without one unchanged when the profile is saved", 
     name: "Grace Hopper",
     email: "grace@example.com",
     emailVerified: true,
-    role: null,
+    role: undefined,
     banned: false,
     createdAt: new Date("2026-01-01"),
     updatedAt: new Date("2026-01-01")
