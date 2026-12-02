@@ -135,3 +135,79 @@ it("preserves the loaded admin profile through rerenders and tab switches", asyn
   await user.click(screen.getByRole("tab", { name: "Overview" }))
   await expectLoadedProfile()
 })
+
+it("leaves the role of a user without one unchanged when the profile is saved", async () => {
+  const user = userEvent.setup()
+  const target: AdminUser = {
+    id: "roleless-user",
+    name: "Grace Hopper",
+    email: "grace@example.com",
+    emailVerified: true,
+    role: null,
+    banned: false,
+    createdAt: new Date("2026-01-01"),
+    updatedAt: new Date("2026-01-01")
+  }
+  const session = {
+    session: { id: "actor-session" },
+    user: { id: "acting-admin", name: "Administrator", role: "admin" }
+  }
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, staleTime: Infinity },
+      mutations: { retry: false }
+    }
+  })
+  queryClient.setQueryData(authQueryKeys.session, session)
+  const ok = (data: unknown) => Promise.resolve({ data, error: null })
+  const setRole = vi.fn<() => Promise<unknown>>(() => ok({ user: target }))
+  const updateUser = vi.fn<() => Promise<unknown>>(() => ok(target))
+  const authClient = {
+    admin: {
+      getUser: vi.fn<() => Promise<unknown>>(() => ok(target)),
+      hasPermission: vi.fn<() => Promise<unknown>>(() => ok({ success: true })),
+      listUsers: vi.fn<() => Promise<unknown>>(() =>
+        ok({ users: [target], total: 1 })
+      ),
+      listUserSessions: vi.fn<() => Promise<unknown>>(() =>
+        ok({ sessions: [] })
+      ),
+      setRole,
+      updateUser
+    },
+    getSession: vi.fn<() => Promise<unknown>>(() => Promise.resolve(session))
+  } as unknown as Parameters<typeof AuthProvider>[0]["authClient"]
+
+  render(
+    <AuthProvider
+      authClient={authClient}
+      navigate={() => {}}
+      plugins={[
+        adminPlugin({ allowMultipleRoles: false, defaultRole: "user" })
+      ]}
+      queryClient={queryClient}
+    >
+      <AdminUsers
+        selectedUserId={target.id}
+        onSelectedUserIdChange={() => {}}
+      />
+    </AuthProvider>
+  )
+
+  const name = await screen.findByRole("textbox", { name: "Name" })
+  await waitFor(() => {
+    expect(name).toHaveValue(target.name)
+  })
+  // The default role is not shown as if the user already had it.
+  expect(screen.getByRole("radio", { name: "user" })).not.toBeChecked()
+  expect(screen.getByRole("radio", { name: "admin" })).not.toBeChecked()
+
+  await user.clear(name)
+  await user.type(name, "Grace M. Hopper")
+  await user.click(screen.getByRole("button", { name: /save/iu }))
+
+  await waitFor(() => {
+    expect(updateUser).toHaveBeenCalledOnce()
+  })
+  expect(setRole).not.toHaveBeenCalled()
+})
