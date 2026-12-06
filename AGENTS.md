@@ -64,6 +64,16 @@ Before completing any task, ensure all of the following pass:
 - Keep `components/auth/organization/invite-member-dialog.tsx` in that override list. Its checkbox menu items use Base UI's `onCheckedChange`; the Radix dialog uses `onSelect`.
 - When you change invitation role selection, run the browser tests for Radix, Base UI, React Aria, HeroUI, and Solid/Zaidan.
 
+## Upstream ui components
+
+- Keep every file in an example's `src/components/ui` byte-identical to `shadcn add <name>` for that example's `components.json`. Do not patch these files.
+- Put workarounds at the call site, for example with `className` or data attributes in `components/auth`.
+- Run `bun nx run workspace:ui:upstream-check` after you change ui files. It needs network access and is not part of CI. Any byte difference counts as drift, including formatting.
+- To update ui files, run `bun nx run workspace:ui:upstream-check -- --fix`. It writes the output of one `shadcn add <name>` run per file. Do not use a batch `shadcn add a b c --overwrite`: shadcn 4.19 then keeps `"use client"` in every second file.
+- To add a component, run `bunx --bun shadcn add <name>` in the example, then run the check. The `--fix` mode does not install dependencies.
+- After an update, run the source sync and check the dependency changes that the CLI suggests.
+- List each example with a shadcn `components.json` in `EXAMPLES` in `tools/shadcn/check-ui-upstream.ts`.
+
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->
 
