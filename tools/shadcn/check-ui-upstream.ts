@@ -171,16 +171,24 @@ async function runPool<T>(tasks: (() => Promise<T>)[], size: number) {
 
 const args = process.argv.slice(2)
 const fix = args.includes("--fix")
-const filters = args.filter((arg) => arg !== "--fix")
-const examples = EXAMPLES.filter(
-  (example) =>
-    filters.length === 0 ||
-    filters.some((filter) => example.dir.endsWith(filter.replace(/\/$/u, "")))
+const filters = args
+  .filter((arg) => arg !== "--fix")
+  .map((arg) => arg.replace(/\/+$/u, ""))
+const matches = (filter: string, example: Example) =>
+  example.dir === filter || example.dir.endsWith(`/${filter}`)
+const unmatched = filters.filter(
+  (filter) => !filter || !EXAMPLES.some((example) => matches(filter, example))
 )
-if (examples.length === 0) {
-  console.error(`No example matches: ${filters.join(", ")}`)
+if (unmatched.length > 0) {
+  console.error(
+    `No example matches: ${unmatched.map((filter) => JSON.stringify(filter)).join(", ")}`
+  )
   process.exit(2)
 }
+const examples = EXAMPLES.filter(
+  (example) =>
+    filters.length === 0 || filters.some((filter) => matches(filter, example))
+)
 
 let drift = false
 let errors = false
