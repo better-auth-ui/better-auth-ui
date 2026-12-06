@@ -163,6 +163,22 @@ describe("user button links", () => {
     expect(nativeNavigations).toStrictEqual([])
   })
 
+  it("opens the same link again on a later activation", async () => {
+    await openMenu()
+    await userEvent.click(menuItem("Docs"))
+    await expectMenuClosed()
+
+    await userEvent.click(
+      screen.getByRole("button", { name: config.localization.auth.account })
+    )
+    await screen.findByRole("menu")
+    await userEvent.click(menuItem("Docs"))
+
+    await expectMenuClosed()
+    expect(navigate).toHaveBeenCalledTimes(2)
+    expect(navigate).toHaveBeenNthCalledWith(2, { to: "/docs" })
+  })
+
   it("lets the browser load external links", async () => {
     await openMenu()
     await userEvent.click(menuItem("Example docs"))
