@@ -1,4 +1,4 @@
-import { useAuth, useSession } from "@better-auth-ui/solid"
+import { AuthLink, useAuth, useSession } from "@better-auth-ui/solid"
 import {
   ChevronsUpDown,
   LogIn,
@@ -102,23 +102,49 @@ function UserButtonPendingView() {
   )
 }
 
-function renderUserLink(
-  link: UserButtonLink | JSX.Element,
-  navigate: (options: { to: string }) => void
+const userMenuItemClass =
+  "z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground"
+
+/**
+ * Activate a focused link menu item with Space. Enter follows the link
+ * natively, and the resulting click runs `AuthLink`.
+ */
+function activateLinkOnSpace(
+  event: KeyboardEvent & { currentTarget: HTMLElement }
 ) {
+  if (event.key !== " ") return
+
+  event.preventDefault()
+  event.currentTarget.click()
+}
+
+/** Render a menu item as an `AuthLink` so it keeps native link behavior. */
+function UserMenuLinkItem(props: {
+  children: JSX.Element
+  href: string
+  variant?: "default" | "destructive"
+}) {
+  return (
+    <DropdownMenuItem
+      as={AuthLink}
+      class={userMenuItemClass}
+      href={props.href}
+      variant={props.variant}
+      onKeyDown={activateLinkOnSpace}
+    >
+      {props.children}
+    </DropdownMenuItem>
+  )
+}
+
+function renderUserLink(link: UserButtonLink | JSX.Element) {
   if (!isUserButtonLink(link)) return link
 
   return (
-    <DropdownMenuItem
-      class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground"
-      variant={link.variant}
-      onSelect={() => {
-        navigate({ to: link.href })
-      }}
-    >
+    <UserMenuLinkItem href={link.href} variant={link.variant}>
       {link.icon}
       {link.label}
-    </DropdownMenuItem>
+    </UserMenuLinkItem>
   )
 }
 
@@ -137,9 +163,6 @@ function MountedUserButton(rawProps: UserButtonProps = {}) {
   }))
   const [isUserButtonHydrated, setIsUserButtonHydrated] = createSignal(false)
   const settingsLabel = () => auth.localization.settings.settings
-  const navigate = (options: { to: string }) => {
-    auth.navigate(options)
-  }
   const size = () => props.size
   const contentClass = () =>
     cn(
@@ -316,52 +339,33 @@ function MountedUserButton(rawProps: UserButtonProps = {}) {
               when={session.data}
               fallback={
                 <>
-                  <For each={userLinks()}>
-                    {(link) => renderUserLink(link, navigate)}
-                  </For>
+                  <For each={userLinks()}>{(link) => renderUserLink(link)}</For>
 
-                  <DropdownMenuItem
-                    class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground"
-                    onSelect={() => {
-                      auth.navigate({
-                        to: `${auth.basePaths.auth}/${signInPath}`
-                      })
-                    }}
+                  <UserMenuLinkItem
+                    href={`${auth.basePaths.auth}/${signInPath}`}
                   >
                     <LogIn class="size-4 text-muted-foreground" />
                     {auth.localization.auth.signIn}
-                  </DropdownMenuItem>
+                  </UserMenuLinkItem>
 
-                  <DropdownMenuItem
-                    class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground"
-                    onSelect={() => {
-                      auth.navigate({
-                        to: `${auth.basePaths.auth}/${signUpPath}`
-                      })
-                    }}
+                  <UserMenuLinkItem
+                    href={`${auth.basePaths.auth}/${signUpPath}`}
                   >
                     <UserRoundPlus class="size-4 text-muted-foreground" />
                     {auth.localization.auth.signUp}
-                  </DropdownMenuItem>
+                  </UserMenuLinkItem>
                 </>
               }
             >
-              <For each={userLinks()}>
-                {(link) => renderUserLink(link, navigate)}
-              </For>
+              <For each={userLinks()}>{(link) => renderUserLink(link)}</For>
 
               <Show when={!props.hideSettings}>
-                <DropdownMenuItem
-                  class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground"
-                  onSelect={() => {
-                    auth.navigate({
-                      to: `${auth.basePaths.settings}/${settingsPath}`
-                    })
-                  }}
+                <UserMenuLinkItem
+                  href={`${auth.basePaths.settings}/${settingsPath}`}
                 >
                   <Settings class="size-4 text-muted-foreground" />
                   {settingsLabel()}
-                </DropdownMenuItem>
+                </UserMenuLinkItem>
               </Show>
 
               <For each={pluginUserMenuItems()}>
@@ -375,15 +379,10 @@ function MountedUserButton(rawProps: UserButtonProps = {}) {
 
               <DropdownMenuSeparator class="my-1 bg-border" />
 
-              <DropdownMenuItem
-                class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground"
-                onSelect={() => {
-                  auth.navigate({ to: `${auth.basePaths.auth}/${signOutPath}` })
-                }}
-              >
+              <UserMenuLinkItem href={`${auth.basePaths.auth}/${signOutPath}`}>
                 <LogOut class="size-4 text-muted-foreground" />
                 {auth.localization.auth.signOut}
-              </DropdownMenuItem>
+              </UserMenuLinkItem>
             </Show>
           </Show>
         </DropdownMenuContent>

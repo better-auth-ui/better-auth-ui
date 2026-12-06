@@ -1,5 +1,5 @@
 "use client"
-import { getMenuPlacement } from "@/lib/auth/aria"
+import { AuthRouterProvider, getMenuPlacement } from "@/lib/auth/aria"
 import type { MultiSessionAuthClient } from "@better-auth-ui/core/plugins/multi-session"
 import { useAuth, useSession } from "@better-auth-ui/react"
 import { useSetActiveSession } from "@better-auth-ui/react/plugins/multi-session"
@@ -64,19 +64,12 @@ export type UserButtonProps = {
 }
 function renderUserLink(
   link: UserButtonLink | ReactElement,
-  navigate: (options: { to: string; replace?: boolean }) => void,
   fallbackKey: string
 ): ReactNode {
   if (isValidElement(link)) return link
   const { label, href, icon, variant } = link
   return (
-    <DropdownMenuItem
-      key={fallbackKey}
-      variant={variant}
-      onAction={() => {
-        navigate({ to: href })
-      }}
-    >
+    <DropdownMenuItem key={fallbackKey} variant={variant} href={href}>
       {icon}
       {label}
     </DropdownMenuItem>
@@ -108,7 +101,7 @@ export function UserButton({
   links,
   hideSettings = false
 }: UserButtonProps) {
-  const { authClient, basePaths, viewPaths, localization, plugins, navigate } =
+  const { authClient, basePaths, viewPaths, localization, plugins } =
     useAuth<MultiSessionAuthClient>()
   const { isPending: settingActiveSession } = useSetActiveSession(authClient)
   const { data: session, isPending: sessionPending } = useSession(authClient)
@@ -118,9 +111,7 @@ export function UserButton({
       if (visibility === "authenticated" && !session) return []
       if (visibility === "unauthenticated" && session) return []
     }
-    return [
-      renderUserLink(link, navigate, `user-button-link-${index.toString()}`)
-    ]
+    return [renderUserLink(link, `user-button-link-${index.toString()}`)]
   })
   // Whether anything renders between the user info label and the
   // sign-out item, so the leading separator isn't shown with nothing
@@ -130,129 +121,115 @@ export function UserButton({
     !hideSettings ||
     plugins.some((plugin) => (plugin.userMenuItems?.length ?? 0) > 0)
   return (
-    <DropdownMenuTrigger>
-      <Button
-        aria-label={size === "icon" ? localization.auth.account : undefined}
-        className={
-          size === "icon"
-            ? cn("rounded-full", className)
-            : cn("py-2.5 h-auto font-normal", className)
-        }
-        variant={variant}
-        size={size === "icon" ? "icon" : "lg"}
-      >
-        {size === "icon" ? (
-          <UserAvatar />
-        ) : (
-          <>
-            {session || sessionPending || settingActiveSession ? (
-              <UserView isPending={settingActiveSession} />
-            ) : (
-              <>
-                <UserAvatar />
+    <AuthRouterProvider>
+      <DropdownMenuTrigger>
+        <Button
+          aria-label={size === "icon" ? localization.auth.account : undefined}
+          className={
+            size === "icon"
+              ? cn("rounded-full", className)
+              : cn("py-2.5 h-auto font-normal", className)
+          }
+          variant={variant}
+          size={size === "icon" ? "icon" : "lg"}
+        >
+          {size === "icon" ? (
+            <UserAvatar />
+          ) : (
+            <>
+              {session || sessionPending || settingActiveSession ? (
+                <UserView isPending={settingActiveSession} />
+              ) : (
+                <>
+                  <UserAvatar />
 
-                <div className="grid flex-1 text-left text-sm/tight">
-                  {localization.auth.account}
-                </div>
-              </>
-            )}
+                  <div className="grid flex-1 text-left text-sm/tight">
+                    {localization.auth.account}
+                  </div>
+                </>
+              )}
 
-            <ChevronsUpDown className="ml-auto size-4" />
-          </>
-        )}
-      </Button>
+              <ChevronsUpDown className="ml-auto size-4" />
+            </>
+          )}
+        </Button>
 
-      <DropdownMenu
-        className="min-w-40 md:min-w-56 max-w-[48svw]"
-        placement={getMenuPlacement(side, align)}
-        offset={sideOffset}
-      >
-        {session && (
-          <>
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="text-sm font-normal">
-                <UserView />
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
+        <DropdownMenu
+          className="min-w-40 md:min-w-56 max-w-[48svw]"
+          placement={getMenuPlacement(side, align)}
+          offset={sideOffset}
+        >
+          {session && (
+            <>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="text-sm font-normal">
+                  <UserView />
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
 
-            {hasSessionMenuItems && <DropdownMenuSeparator />}
-          </>
-        )}
+              {hasSessionMenuItems && <DropdownMenuSeparator />}
+            </>
+          )}
 
-        {session ? (
-          <>
-            {userLinks}
+          {session ? (
+            <>
+              {userLinks}
 
-            {!hideSettings && (
+              {!hideSettings && (
+                <DropdownMenuItem
+                  href={`${basePaths.settings}/${viewPaths.settings.account}`}
+                >
+                  <Settings className="text-muted-foreground" />
+
+                  {localization.settings.settings}
+                </DropdownMenuItem>
+              )}
+
+              {plugins.flatMap((plugin) =>
+                plugin.userMenuItems?.map((Item, index) => (
+                  <Item key={`${plugin.id}-${index.toString()}`} />
+                ))
+              )}
+
+              <DropdownMenuSeparator />
+
               <DropdownMenuItem
-                onAction={() => {
-                  navigate({
-                    to: `${basePaths.settings}/${viewPaths.settings.account}`
-                  })
-                }}
+                href={`${basePaths.auth}/${viewPaths.auth.signOut}`}
               >
-                <Settings className="text-muted-foreground" />
+                <LogOut className="text-muted-foreground" />
 
-                {localization.settings.settings}
+                {localization.auth.signOut}
               </DropdownMenuItem>
-            )}
+            </>
+          ) : (
+            <>
+              {userLinks}
 
-            {plugins.flatMap((plugin) =>
-              plugin.userMenuItems?.map((Item, index) => (
-                <Item key={`${plugin.id}-${index.toString()}`} />
-              ))
-            )}
+              <DropdownMenuItem
+                href={`${basePaths.auth}/${viewPaths.auth.signIn}`}
+              >
+                <LogIn className="text-muted-foreground" />
 
-            <DropdownMenuSeparator />
+                {localization.auth.signIn}
+              </DropdownMenuItem>
 
-            <DropdownMenuItem
-              onAction={() => {
-                navigate({
-                  to: `${basePaths.auth}/${viewPaths.auth.signOut}`
-                })
-              }}
-            >
-              <LogOut className="text-muted-foreground" />
+              <DropdownMenuItem
+                href={`${basePaths.auth}/${viewPaths.auth.signUp}`}
+              >
+                <UserPlus2 className="text-muted-foreground" />
 
-              {localization.auth.signOut}
-            </DropdownMenuItem>
-          </>
-        ) : (
-          <>
-            {userLinks}
+                {localization.auth.signUp}
+              </DropdownMenuItem>
 
-            <DropdownMenuItem
-              onAction={() => {
-                navigate({
-                  to: `${basePaths.auth}/${viewPaths.auth.signIn}`
-                })
-              }}
-            >
-              <LogIn className="text-muted-foreground" />
-
-              {localization.auth.signIn}
-            </DropdownMenuItem>
-
-            <DropdownMenuItem
-              onAction={() => {
-                navigate({
-                  to: `${basePaths.auth}/${viewPaths.auth.signUp}`
-                })
-              }}
-            >
-              <UserPlus2 className="text-muted-foreground" />
-
-              {localization.auth.signUp}
-            </DropdownMenuItem>
-
-            {plugins.flatMap((plugin) =>
-              plugin.userMenuItems?.map((Item, index) => (
-                <Item key={`${plugin.id}-${index.toString()}`} />
-              ))
-            )}
-          </>
-        )}
-      </DropdownMenu>
-    </DropdownMenuTrigger>
+              {plugins.flatMap((plugin) =>
+                plugin.userMenuItems?.map((Item, index) => (
+                  <Item key={`${plugin.id}-${index.toString()}`} />
+                ))
+              )}
+            </>
+          )}
+        </DropdownMenu>
+      </DropdownMenuTrigger>
+    </AuthRouterProvider>
   )
 }

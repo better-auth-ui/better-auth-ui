@@ -648,9 +648,12 @@ describe("Solid registry isolation", () => {
 
     expect(solidCard).toContain('data-slot="card"')
     expect(solidBase).toContain(".z-card")
+    // shadcn spaces cards with --card-spacing: 4 by default and 3 when small.
     expect(shadcnCard).toContain(
-      "gap-4 overflow-hidden rounded-xl bg-card py-4 text-sm"
+      "gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm"
     )
+    expect(shadcnCard).toContain("[--card-spacing:--spacing(4)]")
+    expect(shadcnCard).toContain("data-[size=sm]:[--card-spacing:--spacing(3)]")
     expect(solidBase).toContain("gap-4 overflow-hidden rounded-xl py-4 text-sm")
     expect(solidBase).toContain("data-[size=sm]:gap-3")
     expect(solidBase).toContain(".z-card-header")

@@ -23,7 +23,7 @@ import { SwitchAccountSubmenuItem } from "./switch-account-submenu-item"
  * @returns The switch account submenu content as a JSX element
  */
 export function SwitchAccountSubmenuContent() {
-  const { authClient, basePaths, viewPaths, navigate } =
+  const { authClient, basePaths, viewPaths, Link } =
     useAuth<MultiSessionAuthClient>()
   const { localization: multiSessionLocalization } =
     useAuthPlugin(multiSessionPlugin)
@@ -51,14 +51,12 @@ export function SwitchAccountSubmenuContent() {
 
       <DropdownMenuSeparator />
 
-      <DropdownMenuItem
-        onClick={() => {
-          navigate({ to: `${basePaths.auth}/${viewPaths.auth.signIn}` })
-        }}
-      >
-        <CirclePlus className="text-muted-foreground" />
+      <DropdownMenuItem asChild>
+        <Link href={`${basePaths.auth}/${viewPaths.auth.signIn}`}>
+          <CirclePlus className="text-muted-foreground" />
 
-        {multiSessionLocalization.addAccount}
+          {multiSessionLocalization.addAccount}
+        </Link>
       </DropdownMenuItem>
     </DropdownMenuSubContent>
   )

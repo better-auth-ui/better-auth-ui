@@ -85,7 +85,10 @@ describe("React Aria menus", () => {
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull()
     })
-    expect(document.activeElement).toBe(trigger)
+    // React Aria restores focus after the menu unmounts.
+    await waitFor(() => {
+      expect(document.activeElement).toBe(trigger)
+    })
   })
 
   it("switches organizations from the native menu collection", async () => {

@@ -34,13 +34,15 @@ const EXPECTED_BASE_UI_OVERRIDES = [
   "@components/auth/api-key/create-api-key-dialog.tsx",
   "@components/auth/billing/billing-settings.tsx",
   "@components/auth/dash/activity.tsx",
+  "@components/auth/multi-session/switch-account-submenu-content.tsx",
   "@components/auth/oauth-provider/oauth-clients.tsx",
   "@components/auth/organization/invite-member-dialog.tsx",
   "@components/auth/organization/organization-teams.tsx",
   "@components/auth/organization/team-switcher.tsx",
   "@components/auth/phone-number/international-phone-field.tsx",
   "@components/auth/phone-number/remove-phone-number-dialog.tsx",
-  "@components/auth/theme/theme-toggle-item.tsx"
+  "@components/auth/theme/theme-toggle-item.tsx",
+  "@components/auth/user/user-button.tsx"
 ] as const
 
 type RegistryItem = {
