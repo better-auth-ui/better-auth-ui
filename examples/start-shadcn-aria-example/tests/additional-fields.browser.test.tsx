@@ -28,10 +28,12 @@ afterEach(cleanup)
 function ControlledField({
   field,
   initial = null,
+  isInvalid,
   isPending = false
 }: {
   field: FieldConfig
   initial?: AdditionalFieldFormValue
+  isInvalid?: boolean
   isPending?: boolean
 }) {
   const [value, setValue] = useState(initial)
@@ -43,6 +45,8 @@ function ControlledField({
         value={value}
         onChange={setValue}
         onBlur={vi.fn<() => void>()}
+        isInvalid={isInvalid}
+        errors={isInvalid ? [{ message: "Fix this field" }] : undefined}
         isPending={isPending}
       />
       <output aria-label="Current value">
@@ -210,4 +214,62 @@ describe("React Aria additional fields", () => {
       value.getMinutes()
     ]).toStrictEqual([2026, 10, 3, 11, 45])
   })
+
+  it.each([
+    ["select", "button"],
+    ["date", "button"]
+  ] as const)(
+    "shows the invalid state on the %s trigger",
+    (inputType, role) => {
+      const field: FieldConfig = {
+        name: inputType,
+        type: inputType === "date" ? "date" : "string",
+        inputType,
+        label: "Invalid",
+        options
+      }
+      const { unmount } = render(<ControlledField field={field} />)
+      const validBorder = getComputedStyle(
+        screen.getByRole(role, { name: /Invalid/u })
+      ).borderColor
+      unmount()
+
+      render(<ControlledField field={field} isInvalid />)
+      const trigger = screen.getByRole(role, { name: /Invalid/u })
+      expect(getComputedStyle(trigger).borderColor).not.toBe(validBorder)
+    }
+  )
+
+  it("links the date trigger to its error message", () => {
+    render(
+      <ControlledField
+        field={{ name: "date", type: "date", inputType: "date", label: "Date" }}
+        isInvalid
+      />
+    )
+    const trigger = screen.getByRole("button", { name: "Date" })
+    const describedBy = trigger.getAttribute("aria-describedby")
+    assert.exists(describedBy)
+    expect(document.querySelector(`#${describedBy}`)?.textContent).toBe(
+      "Fix this field"
+    )
+  })
+
+  it.each([
+    ["checkbox", "checkbox", "boolean"],
+    ["slider", "slider", "number"]
+  ] as const)(
+    "marks an invalid %s for assistive technology",
+    (inputType, role, type) => {
+      render(
+        <ControlledField
+          field={{ name: inputType, type, inputType, label: "Invalid" }}
+          isInvalid
+        />
+      )
+      expect(
+        screen.getByRole(role, { name: "Invalid" }).getAttribute("aria-invalid")
+      ).toBe("true")
+    }
+  )
 })

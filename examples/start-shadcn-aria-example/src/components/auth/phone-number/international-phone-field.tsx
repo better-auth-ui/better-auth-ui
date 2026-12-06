@@ -74,12 +74,16 @@ export function InternationalPhoneField({
         >
           <SelectTrigger id={`${id}-country`} className="w-full">
             <SelectValue>
-              {selectedCountry ? (
-                <span className="flex items-center gap-2">
-                  <span aria-hidden="true">{selectedCountry.flag}</span>
-                  <span>{selectedCountry.callingCode}</span>
-                </span>
-              ) : null}
+              {({ defaultChildren }) =>
+                selectedCountry ? (
+                  <span className="flex items-center gap-2">
+                    <span aria-hidden="true">{selectedCountry.flag}</span>
+                    <span>{selectedCountry.callingCode}</span>
+                  </span>
+                ) : (
+                  defaultChildren
+                )
+              }
             </SelectValue>
           </SelectTrigger>
           <SelectContent>

@@ -291,7 +291,7 @@ export function AdditionalField({
           }}
           isRequired={field.required}
           isDisabled={isPending || field.readOnly}
-          aria-invalid={isInvalid}
+          isInvalid={isInvalid}
         />
 
         <FieldContent>
@@ -318,16 +318,12 @@ export function AdditionalField({
             onChange(nextValue)
           }}
           isRequired={field.required}
+          isInvalid={isInvalid}
           isDisabled={isPending || field.readOnly}
           placeholder={field.placeholder}
           aria-labelledby={`${name}-label`}
         >
-          <SelectTrigger
-            id={name}
-            className="w-full"
-            onBlur={onBlur}
-            aria-invalid={isInvalid}
-          >
+          <SelectTrigger id={name} className="w-full" onBlur={onBlur}>
             <SelectValue />
           </SelectTrigger>
 
@@ -572,7 +568,8 @@ function SliderField({
           <SliderFill className="absolute h-full rounded-full bg-primary" />
           <SliderThumb
             name={name}
-            aria-invalid={isInvalid}
+            // oxlint-disable-next-line typescript/no-deprecated -- React Aria has no other API that puts aria-invalid on the slider input
+            isInvalid={isInvalid}
             className="top-1/2 size-3 rounded-full border border-ring bg-background ring-ring/50 outline-none data-focus-visible:ring-3 data-dragging:ring-3"
           />
         </SliderTrack>
@@ -620,8 +617,8 @@ function DateInput({
             type="button"
             id={`${name}-date`}
             data-empty={!date}
-            aria-invalid={isInvalid}
-            aria-required={field.required}
+            data-invalid={isInvalid || undefined}
+            aria-describedby={isInvalid ? `${name}-error` : undefined}
             onBlur={onBlur}
             isDisabled={isPending || field.readOnly}
             className={cn(
@@ -703,7 +700,7 @@ function DateInput({
         )}
       </div>
 
-      <FieldError errors={fieldErrors} />
+      <FieldError id={`${name}-error`} errors={fieldErrors} />
     </Field>
   )
 }
