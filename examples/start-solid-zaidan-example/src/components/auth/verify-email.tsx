@@ -1,10 +1,14 @@
-import { getAuthCallbackURL } from "@better-auth-ui/core"
+import {
+  getAuthCallbackURL,
+  recordVerificationEmailSent,
+  remainingVerificationCooldown
+} from "@better-auth-ui/core"
 import {
   AuthLink,
   useAuth,
   useSendVerificationEmail
 } from "@better-auth-ui/solid"
-import { createSignal, onCleanup, onMount } from "solid-js"
+import { createSignal, onMount } from "solid-js"
 import { isServer } from "solid-js/web"
 import { toast } from "solid-sonner"
 import { Button } from "@/components/ui/button"
@@ -12,12 +16,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "cn"
 import { OpenEmailButton } from "./open-email-button"
 
+import {
+  RESEND_COOLDOWN_SECONDS,
+  useResendCooldown
+} from "@/lib/auth/use-resend-cooldown"
+
 export type VerifyEmailProps = {
   class?: string
 }
-
-/** Seconds the resend button stays disabled to prevent spamming the endpoint. */
-const RESEND_COOLDOWN_SECONDS = 60
 
 /**
  * Verify-email view. The target email is read from `sessionStorage` (set when
@@ -31,14 +37,15 @@ export function VerifyEmail(props: VerifyEmailProps) {
   const [email, setEmail] = createSignal(
     (!isServer && sessionStorage.getItem("better-auth-ui.verify-email")) || ""
   )
-  const [cooldown, setCooldown] = createSignal(RESEND_COOLDOWN_SECONDS)
+  const { cooldown, isCoolingDown, startCooldown } = useResendCooldown()
 
   const sendVerificationEmail = useSendVerificationEmail(
     auth.authClient,
     () => ({
-      onSuccess: () => {
+      onSuccess: (_data, { email: sentTo }) => {
         toast.success(auth.localization.auth.verificationEmailSent)
-        setCooldown(RESEND_COOLDOWN_SECONDS)
+        recordVerificationEmailSent(sentTo, sessionStorage)
+        startCooldown()
       }
     })
   )
@@ -55,16 +62,14 @@ export function VerifyEmail(props: VerifyEmailProps) {
 
     setEmail(storedEmail)
 
-    const interval = setInterval(() => {
-      setCooldown((current) => (current > 0 ? current - 1 : 0))
-    }, 1000)
-
-    onCleanup(() => {
-      clearInterval(interval)
-    })
+    startCooldown(
+      remainingVerificationCooldown(
+        storedEmail,
+        sessionStorage,
+        RESEND_COOLDOWN_SECONDS
+      )
+    )
   })
-
-  const isCoolingDown = () => cooldown() > 0
 
   const resend = () => {
     sendVerificationEmail.mutate({

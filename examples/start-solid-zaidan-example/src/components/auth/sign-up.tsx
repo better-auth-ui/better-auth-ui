@@ -1,4 +1,5 @@
 import {
+  recordVerificationEmailSent,
   authQueryKeys,
   getAdditionalFieldDefaultValues,
   getAdditionalFieldSubmitValues,
@@ -69,6 +70,7 @@ export function SignUp(props: SignUpProps) {
     onSuccess: (_data, variables) => {
       if (auth.emailAndPassword.requireEmailVerification) {
         sessionStorage.setItem("better-auth-ui.verify-email", variables.email)
+        recordVerificationEmailSent(variables.email, sessionStorage)
         auth.navigate({
           to: getAuthLinkURL(
             `${auth.basePaths.auth}/${auth.viewPaths.auth.verifyEmail}`,

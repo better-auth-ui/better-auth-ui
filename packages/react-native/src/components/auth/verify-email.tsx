@@ -1,4 +1,8 @@
-import { getAuthCallbackURL } from "@better-auth-ui/core"
+import {
+  getAuthCallbackURL,
+  recordVerificationEmailSent,
+  remainingVerificationCooldown
+} from "@better-auth-ui/core"
 import { useAuthNavigation } from "../../navigation/navigation-context"
 import {
   AuthPrompts,
@@ -7,7 +11,10 @@ import {
 } from "@better-auth-ui/react"
 import { useEffect, useState, type JSX } from "react"
 import { cn } from "../../lib/cn"
-import { getPendingEmail } from "../../lib/pending-email"
+import {
+  getPendingEmail,
+  verificationEmailStorage
+} from "../../lib/pending-email"
 import { Button } from "../../primitives/button"
 import { Card, type CardVariant } from "../../primitives/card"
 import { Description } from "../../primitives/description"
@@ -16,13 +23,15 @@ import { Box } from "../../primitives/styled"
 import { toast } from "../../primitives/toast"
 import { OpenEmailButton } from "./open-email-button"
 
+import {
+  RESEND_COOLDOWN_SECONDS,
+  useResendCooldown
+} from "../../lib/auth/use-resend-cooldown"
+
 export type VerifyEmailProps = {
   className?: string
   variant?: CardVariant
 }
-
-/** Seconds the resend button stays disabled to prevent spamming the endpoint. */
-const RESEND_COOLDOWN_SECONDS = 60
 
 /**
  * Render a card prompting the user to verify their email, with a resend button
@@ -47,35 +56,30 @@ export function VerifyEmail({
   const [email, setEmail] = useState(
     () => getPendingEmail() ?? navigation.getParam("email") ?? ""
   )
-  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS)
+  const { cooldown, isCoolingDown, startCooldown } = useResendCooldown()
 
   useEffect(() => {
-    setEmail(getPendingEmail() ?? navigation.getParam("email") ?? "")
-  }, [navigation])
-
-  useEffect(() => {
-    if (cooldown <= 0 || !email) return undefined
-
-    const interval = setInterval(() => {
-      setCooldown((current) => (current > 0 ? current - 1 : 0))
-    }, 1000)
-
-    return () => {
-      clearInterval(interval)
-    }
-  }, [cooldown, email])
+    const pendingEmail = getPendingEmail() ?? navigation.getParam("email") ?? ""
+    setEmail(pendingEmail)
+    startCooldown(
+      remainingVerificationCooldown(
+        pendingEmail,
+        verificationEmailStorage,
+        RESEND_COOLDOWN_SECONDS
+      )
+    )
+  }, [navigation, startCooldown])
 
   const { mutate: sendVerificationEmail, isPending } = useSendVerificationEmail(
     authClient,
     {
-      onSuccess: () => {
+      onSuccess: (_data, { email: sentTo }) => {
         toast.success(localization.auth.verificationEmailSent)
-        setCooldown(RESEND_COOLDOWN_SECONDS)
+        recordVerificationEmailSent(sentTo, verificationEmailStorage)
+        startCooldown()
       }
     }
   )
-
-  const isCoolingDown = cooldown > 0
 
   return (
     <Card className={cn("w-full max-w-sm gap-4", className)} variant={variant}>

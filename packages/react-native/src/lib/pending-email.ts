@@ -18,3 +18,11 @@ export function getPendingEmail(
 export function clearPendingEmail(flow: EmailFlow = "verifyEmail"): void {
   pendingEmails.delete(flow)
 }
+
+const verificationTimes = new Map<string, string>()
+export const verificationEmailStorage = {
+  getItem: (key: string): string | null => verificationTimes.get(key) ?? null,
+  setItem: (key: string, value: string): void => {
+    verificationTimes.set(key, value)
+  }
+}

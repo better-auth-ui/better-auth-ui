@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  recordVerificationEmailSent,
   authMutationKeys,
   getAdditionalFieldDefaultValues,
   getAdditionalFieldSubmitValues,
@@ -106,6 +107,7 @@ export function SignUp({
     onSuccess: (_data, { email }) => {
       if (emailAndPassword.requireEmailVerification) {
         sessionStorage.setItem("better-auth-ui.verify-email", email)
+        recordVerificationEmailSent(email, sessionStorage)
         navigate({
           to: getAuthLinkURL(
             `${basePaths.auth}/${viewPaths.auth.verifyEmail}`,
