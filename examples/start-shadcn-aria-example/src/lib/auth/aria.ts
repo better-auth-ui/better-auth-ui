@@ -36,20 +36,29 @@ export function renderMenuTrigger(trigger: ReactElement) {
 
 /**
  * React Aria opens a Space-activated menu link on keydown and again on
- * keyup. Remember the last destination until the next user activation so
- * only that repeat is dropped.
+ * keyup. Track one Space press so only its second navigation is dropped.
+ * Clicks, virtual clicks, and Enter always navigate.
  */
-let lastNavigation: string | undefined
+let spacePress: { navigated: boolean } | undefined
 
-function forgetLastNavigation(event: KeyboardEvent | PointerEvent) {
-  if (event instanceof KeyboardEvent && event.repeat) return
-  lastNavigation = undefined
+function trackSpacePress(event: KeyboardEvent) {
+  if (event.key !== " ") return
+  if (event.type === "keydown") {
+    if (!event.repeat) spacePress = { navigated: false }
+    return
+  }
+  // Forget the press after React Aria handles this keyup.
+  const press = spacePress
+  setTimeout(() => {
+    if (spacePress === press) spacePress = undefined
+  })
 }
 
-/** Navigate to `to` unless this activation already opened it. */
 function navigateOnce(navigate: (options: { to: string }) => void, to: string) {
-  if (lastNavigation === to) return
-  lastNavigation = to
+  if (spacePress) {
+    if (spacePress.navigated) return
+    spacePress.navigated = true
+  }
   navigate({ to })
 }
 
@@ -62,13 +71,12 @@ export function AuthRouterProvider({ children }: { children: ReactNode }) {
   const { navigate } = useAuth()
 
   useEffect(() => {
-    // Capture runs before React Aria handles the press that starts a new
-    // activation.
-    document.addEventListener("keydown", forgetLastNavigation, true)
-    document.addEventListener("pointerdown", forgetLastNavigation, true)
+    // Capture runs before React Aria handles the key event.
+    document.addEventListener("keydown", trackSpacePress, true)
+    document.addEventListener("keyup", trackSpacePress, true)
     return () => {
-      document.removeEventListener("keydown", forgetLastNavigation, true)
-      document.removeEventListener("pointerdown", forgetLastNavigation, true)
+      document.removeEventListener("keydown", trackSpacePress, true)
+      document.removeEventListener("keyup", trackSpacePress, true)
     }
   }, [])
 

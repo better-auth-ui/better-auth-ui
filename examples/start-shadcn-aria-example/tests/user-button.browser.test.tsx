@@ -1,5 +1,5 @@
 import { type AuthClient, resolveAuthConfig } from "@better-auth-ui/core"
-import { render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import type { ComponentProps } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
@@ -173,6 +173,22 @@ describe("user button links", () => {
     )
     await screen.findByRole("menu")
     await userEvent.click(menuItem("Docs"))
+
+    await expectMenuClosed()
+    expect(navigate).toHaveBeenCalledTimes(2)
+    expect(navigate).toHaveBeenNthCalledWith(2, { to: "/docs" })
+  })
+
+  it("opens the same link again after a virtual click", async () => {
+    await openMenu()
+    fireEvent.click(menuItem("Docs"))
+    await expectMenuClosed()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: config.localization.auth.account })
+    )
+    await screen.findByRole("menu")
+    fireEvent.click(menuItem("Docs"))
 
     await expectMenuClosed()
     expect(navigate).toHaveBeenCalledTimes(2)
