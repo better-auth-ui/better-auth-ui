@@ -309,10 +309,7 @@ export function InviteMemberDialog({
                             <ChevronDown className="opacity-50" />
                           </DropdownMenuTrigger>
 
-                          <DropdownMenuContent
-                            align="start"
-                            className="w-(--radix-dropdown-menu-trigger-width)"
-                          >
+                          <DropdownMenuContent align="start">
                             {Object.entries(assignableRoles).map(
                               ([key, label]) => {
                                 const checked = selectedRoles.includes(key)

@@ -1329,7 +1329,7 @@ function UserInspector({
                                 !canImpersonateAdmins.data?.success)) ||
                             isSelf
                           }
-                          onSelect={() => {
+                          onClick={() => {
                             setDangerousAction("impersonate")
                           }}
                         >

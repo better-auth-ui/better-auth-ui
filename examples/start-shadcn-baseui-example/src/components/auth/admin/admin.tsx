@@ -4,7 +4,7 @@ import type { AdminView } from "@better-auth-ui/core"
 import { useAuth, useAuthenticate, useAuthPlugin } from "@better-auth-ui/react"
 import { ShieldAlertIcon, UsersIcon } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { adminPlugin } from "@better-auth-ui/core/plugins/admin"
 import { cn } from "cn"
 
@@ -38,28 +38,30 @@ export function Admin({ className, hideNav, path, view }: AdminProps) {
     <div className={cn("flex w-full flex-col gap-6", className)}>
       {!hideNav && (
         <nav aria-label={localization.admin} className="flex gap-1 border-b">
-          <Button
+          <a
             aria-current={currentView === "users" ? "page" : undefined}
-            className="rounded-b-none"
-            // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- Base UI renders the button content, including its label, into this anchor
-            render={<a href={`${basePaths.admin}/${viewPaths.admin.users}`} />}
-            variant={currentView === "users" ? "secondary" : "ghost"}
+            className={buttonVariants({
+              variant: currentView === "users" ? "secondary" : "ghost",
+              className: "rounded-b-none"
+            })}
+            href={`${basePaths.admin}/${viewPaths.admin.users}`}
           >
             <UsersIcon />
             {localization.users}
-          </Button>
+          </a>
 
           {contributedTabs.map((tab) => (
-            <Button
+            <a
               key={`${tab.id}-${tab.path}`}
               aria-current={currentView === tab.id ? "page" : undefined}
-              className="rounded-b-none"
-              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- Base UI renders the button content, including its label, into this anchor
-              render={<a href={`${basePaths.admin}/${tab.path}`} />}
-              variant={currentView === tab.id ? "secondary" : "ghost"}
+              className={buttonVariants({
+                variant: currentView === tab.id ? "secondary" : "ghost",
+                className: "rounded-b-none"
+              })}
+              href={`${basePaths.admin}/${tab.path}`}
             >
               {tab.label}
-            </Button>
+            </a>
           ))}
         </nav>
       )}
