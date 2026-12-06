@@ -443,6 +443,23 @@ function DateInput(props: LabeledAdditionalFieldProps) {
   const auth = useAuth()
   const isDateTime = () => resolveInputType(props.field) === "datetime"
   const date = () => toDate(props.value)
+  // Offer past and future years, and always include the stored date's year.
+  const calendarStartMonth = () =>
+    new Date(
+      Math.min(
+        new Date().getFullYear() - 100,
+        date()?.getFullYear() ?? Infinity
+      ),
+      0
+    )
+  const calendarEndMonth = () =>
+    new Date(
+      Math.max(
+        new Date().getFullYear() + 10,
+        date()?.getFullYear() ?? -Infinity
+      ),
+      11
+    )
   const initialDate = date()
   const [time, setTime] = createSignal(
     initialDate && isDateTime() ? formatTime(initialDate) : ""
@@ -483,6 +500,8 @@ function DateInput(props: LabeledAdditionalFieldProps) {
               selected={date()}
               defaultMonth={date()}
               captionLayout="dropdown"
+              startMonth={calendarStartMonth()}
+              endMonth={calendarEndMonth()}
               onSelect={(selectedDate) => {
                 if (!selectedDate) {
                   props.onChange(null)

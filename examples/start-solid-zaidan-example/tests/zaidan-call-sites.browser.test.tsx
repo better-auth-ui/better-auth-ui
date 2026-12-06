@@ -54,6 +54,27 @@ describe("Solid/Zaidan additional date field", () => {
       expect(screen.queryByRole("button", { name: /May 15/u })).toBeNull()
     })
   })
+  it("offers future years and the stored year in the year dropdown", async () => {
+    render(() => (
+      <AdditionalField
+        field={{ label: "Expiry", name: "expiry", type: "date" }}
+        name="expiry"
+        value={new Date(2200, 0, 1)}
+        onBlur={() => {}}
+        onChange={() => {}}
+      />
+    ))
+
+    await userEvent.click(screen.getByRole("button", { name: "Expiry" }))
+    const years = await screen.findByRole("combobox", { name: /year/iu })
+    const options = [...(years as HTMLSelectElement).options].map(
+      (option) => option.textContent
+    )
+
+    expect(options).toContain(String(new Date().getFullYear() + 10))
+    expect(options).toContain("2200")
+    expect(options).toContain(String(new Date().getFullYear() - 100))
+  })
 })
 
 describe("Solid/Zaidan remove phone number dialog", () => {
