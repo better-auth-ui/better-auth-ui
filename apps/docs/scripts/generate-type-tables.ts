@@ -1,12 +1,13 @@
-import { readdir, writeFile } from "node:fs/promises"
-import { availableParallelism } from "node:os"
+import { createHash } from "node:crypto"
+import { readFile, readdir, writeFile } from "node:fs/promises"
 import { relative, resolve } from "node:path"
+import { createGenerator, createProject } from "fumadocs-typescript"
 import { visit } from "unist-util-visit"
 
 import { readDocsTree } from "../src/lib/docs-content"
-import type {
-  TypeTableSnapshot,
-  TypeTableSnapshotEntry
+import {
+  type TypeTableSnapshot,
+  transformTypeTableEntry
 } from "../src/lib/type-table-data"
 import { getTypeTableReference } from "../src/lib/type-table-reference"
 
@@ -20,27 +21,6 @@ type TypeTableReference = {
   name: string
   sourcePath: string
 }
-
-type WorkerBatch = {
-  prefixSourcePaths: string[]
-  references: TypeTableReference[]
-}
-
-type WorkerResponse =
-  | {
-      completed: number
-      type: "progress"
-    }
-  | {
-      tables: Record<string, TypeTableSnapshotEntry>
-      type: "complete"
-    }
-  | {
-      error: string
-      type: "error"
-    }
-
-const DEFAULT_WORKER_COUNT = 2
 
 async function findMdxFiles(directory: string): Promise<string[]> {
   const files: string[] = []
@@ -74,125 +54,56 @@ async function collectReferences(): Promise<Map<string, TypeTableReference>> {
   )
 }
 
-function createWorkerBatches(
-  references: Map<string, TypeTableReference>,
-  workerCount: number
-): WorkerBatch[] {
-  const orderedReferences = [...references.values()]
-  const batchSize = Math.ceil(orderedReferences.length / workerCount)
-  const prefixSourcePaths = new Set<string>()
-  const batches: WorkerBatch[] = []
-
-  for (let offset = 0; offset < orderedReferences.length; offset += batchSize) {
-    const batchReferences = orderedReferences.slice(offset, offset + batchSize)
-
-    // Recreate the serial generator's project state at the start of each batch.
-    // TypeScript module augmentation and declaration order depend on this prefix.
-    batches.push({
-      prefixSourcePaths: [...prefixSourcePaths],
-      references: batchReferences
-    })
-
-    for (const reference of batchReferences) {
-      prefixSourcePaths.add(reference.sourcePath)
-    }
-  }
-
-  return batches
-}
-
-function getWorkerCount(referenceCount: number): number {
-  const configuredWorkerCount = Number(process.env["TYPE_TABLE_WORKERS"] ?? "")
-  const requestedWorkerCount =
-    Number.isSafeInteger(configuredWorkerCount) && configuredWorkerCount > 0
-      ? configuredWorkerCount
-      : Math.min(DEFAULT_WORKER_COUNT, availableParallelism())
-
-  return Math.max(1, Math.min(requestedWorkerCount, referenceCount))
-}
-
-function generateBatch(
-  batch: WorkerBatch,
-  onProgress: (completed: number) => void
-): Promise<Record<string, TypeTableSnapshotEntry>> {
-  return new Promise((resolveBatch, rejectBatch) => {
-    const worker = new Worker(
-      new URL("generate-type-table-worker.ts", import.meta.url).href
-    )
-
-    worker.addEventListener(
-      "message",
-      (event: MessageEvent<WorkerResponse>) => {
-        const response = event.data
-
-        if (response.type === "progress") {
-          onProgress(response.completed)
-          return
-        }
-
-        worker.terminate()
-
-        if (response.type === "error") {
-          rejectBatch(new Error(response.error))
-        } else {
-          resolveBatch(response.tables)
-        }
-      }
-    )
-
-    worker.addEventListener("error", (event) => {
-      worker.terminate()
-      rejectBatch(
-        event.error instanceof Error ? event.error : new Error(event.message)
-      )
-    })
-
-    const request = {
-      docsRoot,
-      prefixSourcePaths: batch.prefixSourcePaths,
-      references: batch.references
-    }
-    // oxlint-disable-next-line unicorn/require-post-message-target-origin -- Worker postMessage has no target origin
-    worker.postMessage(request)
-  })
-}
-
 const references = await collectReferences()
-const workerCount = getWorkerCount(references.size)
-const batches = createWorkerBatches(references, workerCount)
-let completed = 0
-let nextProgress = 25
-
-console.info(
-  `Generating ${references.size} type tables with ${workerCount} Bun workers`
-)
-
-const batchTables = await Promise.all(
-  batches.map((batch) =>
-    generateBatch(batch, (count) => {
-      completed += count
-
-      while (completed >= nextProgress) {
-        console.info(`Generated ${nextProgress}/${references.size} type tables`)
-        nextProgress += 25
-      }
-    })
-  )
-)
-const generatedTables = Object.fromEntries(
-  batchTables.flatMap((tables) => Object.entries(tables))
-)
+const sources = new Map<string, string>()
 const snapshot: TypeTableSnapshot = { version: 1, tables: {} }
 
-for (const key of references.keys()) {
-  const table = generatedTables[key]
-  if (!table) throw new Error(`Worker did not generate ${key}`)
+async function readSource(sourcePath: string): Promise<string> {
+  const cached = sources.get(sourcePath)
+  if (cached !== undefined) return cached
 
-  snapshot.tables[key] = table
+  const source = await readFile(sourcePath, "utf8")
+  sources.set(sourcePath, source)
+  return source
 }
 
-if (references.size % 25 !== 0) {
-  console.info(`Generated ${references.size}/${references.size} type tables`)
+console.info(`Generating ${references.size} type tables`)
+
+// fumadocs-typescript runs the TypeScript 7 native compiler in a child
+// process through `typescript/sync`. That API needs Node, not Bun.
+const project = await createProject()
+
+try {
+  const generator = createGenerator({ project })
+  let completed = 0
+
+  for (const [key, reference] of references) {
+    const source = await readSource(reference.sourcePath)
+    const pathFromDocsRoot = relative(docsRoot, reference.sourcePath)
+    const documents = await generator.generateDocumentation(
+      { path: pathFromDocsRoot, content: source },
+      reference.name,
+      { transform: transformTypeTableEntry }
+    )
+
+    if (documents.length === 0) {
+      throw new Error(
+        `${reference.name} is not exported from ${pathFromDocsRoot}`
+      )
+    }
+
+    snapshot.tables[key] = {
+      documents,
+      sourceHash: createHash("sha256").update(source).digest("hex")
+    }
+    completed += 1
+
+    if (completed % 25 === 0 || completed === references.size) {
+      console.info(`Generated ${completed}/${references.size} type tables`)
+    }
+  }
+} finally {
+  project.close()
 }
 
 await writeFile(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`)

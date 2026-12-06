@@ -48,5 +48,10 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.2.1",
     "vite-plugin-dts": "^5.0.3"
+  },
+  "overrides": {
+    "fumadocs-typescript": {
+      "typescript": "7.1.1-rc"
+    }
   }
 }

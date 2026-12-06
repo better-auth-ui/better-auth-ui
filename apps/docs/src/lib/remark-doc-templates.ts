@@ -1,5 +1,9 @@
+import { remarkGfm } from "fumadocs-core/mdx-plugins/remark-gfm"
+import { embedSource } from "fumadocs-core/mdx-plugins/stringifier"
 import type { Parent, Root, RootContent } from "mdast"
 import type { MdxJsxFlowElement } from "mdast-util-mdx-jsx"
+import { remark } from "remark"
+import remarkMdx from "remark-mdx"
 import type { VFile } from "vfile"
 
 import { componentDefinitions } from "./docs-templates/components.ts"
@@ -27,6 +31,11 @@ const pageSlots = {
     "props"
   ]
 }
+
+// Fumadocs builds search records and Markdown output from source text, so
+// generated nodes need a source. Render each expansion to Markdown and parse it
+// back to give its nodes positions inside that embedded source.
+const markdown = remark().use(remarkMdx).use(remarkGfm)
 
 function attribute(node: MdxJsxFlowElement, name: string, file: VFile): string {
   const [value] = node.attributes
@@ -106,7 +115,9 @@ export function remarkDocTemplates() {
         for (const [name, children] of slots) {
           if (children.length > 0) file.fail(`Unused page slot: ${name}`, node)
         }
-        const rendered: Root = { type: "root", children: result }
+        const source = markdown.stringify({ type: "root", children: result })
+        const rendered = markdown.parse(source)
+        embedSource(file, node, source, rendered.children)
         expand(rendered)
         return rendered.children
       })

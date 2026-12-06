@@ -37,16 +37,14 @@ describe("documentation variants", () => {
         .use(remarkHeading)
         .use(remarkStructure)
         .run(tree, file)
-      const expectedFile = new VFile()
+      // Fumadocs reads search records from the source text of the file.
+      const expectedFile = new VFile({
+        value: `## Example\n\n${docsVariantSchema.options.indexOf(variant)}`
+      })
       const expected = await remark()
         .use(remarkHeading)
         .use(remarkStructure)
-        .run(
-          processor.parse(
-            `## Example\n\n${docsVariantSchema.options.indexOf(variant)}`
-          ),
-          expectedFile
-        )
+        .run(processor.parse(expectedFile), expectedFile)
       const headings = (root: Root) => {
         const result: unknown[] = []
         visit(root, "heading", (node) => result.push(node.data))

@@ -158,7 +158,7 @@ describe("docs Base UI shell", () => {
     render(<HomeHeader />, { wrapper: Providers })
     const trigger = screen.getByRole("button", { name: "Open Search" })
     await userEvent.click(trigger)
-    const input = await screen.findByRole("textbox")
+    const input = await screen.findByRole("combobox", { name: "Search" })
     await waitFor(() => {
       expect(document.activeElement).toBe(input)
     })
