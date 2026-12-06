@@ -73,7 +73,7 @@ Before completing any task, ensure all of the following pass:
 - Run `bun nx run workspace:ui:upstream-check` after you change ui files. It needs network access and is not part of CI. Any byte difference counts as drift, including formatting.
 - To update ui files, run `bun nx run workspace:ui:upstream-check -- --fix`. It writes the output of one `shadcn add <name>` run per file. Do not use a batch `shadcn add a b c --overwrite`: shadcn 4.19 then keeps `"use client"` in every second file.
 - To add a component, run `bunx --bun shadcn add <name>` in a shadcn example, or `bunx --bun shadcn add @zaidan/<name>` in the Solid example. Then run the check.
-- The `--fix` mode does not install dependencies or show the CLI's dependency summary. To review dependency changes for an updated file, run `bunx --bun shadcn add <name> --dry-run` in that example.
+- The `--fix` mode does not install dependencies or show the CLI's dependency summary. To review dependency changes for an updated file, run `bunx --bun shadcn add <name> --dry-run` in that example. In the Solid example, use `@zaidan/<name>`.
 - After an update, run the source sync and check the dependency changes that the CLI suggests.
 - List each example with a shadcn `components.json` in `EXAMPLES` in `tools/shadcn/check-ui-upstream.ts`.
 
