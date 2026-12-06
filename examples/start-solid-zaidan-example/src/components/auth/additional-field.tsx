@@ -246,16 +246,16 @@ export function AdditionalField(props: AdditionalFieldProps) {
   }
 
   if (inputType() === "combobox") {
-    const options = props.field.options ?? []
-    const selectedValue = options.find(
-      (option) => option.value === valueToString(props.value)
-    )
+    const options = () => props.field.options ?? []
+    const selectedValue = () =>
+      options().find((option) => option.value === valueToString(props.value)) ??
+      null
 
     return (
       <Field data-invalid={props.isInvalid}>
         <FieldLabel for={props.name}>{label()}</FieldLabel>
         <Combobox
-          value={selectedValue}
+          value={selectedValue()}
           disabled={props.isPending || props.field.readOnly}
           itemComponent={(itemProps) => (
             <ComboboxItem item={itemProps.item}>
@@ -270,7 +270,7 @@ export function AdditionalField(props: AdditionalFieldProps) {
           optionLabel="label"
           optionTextValue="label"
           optionValue="value"
-          options={options}
+          options={options()}
           placeholder={props.field.placeholder}
           validationState={props.isInvalid ? "invalid" : "valid"}
         >

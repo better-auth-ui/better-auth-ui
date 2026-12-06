@@ -6,6 +6,7 @@ import {
   screen,
   waitFor
 } from "@solidjs/testing-library"
+import { createSignal } from "solid-js"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { UserProfile } from "../src/components/auth/settings/account/user-profile"
 import type * as BetterAuthUiSolidModule from "@better-auth-ui/solid"
@@ -16,6 +17,7 @@ const session = { user: { name: "Existing name", image: null } }
 const updateUser = vi
   .fn<(...args: unknown[]) => unknown>()
   .mockResolvedValue({})
+const [updatePending, setUpdatePending] = createSignal(false)
 
 vi.mock("@better-auth-ui/solid", async (importOriginal) => ({
   ...(await importOriginal<typeof BetterAuthUiSolidModule>()),
@@ -24,13 +26,16 @@ vi.mock("@better-auth-ui/solid", async (importOriginal) => ({
   useUpdateUser: () => ({
     mutateAsync: updateUser,
     mutate: updateUser,
-    isPending: false
+    get isPending() {
+      return updatePending()
+    }
   })
 }))
 
 beforeEach(() => {
   config = resolveAuthConfig({ authClient, avatar: { enabled: false } })
   updateUser.mockClear()
+  setUpdatePending(false)
 })
 afterEach(cleanup)
 
@@ -46,6 +51,22 @@ describe("profile name configuration", () => {
       "value",
       session.user.name
     )
+  })
+
+  it("disables fields and saving while the update is pending", async () => {
+    render(() => <UserProfile />)
+    const name = screen.getByRole("textbox")
+    expect(name).toHaveProperty("disabled", false)
+
+    setUpdatePending(true)
+    await waitFor(() => {
+      expect(name).toHaveProperty("disabled", true)
+    })
+    expect(
+      screen.getByRole("button", {
+        name: config.localization.settings.saveChanges
+      })
+    ).toHaveProperty("disabled", true)
   })
 
   it("omits the disabled name when saving additional fields", async () => {

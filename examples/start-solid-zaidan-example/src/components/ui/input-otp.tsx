@@ -37,9 +37,7 @@ const InputOTP = (props: InputOTPProps) => {
     "inputmode",
     "name",
     "pattern",
-    "required",
-    "value",
-    "onValueChange"
+    "required"
   ])
 
   return (
@@ -67,8 +65,6 @@ const InputOTP = (props: InputOTPProps) => {
         name={local.name}
         pattern={local.pattern}
         required={local.required}
-        value={local.value}
-        onChange={(e) => local.onValueChange?.(e.target.value)}
       />
       {local.children}
     </OtpField>

@@ -468,14 +468,10 @@ describe("Solid organization table selection", () => {
         }}
       />
     ))
-    const checkboxGroup = view.getByRole("group", { name: "Select row" })
-    const checkbox = view.container.querySelector<HTMLInputElement>(
-      '[data-slot="checkbox-input"]'
-    )
+    const checkbox = view.getByRole("checkbox", { name: "Select row" })
 
-    expect(checkbox).not.toBeNull()
-    fireEvent.keyDown(checkboxGroup, { key: " ", shiftKey: true })
-    fireEvent.click(checkbox as HTMLInputElement)
+    fireEvent.keyDown(checkbox, { key: " ", shiftKey: true })
+    fireEvent.click(checkbox)
 
     expect(toggleSelected).toHaveBeenCalledWith({
       shiftKey: true,

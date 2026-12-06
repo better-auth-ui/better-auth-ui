@@ -426,7 +426,9 @@ export function OrganizationMemberRow(props: OrganizationMemberRowProps) {
   }
 
   return (
-    <TableRow>
+    <TableRow
+      data-state={props.selectableRow?.getIsSelected() ? "selected" : undefined}
+    >
       <For each={props.columnIds}>{(id) => cells[id]?.()}</For>
     </TableRow>
   )

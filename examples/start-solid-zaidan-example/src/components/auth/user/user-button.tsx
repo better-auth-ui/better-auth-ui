@@ -1,4 +1,4 @@
-import { AuthLink, useAuth, useSession } from "@better-auth-ui/solid"
+import { useAuth, useSession } from "@better-auth-ui/solid"
 import {
   ChevronsUpDown,
   LogIn,
@@ -31,8 +31,6 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "cn"
-
-const menuLinkClass = "flex w-full items-center gap-2"
 
 export type UserButtonLinkVisibility =
   | "authenticated"
@@ -103,18 +101,22 @@ function UserButtonPendingView() {
   )
 }
 
-function renderUserLink(link: UserButtonLink | JSX.Element) {
+function renderUserLink(
+  link: UserButtonLink | JSX.Element,
+  navigate: (options: { to: string }) => void
+) {
   if (!isUserButtonLink(link)) return link
 
   return (
     <DropdownMenuItem
       class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground"
       variant={link.variant}
+      onSelect={() => {
+        navigate({ to: link.href })
+      }}
     >
-      <a class={menuLinkClass} href={link.href}>
-        {link.icon}
-        {link.label}
-      </a>
+      {link.icon}
+      {link.label}
     </DropdownMenuItem>
   )
 }
@@ -134,10 +136,13 @@ function MountedUserButton(rawProps: UserButtonProps = {}) {
   }))
   const [isUserButtonHydrated, setIsUserButtonHydrated] = createSignal(false)
   const settingsLabel = () => auth.localization.settings.settings
+  const navigate = (options: { to: string }) => {
+    auth.navigate(options)
+  }
   const size = () => props.size
   const contentClass = () =>
     cn(
-      "w-[--kb-popper-anchor-width] min-w-40 md:min-w-56 max-w-[48svw] rounded-lg bg-popover p-1 text-popover-foreground shadow-md",
+      "min-w-40 md:min-w-56 max-w-[48svw] rounded-lg bg-popover p-1 text-popover-foreground shadow-md",
       props.align === "end" && "origin-top-right"
     )
   const triggerClass = () =>
@@ -305,41 +310,51 @@ function MountedUserButton(rawProps: UserButtonProps = {}) {
               when={session.data}
               fallback={
                 <>
-                  <For each={userLinks()}>{renderUserLink}</For>
+                  <For each={userLinks()}>
+                    {(link) => renderUserLink(link, navigate)}
+                  </For>
 
-                  <DropdownMenuItem class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground">
-                    <AuthLink
-                      class={menuLinkClass}
-                      href={`${auth.basePaths.auth}/${signInPath}`}
-                    >
-                      <LogIn class="size-4 text-muted-foreground" />
-                      {auth.localization.auth.signIn}
-                    </AuthLink>
+                  <DropdownMenuItem
+                    class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground"
+                    onSelect={() => {
+                      auth.navigate({
+                        to: `${auth.basePaths.auth}/${signInPath}`
+                      })
+                    }}
+                  >
+                    <LogIn class="size-4 text-muted-foreground" />
+                    {auth.localization.auth.signIn}
                   </DropdownMenuItem>
 
-                  <DropdownMenuItem class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground">
-                    <AuthLink
-                      class={menuLinkClass}
-                      href={`${auth.basePaths.auth}/${signUpPath}`}
-                    >
-                      <UserRoundPlus class="size-4 text-muted-foreground" />
-                      {auth.localization.auth.signUp}
-                    </AuthLink>
+                  <DropdownMenuItem
+                    class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground"
+                    onSelect={() => {
+                      auth.navigate({
+                        to: `${auth.basePaths.auth}/${signUpPath}`
+                      })
+                    }}
+                  >
+                    <UserRoundPlus class="size-4 text-muted-foreground" />
+                    {auth.localization.auth.signUp}
                   </DropdownMenuItem>
                 </>
               }
             >
-              <For each={userLinks()}>{renderUserLink}</For>
+              <For each={userLinks()}>
+                {(link) => renderUserLink(link, navigate)}
+              </For>
 
               <Show when={!props.hideSettings}>
-                <DropdownMenuItem class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground">
-                  <AuthLink
-                    class={menuLinkClass}
-                    href={`${auth.basePaths.settings}/${settingsPath}`}
-                  >
-                    <Settings class="size-4 text-muted-foreground" />
-                    {settingsLabel()}
-                  </AuthLink>
+                <DropdownMenuItem
+                  class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground"
+                  onSelect={() => {
+                    auth.navigate({
+                      to: `${auth.basePaths.settings}/${settingsPath}`
+                    })
+                  }}
+                >
+                  <Settings class="size-4 text-muted-foreground" />
+                  {settingsLabel()}
                 </DropdownMenuItem>
               </Show>
 
@@ -354,14 +369,14 @@ function MountedUserButton(rawProps: UserButtonProps = {}) {
 
               <DropdownMenuSeparator class="my-1 bg-border" />
 
-              <DropdownMenuItem class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground">
-                <AuthLink
-                  class={menuLinkClass}
-                  href={`${auth.basePaths.auth}/${signOutPath}`}
-                >
-                  <LogOut class="size-4 text-muted-foreground" />
-                  {auth.localization.auth.signOut}
-                </AuthLink>
+              <DropdownMenuItem
+                class="z-dropdown-menu-item-auth hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-expanded:bg-accent data-expanded:text-accent-foreground"
+                onSelect={() => {
+                  auth.navigate({ to: `${auth.basePaths.auth}/${signOutPath}` })
+                }}
+              >
+                <LogOut class="size-4 text-muted-foreground" />
+                {auth.localization.auth.signOut}
               </DropdownMenuItem>
             </Show>
           </Show>

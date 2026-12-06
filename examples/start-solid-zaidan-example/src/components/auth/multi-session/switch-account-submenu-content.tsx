@@ -4,7 +4,7 @@ import {
   type MultiSessionLocalization,
   multiSessionLocalization
 } from "@better-auth-ui/core/plugins/multi-session"
-import { AuthLink, useAuth, useSession } from "@better-auth-ui/solid"
+import { useAuth, useSession } from "@better-auth-ui/solid"
 import { useListDeviceSessions } from "@better-auth-ui/solid/plugins/multi-session"
 import { Check, CirclePlus } from "lucide-solid"
 import { For, Show } from "solid-js"
@@ -56,14 +56,16 @@ export function SwitchAccountSubmenuContent() {
 
       <DropdownMenuSeparator />
 
-      <DropdownMenuItem class="gap-1.5 rounded-md px-1.5 py-1 text-sm focus:bg-accent focus:text-accent-foreground">
-        <AuthLink
-          class="flex w-full items-center gap-1.5"
-          href={`${auth.basePaths.auth}/${auth.viewPaths.auth.signIn}`}
-        >
-          <CirclePlus class="size-4 text-muted-foreground" />
-          {multiSessionLabels().addAccount}
-        </AuthLink>
+      <DropdownMenuItem
+        class="gap-1.5 rounded-md px-1.5 py-1 text-sm focus:bg-accent focus:text-accent-foreground"
+        onSelect={() => {
+          auth.navigate({
+            to: `${auth.basePaths.auth}/${auth.viewPaths.auth.signIn}`
+          })
+        }}
+      >
+        <CirclePlus class="size-4 text-muted-foreground" />
+        {multiSessionLabels().addAccount}
       </DropdownMenuItem>
     </DropdownMenuSubContent>
   )

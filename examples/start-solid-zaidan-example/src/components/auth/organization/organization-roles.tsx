@@ -505,7 +505,9 @@ function OrganizationRoleRow(props: {
     assignmentUnknown() || assignedCount() > 0 || deleteRole.isPending
 
   return (
-    <TableRow>
+    <TableRow
+      data-state={props.selectableRow?.getIsSelected() ? "selected" : undefined}
+    >
       <Show when={props.selectableRow}>
         {(row) => (
           <TableCell>

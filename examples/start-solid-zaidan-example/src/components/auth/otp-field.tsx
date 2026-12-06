@@ -64,7 +64,7 @@ export function OtpField(props: OtpFieldProps) {
         id={inputId()}
         inputmode="numeric"
         name={props.name}
-        pattern="^\\d*$"
+        pattern={String.raw`^\d*$`}
         value={props.value}
         onValueChange={(next) => {
           props.onInput(normalizeCode(next))

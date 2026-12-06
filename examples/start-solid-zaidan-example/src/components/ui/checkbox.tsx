@@ -14,7 +14,15 @@ type CheckboxProps<T extends ValidComponent = "div"> = PolymorphicProps<
 const Checkbox = <T extends ValidComponent = "div">(
   props: CheckboxProps<T>
 ) => {
-  const [local, others] = splitProps(props as CheckboxProps, ["class", "id"])
+  const [local, others] = splitProps(props as CheckboxProps, [
+    "class",
+    "id",
+    "aria-label",
+    "aria-labelledby",
+    "aria-describedby",
+    "onBlur",
+    "onFocus"
+  ])
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
@@ -25,8 +33,14 @@ const Checkbox = <T extends ValidComponent = "div">(
         data-slot="checkbox-input"
         class="peer sr-only"
         id={local.id}
+        aria-label={local["aria-label"]}
+        aria-labelledby={local["aria-labelledby"]}
+        aria-describedby={local["aria-describedby"]}
+        onBlur={local.onBlur}
+        onFocus={local.onFocus}
       />
       <CheckboxPrimitive.Control
+        onClick={(e) => e.preventDefault()}
         class={cn(
           "relative z-checkbox shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2",
           local.class

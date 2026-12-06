@@ -2046,12 +2046,12 @@ describe("Solid auth route component selection", () => {
 
     expect(userProfile).toContain("useUpdateUser")
     expect(userProfile).toContain(
-      "const { mutateAsync: updateUser, isPending: updateUserPending } ="
+      "const updateUser = useUpdateUser(auth.authClient"
     )
     expect(userProfile).toContain("createAuthForm")
     expect(userProfile).toContain("<form.AuthFormRoot")
     expect(userProfile).toContain("getAdditionalFieldSubmitValues")
-    expect(userProfile).toContain("updateUser({")
+    expect(userProfile).toContain("updateUser.mutateAsync({")
     expect(userProfile).toContain("name: value.name")
     expect(userProfile).toContain("value.additionalFields")
     expect(userProfile).toContain("profileUpdatedSuccess")

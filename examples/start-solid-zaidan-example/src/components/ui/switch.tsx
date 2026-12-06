@@ -22,7 +22,12 @@ const Switch = <T extends ValidComponent = "div">(props: SwitchProps<T>) => {
   const [local, others] = splitProps(mergedProps as SwitchProps, [
     "class",
     "size",
-    "id"
+    "id",
+    "aria-label",
+    "aria-labelledby",
+    "aria-describedby",
+    "onBlur",
+    "onFocus"
   ])
   return (
     <SwitchPrimitive.Root
@@ -38,6 +43,11 @@ const Switch = <T extends ValidComponent = "div">(props: SwitchProps<T>) => {
         data-slot="switch-input"
         class="peer sr-only"
         id={local.id}
+        aria-label={local["aria-label"]}
+        aria-labelledby={local["aria-labelledby"]}
+        aria-describedby={local["aria-describedby"]}
+        onBlur={local.onBlur}
+        onFocus={local.onFocus}
       />
       <SwitchPrimitive.Control
         data-slot="switch-control"

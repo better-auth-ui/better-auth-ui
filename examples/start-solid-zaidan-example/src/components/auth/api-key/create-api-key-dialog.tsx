@@ -169,6 +169,7 @@ export function CreateApiKeyDialog(props: {
                   </FieldLabel>
                   <Select<ConfigurationOption>
                     disabled={createApiKey.isPending}
+                    disallowEmptySelection
                     itemComponent={(itemProps) => (
                       <SelectItem item={itemProps.item}>
                         {itemProps.item.rawValue.label}
@@ -205,6 +206,7 @@ export function CreateApiKeyDialog(props: {
                   </FieldLabel>
                   <Select<ExpirationOption>
                     disabled={createApiKey.isPending}
+                    disallowEmptySelection
                     itemComponent={(itemProps) => (
                       <SelectItem item={itemProps.item}>
                         {itemProps.item.rawValue.label}
