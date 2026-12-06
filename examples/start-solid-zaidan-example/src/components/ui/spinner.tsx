@@ -1,24 +1,22 @@
-import { LoaderCircle } from "lucide-solid"
-import type { ComponentProps } from "solid-js"
-import { splitProps } from "solid-js"
-import { cn } from "cn"
+import { Loader2Icon } from "lucide-solid";
+import type { ComponentProps } from "solid-js";
+import { splitProps } from "solid-js";
 
-type SpinnerProps = ComponentProps<"svg"> & {
-  class?: string | undefined
-}
+import { cn } from "@/lib/utils";
+
+type SpinnerProps = ComponentProps<"svg">;
 
 const Spinner = (props: SpinnerProps) => {
-  const [local, others] = splitProps(props, ["class"])
-
+  const [local, others] = splitProps(props, ["class"]);
   return (
-    <LoaderCircle
-      aria-label="Loading"
-      class={cn("z-spinner size-4 animate-spin", local.class)}
+    <Loader2Icon
       data-slot="spinner"
       role="status"
+      aria-label="Loading"
+      class={cn("size-4 animate-spin", local.class)}
       {...others}
     />
-  )
-}
+  );
+};
 
-export { Spinner }
+export { Spinner };
