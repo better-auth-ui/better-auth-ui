@@ -685,7 +685,7 @@ describe("Solid registry isolation", () => {
       "utf8"
     )
     expect(solidUserButton).toContain(
-      '"w-[--kb-popper-anchor-width] min-w-40 md:min-w-56 max-w-[48svw] rounded-lg bg-popover p-1 text-popover-foreground shadow-md"'
+      '"min-w-40 md:min-w-56 max-w-[48svw] rounded-lg bg-popover p-1 text-popover-foreground shadow-md"'
     )
     expect(solidUserButton).not.toContain("rounded-lg border bg-popover")
   })
@@ -1573,7 +1573,7 @@ describe("Solid registry isolation", () => {
     expect(userButton).toContain("hover:bg-white/10 hover:text-foreground")
     expect(userButton).not.toContain("w-full max-w-sm")
     expect(userButton).toContain(
-      '"w-[--kb-popper-anchor-width] min-w-40 md:min-w-56 max-w-[48svw] rounded-lg bg-popover p-1 text-popover-foreground shadow-md"'
+      '"min-w-40 md:min-w-56 max-w-[48svw] rounded-lg bg-popover p-1 text-popover-foreground shadow-md"'
     )
     expect(userButton).toContain('"min-width": "min(14rem, 48svw)"')
     expect(userButton).toContain('"max-width": "48svw"')

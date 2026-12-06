@@ -47,9 +47,7 @@ export function SwitchAccountSubmenu({
         <Dropdown.SubmenuIndicator />
       </Dropdown.Item>
 
-      <Dropdown.Popover className="min-w-40 md:min-w-56 max-w-[48svw]">
-        <SwitchAccountSubmenuContent hideSubtitle={hideSubtitle} />
-      </Dropdown.Popover>
+      <SwitchAccountSubmenuContent hideSubtitle={hideSubtitle} />
     </Dropdown.SubmenuTrigger>
   )
 }

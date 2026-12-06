@@ -26,11 +26,10 @@ export type UserProfileProps = {
 export function UserProfile(props: UserProfileProps = {}) {
   const auth = useAuth()
   const session = useSession(auth.authClient)
-  const { mutateAsync: updateUser, isPending: updateUserPending } =
-    useUpdateUser(auth.authClient, () => ({
-      onSuccess: () =>
-        toast.success(auth.localization.settings.profileUpdatedSuccess)
-    }))
+  const updateUser = useUpdateUser(auth.authClient, () => ({
+    onSuccess: () =>
+      toast.success(auth.localization.settings.profileUpdatedSuccess)
+  }))
 
   const profileFields = () =>
     auth.additionalFields?.filter((field) => field.profile !== false) ?? []
@@ -43,7 +42,7 @@ export function UserProfile(props: UserProfileProps = {}) {
       name: ""
     },
     onSubmit: async ({ value }) => {
-      await updateUser({
+      await updateUser.mutateAsync({
         ...(auth.profile.name && { name: value.name }),
         ...getAdditionalFieldSubmitValues(
           profileFields(),
@@ -100,7 +99,7 @@ export function UserProfile(props: UserProfileProps = {}) {
                           <Input
                             aria-invalid={isInvalid()}
                             autocomplete="name"
-                            disabled={updateUserPending}
+                            disabled={updateUser.isPending}
                             id="settings-name"
                             name={field().name}
                             onBlur={field().handleBlur}
@@ -133,7 +132,7 @@ export function UserProfile(props: UserProfileProps = {}) {
                       {(field) => (
                         <field.AuthFormAdditionalField
                           field={configuredField}
-                          isPending={updateUserPending || !session.data}
+                          isPending={updateUser.isPending || !session.data}
                         />
                       )}
                     </form.AppField>
@@ -144,7 +143,7 @@ export function UserProfile(props: UserProfileProps = {}) {
                 <CardFooter>
                   <form.AuthFormSubmitButton
                     aria-label="Save changes"
-                    disabled={updateUserPending || !session.data}
+                    disabled={updateUser.isPending || !session.data}
                     size="sm"
                   >
                     {auth.localization.settings.saveChanges}

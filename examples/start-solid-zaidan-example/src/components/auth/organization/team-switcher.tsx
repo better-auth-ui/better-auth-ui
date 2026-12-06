@@ -93,7 +93,7 @@ export function TeamSwitcher(props: TeamSwitcherProps) {
       <DropdownMenuContent class="min-w-56">
         <Show when={props.allowClear !== false}>
           <DropdownMenuItem
-            onClick={() => {
+            onSelect={() => {
               selectTeam(null)
             }}
           >
@@ -108,7 +108,7 @@ export function TeamSwitcher(props: TeamSwitcherProps) {
         <For each={teams.data ?? []}>
           {(team) => (
             <DropdownMenuItem
-              onClick={() => {
+              onSelect={() => {
                 selectTeam(team)
               }}
             >

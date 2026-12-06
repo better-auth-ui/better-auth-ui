@@ -472,11 +472,10 @@ export function AdminUsers({
                       <TableRow
                         key={row.id}
                         id={user.id}
-                        aria-selected={selectedUserId === user.id}
                         className={
                           canGet.data?.success ? "cursor-pointer" : undefined
                         }
-                        onClick={
+                        onAction={
                           canGet.data?.success
                             ? () => {
                                 setSelectedUserId(user.id)
@@ -491,8 +490,7 @@ export function AdminUsers({
                               {canGet.data?.success ? (
                                 <Button
                                   className="h-auto min-w-0 justify-start p-0 font-medium"
-                                  onClick={(event) => {
-                                    event.stopPropagation()
+                                  onPress={() => {
                                     setSelectedUserId(user.id)
                                   }}
                                   variant="link"
