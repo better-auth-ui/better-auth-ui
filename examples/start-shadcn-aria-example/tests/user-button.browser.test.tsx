@@ -4,6 +4,7 @@ import type { ComponentProps } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { UserButton } from "../src/components/auth/user/user-button"
+import { AuthRouterProvider } from "../src/lib/auth/aria"
 import "../src/styles/app.css"
 import type * as BetterAuthUiReactModule from "@better-auth-ui/react"
 
@@ -193,6 +194,40 @@ describe("user button links", () => {
     await expectMenuClosed()
     expect(navigate).toHaveBeenCalledTimes(2)
     expect(navigate).toHaveBeenNthCalledWith(2, { to: "/docs" })
+  })
+
+  it("navigates after a Space press whose keyup the document missed", async () => {
+    await openMenu()
+    fireEvent.keyDown(menuItem(config.localization.auth.signIn), { key: " " })
+    await expectMenuClosed()
+    expect(navigate).toHaveBeenCalledOnce()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: config.localization.auth.account })
+    )
+    await screen.findByRole("menu")
+    fireEvent.click(menuItem("Docs"))
+
+    await expectMenuClosed()
+    expect(navigate).toHaveBeenCalledTimes(2)
+    expect(navigate).toHaveBeenNthCalledWith(2, { to: "/docs" })
+  })
+
+  it("keeps the Space guard when another router provider unmounts", async () => {
+    const { unmount: unmountOther } = render(
+      <AuthRouterProvider>
+        <span />
+      </AuthRouterProvider>
+    )
+    await openMenu()
+    unmountOther()
+
+    menuItem(config.localization.auth.signIn).focus()
+    await userEvent.keyboard(" ")
+
+    await expectMenuClosed()
+    expect(navigate).toHaveBeenCalledOnce()
+    expect(navigate).toHaveBeenCalledWith({ to: signInPath })
   })
 
   it("lets the browser load external links", async () => {

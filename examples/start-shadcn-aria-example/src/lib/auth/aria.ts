@@ -36,29 +36,47 @@ export function renderMenuTrigger(trigger: ReactElement) {
 
 /**
  * React Aria opens a Space-activated menu link on keydown and again on
- * keyup. Track one Space press so only its second navigation is dropped.
- * Clicks, virtual clicks, and Enter always navigate.
+ * keyup. Track one Space press so only its second navigation, during the
+ * keyup, is dropped. Clicks, virtual clicks, and Enter always navigate,
+ * even if the document never saw the keyup.
  */
 let spacePress: { navigated: boolean } | undefined
+let handlingSpaceKeyup = false
+let providerCount = 0
 
-function trackSpacePress(event: KeyboardEvent) {
+function onKeyDown(event: KeyboardEvent) {
+  if (event.key === " " && !event.repeat) spacePress = { navigated: false }
+}
+
+function onKeyUp(event: KeyboardEvent) {
   if (event.key !== " ") return
-  if (event.type === "keydown") {
-    if (!event.repeat) spacePress = { navigated: false }
-    return
-  }
+  handlingSpaceKeyup = true
   // Forget the press after React Aria handles this keyup.
-  const press = spacePress
   setTimeout(() => {
-    if (spacePress === press) spacePress = undefined
+    handlingSpaceKeyup = false
+    spacePress = undefined
   })
 }
 
-function navigateOnce(navigate: (options: { to: string }) => void, to: string) {
-  if (spacePress) {
-    if (spacePress.navigated) return
-    spacePress.navigated = true
+/** Share one set of document listeners across mounted providers. */
+function trackSpacePresses() {
+  if (providerCount++ === 0) {
+    // Capture runs before React Aria handles the key event.
+    document.addEventListener("keydown", onKeyDown, true)
+    document.addEventListener("keyup", onKeyUp, true)
   }
+
+  return () => {
+    if (--providerCount === 0) {
+      document.removeEventListener("keydown", onKeyDown, true)
+      document.removeEventListener("keyup", onKeyUp, true)
+    }
+  }
+}
+
+function navigateOnce(navigate: (options: { to: string }) => void, to: string) {
+  if (handlingSpaceKeyup && spacePress?.navigated) return
+  if (spacePress) spacePress.navigated = true
   navigate({ to })
 }
 
@@ -70,15 +88,7 @@ function navigateOnce(navigate: (options: { to: string }) => void, to: string) {
 export function AuthRouterProvider({ children }: { children: ReactNode }) {
   const { navigate } = useAuth()
 
-  useEffect(() => {
-    // Capture runs before React Aria handles the key event.
-    document.addEventListener("keydown", trackSpacePress, true)
-    document.addEventListener("keyup", trackSpacePress, true)
-    return () => {
-      document.removeEventListener("keydown", trackSpacePress, true)
-      document.removeEventListener("keyup", trackSpacePress, true)
-    }
-  }, [])
+  useEffect(trackSpacePresses, [])
 
   return createElement(RouterProvider, {
     navigate: (to) => {
