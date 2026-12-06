@@ -38,10 +38,7 @@
         "outputs": [
           "{workspaceRoot}/apps/docs/public/r/base-*/*.json",
           "{workspaceRoot}/apps/docs/public/r/radix-*/*.json",
-          "{workspaceRoot}/apps/docs/public/r/styles/base-*/*.json",
-          "{workspaceRoot}/apps/docs/public/r/styles/radix-*/*.json",
-          "{workspaceRoot}/apps/docs/public/r/aria-*/*.json",
-          "{workspaceRoot}/apps/docs/public/r/styles/aria-*/*.json"
+          "{workspaceRoot}/apps/docs/public/r/aria-*/*.json"
         ]
       },
       "registry:test": {
