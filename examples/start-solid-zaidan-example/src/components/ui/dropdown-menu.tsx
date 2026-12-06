@@ -1,7 +1,7 @@
 import * as DropdownMenuPrimitive from "@kobalte/core/dropdown-menu"
 import type { PolymorphicProps } from "@kobalte/core/polymorphic"
 import { Check, ChevronRight } from "lucide-solid"
-import type { ComponentProps, ValidComponent } from "solid-js"
+import type { ComponentProps, JSX, ValidComponent } from "solid-js"
 import { mergeProps, splitProps } from "solid-js"
 
 import { cn } from "cn"
@@ -107,6 +107,59 @@ const DropdownMenuLabel = (props: DropdownMenuLabelProps) => {
   )
 }
 
+type ItemEvent<E extends Event> = E & {
+  currentTarget: HTMLElement
+  target: Element
+}
+
+type ItemEventHandlers = {
+  onClick?: JSX.EventHandlerUnion<HTMLElement, MouseEvent>
+  onKeyDown?: JSX.EventHandlerUnion<HTMLElement, KeyboardEvent>
+  onKeyUp?: JSX.EventHandlerUnion<HTMLElement, KeyboardEvent>
+}
+
+const callHandler = <E extends Event>(
+  event: ItemEvent<E>,
+  handler: JSX.EventHandlerUnion<HTMLElement, E> | undefined
+) => {
+  if (typeof handler === "function") handler(event)
+  else handler?.[0](handler[1], event)
+}
+
+// Kobalte selects menu items only on pointerup and on Enter or Space keydown.
+// A click without either (a screen reader's default action or element.click())
+// is ignored, so replay it as a pointerup to run Kobalte's own selection path,
+// which checks `disabled` and honors `closeOnSelect`. Pointer clicks have a
+// nonzero `detail`, and clicks that follow an Enter or Space keydown (links and
+// buttons) were already selected on keydown.
+const createVirtualClickHandlers = (props: ItemEventHandlers) => {
+  let keyboardSelected = false
+
+  return {
+    onClick: (event: ItemEvent<MouseEvent>) => {
+      callHandler(event, props.onClick)
+      if (event.detail !== 0 || keyboardSelected) {
+        keyboardSelected = false
+        return
+      }
+      event.currentTarget.dispatchEvent(
+        new PointerEvent("pointerup", { bubbles: true, button: 0 })
+      )
+    },
+    onKeyDown: (event: ItemEvent<KeyboardEvent>) => {
+      callHandler(event, props.onKeyDown)
+      keyboardSelected = event.key === "Enter" || event.key === " "
+    },
+    onKeyUp: (event: ItemEvent<KeyboardEvent>) => {
+      callHandler(event, props.onKeyUp)
+      // Buttons fire their Space click after keyup, so reset afterwards.
+      setTimeout(() => {
+        keyboardSelected = false
+      })
+    }
+  }
+}
+
 type DropdownMenuItemProps<T extends ValidComponent = "div"> = PolymorphicProps<
   T,
   DropdownMenuPrimitive.DropdownMenuItemProps<T>
@@ -126,8 +179,12 @@ const DropdownMenuItem = <T extends ValidComponent = "div">(
   const [local, others] = splitProps(props as DropdownMenuItemProps, [
     "class",
     "inset",
-    "variant"
+    "variant",
+    "onClick",
+    "onKeyDown",
+    "onKeyUp"
   ])
+  const handlers = createVirtualClickHandlers(local as ItemEventHandlers)
 
   return (
     <DropdownMenuPrimitive.Item
@@ -139,6 +196,7 @@ const DropdownMenuItem = <T extends ValidComponent = "div">(
         local.class
       )}
       {...others}
+      {...handlers}
     />
   )
 }
@@ -214,8 +272,12 @@ const DropdownMenuCheckboxItem = <T extends ValidComponent = "div">(
 ) => {
   const [local, others] = splitProps(props as DropdownMenuCheckboxItemProps, [
     "class",
-    "children"
+    "children",
+    "onClick",
+    "onKeyDown",
+    "onKeyUp"
   ])
+  const handlers = createVirtualClickHandlers(local as ItemEventHandlers)
 
   return (
     <DropdownMenuPrimitive.CheckboxItem
@@ -225,6 +287,7 @@ const DropdownMenuCheckboxItem = <T extends ValidComponent = "div">(
         local.class
       )}
       {...others}
+      {...handlers}
     >
       <span
         class="pointer-events-none z-dropdown-menu-item-indicator"
@@ -268,8 +331,12 @@ const DropdownMenuRadioItem = <T extends ValidComponent = "div">(
 ) => {
   const [local, others] = splitProps(props as DropdownMenuRadioItemProps, [
     "class",
-    "children"
+    "children",
+    "onClick",
+    "onKeyDown",
+    "onKeyUp"
   ])
+  const handlers = createVirtualClickHandlers(local as ItemEventHandlers)
 
   return (
     <DropdownMenuPrimitive.RadioItem
@@ -279,6 +346,7 @@ const DropdownMenuRadioItem = <T extends ValidComponent = "div">(
         local.class
       )}
       {...others}
+      {...handlers}
     >
       <span
         class="pointer-events-none z-dropdown-menu-item-indicator"
