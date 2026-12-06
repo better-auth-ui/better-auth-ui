@@ -857,6 +857,7 @@ describe("Solid registry isolation", () => {
       empty: "@zaidan/empty",
       field: "@zaidan/field",
       "input-group": "@zaidan/input-group",
+      "input-otp": "@zaidan/input-otp",
       input: "@zaidan/input",
       item: "@zaidan/item",
       label: "@zaidan/label",

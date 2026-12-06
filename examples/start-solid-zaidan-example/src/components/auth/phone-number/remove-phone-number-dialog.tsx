@@ -1,4 +1,4 @@
-import { Show } from "solid-js"
+import { createSignal, Show } from "solid-js"
 
 import {
   AlertDialog,
@@ -25,8 +25,15 @@ export type RemovePhoneNumberDialogProps = {
 
 /** Confirm removal because it can disable a sign-in and recovery method. */
 export function RemovePhoneNumberDialog(props: RemovePhoneNumberDialogProps) {
+  const [open, setOpen] = createSignal(false)
+
   return (
-    <AlertDialog>
+    <AlertDialog
+      open={open()}
+      onOpenChange={(isOpen) => {
+        setOpen(isOpen)
+      }}
+    >
       <AlertDialogTrigger
         as={Button}
         disabled={props.isPending}
@@ -47,7 +54,10 @@ export function RemovePhoneNumberDialog(props: RemovePhoneNumberDialogProps) {
           <AlertDialogAction
             disabled={props.isPending}
             variant="destructive"
-            onClick={props.onConfirm}
+            onClick={() => {
+              setOpen(false)
+              props.onConfirm()
+            }}
           >
             <Show when={props.isPending}>
               <Spinner />

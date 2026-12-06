@@ -1,12 +1,68 @@
-import { createMemo, For, Show } from "solid-js"
+import CorvuOtpField from "@corvu/otp-field"
+import { createMemo, For, type JSX, Show } from "solid-js"
 
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot
-} from "@/components/ui/input-otp"
+import { InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
 import { cn } from "cn"
+
+export type OtpInputProps = {
+  "aria-describedby"?: string
+  "aria-invalid"?: boolean
+  "aria-label"?: string
+  autofocus?: boolean
+  children: JSX.Element
+  disabled?: boolean
+  id: string
+  inputmode: "numeric" | "text"
+  maxLength: number
+  name?: string
+  /** Regex the hidden input accepts. */
+  pattern: string
+  value: string
+  onValueChange: (value: string) => void
+  onComplete?: (value: string) => void
+}
+
+/**
+ * One-time-code root and hidden input, composed from the corvu primitives.
+ *
+ * The Zaidan `InputOTP` wrapper binds the value to the input's `change`
+ * event, which fires on blur, so slots go stale after a reset
+ * (carere/zaidan#536). It also drops the accessibility and autofill
+ * attributes. Composing the primitives here keeps the value controlled by
+ * the root on every keystroke while the slots still use Zaidan's
+ * `InputOTPGroup` and `InputOTPSlot`.
+ */
+export function OtpInput(props: OtpInputProps) {
+  return (
+    <CorvuOtpField
+      data-slot="input-otp"
+      class="z-input-otp flex w-full items-center justify-center has-disabled:opacity-50"
+      maxLength={props.maxLength}
+      spellcheck={false}
+      value={props.value}
+      onValueChange={props.onValueChange}
+      onComplete={props.onComplete}
+    >
+      <CorvuOtpField.Input
+        aria-describedby={props["aria-describedby"]}
+        aria-invalid={props["aria-invalid"]}
+        aria-label={props["aria-label"]}
+        autocomplete="one-time-code"
+        autofocus={props.autofocus}
+        class="z-input-otp-input disabled:cursor-not-allowed"
+        data-slot="input-otp-input"
+        disabled={props.disabled}
+        id={props.id}
+        inputMode={props.inputmode}
+        name={props.name}
+        pattern={props.pattern}
+        spellcheck={false}
+      />
+      {props.children}
+    </CorvuOtpField>
+  )
+}
 
 export type OtpFieldProps = {
   /** Visible label rendered above the input. */
@@ -52,14 +108,12 @@ export function OtpField(props: OtpFieldProps) {
     <Field class={cn(props.class)} data-invalid={Boolean(props.errorMessage)}>
       <FieldLabel for={inputId()}>{props.label}</FieldLabel>
 
-      <InputOTP
+      <OtpInput
         maxLength={props.length}
         aria-describedby={props.errorMessage ? errorId() : undefined}
         aria-invalid={Boolean(props.errorMessage)}
         aria-label={props.label}
-        autocomplete="one-time-code"
         autofocus={props.autofocus}
-        containerClass="w-full justify-center"
         disabled={props.disabled}
         id={inputId()}
         inputmode="numeric"
@@ -69,7 +123,7 @@ export function OtpField(props: OtpFieldProps) {
         onValueChange={(next) => {
           props.onInput(normalizeCode(next))
         }}
-        onComplete={(completedCode: string) =>
+        onComplete={(completedCode) =>
           props.onComplete?.(normalizeCode(completedCode))
         }
       >
@@ -78,7 +132,7 @@ export function OtpField(props: OtpFieldProps) {
             {(slot) => <InputOTPSlot index={slot.index} />}
           </For>
         </InputOTPGroup>
-      </InputOTP>
+      </OtpInput>
 
       <Show when={props.errorMessage}>
         {(message) => <FieldError id={errorId()}>{message()}</FieldError>}

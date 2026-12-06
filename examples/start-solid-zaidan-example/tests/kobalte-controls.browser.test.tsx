@@ -2,9 +2,13 @@ import { cleanup, render, screen, waitFor } from "@solidjs/testing-library"
 import { createSignal } from "solid-js"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
+import { AdditionalField } from "../src/components/auth/additional-field"
+import {
+  OrganizationTableSelectAll,
+  OrganizationTableSelectRow
+} from "../src/components/auth/organization/organization-table-selection"
 import { OtpField } from "../src/components/auth/otp-field"
 import { Checkbox } from "../src/components/ui/checkbox"
-import { Switch } from "../src/components/ui/switch"
 import "../src/styles/globals.css"
 
 afterEach(cleanup)
@@ -43,36 +47,74 @@ describe("Solid/Zaidan checkbox", () => {
       expect(checked()).toBe(false)
     })
   })
+})
 
-  it("names the input with aria-label and reports blur", async () => {
-    const onBlur = vi.fn<() => void>()
+describe("Solid/Zaidan organization table selection", () => {
+  it("names the row and page selection checkboxes", async () => {
+    const onCheckedChange = vi.fn<(checked: boolean) => void>()
+    const toggleSelected = vi.fn<(event: unknown) => void>()
     render(() => (
       <>
-        <Checkbox aria-label="Select row" onBlur={onBlur} />
-        <button type="button">Next</button>
+        <OrganizationTableSelectAll
+          allSelected={false}
+          localization={{ selectAllRows: "Select all rows on this page" }}
+          onCheckedChange={onCheckedChange}
+          someSelected={false}
+        />
+        <OrganizationTableSelectRow
+          localization={{ selectRow: "Select row" }}
+          row={{
+            getCanSelect: () => true,
+            getIsSelected: () => false,
+            getToggleSelectedHandler: () => toggleSelected
+          }}
+        />
       </>
     ))
-    const checkbox = screen.getByRole("checkbox", { name: "Select row" })
-    checkbox.focus()
-    await userEvent.tab()
-    expect(onBlur).toHaveBeenCalledOnce()
+
+    screen
+      .getByRole("checkbox", { name: "Select all rows on this page" })
+      .focus()
+    await userEvent.keyboard(" ")
+    screen.getByRole("checkbox", { name: "Select row" }).focus()
+    await userEvent.keyboard(" ")
+
+    expect(onCheckedChange).toHaveBeenCalledWith(true)
+    expect(toggleSelected).toHaveBeenCalledWith({
+      shiftKey: false,
+      target: { checked: true }
+    })
   })
 })
 
-describe("Solid/Zaidan switch", () => {
-  it("names the input with aria-label and reports blur", async () => {
-    const onBlur = vi.fn<() => void>()
-    render(() => (
-      <>
-        <Switch aria-label="Newsletter" onBlur={onBlur} />
-        <button type="button">Next</button>
-      </>
-    ))
-    const input = screen.getByRole("switch", { name: "Newsletter" })
-    input.focus()
-    await userEvent.tab()
-    expect(onBlur).toHaveBeenCalledOnce()
-  })
+describe("Solid/Zaidan additional boolean fields", () => {
+  it.each(["checkbox", "switch"] as const)(
+    "names the %s and reports blur",
+    async (inputType) => {
+      const onBlur = vi.fn<() => void>()
+      render(() => (
+        <>
+          <AdditionalField
+            field={{
+              inputType,
+              label: "Newsletter",
+              name: "newsletter",
+              type: "boolean"
+            }}
+            name="newsletter"
+            value={false}
+            onBlur={onBlur}
+            onChange={() => {}}
+          />
+          <button type="button">Next</button>
+        </>
+      ))
+      const control = screen.getByRole(inputType, { name: "Newsletter" })
+      control.focus()
+      await userEvent.tab()
+      expect(onBlur).toHaveBeenCalledOnce()
+    }
+  )
 })
 
 describe("Solid/Zaidan one-time code input", () => {

@@ -223,7 +223,6 @@ export function AgentApproval(props: AgentApprovalProps) {
                               class="mt-1"
                               checked={selected().has(grant.capability)}
                               disabled={approve.isPending || deny.isPending}
-                              aria-label={grant.capability}
                               onChange={(checked) => {
                                 updateSelection(grant.capability, checked)
                               }}
