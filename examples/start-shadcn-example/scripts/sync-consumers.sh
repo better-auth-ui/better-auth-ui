@@ -42,6 +42,8 @@ BASE_UI_OVERRIDES=(
   components/auth/api-key/create-api-key-dialog.tsx
   components/auth/billing/billing-settings.tsx
   components/auth/dash/activity.tsx
+  # Base UI menu items render links through `render` instead of Radix's `asChild`.
+  components/auth/multi-session/switch-account-submenu-content.tsx
   components/auth/oauth-provider/oauth-clients.tsx
   # Preserve Base UI's onCheckedChange handler instead of Radix's onSelect.
   components/auth/organization/invite-member-dialog.tsx
@@ -51,6 +53,7 @@ BASE_UI_OVERRIDES=(
   components/auth/phone-number/international-phone-field.tsx
   components/auth/phone-number/remove-phone-number-dialog.tsx
   components/auth/theme/theme-toggle-item.tsx
+  components/auth/user/user-button.tsx
 )
 
 ARIA_UI_TARGET="$EXAMPLE_DIR/../start-shadcn-aria-example/src"

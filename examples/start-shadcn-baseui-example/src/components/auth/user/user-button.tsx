@@ -1,5 +1,6 @@
 "use client"
 
+import type { AuthConfig } from "@better-auth-ui/core"
 import type { MultiSessionAuthClient } from "@better-auth-ui/core/plugins/multi-session"
 import { useAuth, useSession } from "@better-auth-ui/react"
 import { useSetActiveSession } from "@better-auth-ui/react/plugins/multi-session"
@@ -70,7 +71,7 @@ export type UserButtonProps = {
 
 function renderUserLink(
   link: UserButtonLink | ReactElement,
-  navigate: (options: { to: string; replace?: boolean }) => void,
+  Link: AuthConfig["Link"],
   fallbackKey: string
 ): ReactNode {
   if (isValidElement(link)) return link
@@ -80,9 +81,7 @@ function renderUserLink(
     <DropdownMenuItem
       key={fallbackKey}
       variant={variant}
-      onClick={() => {
-        navigate({ to: href })
-      }}
+      render={<Link href={href} />}
     >
       {icon}
       {label}
@@ -116,7 +115,7 @@ export function UserButton({
   links,
   hideSettings = false
 }: UserButtonProps) {
-  const { authClient, basePaths, viewPaths, localization, plugins, navigate } =
+  const { authClient, basePaths, viewPaths, localization, plugins, Link } =
     useAuth<MultiSessionAuthClient>()
 
   const { isPending: settingActiveSession } = useSetActiveSession(authClient)
@@ -128,9 +127,7 @@ export function UserButton({
       if (visibility === "authenticated" && !session) return []
       if (visibility === "unauthenticated" && session) return []
     }
-    return [
-      renderUserLink(link, navigate, `user-button-link-${index.toString()}`)
-    ]
+    return [renderUserLink(link, Link, `user-button-link-${index.toString()}`)]
   })
 
   // Whether anything renders between the user info label and the
@@ -200,11 +197,11 @@ export function UserButton({
 
             {!hideSettings && (
               <DropdownMenuItem
-                onClick={() => {
-                  navigate({
-                    to: `${basePaths.settings}/${viewPaths.settings.account}`
-                  })
-                }}
+                render={
+                  <Link
+                    href={`${basePaths.settings}/${viewPaths.settings.account}`}
+                  />
+                }
               >
                 <Settings className="text-muted-foreground" />
 
@@ -221,11 +218,9 @@ export function UserButton({
             <DropdownMenuSeparator />
 
             <DropdownMenuItem
-              onClick={() => {
-                navigate({
-                  to: `${basePaths.auth}/${viewPaths.auth.signOut}`
-                })
-              }}
+              render={
+                <Link href={`${basePaths.auth}/${viewPaths.auth.signOut}`} />
+              }
             >
               <LogOut className="text-muted-foreground" />
 
@@ -237,11 +232,9 @@ export function UserButton({
             {userLinks}
 
             <DropdownMenuItem
-              onClick={() => {
-                navigate({
-                  to: `${basePaths.auth}/${viewPaths.auth.signIn}`
-                })
-              }}
+              render={
+                <Link href={`${basePaths.auth}/${viewPaths.auth.signIn}`} />
+              }
             >
               <LogIn className="text-muted-foreground" />
 
@@ -249,11 +242,9 @@ export function UserButton({
             </DropdownMenuItem>
 
             <DropdownMenuItem
-              onClick={() => {
-                navigate({
-                  to: `${basePaths.auth}/${viewPaths.auth.signUp}`
-                })
-              }}
+              render={
+                <Link href={`${basePaths.auth}/${viewPaths.auth.signUp}`} />
+              }
             >
               <UserPlus2 className="text-muted-foreground" />
 

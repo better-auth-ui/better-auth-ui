@@ -4,7 +4,7 @@ import {
   type MultiSessionLocalization,
   multiSessionLocalization
 } from "@better-auth-ui/core/plugins/multi-session"
-import { useAuth, useSession } from "@better-auth-ui/solid"
+import { AuthLink, useAuth, useSession } from "@better-auth-ui/solid"
 import { useListDeviceSessions } from "@better-auth-ui/solid/plugins/multi-session"
 import { Check, CirclePlus } from "lucide-solid"
 import { For, Show } from "solid-js"
@@ -57,11 +57,15 @@ export function SwitchAccountSubmenuContent() {
       <DropdownMenuSeparator />
 
       <DropdownMenuItem
+        as={AuthLink}
         class="gap-1.5 rounded-md px-1.5 py-1 text-sm focus:bg-accent focus:text-accent-foreground"
-        onSelect={() => {
-          auth.navigate({
-            to: `${auth.basePaths.auth}/${auth.viewPaths.auth.signIn}`
-          })
+        href={`${auth.basePaths.auth}/${auth.viewPaths.auth.signIn}`}
+        onKeyDown={(event: KeyboardEvent & { currentTarget: HTMLElement }) => {
+          // Links activate natively on Enter only; menu items also use Space.
+          if (event.key !== " ") return
+
+          event.preventDefault()
+          event.currentTarget.click()
         }}
       >
         <CirclePlus class="size-4 text-muted-foreground" />

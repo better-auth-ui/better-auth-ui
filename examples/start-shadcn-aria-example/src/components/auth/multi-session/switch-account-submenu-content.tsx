@@ -4,6 +4,7 @@ import { useAuth, useAuthPlugin, useSession } from "@better-auth-ui/react"
 import { useListDeviceSessions } from "@better-auth-ui/react/plugins/multi-session"
 import { Check, CirclePlus } from "lucide-react"
 import { UserView } from "@/components/auth/user/user-view"
+import { AuthRouterProvider } from "@/lib/auth/aria"
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -21,42 +22,39 @@ import { SwitchAccountSubmenuItem } from "./switch-account-submenu-item"
  * @returns The switch account submenu content as a JSX element
  */
 export function SwitchAccountSubmenuContent() {
-  const { authClient, basePaths, viewPaths, navigate } =
-    useAuth<MultiSessionAuthClient>()
+  const { authClient, basePaths, viewPaths } = useAuth<MultiSessionAuthClient>()
   const { localization: multiSessionLocalization } =
     useAuthPlugin(multiSessionPlugin)
   const { data: session } = useSession(authClient)
   const { data: deviceSessions, isPending } = useListDeviceSessions(authClient)
   return (
-    <DropdownMenuSubContent className="min-w-48 md:min-w-56 max-w-[48svw]">
-      <DropdownMenuItem>
-        <UserView isPending={isPending} />
+    <AuthRouterProvider>
+      <DropdownMenuSubContent className="min-w-48 md:min-w-56 max-w-[48svw]">
+        <DropdownMenuItem>
+          <UserView isPending={isPending} />
 
-        {!isPending && <Check className="ml-auto" />}
-      </DropdownMenuItem>
+          {!isPending && <Check className="ml-auto" />}
+        </DropdownMenuItem>
 
-      {deviceSessions
-        ?.filter(
-          (deviceSession) => deviceSession.session.id !== session?.session.id
-        )
-        .map((deviceSession) => (
-          <SwitchAccountSubmenuItem
-            key={deviceSession.session.id}
-            deviceSession={deviceSession}
-          />
-        ))}
+        {deviceSessions
+          ?.filter(
+            (deviceSession) => deviceSession.session.id !== session?.session.id
+          )
+          .map((deviceSession) => (
+            <SwitchAccountSubmenuItem
+              key={deviceSession.session.id}
+              deviceSession={deviceSession}
+            />
+          ))}
 
-      <DropdownMenuSeparator />
+        <DropdownMenuSeparator />
 
-      <DropdownMenuItem
-        onAction={() => {
-          navigate({ to: `${basePaths.auth}/${viewPaths.auth.signIn}` })
-        }}
-      >
-        <CirclePlus className="text-muted-foreground" />
+        <DropdownMenuItem href={`${basePaths.auth}/${viewPaths.auth.signIn}`}>
+          <CirclePlus className="text-muted-foreground" />
 
-        {multiSessionLocalization.addAccount}
-      </DropdownMenuItem>
-    </DropdownMenuSubContent>
+          {multiSessionLocalization.addAccount}
+        </DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </AuthRouterProvider>
   )
 }
