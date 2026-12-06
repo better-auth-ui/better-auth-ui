@@ -59,6 +59,7 @@ Before completing any task, ensure all of the following pass:
 ## Source sync
 
 - Run `bun nx run start-shadcn-example:source:sync` to copy shared shadcn sources into the docs, Next.js, Base UI, and React Aria examples.
+- The sync does not copy `components/ui` into the Next.js example. Its `components.json` sets `rsc: true`, so its upstream ui files have `"use client"` directives that the Radix files do not have.
 - Keep React Aria components that use native primitive APIs in `ARIA_UI_OVERRIDES` in `examples/start-shadcn-example/scripts/sync-consumers.sh`.
 - Keep Base UI components that use different primitive APIs in `BASE_UI_OVERRIDES` in `examples/start-shadcn-example/scripts/sync-consumers.sh`.
 - Keep `components/auth/organization/invite-member-dialog.tsx` in that override list. Its checkbox menu items use Base UI's `onCheckedChange`; the Radix dialog uses `onSelect`.

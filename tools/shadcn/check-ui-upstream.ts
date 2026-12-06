@@ -30,13 +30,21 @@ type Example = {
   dir: string
   /** Registry namespace for item names, such as `@zaidan`. */
   registry?: string
+  /** Local ui files that the registry does not provide. */
+  local?: string[]
 }
 
 const EXAMPLES: Example[] = [
   { dir: "examples/start-shadcn-example" },
   { dir: "examples/start-shadcn-baseui-example" },
   { dir: "examples/start-shadcn-aria-example" },
-  { dir: "examples/start-solid-zaidan-example", registry: "@zaidan" }
+  { dir: "examples/next-shadcn-example" },
+  {
+    dir: "examples/start-solid-zaidan-example",
+    registry: "@zaidan",
+    // Zaidan has no sonner item, so the example keeps its own toaster.
+    local: ["sonner.tsx"]
+  }
 ]
 
 const UI_DIR = "src/components/ui"
@@ -179,6 +187,7 @@ let errors = false
 for (const example of examples) {
   const files = (await readdir(join(root, example.dir, UI_DIR)))
     .filter((file) => /\.tsx?$/u.test(file))
+    .filter((file) => !example.local?.includes(file))
     .sort()
   const results = await runPool(
     files.map((file) => () => checkFile(example, file, fix)),
