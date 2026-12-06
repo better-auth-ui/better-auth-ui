@@ -23,9 +23,22 @@ declare module "@better-auth-ui/core" {
   }
 }
 
+/** Whether `href` points to another origin, such as an external site. */
+function isCrossOriginHref(href: string) {
+  try {
+    return new URL(href, window.location.href).origin !== window.location.origin
+  } catch {
+    return false
+  }
+}
+
 /**
  * Render an internal auth link with the router adapter configured on
  * `AuthProvider`, falling back to a native anchor.
+ *
+ * The fallback anchor sends plain same-origin clicks to `auth.navigate`.
+ * It leaves modified clicks, `target` and `download` links, and links to
+ * other origins to the browser.
  */
 export function AuthLink(props: AuthLinkProps): JSX.Element {
   const auth = useAuth()
@@ -45,7 +58,8 @@ export function AuthLink(props: AuthLinkProps): JSX.Element {
       event.shiftKey ||
       event.altKey ||
       (linkProps.target && linkProps.target !== "_self") ||
-      linkProps.download
+      linkProps.download ||
+      isCrossOriginHref(local.href)
     ) {
       return
     }
