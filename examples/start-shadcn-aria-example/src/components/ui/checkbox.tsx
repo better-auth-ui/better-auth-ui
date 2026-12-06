@@ -1,6 +1,10 @@
-import { cn } from "cn";
-import { Checkbox as CheckboxPrimitive, composeRenderProps, type CheckboxProps } from "react-aria-components";
-import { CheckIcon } from "lucide-react";
+import { cn } from "cn"
+import {
+  Checkbox as CheckboxPrimitive,
+  composeRenderProps,
+  type CheckboxProps,
+} from "react-aria-components"
+import { CheckIcon } from "lucide-react"
 
 function Checkbox({ className, children, ...props }: CheckboxProps) {
   return (

@@ -1,7 +1,11 @@
-"use client"
-
-import { cn } from "cn";
-import { SliderFill, Slider as SliderPrimitive, SliderThumb, SliderTrack, type SliderProps as SliderPrimitiveProps } from "react-aria-components";
+import { cn } from "cn"
+import {
+  SliderFill,
+  Slider as SliderPrimitive,
+  SliderThumb,
+  SliderTrack,
+  type SliderProps as SliderPrimitiveProps,
+} from "react-aria-components"
 
 type SliderValue = number | number[]
 type SliderProps<T extends SliderValue = SliderValue> = Omit<

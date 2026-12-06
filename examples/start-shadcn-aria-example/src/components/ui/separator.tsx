@@ -1,5 +1,5 @@
-import { cn } from "cn";
-import { Separator as SeparatorPrimitive } from "react-aria-components";
+import { cn } from "cn"
+import { Separator as SeparatorPrimitive } from "react-aria-components"
 
 function Separator({
   className,

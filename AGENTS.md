@@ -59,10 +59,23 @@ Before completing any task, ensure all of the following pass:
 ## Source sync
 
 - Run `bun nx run start-shadcn-example:source:sync` to copy shared shadcn sources into the docs, Next.js, Base UI, and React Aria examples.
+- The sync does not copy `components/ui` into the Next.js example. Its `components.json` sets `rsc: true`, so its upstream ui files have `"use client"` directives that the Radix files do not have.
 - Keep React Aria components that use native primitive APIs in `ARIA_UI_OVERRIDES` in `examples/start-shadcn-example/scripts/sync-consumers.sh`.
 - Keep Base UI components that use different primitive APIs in `BASE_UI_OVERRIDES` in `examples/start-shadcn-example/scripts/sync-consumers.sh`.
 - Keep `components/auth/organization/invite-member-dialog.tsx` in that override list. Its checkbox menu items use Base UI's `onCheckedChange`; the Radix dialog uses `onSelect`.
 - When you change invitation role selection, run the browser tests for Radix, Base UI, React Aria, HeroUI, and Solid/Zaidan.
+
+## Upstream ui components
+
+- Keep every registry-backed file in an example's `src/components/ui` byte-identical to `shadcn add <name>` for that example's `components.json`. Do not patch these files.
+- A file that the registry does not provide, such as the Solid example's `sonner.tsx`, belongs in that example's `local` list in `EXAMPLES` in `tools/shadcn/check-ui-upstream.ts`.
+- Put workarounds at the call site, for example with `className` or data attributes in `components/auth`.
+- Run `bun nx run workspace:ui:upstream-check` after you change ui files. It needs network access and is not part of CI. Any byte difference counts as drift, including formatting.
+- To update ui files, run `bun nx run workspace:ui:upstream-check -- --fix`. It writes the output of one `shadcn add <name>` run per file. Do not use a batch `shadcn add a b c --overwrite`: shadcn 4.19 then keeps `"use client"` in every second file.
+- To add a component, run `bunx --bun shadcn add <name>` in a shadcn example, or `bunx --bun shadcn add @zaidan/<name>` in the Solid example. Then run the check.
+- The `--fix` mode does not install dependencies or show the CLI's dependency summary. To review dependency changes for an updated file, run `bunx --bun shadcn add <name> --dry-run` in that example. In the Solid example, use `@zaidan/<name>`.
+- After an update, run the source sync and check the dependency changes that the CLI suggests.
+- List each example with a shadcn `components.json` in `EXAMPLES` in `tools/shadcn/check-ui-upstream.ts`.
 
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->

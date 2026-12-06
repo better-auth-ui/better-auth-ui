@@ -7,7 +7,9 @@
     // HeroUI, Base UI, Kobalte, TanStack Form and Better Auth client types
     // reject an explicit undefined, and the other fixes would add
     // `| undefined` to many published prop types.
-    "noPropertyAccessFromIndexSignature": true,
+    // noPropertyAccessFromIndexSignature stays off so src/components/ui can
+    // match the shadcn/ui registry exactly. Upstream calendar.tsx reads
+    // react-day-picker modifiers with dot access.
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,

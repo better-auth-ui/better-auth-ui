@@ -1,6 +1,5 @@
+import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import type * as React from "react"
-
 import { cn } from "cn"
 
 const alertVariants = cva(
@@ -10,12 +9,12 @@ const alertVariants = cva(
       variant: {
         default: "bg-card text-card-foreground",
         destructive:
-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current"
-      }
+          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
+      },
     },
     defaultVariants: {
-      variant: "default"
-    }
+      variant: "default",
+    },
   }
 )
 
@@ -73,4 +72,4 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-export { Alert, AlertAction, AlertDescription, AlertTitle, alertVariants }
+export { Alert, AlertTitle, AlertDescription, AlertAction }

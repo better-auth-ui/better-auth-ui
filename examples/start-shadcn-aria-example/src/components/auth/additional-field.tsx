@@ -70,6 +70,12 @@ export type AdditionalFieldProps = {
   /** Complete suffix appended to labels for fields that are not required. */
   optionalLabel?: string
 }
+/**
+ * React Aria buttons drop `aria-invalid`, so invalid select and date triggers
+ * set `data-invalid` and use these classes for the error border and ring.
+ */
+const invalidTriggerClassName =
+  "data-invalid:border-destructive data-invalid:ring-3 data-invalid:ring-destructive/20 dark:data-invalid:border-destructive/50 dark:data-invalid:ring-destructive/40"
 function valueToString(value: AdditionalFieldFormValue) {
   if (value == null) return ""
   return value instanceof Date ? value.toISOString() : String(value)
@@ -323,7 +329,12 @@ export function AdditionalField({
           placeholder={field.placeholder}
           aria-labelledby={`${name}-label`}
         >
-          <SelectTrigger id={name} className="w-full" onBlur={onBlur}>
+          <SelectTrigger
+            id={name}
+            data-invalid={isInvalid || undefined}
+            className={cn("w-full", invalidTriggerClassName)}
+            onBlur={onBlur}
+          >
             <SelectValue />
           </SelectTrigger>
 
@@ -623,7 +634,8 @@ function DateInput({
             isDisabled={isPending || field.readOnly}
             className={cn(
               "flex-1 justify-between font-normal",
-              "data-[empty=true]:text-muted-foreground"
+              "data-[empty=true]:text-muted-foreground",
+              invalidTriggerClassName
             )}
             variant="outline"
           >

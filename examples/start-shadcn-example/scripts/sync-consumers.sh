@@ -18,6 +18,8 @@ MIRRORS=(
   lib/auth
 )
 
+# Next.js uses `rsc: true`, so its upstream ui files differ from Radix by
+# their "use client" directives. The shadcn CLI owns them; sync the rest.
 TARGETS=(
   "$EXAMPLE_DIR/../next-shadcn-example/src"
 )
@@ -186,7 +188,7 @@ done
 
 for target in "${TARGETS[@]}"; do
   echo "→ syncing $target"
-  for path in "${MIRRORS[@]}"; do
+  for path in "${AGNOSTIC_MIRRORS[@]}"; do
     : "${target:?target is empty}"
     : "${path:?mirror path entry is empty}"
     rm -rf -- "$target/$path"

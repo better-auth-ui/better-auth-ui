@@ -70,6 +70,10 @@ describe("shadcn source sync", () => {
       writeFileSync(resolve(radix, "src", uiPath), radixUiContent)
       mkdirSync(resolve(docs, "components/ui"), { recursive: true })
       writeFileSync(resolve(docs, "components/ui/deleted-fixture.ts"), "")
+      const nextUiPath = "components/ui/next-fixture.ts"
+      const nextUiContent = Buffer.from('"use client"\n')
+      mkdirSync(resolve(next, "components/ui"), { recursive: true })
+      writeFileSync(resolve(next, nextUiPath), nextUiContent)
 
       const sharedPath = "lib/auth/sync-fixture.ts"
       const sharedContent = Buffer.from("export const updated = true\n")
@@ -108,8 +112,10 @@ describe("shadcn source sync", () => {
           originalRadixDialog
         )
         expect(readFileSync(resolve(docs, uiPath))).toStrictEqual(baseUiContent)
-        expect(readFileSync(resolve(next, uiPath))).toStrictEqual(
-          radixUiContent
+        // Next.js keeps its own upstream ui files.
+        expect(existsSync(resolve(next, uiPath))).toBe(false)
+        expect(readFileSync(resolve(next, nextUiPath))).toStrictEqual(
+          nextUiContent
         )
         expect(
           existsSync(resolve(docs, "components/ui/deleted-fixture.ts"))

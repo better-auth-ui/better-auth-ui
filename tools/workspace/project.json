@@ -9,6 +9,13 @@
         "cwd": "."
       }
     },
+    "ui:upstream-check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bun tools/shadcn/check-ui-upstream.ts",
+        "cwd": "."
+      }
+    },
     "lint": {
       "executor": "nx:run-commands",
       "dependsOn": [

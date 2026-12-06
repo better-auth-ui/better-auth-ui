@@ -1,6 +1,21 @@
 import * as React from "react"
-import { cn } from "cn";
-import { Cell as CellPrimitive, Column as ColumnPrimitive, Row as RowPrimitive, TableBody as TableBodyPrimitive, TableFooter as TableFooterPrimitive, TableHeader as TableHeaderPrimitive, Table as TablePrimitive, type CellProps, type ColumnProps, type RowProps, type TableBodyProps, type TableFooterProps, type TableHeaderProps, type TableProps } from "react-aria-components";
+import { cn } from "cn"
+import {
+  Cell as CellPrimitive,
+  Column as ColumnPrimitive,
+  Row as RowPrimitive,
+  TableBody as TableBodyPrimitive,
+  TableFooter as TableFooterPrimitive,
+  TableHeader as TableHeaderPrimitive,
+  Table as TablePrimitive,
+  type CellProps,
+  type ColumnProps,
+  type RowProps,
+  type TableBodyProps,
+  type TableFooterProps,
+  type TableHeaderProps,
+  type TableProps,
+} from "react-aria-components"
 
 function Table({ className, ...props }: TableProps) {
   return (

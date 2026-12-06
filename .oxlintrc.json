@@ -355,10 +355,18 @@
     "vitest/no-conditional-in-test": "off"
   },
   "overrides": [
-    // The Solid example turns off noPropertyAccessFromIndexSignature so
-    // Zaidan's calendar compiles unchanged. Keep its bracket access valid.
+    // These projects turn off noPropertyAccessFromIndexSignature so upstream
+    // shadcn/ui and Zaidan files type-check. Keep bracket access to index
+    // signatures valid, because shared auth files also run in the React Aria
+    // example.
     {
-      "files": ["examples/start-solid-zaidan-example/**"],
+      "files": [
+        "examples/start-shadcn-example/**",
+        "examples/start-shadcn-baseui-example/**",
+        "examples/next-shadcn-example/**",
+        "examples/start-solid-zaidan-example/**",
+        "apps/docs/**"
+      ],
       "rules": {
         "typescript/dot-notation": [
           "error",
