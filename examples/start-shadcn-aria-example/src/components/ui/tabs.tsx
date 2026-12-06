@@ -1,9 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "cn";
-import { TabList as TabListPrimitive, TabPanel as TabPanelPrimitive, Tab as TabPrimitive, Tabs as TabsPrimitive } from "react-aria-components";
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
+import {
+  TabList as TabListPrimitive,
+  TabPanel as TabPanelPrimitive,
+  Tab as TabPrimitive,
+  Tabs as TabsPrimitive,
+} from "react-aria-components"
 
 function Tabs({
   className,

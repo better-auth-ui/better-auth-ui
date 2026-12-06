@@ -1,8 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "cn";
-import { DialogTrigger, Heading, Popover as PopoverPrimitive, type DialogTriggerProps, type PopoverProps as PopoverPrimitiveProps } from "react-aria-components";
+import { cn } from "cn"
+import {
+  DialogTrigger,
+  Heading,
+  Popover as PopoverPrimitive,
+  type DialogTriggerProps,
+  type PopoverProps as PopoverPrimitiveProps,
+} from "react-aria-components"
 
 function PopoverTrigger({ children, ...props }: DialogTriggerProps) {
   return (

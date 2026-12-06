@@ -1,9 +1,18 @@
 import * as React from "react"
-import { cn } from "cn";
-import { Heading, ModalOverlay as ModalOverlayPrimitive, Modal as ModalPrimitive, Dialog as SheetPrimitive, DialogTrigger as SheetTriggerPrimitive, type ModalOverlayProps as ModalOverlayPrimitiveProps, type DialogProps as SheetPrimitiveProps, type DialogTriggerProps as SheetTriggerPrimitiveProps } from "react-aria-components";
+import { cn } from "cn"
+import {
+  Heading,
+  ModalOverlay as ModalOverlayPrimitive,
+  Modal as ModalPrimitive,
+  Dialog as SheetPrimitive,
+  DialogTrigger as SheetTriggerPrimitive,
+  type ModalOverlayProps as ModalOverlayPrimitiveProps,
+  type DialogProps as SheetPrimitiveProps,
+  type DialogTriggerProps as SheetTriggerPrimitiveProps,
+} from "react-aria-components"
 
-import { Button } from "@/components/ui/button";
-import { XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button"
+import { XIcon } from "lucide-react"
 
 function SheetTrigger({ ...props }: SheetTriggerPrimitiveProps) {
   return <SheetTriggerPrimitive data-slot="sheet-trigger" {...props} />

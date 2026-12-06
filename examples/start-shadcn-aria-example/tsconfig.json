@@ -21,7 +21,9 @@
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitReturns": true,
     "noImplicitOverride": true,
-    "noUnusedLocals": true,
+    // noUnusedLocals stays off so src/components/ui can match the shadcn/ui
+    // registry exactly. Upstream aria-nova files keep unused imports. Oxlint
+    // still reports unused variables outside src/components/ui.
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
