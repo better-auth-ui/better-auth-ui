@@ -583,6 +583,21 @@ function SliderField({
  * (optionally) `<input type="time">` for the time. Submits the combined ISO
  * value via a hidden `<input>` so it shows up in `FormData`.
  */
+/** Offer past and future years, and always include the stored date's year. */
+function getCalendarMonthRange(date: Date | undefined) {
+  const currentYear = new Date().getFullYear()
+  return {
+    startMonth: new Date(
+      Math.min(currentYear - 100, date?.getFullYear() ?? Infinity),
+      0
+    ),
+    endMonth: new Date(
+      Math.max(currentYear + 10, date?.getFullYear() ?? -Infinity),
+      11
+    )
+  }
+}
+
 function DateInput({
   name,
   field,
@@ -599,6 +614,7 @@ function DateInput({
   const fieldErrors = getFormFieldErrors(errors ?? [])
 
   const date = toDate(value)
+  const { startMonth, endMonth } = getCalendarMonthRange(date)
   const [time, setTime] = useState<string>(
     isDateTime && date ? formatTime(date) : ""
   )
@@ -637,6 +653,8 @@ function DateInput({
               selected={date}
               defaultMonth={date}
               captionLayout="dropdown"
+              startMonth={startMonth}
+              endMonth={endMonth}
               onSelect={(selectedDate) => {
                 if (!selectedDate) {
                   onChange(null)
