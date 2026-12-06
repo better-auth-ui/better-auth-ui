@@ -9,14 +9,23 @@ import type * as BetterAuthUiSolidModule from "@better-auth-ui/solid"
 const navigate = vi.fn<(options: { to: string }) => void>()
 const config = resolveAuthConfig({ authClient: {} as AuthClient, navigate })
 const signInPath = `${config.basePaths.auth}/${config.viewPaths.auth.signIn}`
+const sessionState = vi.hoisted(() => ({
+  data: null as null | {
+    session: { id: string }
+    user: { email: string; id: string; image: null; name: string }
+  }
+}))
 
 vi.mock("@better-auth-ui/solid", async (importOriginal) => ({
   ...(await importOriginal<typeof BetterAuthUiSolidModule>()),
   useAuth: () => config,
-  useSession: () => ({ data: null, isPending: false })
+  useSession: () => ({ data: sessionState.data, isPending: false })
 }))
 
-beforeEach(() => navigate.mockClear())
+beforeEach(() => {
+  navigate.mockClear()
+  sessionState.data = null
+})
 afterEach(cleanup)
 
 async function openMenu() {
@@ -43,5 +52,25 @@ describe("Solid/Zaidan user button", () => {
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith({ to: "/docs" })
     })
+  })
+
+  it("labels the signed-in menu group with the current user", async () => {
+    sessionState.data = {
+      session: { id: "session-1" },
+      user: {
+        email: "ada@example.com",
+        id: "user-1",
+        image: null,
+        name: "Ada Lovelace"
+      }
+    }
+    render(() => <UserButton />)
+    await userEvent.click(await screen.findByRole("button"))
+
+    const group = await screen.findByRole("group", { name: /Ada Lovelace/u })
+    expect(group).toHaveTextContent("ada@example.com")
+    expect(
+      screen.getByRole("menuitem", { name: config.localization.auth.signOut })
+    ).toBeTruthy()
   })
 })

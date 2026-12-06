@@ -2337,12 +2337,7 @@ describe("Solid auth route component selection", () => {
     expect(item).toContain(
       'import { Separator, type SeparatorProps } from "@/components/ui/separator"'
     )
-    expect(item).toContain('import { cn } from "cn"')
-    expect(item).toContain('type ItemVariant = "default" | "outline" | "muted"')
-    expect(item).toContain('type ItemSize = "default" | "sm" | "xs"')
-    expect(item).toContain(
-      'type ItemMediaVariant = "default" | "icon" | "image"'
-    )
+    expect(item).toContain('import { cn } from "@/lib/utils"')
     expect(item).toContain("const itemVariants =")
     expect(item).toContain("const itemMediaVariants =")
     expect(item).toContain(
@@ -2364,7 +2359,7 @@ describe("Solid auth route component selection", () => {
     expect(item).toContain('data-slot="item-separator"')
     expect(item).toContain('role="list"')
     expect(item).toMatch(
-      /export \{[\s\S]*ItemFooter[\s\S]*ItemHeader[\s\S]*itemMediaVariants[\s\S]*itemVariants/u
+      /export \{[\s\S]*ItemFooter[\s\S]*ItemHeader[\s\S]*ItemSeparator/u
     )
     expect(settingsComponents).not.toContain('from "@/components/ui/item"')
     expect(passkeys).toContain('from "@/components/ui/item"')
@@ -3508,14 +3503,13 @@ describe("Solid auth route component selection", () => {
     expect(badge).toContain("badgeVariants")
     expect(badge).toContain("variant")
     expect(badge).toContain('data-slot="badge"')
-    expect(badge).toContain('local.variant ?? "default"')
-    expect(badge).toContain("data-variant={variant()}")
+    expect(badge).toContain('data-variant={local.variant ?? "default"}')
     expect(badge).toContain("local.class")
     expect(badge).not.toContain("className")
-    expect(spinner).toContain("LoaderCircle")
+    expect(spinner).toContain("Loader2Icon")
     expect(spinner).toContain('role="status"')
     expect(spinner).toContain('aria-label="Loading"')
-    expect(spinner).toContain("z-spinner size-4 animate-spin")
+    expect(spinner).toContain("size-4 animate-spin")
     expect(spinner).not.toContain("className")
     expect(inputGroup).toContain('data-slot="input-group"')
     expect(inputGroup).toContain('ComponentProps<"div">')

@@ -76,6 +76,7 @@ const zaidanUiRegistryDependencies = [
   "@zaidan/empty",
   "@zaidan/field",
   "@zaidan/input-group",
+  "@zaidan/input-otp",
   "@zaidan/input",
   "@zaidan/item",
   "@zaidan/label",
@@ -106,9 +107,6 @@ const componentFile = (path: SolidRegistryFile["path"]) =>
 
 const libFile = (path: SolidRegistryFile["path"]) =>
   ({ path, type: "registry:lib" }) satisfies SolidRegistryFile
-
-const uiFile = (path: SolidRegistryFile["path"]) =>
-  ({ path, type: "registry:ui" }) satisfies SolidRegistryFile
 
 const zaidanFormSupportFiles = [
   componentFile("src/components/auth/auth-form.tsx"),
@@ -165,7 +163,6 @@ const solidRegistryBaseManifest = {
       files: [
         componentFile("src/components/auth/auth-provider.tsx"),
         componentFile("src/components/auth/error-toaster.tsx"),
-        uiFile("src/components/ui/input-otp.tsx"),
         libFile("src/lib/theme.ts")
       ]
     }),
@@ -409,6 +406,7 @@ const solidRegistryBaseManifest = {
         componentFile(
           "src/components/auth/device-authorization/device-authorization.tsx"
         ),
+        componentFile("src/components/auth/otp-field.tsx"),
         ...zaidanInteractiveSupportFiles
       ]
     }),

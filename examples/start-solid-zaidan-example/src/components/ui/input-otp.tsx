@@ -1,100 +1,80 @@
-import OtpField, { type RootProps as OtpFieldRootProps } from "@corvu/otp-field"
-import { Minus } from "lucide-solid"
-import { type ComponentProps, Show, splitProps } from "solid-js"
+import OtpField, { type RootProps as OtpFieldRootProps } from "@corvu/otp-field";
+import { Minus } from "lucide-solid";
+import { type ComponentProps, Show, splitProps } from "solid-js";
 
-import { cn } from "cn"
+import { cn } from "@/lib/utils";
 
 type InputOTPProps = OtpFieldRootProps &
   ComponentProps<"div"> &
-  Pick<
-    ComponentProps<"input">,
-    | "aria-describedby"
-    | "aria-invalid"
-    | "aria-label"
-    | "autocomplete"
-    | "autofocus"
-    | "disabled"
-    | "inputmode"
-    | "name"
-    | "pattern"
-    | "required"
-  > & {
-    containerClass?: string
-  }
+  Pick<ComponentProps<"input">, "disabled" | "required"> & {
+    containerClass?: string;
+    /**
+     * Regex pattern for the input, forwarded to the underlying `OtpField.Input`.
+     * Defaults to digits only (`'^\d*$'`). Pass `null` to allow all characters.
+     */
+    pattern?: string | null;
+  };
 
 const InputOTP = (props: InputOTPProps) => {
   const [local, others] = splitProps(props as InputOTPProps, [
-    "aria-describedby",
-    "aria-invalid",
-    "aria-label",
-    "autocomplete",
-    "autofocus",
     "class",
     "containerClass",
     "children",
     "id",
     "disabled",
-    "inputmode",
-    "name",
+    "required",
+    "value",
+    "onValueChange",
     "pattern",
-    "required"
-  ])
+  ]);
 
   return (
     <OtpField
       data-slot="input-otp"
       spellcheck={false}
-      class={cn(
-        "z-input-otp flex items-center has-disabled:opacity-50",
-        local.containerClass
-      )}
+      class={cn("z-input-otp flex items-center has-disabled:opacity-50", local.containerClass)}
       {...others}
     >
       <OtpField.Input
         id={local.id}
         data-slot="input-otp-input"
-        aria-describedby={local["aria-describedby"]}
-        aria-invalid={local["aria-invalid"]}
-        aria-label={local["aria-label"]}
-        autocomplete={local.autocomplete}
-        autofocus={local.autofocus}
         class={cn("z-input-otp-input disabled:cursor-not-allowed", local.class)}
+        pattern={local.pattern}
         spellcheck={false}
         disabled={local.disabled}
-        inputMode={local.inputmode}
-        name={local.name}
-        pattern={local.pattern}
         required={local.required}
+        value={local.value}
+        onChange={(e) => local.onValueChange?.(e.target.value)}
       />
       {local.children}
     </OtpField>
-  )
-}
+  );
+};
 
-type InputOTPGroupProps = ComponentProps<"div">
+type InputOTPGroupProps = ComponentProps<"div">;
 
 const InputOTPGroup = (props: InputOTPGroupProps) => {
-  const [local, others] = splitProps(props, ["class"])
+  const [local, others] = splitProps(props, ["class"]);
   return (
     <div
       data-slot="input-otp-group"
       class={cn("z-input-otp-group flex items-center", local.class)}
       {...others}
     />
-  )
-}
+  );
+};
 
 type InputOTPSlotProps = ComponentProps<"div"> & {
-  index: number
-}
+  index: number;
+};
 
 const InputOTPSlot = (props: InputOTPSlotProps) => {
-  const [local, others] = splitProps(props, ["index", "class"])
-  const context = OtpField.useContext()
+  const [local, others] = splitProps(props, ["index", "class"]);
+  const context = OtpField.useContext();
 
-  const char = () => context.value()[local.index]
-  const isActive = () => context.activeSlots().includes(local.index)
-  const showCaret = () => isActive() && context.isInserting()
+  const char = () => context.value()[local.index];
+  const isActive = () => context.activeSlots().includes(local.index);
+  const showCaret = () => isActive() && context.isInserting();
 
   return (
     <div
@@ -102,7 +82,7 @@ const InputOTPSlot = (props: InputOTPSlotProps) => {
       data-active={isActive()}
       class={cn(
         "relative z-input-otp-slot flex items-center justify-center data-[active=true]:z-10",
-        local.class
+        local.class,
       )}
       {...others}
     >
@@ -113,13 +93,13 @@ const InputOTPSlot = (props: InputOTPSlotProps) => {
         </div>
       </Show>
     </div>
-  )
-}
+  );
+};
 
-type InputOTPSeparatorProps = ComponentProps<"div">
+type InputOTPSeparatorProps = ComponentProps<"div">;
 
 const InputOTPSeparator = (props: InputOTPSeparatorProps) => {
-  const [local, others] = splitProps(props, ["class"])
+  const [local, others] = splitProps(props, ["class"]);
   return (
     <div
       data-slot="input-otp-separator"
@@ -129,8 +109,8 @@ const InputOTPSeparator = (props: InputOTPSeparatorProps) => {
     >
       <Minus />
     </div>
-  )
-}
+  );
+};
 
 export {
   InputOTP,
@@ -140,5 +120,5 @@ export {
   InputOTPSeparator,
   type InputOTPSeparatorProps,
   InputOTPSlot,
-  type InputOTPSlotProps
-}
+  type InputOTPSlotProps,
+};

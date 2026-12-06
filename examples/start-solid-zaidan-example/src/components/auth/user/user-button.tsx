@@ -23,6 +23,7 @@ import { buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -273,27 +274,32 @@ function MountedUserButton(rawProps: UserButtonProps = {}) {
           }}
         >
           <Show when={session.data}>
-            <DropdownMenuLabel class="px-2 py-1.5 text-sm font-normal text-foreground">
-              <div class="flex items-center gap-3">
-                <UserAvatar
-                  class="size-10 rounded-full bg-muted text-muted-foreground"
-                  image={session.data?.user.image}
-                  initials={userInitials()}
-                  label={userLabel()}
-                />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel
+                as="div"
+                class="px-2 py-1.5 text-sm font-normal text-foreground"
+              >
+                <div class="flex items-center gap-3">
+                  <UserAvatar
+                    class="size-10 rounded-full bg-muted text-muted-foreground"
+                    image={session.data?.user.image}
+                    initials={userInitials()}
+                    label={userLabel()}
+                  />
 
-                <div class="grid min-w-0 flex-1 gap-0.5">
-                  <span class="truncate font-medium text-foreground">
-                    {userLabel()}
-                  </span>
-                  <Show when={session.data?.user.email}>
-                    <span class="truncate text-xs text-muted-foreground">
-                      {session.data?.user.email}
+                  <div class="grid min-w-0 flex-1 gap-0.5">
+                    <span class="truncate font-medium text-foreground">
+                      {userLabel()}
                     </span>
-                  </Show>
+                    <Show when={session.data?.user.email}>
+                      <span class="truncate text-xs text-muted-foreground">
+                        {session.data?.user.email}
+                      </span>
+                    </Show>
+                  </div>
                 </div>
-              </div>
-            </DropdownMenuLabel>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
 
             <Separator class="my-1" />
           </Show>

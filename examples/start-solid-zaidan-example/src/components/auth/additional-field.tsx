@@ -178,8 +178,8 @@ export function AdditionalField(props: AdditionalFieldProps) {
           disabled={props.isPending || props.field.readOnly}
           id={props.name}
           name={props.name}
-          onBlur={props.onBlur}
           onChange={props.onChange}
+          onFocusOut={props.onBlur}
           validationState={props.isInvalid ? "invalid" : "valid"}
         />
         <FieldContent>
@@ -198,8 +198,8 @@ export function AdditionalField(props: AdditionalFieldProps) {
           disabled={props.isPending || props.field.readOnly}
           id={props.name}
           name={props.name}
-          onBlur={props.onBlur}
           onChange={props.onChange}
+          onFocusOut={props.onBlur}
           validationState={props.isInvalid ? "invalid" : "valid"}
         />
         <FieldContent>
@@ -443,6 +443,23 @@ function DateInput(props: LabeledAdditionalFieldProps) {
   const auth = useAuth()
   const isDateTime = () => resolveInputType(props.field) === "datetime"
   const date = () => toDate(props.value)
+  // Offer past and future years, and always include the stored date's year.
+  const calendarStartMonth = () =>
+    new Date(
+      Math.min(
+        new Date().getFullYear() - 100,
+        date()?.getFullYear() ?? Infinity
+      ),
+      0
+    )
+  const calendarEndMonth = () =>
+    new Date(
+      Math.max(
+        new Date().getFullYear() + 10,
+        date()?.getFullYear() ?? -Infinity
+      ),
+      11
+    )
   const initialDate = date()
   const [time, setTime] = createSignal(
     initialDate && isDateTime() ? formatTime(initialDate) : ""
@@ -479,14 +496,17 @@ function DateInput(props: LabeledAdditionalFieldProps) {
           </PopoverTrigger>
           <PopoverContent class="w-auto overflow-hidden p-0">
             <Calendar
-              defaultMonth={date()}
               mode="single"
-              monthYearSelection
-              onValueChange={(value) => {
-                if (!value) {
+              selected={date()}
+              defaultMonth={date()}
+              captionLayout="dropdown"
+              startMonth={calendarStartMonth()}
+              endMonth={calendarEndMonth()}
+              onSelect={(selectedDate) => {
+                if (!selectedDate) {
                   props.onChange(null)
                 } else {
-                  const nextValue = new Date(value)
+                  const nextValue = new Date(selectedDate)
                   if (isDateTime() && time().trim()) {
                     const [hours = "0", minutes = "0", seconds = "0"] =
                       time().split(":")
@@ -503,7 +523,6 @@ function DateInput(props: LabeledAdditionalFieldProps) {
                 }
                 if (!isDateTime()) setOpen(false)
               }}
-              value={date() ?? null}
             />
           </PopoverContent>
         </Popover>

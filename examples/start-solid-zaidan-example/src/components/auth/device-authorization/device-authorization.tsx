@@ -37,12 +37,12 @@ import {
   FieldLabel
 } from "@/components/ui/field"
 import {
-  InputOTP,
   InputOTPGroup,
   InputOTPSeparator,
   InputOTPSlot
 } from "@/components/ui/input-otp"
 import { Spinner } from "@/components/ui/spinner"
+import { OtpInput } from "../otp-field"
 import { UserAvatar } from "../user/user-avatar"
 import { cn } from "cn"
 import { createAuthForm, isAuthFormFieldInvalid } from "../auth-form"
@@ -325,14 +325,12 @@ function DeviceCodeForm(props: DeviceCodeFormProps) {
                       {props.localization.deviceCode}
                     </FieldLabel>
 
-                    <InputOTP
+                    <OtpInput
                       maxLength={props.userCodeLength}
                       id="device-code"
                       aria-describedby={props.codeError ? errorId : undefined}
                       aria-invalid={Boolean(props.codeError)}
                       aria-label={props.localization.deviceCode}
-                      autocomplete="one-time-code"
-                      containerClass="w-full justify-center"
                       disabled={props.isVerifying}
                       inputmode="text"
                       name="userCode"
@@ -361,7 +359,7 @@ function DeviceCodeForm(props: DeviceCodeFormProps) {
                           </For>
                         </InputOTPGroup>
                       </Show>
-                    </InputOTP>
+                    </OtpInput>
 
                     <Show when={props.codeError}>
                       <FieldError id={errorId}>{props.codeError}</FieldError>

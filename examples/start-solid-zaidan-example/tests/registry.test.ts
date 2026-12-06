@@ -661,9 +661,8 @@ describe("Solid registry isolation", () => {
     expect(solidSeparator).toContain('data-slot="separator"')
     expect(shadcnSeparator).toContain("shrink-0 bg-border")
     expect(solidSeparator).toContain("bg-border")
-    expect(solidSeparator).toContain("data-[orientation=horizontal]:h-px")
-    expect(solidSeparator).toContain("data-[orientation=vertical]:self-stretch")
-    expect(solidSeparator).not.toContain("data-[orientation=vertical]:h-full")
+    expect(solidSeparator).toContain("z-separator-horizontal h-px w-full")
+    expect(solidSeparator).toContain("z-separator-vertical w-px self-stretch")
 
     expect(solidDropdown).toContain('data-slot="dropdown-menu-content"')
     expect(solidBase).toContain(".z-dropdown-menu-content")
@@ -858,6 +857,7 @@ describe("Solid registry isolation", () => {
       empty: "@zaidan/empty",
       field: "@zaidan/field",
       "input-group": "@zaidan/input-group",
+      "input-otp": "@zaidan/input-otp",
       input: "@zaidan/input",
       item: "@zaidan/item",
       label: "@zaidan/label",
@@ -1477,7 +1477,6 @@ describe("Solid registry isolation", () => {
     expect(dropdownMenu).toContain('data-slot="dropdown-menu-content"')
     expect(dropdownMenu).toContain("DropdownMenuSeparator")
     expect(dropdownMenu).toContain('data-slot="dropdown-menu-label"')
-    expect(dropdownMenu).not.toContain("GroupLabel")
 
     expect(separator).toContain('from "@kobalte/core/separator"')
     expect(separator).toContain('data-slot="separator"')
@@ -1486,14 +1485,11 @@ describe("Solid registry isolation", () => {
     expect(skeleton).toContain('data-slot="skeleton"')
     expect(skeleton).toContain("z-skeleton animate-pulse")
 
-    expect(item).toContain("z-item flex")
+    expect(item).toContain("z-item group/item flex")
     expect(item).toContain("z-item-variant-default")
     expect(item).toContain("z-item-size-default")
     expect(item).toContain("z-item-media-variant-icon")
     expect(item).toContain("z-item-separator")
-    expect(item).toContain(
-      "export type { ItemMediaVariant, ItemSize, ItemVariant }"
-    )
 
     expect(tabs).toContain('from "@kobalte/core/tabs"')
     expect(tabs).toContain('data-slot="tabs-list"')
