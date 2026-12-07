@@ -36,55 +36,12 @@
     "examples/*/src/components/ui/**"
   ],
   "rules": {
-    "eslint/default-param-last": "error",
-    "eslint/guard-for-in": "error",
-    "eslint/no-bitwise": "error",
+    // Disabled or reconfigured rules. These override the enabled categories and presets.
     "eslint/no-duplicate-imports": [
       "error",
       { "allowSeparateTypeImports": true }
     ],
-    "eslint/no-extra-label": "error",
     "eslint/no-implicit-coercion": ["error", { "allow": ["!!"] }],
-    "eslint/no-implicit-globals": "error",
-    "eslint/no-label-var": "error",
-    "eslint/no-lone-blocks": "error",
-    "eslint/no-multi-str": "error",
-    "eslint/no-new-func": "error",
-    "eslint/no-proto": "error",
-    "eslint/no-return-assign": "error",
-    "eslint/no-sequences": "error",
-    "eslint/no-useless-computed-key": "error",
-    "eslint/no-var": "error",
-    "eslint/prefer-exponentiation-operator": "error",
-    "eslint/prefer-numeric-literals": "error",
-    "eslint/prefer-rest-params": "error",
-    "eslint/prefer-spread": "error",
-    "eslint/unicode-bom": "error",
-    "eslint/vars-on-top": "error",
-    "eslint/yoda": "error",
-    "import/no-amd": "error",
-    "import/no-commonjs": "error",
-    "import/no-mutable-exports": "error",
-    "oxc/bad-bitwise-operator": "error",
-    "oxc/no-const-enum": "error",
-    "promise/no-return-in-finally": "error",
-    "promise/spec-only": "error",
-    "typescript/adjacent-overload-signatures": "error",
-    "typescript/ban-tslint-comment": "error",
-    "typescript/consistent-type-assertions": "error",
-    "typescript/dot-notation": "error",
-    "typescript/method-signature-style": "error",
-    "typescript/no-namespace": "error",
-    "typescript/no-require-imports": "error",
-    "typescript/no-unnecessary-qualifier": "error",
-    "typescript/prefer-find": "error",
-    "typescript/prefer-literal-enum-member": "error",
-    "typescript/prefer-regexp-exec": "error",
-    "typescript/prefer-return-this-type": "error",
-    "typescript/unified-signatures": "error",
-    "unicorn/consistent-date-clone": "error",
-    "unicorn/consistent-existence-index-check": "error",
-    "unicorn/consistent-template-literal-escape": "error",
     "unicorn/filename-case": [
       "error",
       {
@@ -92,20 +49,181 @@
         "ignore": ["^[a-z]{2}-[A-Z]{2}"]
       }
     ],
-    "unicorn/no-anonymous-default-export": "error",
-    "unicorn/no-array-reduce": "error",
-    "unicorn/no-length-as-slice-end": "error",
+    "unicorn/no-useless-fallback-in-spread": "off",
+    "eslint/no-unused-vars": [
+      "warn",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "ignoreRestSiblings": true
+      }
+    ],
+    "unicorn/no-empty-file": "off",
+    "unicorn/no-useless-spread": "off",
+    // Better Auth UI plugin hooks, TanStack Router splat params, and the
+    // CommonJS __dirname global use leading underscores by design.
+    "eslint/no-underscore-dangle": [
+      "error",
+      {
+        "allow": [
+          "_localizationResolver",
+          "_localizationOverrides",
+          "_splat",
+          "__dirname"
+        ]
+      }
+    ],
+    // Still off: 59 findings need each nested helper moved by hand.
+    "unicorn/consistent-function-scoping": "off",
+    // The packages build for Vite's baseline-widely-available target, which
+    // includes Firefox 114. It lacks toSorted() and toReversed().
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+    // CSS entry points and the jest-dom matcher setup are side-effect imports.
+    "import/no-unassigned-import": [
+      "error",
+      { "allow": ["**/*.css", "@testing-library/jest-dom/vitest"] }
+    ],
+    // Effects start promise chains that end in a side effect.
+    "promise/always-return": ["error", { "ignoreLastCallback": true }],
+    // Still off: 68 findings in table-driven tests need the cases split.
+    "vitest/no-conditional-expect": "off",
+    // Vitest's expect accepts a custom message as its second argument.
+    "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+    "vitest/expect-expect": [
+      "error",
+      {
+        "assertFunctionNames": [
+          "expect",
+          "expectTypeOf",
+          "assertType",
+          "expectAligned"
+        ]
+      }
+    ],
+    // TanStack Router control flow throws redirect() and notFound() objects.
+    "typescript/only-throw-error": [
+      "error",
+      {
+        "allow": [
+          {
+            "from": "package",
+            "package": "@tanstack/router-core",
+            "name": ["Redirect", "NotFoundError"]
+          }
+        ]
+      }
+    ],
+    "eslint/eqeqeq": [
+      "error",
+      "always",
+      {
+        "null": "ignore"
+      }
+    ],
+    // UI components log the original error before showing a localized toast.
+    "eslint/no-console": [
+      "error",
+      {
+        "allow": ["error"]
+      }
+    ],
+    "eslint/no-await-in-loop": "off",
+    "import/no-cycle": ["error", { "ignoreTypes": true }],
+    "promise/catch-or-return": ["error", { "allowThen": true }],
+    "typescript/ban-ts-comment": [
+      "error",
+      {
+        "ts-expect-error": "allow-with-description",
+        "ts-ignore": true,
+        "ts-nocheck": true,
+        "ts-check": false,
+        "minimumDescriptionLength": 10
+      }
+    ],
+    // `while (true)` loops page through results until a break.
+    "typescript/no-unnecessary-condition": [
+      "error",
+      { "allowConstantLoopConditions": "only-allowed-literals" }
+    ],
+    // String and boolean `||` is intended: empty strings fall back to a
+    // default label, and boolean flags combine. Mixed `a || b && c`
+    // expressions are truthiness tests.
+    "typescript/prefer-nullish-coalescing": [
+      "error",
+      {
+        "ignorePrimitives": { "string": true, "boolean": true },
+        "ignoreMixedLogicalExpressions": true
+      }
+    ],
+    // Pedantic rules that only measure size, encode an opinion, or duplicate
+    // other configured rules stay off.
+    "typescript/prefer-readonly-parameter-types": "off",
+    "eslint/max-lines": "off",
+    "eslint/max-lines-per-function": "off",
+    "eslint/max-depth": "off",
+    "eslint/max-nested-callbacks": "off",
+    "eslint/max-classes-per-file": "off",
+    "import/max-dependencies": "off",
+    "eslint/no-inline-comments": "off",
+    "eslint/no-warning-comments": "off",
+    "eslint/no-negated-condition": "off",
+    "unicorn/no-negated-condition": "off",
+    // typescript/require-await covers this with type information.
+    "eslint/require-await": "off",
+    // Conflicts with the prefer-nullish-coalescing ignorePrimitives setup.
+    "typescript/strict-boolean-expressions": "off",
+    "typescript/consistent-type-definitions": ["error", "type"],
+    // typescript/consistent-return needs the explicit `return undefined` in
+    // functions that return a value on other paths, and this rule has no
+    // option to allow it.
+    "unicorn/no-useless-undefined": "off",
+    // switch-exhaustiveness-check needs the explicit case before a default,
+    // and consistent-return needs the default.
+    "unicorn/no-useless-switch-case": "off",
+    // Table-driven tests branch on case fields, and the rule also reports
+    // && and ?: in filter callbacks. vitest/no-conditional-expect stays off
+    // for the same reason.
+    "vitest/no-conditional-in-test": "off",
+
+    // Style rules promoted on top of the categories and presets.
+    "eslint/default-param-last": "error",
+    "eslint/guard-for-in": "error",
+    "eslint/no-extra-label": "error",
+    "eslint/no-label-var": "error",
+    "eslint/no-lone-blocks": "error",
+    "eslint/no-multi-str": "error",
+    "eslint/no-new-func": "error",
+    "eslint/no-return-assign": "error",
+    "eslint/no-useless-computed-key": "error",
+    "eslint/prefer-exponentiation-operator": "error",
+    "eslint/prefer-numeric-literals": "error",
+    "eslint/prefer-rest-params": "error",
+    "eslint/prefer-spread": "error",
+    "eslint/vars-on-top": "error",
+    "eslint/yoda": "error",
+    "import/no-mutable-exports": "error",
+    "typescript/adjacent-overload-signatures": "error",
+    "typescript/ban-tslint-comment": "error",
+    "typescript/consistent-type-assertions": "error",
+    "typescript/dot-notation": "error",
+    "typescript/method-signature-style": "error",
+    "typescript/no-unnecessary-qualifier": "error",
+    "typescript/prefer-find": "error",
+    "typescript/prefer-regexp-exec": "error",
+    "typescript/prefer-return-this-type": "error",
+    "typescript/unified-signatures": "error",
+    "unicorn/consistent-date-clone": "error",
+    "unicorn/consistent-existence-index-check": "error",
+    "unicorn/consistent-template-literal-escape": "error",
     "unicorn/no-useless-collection-argument": "error",
-    "unicorn/no-useless-iterator-to-array": "error",
     "unicorn/prefer-bigint-literals": "error",
     "unicorn/prefer-class-fields": "error",
     "unicorn/prefer-classlist-toggle": "error",
     "unicorn/prefer-includes": "error",
     "unicorn/prefer-keyboard-event-key": "error",
     "unicorn/prefer-logical-operator-over-ternary": "error",
-    "unicorn/prefer-module": "error",
     "unicorn/prefer-negative-index": "error",
-    "unicorn/prefer-number-properties": "error",
     "unicorn/prefer-object-from-entries": "error",
     "unicorn/prefer-reflect-apply": "error",
     "unicorn/prefer-string-trim-start-end": "error",
@@ -134,18 +252,11 @@
     "vitest/prefer-to-have-been-called-times": "error",
     "vitest/prefer-to-have-length": "error",
     "vitest/prefer-todo": "error",
-    "typescript/use-unknown-in-catch-callback-variable": "error",
-    "typescript/no-invalid-void-type": "error",
-    "typescript/no-dynamic-delete": "error",
-    "typescript/no-import-type-side-effects": "error",
     "unicorn/error-message": "error",
     "unicorn/throw-new-error": "error",
-    "eslint/no-param-reassign": "error",
     "eslint/prefer-const": "error",
     "eslint/prefer-object-has-own": "error",
-    "eslint/no-alert": "error",
     "eslint/no-script-url": "error",
-    "unicorn/no-document-cookie": "error",
     "eslint/object-shorthand": "error",
     "eslint/prefer-template": "error",
     "eslint/logical-assignment-operators": "error",
@@ -155,204 +266,55 @@
     "unicorn/prefer-response-static-json": "error",
     "unicorn/prefer-optional-catch-binding": "error",
     "unicorn/text-encoding-identifier-case": "error",
-    "oxc/no-map-spread": "error",
-    "oxc/no-barrel-file": "error",
-    "unicorn/no-useless-fallback-in-spread": "off",
-    "eslint/no-unused-vars": [
-      "warn",
-      {
-        "argsIgnorePattern": "^_",
-        "varsIgnorePattern": "^_",
-        "ignoreRestSiblings": true
-      }
-    ],
-    "unicorn/no-empty-file": "off",
-    "unicorn/no-useless-spread": "off",
-    "typescript/no-unsafe-type-assertion": "error",
-    "typescript/no-redundant-type-constituents": "error",
-    "typescript/no-base-to-string": "error",
-    "typescript/consistent-return": "error",
-    "typescript/no-unnecessary-type-parameters": "error",
-    "typescript/no-misused-spread": "error",
-    "typescript/require-array-sort-compare": "error",
-    "typescript/unbound-method": "error",
-    "eslint/no-shadow": "error",
-    // Better Auth UI plugin hooks, TanStack Router splat params, and the
-    // CommonJS __dirname global use leading underscores by design.
-    "eslint/no-underscore-dangle": [
-      "error",
-      {
-        "allow": [
-          "_localizationResolver",
-          "_localizationOverrides",
-          "_splat",
-          "__dirname"
-        ]
-      }
-    ],
-    // Still off: 59 findings need each nested helper moved by hand.
-    "unicorn/consistent-function-scoping": "off",
-    // The packages build for Vite's baseline-widely-available target, which
-    // includes Firefox 114. It lacks toSorted() and toReversed().
-    "unicorn/no-array-sort": "off",
-    "unicorn/no-array-reverse": "off",
-    "unicorn/prefer-add-event-listener": "error",
-    // CSS entry points and the jest-dom matcher setup are side-effect imports.
-    "import/no-unassigned-import": [
-      "error",
-      { "allow": ["**/*.css", "@testing-library/jest-dom/vitest"] }
-    ],
-    "import/no-named-as-default": "error",
-    "import/namespace": "error",
-    // Effects start promise chains that end in a side effect.
-    "promise/always-return": ["error", { "ignoreLastCallback": true }],
-    "vitest/require-mock-type-parameters": "error",
-    // Still off: 68 findings in table-driven tests need the cases split.
-    "vitest/no-conditional-expect": "off",
-    // Vitest's expect accepts a custom message as its second argument.
-    "vitest/valid-expect": ["error", { "maxArgs": 2 }],
-    "vitest/require-to-throw-message": "error",
-    "vitest/expect-expect": [
-      "error",
-      {
-        "assertFunctionNames": [
-          "expect",
-          "expectTypeOf",
-          "assertType",
-          "expectAligned"
-        ]
-      }
-    ],
-    "typescript/no-unnecessary-type-assertion": "error",
-    "typescript/no-unnecessary-boolean-literal-compare": "error",
-    "import/no-empty-named-blocks": "error",
-    "unicorn/require-module-specifiers": "error",
-    "typescript/restrict-plus-operands": "error",
-    "typescript/prefer-promise-reject-errors": "error",
-    "typescript/return-await": "error",
-    "typescript/switch-exhaustiveness-check": "error",
-    "typescript/prefer-optional-chain": "error",
-    // TanStack Router control flow throws redirect() and notFound() objects.
-    "typescript/only-throw-error": [
-      "error",
-      {
-        "allow": [
-          {
-            "from": "package",
-            "package": "@tanstack/router-core",
-            "name": ["Redirect", "NotFoundError"]
-          }
-        ]
-      }
-    ],
-    "typescript/no-deprecated": "error",
     "typescript/consistent-type-imports": "error",
     "typescript/consistent-type-exports": "error",
-    "typescript/no-misused-promises": "error",
-    "typescript/no-explicit-any": "error",
-    "eslint/array-callback-return": "error",
-    "eslint/no-throw-literal": "error",
-    "eslint/no-self-compare": "error",
-    "eslint/no-fallthrough": "error",
-    "eslint/no-loop-func": "error",
-    "eslint/no-promise-executor-return": "error",
-    "eslint/eqeqeq": [
-      "error",
-      "always",
-      {
-        "null": "ignore"
-      }
-    ],
-    // UI components log the original error before showing a localized toast.
-    "eslint/no-console": [
-      "error",
-      {
-        "allow": ["error"]
-      }
-    ],
-    "eslint/no-await-in-loop": "off",
     "import/no-duplicates": "error",
-    "import/no-cycle": ["error", { "ignoreTypes": true }],
-    "promise/catch-or-return": ["error", { "allowThen": true }],
-    "unicorn/prefer-at": "error",
-    "unicorn/prefer-string-replace-all": "error",
-    "unicorn/prefer-node-protocol": "error",
-    "unicorn/prefer-top-level-await": "error",
-    "unicorn/no-abusive-eslint-disable": "error",
-    "typescript/ban-ts-comment": [
-      "error",
-      {
-        "ts-expect-error": "allow-with-description",
-        "ts-ignore": true,
-        "ts-nocheck": true,
-        "ts-check": false,
-        "minimumDescriptionLength": 10
-      }
-    ],
-    "typescript/prefer-ts-expect-error": "error",
-    "unicorn/prefer-set-has": "error",
-    "unicorn/prefer-array-find": "error",
-    "unicorn/prefer-array-flat-map": "error",
-    "eslint/no-useless-call": "error",
-    "oxc/no-accumulating-spread": "error",
-    "typescript/no-unnecessary-type-arguments": "error",
-    "typescript/restrict-template-expressions": "error",
-    "typescript/no-unnecessary-template-expression": "error",
     "typescript/prefer-reduce-type-parameter": "error",
     "typescript/prefer-readonly": "error",
-    "typescript/no-useless-empty-export": "error",
-    // `while (true)` loops page through results until a break.
-    "typescript/no-unnecessary-condition": [
-      "error",
-      { "allowConstantLoopConditions": "only-allowed-literals" }
-    ],
-    // String and boolean `||` is intended: empty strings fall back to a
-    // default label, and boolean flags combine. Mixed `a || b && c`
-    // expressions are truthiness tests.
-    "typescript/prefer-nullish-coalescing": [
-      "error",
-      {
-        "ignorePrimitives": { "string": true, "boolean": true },
-        "ignoreMixedLogicalExpressions": true
-      }
-    ],
-    "typescript/require-await": "error",
-    "typescript/no-non-null-assertion": "error",
-    // Pedantic rules that only measure size, encode an opinion, or duplicate
-    // other configured rules stay off.
-    "typescript/prefer-readonly-parameter-types": "off",
-    "eslint/max-lines": "off",
-    "eslint/max-lines-per-function": "off",
-    "eslint/max-depth": "off",
-    "eslint/max-nested-callbacks": "off",
-    "eslint/max-classes-per-file": "off",
-    "import/max-dependencies": "off",
-    "eslint/no-inline-comments": "off",
-    "eslint/no-warning-comments": "off",
-    "eslint/no-negated-condition": "off",
-    "unicorn/no-negated-condition": "off",
-    // typescript/require-await covers this with type information.
-    "eslint/require-await": "off",
-    // Conflicts with the prefer-nullish-coalescing ignorePrimitives setup.
-    "typescript/strict-boolean-expressions": "off",
-    "typescript/consistent-type-definitions": ["error", "type"],
     "typescript/array-type": "error",
     "typescript/no-inferrable-types": "error",
     "typescript/prefer-function-type": "error",
     "typescript/consistent-indexed-object-style": "error",
     "unicorn/switch-case-braces": "error",
-    "eslint/no-useless-assignment": "error",
-    // typescript/consistent-return needs the explicit `return undefined` in
-    // functions that return a value on other paths, and this rule has no
-    // option to allow it.
-    "unicorn/no-useless-undefined": "off",
-    // switch-exhaustiveness-check needs the explicit case before a default,
-    // and consistent-return needs the default.
-    "unicorn/no-useless-switch-case": "off",
-    // Table-driven tests branch on case fields, and the rule also reports
-    // && and ?: in filter callbacks. vitest/no-conditional-expect stays off
-    // for the same reason.
-    "vitest/no-conditional-in-test": "off"
+
+    // Restriction rules promoted on top of the categories and presets.
+    "eslint/no-bitwise": "error",
+    "eslint/no-implicit-globals": "error",
+    "eslint/no-proto": "error",
+    "eslint/no-sequences": "error",
+    "eslint/no-var": "error",
+    "eslint/unicode-bom": "error",
+    "import/no-amd": "error",
+    "import/no-commonjs": "error",
+    "oxc/bad-bitwise-operator": "error",
+    "oxc/no-const-enum": "error",
+    "promise/spec-only": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/prefer-literal-enum-member": "error",
+    "unicorn/no-anonymous-default-export": "error",
+    "unicorn/no-array-reduce": "error",
+    "unicorn/no-length-as-slice-end": "error",
+    "unicorn/prefer-module": "error",
+    "unicorn/prefer-number-properties": "error",
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+    "typescript/no-invalid-void-type": "error",
+    "typescript/no-dynamic-delete": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "eslint/no-param-reassign": "error",
+    "eslint/no-alert": "error",
+    "unicorn/no-document-cookie": "error",
+    "oxc/no-barrel-file": "error",
+    "typescript/no-explicit-any": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/no-abusive-eslint-disable": "error",
+    "typescript/no-non-null-assertion": "error",
+
+    // Remaining promoted rules.
+    "promise/no-return-in-finally": "error",
+    "unicorn/no-useless-iterator-to-array": "error",
+    "typescript/prefer-optional-chain": "error",
+    "eslint/no-useless-assignment": "error"
   },
   "overrides": [
     // These projects turn off noPropertyAccessFromIndexSignature so upstream
