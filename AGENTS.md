@@ -28,8 +28,9 @@ Before completing any task, ensure all of the following pass:
 ## TypeScript toolchain
 
 - Use Nx's [TypeScript 7 guidance](https://nx.dev/docs/kb/typescript-7) for compiler updates.
-- Keep `@typescript/native` aliased to TypeScript 7 and `typescript` aliased to `@typescript/typescript6` across workspace dependencies.
-- Use `tsc` for native compilation and typechecking. Use the `typescript` alias for API tooling and `tsc6` for legacy compiler tasks.
+- Keep `@typescript/native` pinned to the supported TypeScript 7 release (`7.0.2`) and keep `typescript` aliased to `@typescript/typescript6` only for dependencies that still need the TypeScript 6 compiler API.
+- Use `tsc` for native compilation and typechecking. Repository tools use the TypeScript 7 API (`@typescript/native/unstable/ast` and `@typescript/native/unstable/async`); use `tsc6` only for legacy compiler tasks.
+- Declarations are emitted by `tsc --emitDeclarationOnly` and then rewritten by `tools/vite/rewrite-declarations.ts`.
 - Include both compiler dependencies in Nx cache inputs for tasks that use the compiler.
 - Run the full validation suite and declaration consumer checks before you commit compiler updates.
 

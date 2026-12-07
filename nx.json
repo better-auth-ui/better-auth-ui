@@ -175,7 +175,6 @@
           "next",
           "typescript",
           "vite",
-          "vite-plugin-dts",
           "vite-plugin-solid",
           "cf"
         ]

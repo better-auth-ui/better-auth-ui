@@ -3,7 +3,7 @@
   "version": "1.7.35",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && tsc -p tsconfig.json --emitDeclarationOnly && bun ../../tools/vite/rewrite-declarations.ts dist",
     "test": "vitest"
   },
   "files": [
@@ -52,7 +52,6 @@
   "devDependencies": {
     "@better-auth-ui/core": "*",
     "vite": "^8.2.1",
-    "vite-plugin-dts": "^5.0.3",
     "vitest": "^4.1.9"
   },
   "repository": {

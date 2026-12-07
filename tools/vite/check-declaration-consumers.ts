@@ -1,8 +1,16 @@
 import assert from "node:assert/strict"
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises"
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile
+} from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { resolve } from "node:path"
-import ts from "typescript"
+import { API } from "@typescript/native/unstable/async"
+import { collectProgramDiagnostics, formatDiagnostics } from "./typescript-api"
 
 const root = resolve(import.meta.dirname, "../..")
 const packages = ["core", "react", "solid", "heroui", "react-native", "locales"]
@@ -88,19 +96,20 @@ const fixtures = {
   `
 }
 const modes = [
-  ["node16", ts.ModuleKind.Node16, ts.ModuleResolutionKind.Node16],
-  ["nodenext", ts.ModuleKind.NodeNext, ts.ModuleResolutionKind.NodeNext],
-  ["bundler", ts.ModuleKind.ESNext, ts.ModuleResolutionKind.Bundler]
+  ["node16", "node16", "node16"],
+  ["nodenext", "nodenext", "nodenext"],
+  ["bundler", "esnext", "bundler"]
 ] as const
+
 const directory = await mkdtemp(resolve(tmpdir(), "auth-declaration-consumer-"))
+const api = new API({ cwd: directory })
 try {
   await mkdir(resolve(directory, "node_modules/@better-auth-ui"), {
     recursive: true
   })
   for (const name of packages) {
-    assert.ok(
-      ts.sys.fileExists(resolve(root, `packages/${name}/dist/index.d.ts`)),
-      `Build ${name} before checking consumers`
+    await readFile(resolve(root, `packages/${name}/dist/index.d.ts`)).catch(
+      () => assert.fail(`Build ${name} before checking consumers`)
     )
     await symlink(
       resolve(root, `packages/${name}`),
@@ -108,40 +117,63 @@ try {
       "dir"
     )
   }
+
+  const cases: { name: string; mode: string; config: string }[] = []
   for (const [name, content] of Object.entries(fixtures)) {
-    const path = resolve(directory, `${name}.mts`)
-    await writeFile(path, content)
     for (const [mode, module, moduleResolution] of modes) {
-      const program = ts.createProgram([path], {
-        module,
-        moduleResolution,
-        noEmit: true,
-        strict: true,
-        // Match typical consumers; explicit symbol and augmentation assignments
-        // above must still typecheck, even when dependency checking is skipped.
-        skipLibCheck: true,
-        types: [],
-        target: ts.ScriptTarget.ESNext,
-        jsx: ts.JsxEmit.ReactJSX
-      })
-      const diagnostics = ts.getPreEmitDiagnostics(program)
+      const caseDirectory = resolve(directory, "cases", `${name}-${mode}`)
+      await mkdir(caseDirectory, { recursive: true })
+      await writeFile(resolve(caseDirectory, "case.mts"), content)
+      const config = resolve(caseDirectory, "tsconfig.json")
+      await writeFile(
+        config,
+        `${JSON.stringify(
+          {
+            compilerOptions: {
+              module,
+              moduleResolution,
+              noEmit: true,
+              strict: true,
+              // Match typical consumers; explicit symbol and augmentation
+              // assignments must still typecheck even when dependency checking
+              // is skipped.
+              skipLibCheck: true,
+              types: [],
+              target: "esnext",
+              jsx: "react-jsx"
+            },
+            include: ["case.mts"]
+          },
+          null,
+          2
+        )}\n`
+      )
+      cases.push({ name, mode, config })
+    }
+  }
+
+  const snapshot = await api.updateSnapshot({
+    openProjects: cases.map((entry) => entry.config)
+  })
+  try {
+    for (const entry of cases) {
+      const project = snapshot.getProject(entry.config)
+      assert.ok(project, `Cannot open ${entry.name} (${entry.mode})`)
+      const diagnostics = await collectProgramDiagnostics(project.program)
       assert.equal(
         diagnostics.length,
         0,
-        `${name} (${mode}):\n${ts.formatDiagnosticsWithColorAndContext(
-          diagnostics,
-          {
-            getCurrentDirectory: () => directory,
-            getCanonicalFileName: (file) => file,
-            getNewLine: () => "\n"
-          }
-        )}`
+        `${entry.name} (${entry.mode}):\n${await formatDiagnostics(diagnostics, directory)}`
       )
     }
+  } finally {
+    await snapshot.dispose()
   }
+
   console.log(
     `Declaration consumers passed: ${Object.keys(fixtures).length} fixtures across ${modes.length} resolution modes.`
   )
 } finally {
+  await api.close()
   await rm(directory, { recursive: true, force: true })
 }

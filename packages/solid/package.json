@@ -3,7 +3,7 @@
   "version": "1.7.35",
   "type": "module",
   "scripts": {
-    "build": "vite build && vite build --config vite.email.config.ts",
+    "build": "vite build && vite build --config vite.email.config.ts && tsc -p tsconfig.json --emitDeclarationOnly && bun ../../tools/vite/rewrite-declarations.ts dist",
     "dev": "tsc --watch",
     "test": "vitest"
   },

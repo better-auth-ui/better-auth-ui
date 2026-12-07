@@ -1,7 +1,11 @@
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs"
-import { basename, dirname, resolve } from "node:path"
-import ts from "typescript"
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { basename, dirname, relative, resolve } from "node:path"
+import { API } from "@typescript/native/unstable/async"
 import { describe, expect, it } from "vitest"
+import {
+  collectProgramDiagnostics,
+  formatDiagnostics
+} from "../../../tools/vite/typescript-api"
 import {
   createReactRegistry,
   readRegistryMetadata,
@@ -52,7 +56,7 @@ describe("React registry import graph", () => {
     ["aria with all plugins", ariaRegistry, ariaExampleRoot, "all"]
   ] as const)(
     "typechecks a standalone %s installation",
-    (_, registry, sourceRoot, entryName) => {
+    async (_, registry, sourceRoot, entryName) => {
       const fixtureRoot = resolve(sourceRoot, "node_modules")
       mkdirSync(fixtureRoot, { recursive: true })
       const installation = mkdtempSync(resolve(fixtureRoot, ".auth-install-"))
@@ -91,26 +95,46 @@ describe("React registry import graph", () => {
             }
           )
         }
-        const program = ts.createProgram([...roots], {
-          target: ts.ScriptTarget.ES2022,
-          module: ts.ModuleKind.ESNext,
-          moduleResolution: ts.ModuleResolutionKind.Bundler,
-          jsx: ts.JsxEmit.ReactJSX,
-          strict: true,
-          skipLibCheck: true,
-          noEmit: true,
-          esModuleInterop: true,
-          paths: { "@/*": [resolve(installation, "src/*")] },
-          types: ["react", "react-dom"]
-        })
-        const diagnostics = ts.getPreEmitDiagnostics(program)
-        expect(
-          ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-            getCurrentDirectory: () => installation,
-            getCanonicalFileName: (file) => file,
-            getNewLine: () => "\n"
+        const config = resolve(installation, "tsconfig.json")
+        writeFileSync(
+          config,
+          `${JSON.stringify(
+            {
+              compilerOptions: {
+                target: "ES2022",
+                module: "ESNext",
+                moduleResolution: "bundler",
+                jsx: "react-jsx",
+                strict: true,
+                skipLibCheck: true,
+                noEmit: true,
+                esModuleInterop: true,
+                paths: { "@/*": ["./src/*"] },
+                types: ["react", "react-dom"]
+              },
+              files: [...roots].map((root) => relative(installation, root))
+            },
+            null,
+            2
+          )}\n`
+        )
+        const api = new API({ cwd: installation })
+        try {
+          const snapshot = await api.updateSnapshot({
+            openProjects: [config]
           })
-        ).toBe("")
+          try {
+            const project = snapshot.getProject(config)
+            if (!project)
+              throw new Error(`Cannot open ${entryName} installation`)
+            const diagnostics = await collectProgramDiagnostics(project.program)
+            expect(await formatDiagnostics(diagnostics, installation)).toBe("")
+          } finally {
+            await snapshot.dispose()
+          }
+        } finally {
+          await api.close()
+        }
       } finally {
         rmSync(installation, { recursive: true, force: true })
       }

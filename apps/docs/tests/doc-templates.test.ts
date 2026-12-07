@@ -5,7 +5,7 @@ import { remarkHeading, remarkStructure } from "fumadocs-core/mdx-plugins"
 import type { Root } from "mdast"
 import { remark } from "remark"
 import remarkMdx from "remark-mdx"
-import ts from "typescript"
+import { transformSync } from "esbuild"
 import { visit } from "unist-util-visit"
 import { VFile } from "vfile"
 import { describe, expect, it, vi } from "vitest"
@@ -56,10 +56,8 @@ describe("documentation page templates", () => {
         clientType: "CustomClient"
       }
     )
-    const compiled = ts.transpileModule(code, {
-      compilerOptions: { module: ts.ModuleKind.CommonJS }
-    })
-    runInNewContext(compiled.outputText, {
+    const compiled = transformSync(code, { loader: "tsx", format: "cjs" })
+    runInNewContext(compiled.code, {
       exports: {},
       require: () => ({ useAuth: () => ({ authClient }), usePerform: hook })
     })
@@ -87,15 +85,13 @@ describe("documentation page templates", () => {
         binding: "operation",
         call: "operation.mutate(payload)"
       })
-      const compiled = ts.transpileModule(code, {
-        compilerOptions: { module: ts.ModuleKind.CommonJS }
-      })
+      const compiled = transformSync(code, { loader: "tsx", format: "cjs" })
       const require = vi.fn<(module: string) => object>((module) =>
         module.startsWith("@tanstack/")
           ? { useMutation: query }
           : { performOptions: factory }
       )
-      runInNewContext(compiled.outputText, {
+      runInNewContext(compiled.code, {
         authClient,
         payload,
         require,

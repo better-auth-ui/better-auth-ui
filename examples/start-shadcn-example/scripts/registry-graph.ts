@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { parseSync } from "oxc-parser"
 import { dirname, extname, relative, resolve, sep } from "node:path"
 import {
   type Registry,
@@ -6,7 +7,6 @@ import {
   registryItemSchema,
   registrySchema
 } from "shadcn/schema"
-import ts from "typescript"
 
 export type RegistryBase = "aria" | "base" | "radix"
 
@@ -95,10 +95,77 @@ const packageNameFromDependency = (dependency: string) => {
   return dependency.split("@")[0] ?? dependency
 }
 
+type AstNode = { type: string } & Record<string, unknown>
+
+const isAstNode = (value: unknown): value is AstNode =>
+  typeof value === "object" &&
+  value !== null &&
+  "type" in value &&
+  typeof value.type === "string"
+
+const literalValue = (value: unknown): string | undefined => {
+  if (!isAstNode(value) || value.type !== "Literal") return undefined
+  return typeof value.value === "string" ? value.value : undefined
+}
+
+/** Collect module specifiers without resolving or type-checking them. */
+const moduleSpecifiers = (program: unknown) => {
+  const specifiers: string[] = []
+  const seen = new WeakSet()
+  const visit = (node: AstNode) => {
+    if (seen.has(node)) return
+    seen.add(node)
+    switch (node.type) {
+      case "ImportDeclaration":
+      case "ExportNamedDeclaration":
+      case "ExportAllDeclaration":
+      case "ImportExpression": {
+        const value = literalValue(node.source)
+        if (value) specifiers.push(value)
+        break
+      }
+      case "TSImportType": {
+        const argument = node.argument
+        if (isAstNode(argument)) {
+          const value = literalValue(argument.literal)
+          if (value) specifiers.push(value)
+        }
+        break
+      }
+      case "TSExternalModuleReference": {
+        const value = literalValue(node.expression)
+        if (value) specifiers.push(value)
+        break
+      }
+      case "CallExpression": {
+        const callee = node.callee
+        const args = node.arguments
+        if (
+          isAstNode(callee) &&
+          callee.type === "Identifier" &&
+          callee.name === "require" &&
+          Array.isArray(args)
+        ) {
+          const value = literalValue(args[0])
+          if (value) specifiers.push(value)
+        }
+        break
+      }
+    }
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) {
+        for (const child of value) if (isAstNode(child)) visit(child)
+      } else if (isAstNode(value)) visit(value)
+    }
+  }
+  if (isAstNode(program)) visit(program)
+  return specifiers
+}
+
 const importsFor = (sourcePath: string) =>
-  ts
-    .preProcessFile(readFileSync(sourcePath, "utf8"), true, true)
-    .importedFiles.map(({ fileName }) => fileName)
+  moduleSpecifiers(
+    parseSync(sourcePath, readFileSync(sourcePath, "utf8")).program
+  )
 
 const inferTarget = (exampleRoot: string, sourcePath: string) => {
   const sourceRelativePath = toPosixPath(

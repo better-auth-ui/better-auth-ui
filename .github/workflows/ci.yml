@@ -38,6 +38,12 @@ jobs:
       # - run: bunx nx start-ci-run --distribute-on="3 linux-medium-js" --stop-agents-after="build"
 
       - run: bun install --frozen-lockfile
+
+      - name: Verify TypeScript toolchain
+        run: |
+          test "$(./node_modules/.bin/tsc --version)" = "Version 7.0.2"
+          ./node_modules/.bin/tsc6 --version | grep -q 'Version 6\.'
+
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       # Cache Playwright browsers for Vitest browser testing

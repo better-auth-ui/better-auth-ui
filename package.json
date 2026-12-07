@@ -30,7 +30,7 @@
     "@tanstack/eslint-plugin-query": "5.106.0",
     "@tanstack/eslint-plugin-router": "1.162.0",
     "@tanstack/intent": "0.3.8",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@7.0.2",
     "@vitejs/plugin-react": "^6.0.5",
     "eslint": "10.14.0",
     "eslint-plugin-better-tailwindcss": "4.11.0",
@@ -46,8 +46,7 @@
     "playwright": "^1.62.1",
     "skills": "1.5.23",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "^8.2.1",
-    "vite-plugin-dts": "^5.0.3"
+    "vite": "^8.2.1"
   },
   "overrides": {
     "fumadocs-typescript": {

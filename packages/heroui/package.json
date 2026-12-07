@@ -3,7 +3,7 @@
   "version": "1.7.35",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && tsc -p tsconfig.json --emitDeclarationOnly && bun ../../tools/vite/rewrite-declarations.ts dist",
     "test": "vitest"
   },
   "files": [

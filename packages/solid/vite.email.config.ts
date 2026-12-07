@@ -1,18 +1,8 @@
 import { defineConfig } from "vite"
-import dts from "vite-plugin-dts"
 import solid from "vite-plugin-solid"
-import { createDtsPluginOptions } from "../../tools/vite/dts-node-import-extensions"
 
 export default defineConfig({
-  plugins: [
-    solid({ solid: { generate: "ssr" } }),
-    dts(
-      createDtsPluginOptions({
-        tsconfigPath: "./tsconfig.json",
-        compilerOptions: { incremental: false, composite: false }
-      })
-    )
-  ],
+  plugins: [solid({ solid: { generate: "ssr" } })],
   build: {
     lib: {
       entry: {
