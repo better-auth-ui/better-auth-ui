@@ -67,17 +67,20 @@ beforeEach(() => vi.clearAllMocks())
 afterEach(cleanup)
 
 describe("React Aria menus", () => {
-  it("navigates from the user menu with the keyboard and restores focus", async () => {
+  it("opens settings from the user menu with the keyboard", async () => {
     render(<UserButton size="icon" />)
     const trigger = screen.getByRole("button", {
       name: config.localization.auth.account
     })
     trigger.focus()
     await userEvent.keyboard("{ArrowDown}")
-    const settings = await screen.findByRole("menuitem", {
-      name: config.localization.settings.settings
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("menuitem", {
+          name: config.localization.settings.settings
+        })
+      )
     })
-    settings.focus()
     await userEvent.keyboard("{Enter}")
     expect(navigate).toHaveBeenCalledWith({
       to: `${config.basePaths.settings}/${config.viewPaths.settings.account}`
@@ -85,10 +88,22 @@ describe("React Aria menus", () => {
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull()
     })
-    // React Aria restores focus after the menu unmounts.
+  })
+
+  it("restores focus to the user menu trigger on Escape", async () => {
+    render(<UserButton size="icon" />)
+    const trigger = screen.getByRole("button", {
+      name: config.localization.auth.account
+    })
+    trigger.focus()
+    await userEvent.keyboard("{ArrowDown}")
+    await screen.findByRole("menu")
+    await userEvent.keyboard("{Escape}")
     await waitFor(() => {
+      expect(screen.queryByRole("menu")).toBeNull()
       expect(document.activeElement).toBe(trigger)
     })
+    expect(navigate).not.toHaveBeenCalled()
   })
 
   it("switches organizations from the native menu collection", async () => {
