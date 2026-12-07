@@ -10,6 +10,7 @@
     "vitest"
   ],
   "categories": {
+    "nursery": "error",
     "correctness": "error",
     "suspicious": "error",
     "perf": "error",
@@ -311,12 +312,15 @@
     "typescript/no-non-null-assertion": "error",
 
     // Remaining promoted rules.
-    "promise/no-return-in-finally": "error",
-    "unicorn/no-useless-iterator-to-array": "error",
-    "typescript/prefer-optional-chain": "error",
     "eslint/no-useless-assignment": "error"
   },
   "overrides": [
+    {
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": {
+        "eslint/no-undef": "off"
+      }
+    },
     // These projects turn off noPropertyAccessFromIndexSignature so upstream
     // shadcn/ui and Zaidan files type-check. Keep bracket access to index
     // signatures valid, because shared auth files also run in the React Aria
