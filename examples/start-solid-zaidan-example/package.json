@@ -15,6 +15,10 @@
           "typescript",
           "testEnvironment",
           "testToolchain",
+          "{workspaceRoot}/apps/docs/content/docs/solid/**/*",
+          "{workspaceRoot}/apps/docs/content/docs/zaidan/**/*",
+          "{workspaceRoot}/apps/docs/src/**/*.{ts,tsx}",
+          "{workspaceRoot}/examples/start-shadcn-example/src/**/*",
           {
             "dependentTasksOutputFiles": "apps/docs/public/r/**/*",
             "transitive": true
