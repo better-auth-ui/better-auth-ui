@@ -1695,6 +1695,18 @@
       "rules": {
         "typescript/no-deprecated": "off"
       }
+    },
+    // These tests pass structural BetterFetchError doubles to the retry code.
+    // @better-fetch/fetch exposes the class only under a minified type name,
+    // so constructing a real instance would couple the tests to that name.
+    {
+      "files": [
+        "packages/core/tests/auth-query-retry.test.ts",
+        "packages/core/tests/create-organization-mutation.test.ts"
+      ],
+      "rules": {
+        "typescript/no-unsafe-class-instance-assignment": "off"
+      }
     }
   ]
 }

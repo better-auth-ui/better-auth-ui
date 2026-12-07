@@ -215,14 +215,14 @@
       "{workspaceRoot}/.oxfmtrc.json",
       "{workspaceRoot}/.gitignore",
       {
-        "externalDependencies": ["oxlint", "oxlint-tsgolint", "oxfmt"]
+        "externalDependencies": ["oxlint", "oxfmt", "tsrs", "@effect/tsgo"]
       }
     ],
     "workspaceLint": [
       "{workspaceRoot}/**/*",
       "sharedGlobals",
       {
-        "externalDependencies": ["oxlint", "oxlint-tsgolint", "oxfmt"]
+        "externalDependencies": ["oxlint", "oxfmt", "tsrs", "@effect/tsgo"]
       }
     ]
   },
