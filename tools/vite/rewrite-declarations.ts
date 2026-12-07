@@ -8,13 +8,9 @@ import {
   isLiteralTypeNode,
   isModuleDeclaration,
   isStringLiteral
-} from "@typescript/native/unstable/ast"
-import type {
-  Node,
-  SourceFile,
-  StringLiteral
-} from "@typescript/native/unstable/ast"
-import { API } from "@typescript/native/unstable/async"
+} from "tsrs/ast"
+import type { Node, SourceFile, StringLiteral } from "tsrs/ast"
+import { API } from "tsrs/async"
 
 /** Visit module specifiers without touching comments or ordinary string literals. */
 export function declarationSpecifiers(source: SourceFile) {
@@ -117,7 +113,7 @@ export async function rewriteDeclarations(root: string) {
 
   const api = new API({ cwd: root })
   try {
-    const snapshot = await api.updateSnapshot({ openFiles: [...files] })
+    const snapshot = await api.createSnapshot({ openFiles: [...files] })
     for (const file of files) {
       const project = await snapshot.getDefaultProjectForFile(file)
       const source = await project?.program.getSourceFile(file)

@@ -3,8 +3,9 @@
   "version": "1.7.35",
   "type": "module",
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.json --emitDeclarationOnly && bun ../../tools/vite/rewrite-declarations.ts dist",
-    "test": "vitest"
+    "build": "vite build && tsrs -p tsconfig.json --emitDeclarationOnly && bun ../../tools/vite/rewrite-declarations.ts dist",
+    "test": "vitest",
+    "typecheck": "tsrs --noEmit"
   },
   "files": [
     "src",

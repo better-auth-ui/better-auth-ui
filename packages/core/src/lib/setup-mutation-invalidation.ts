@@ -61,7 +61,7 @@ export function setupMutationInvalidation(
     }
 
     if (awaits?.length) {
-      return queryClient.invalidateQueries(
+      await queryClient.invalidateQueries(
         {
           predicate: (query) =>
             awaits.some((queryKey) => matchQuery({ queryKey }, query))

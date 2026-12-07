@@ -3,14 +3,14 @@
   "version": "1.7.35",
   "type": "module",
   "scripts": {
-    "build": "vite build && vite build --config vite.email.config.ts && tsc -p tsconfig.json --emitDeclarationOnly && bun ../../tools/vite/rewrite-declarations.ts dist",
-    "dev": "tsc --watch",
+    "build": "vite build && vite build --config vite.email.config.ts && tsrs -p tsconfig.json --emitDeclarationOnly && bun ../../tools/vite/rewrite-declarations.ts dist",
+    "dev": "tsrs --watch",
     "test": "vitest"
   },
   "nx": {
     "targets": {
       "typecheck": {
-        "command": "tsc --build tsconfig.typecheck.json --emitDeclarationOnly",
+        "command": "tsrs --build tsconfig.typecheck.json --emitDeclarationOnly",
         "options": {
           "cwd": "packages/solid"
         },

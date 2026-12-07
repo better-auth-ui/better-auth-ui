@@ -60,7 +60,7 @@
       "dependsOn": ["^build", "^typecheck", "type-tables"],
       "executor": "nx:run-commands",
       "options": {
-        "command": "fumadocs-mdx && tsr generate && tsc --noEmit",
+        "command": "fumadocs-mdx && tsr generate && tsrs --noEmit",
         "cwd": "apps/docs"
       },
       "cache": true

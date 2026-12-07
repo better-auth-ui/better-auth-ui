@@ -138,7 +138,7 @@ describe("@better-auth-ui/solid foundation", () => {
       }
     })
     expect(typecheckTarget).toStrictEqual({
-      command: "tsc --build tsconfig.typecheck.json --emitDeclarationOnly",
+      command: "tsrs --build tsconfig.typecheck.json --emitDeclarationOnly",
       options: { cwd: "packages/solid" },
       outputs: ["{projectRoot}/.typecheck"]
     })

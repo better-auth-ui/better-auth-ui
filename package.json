@@ -12,7 +12,8 @@
     "registry:build": "nx run-many -t registry:build -p start-shadcn-example start-solid-zaidan-example",
     "lint": "nx run workspace:lint",
     "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "prepare": "effect-tsgo patch --no-typescript --tsrs"
   },
   "workspaces": [
     "apps/*",
@@ -23,6 +24,7 @@
     "@better-auth-ui/react": "workspace:*",
     "@better-auth/api-key": "1.7.2",
     "@better-auth/core": "1.7.2",
+    "@effect/tsgo": "0.76.0",
     "@nx/js": "23.1.2",
     "@swc-node/register": "~1.12.1",
     "@swc/core": "~1.16.0",
@@ -30,7 +32,6 @@
     "@tanstack/eslint-plugin-query": "5.106.0",
     "@tanstack/eslint-plugin-router": "1.162.0",
     "@tanstack/intent": "0.3.8",
-    "@typescript/native": "npm:typescript@7.0.2",
     "@vitejs/plugin-react": "^6.0.5",
     "eslint": "10.14.0",
     "eslint-plugin-better-tailwindcss": "4.11.0",
@@ -45,6 +46,7 @@
     "oxlint-tsgolint": "7.0.2007",
     "playwright": "^1.62.1",
     "skills": "1.5.23",
+    "tsrs": "7.1.0-beta.tsrs9",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.2.1"
   },

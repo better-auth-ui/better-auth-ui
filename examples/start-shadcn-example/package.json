@@ -71,7 +71,7 @@
     "test": "vitest run --config vitest.config.ts",
     "storybook": "storybook dev --config-dir .storybook --port 6006",
     "storybook:build": "storybook build --config-dir .storybook --output-dir storybook-static",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "preview": "vite preview",
     "deploy": "cf deploy",
     "cf-typegen": "cf workers types --include-runtime=false",

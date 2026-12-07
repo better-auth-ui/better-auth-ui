@@ -97,6 +97,7 @@ const invalidCreation: CreateOrganizationParams<typeof custom> = {
   // @ts-expect-error Generated slugs must preserve custom field input types.
   workspaceId: 123
 }
+// oxlint-disable-next-line typescript/no-meaningless-void-operator -- keep the type-test fixture referenced
 void invalidCreation
 const customOrganization = await ensureFullOrganization(
   queryClient,

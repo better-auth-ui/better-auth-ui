@@ -9,7 +9,7 @@ import {
 } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { resolve } from "node:path"
-import { API } from "@typescript/native/unstable/async"
+import { API } from "tsrs/async"
 import { collectProgramDiagnostics, formatDiagnostics } from "./typescript-api"
 
 const root = resolve(import.meta.dirname, "../..")
@@ -152,12 +152,12 @@ try {
     }
   }
 
-  const snapshot = await api.updateSnapshot({
+  const snapshot = await api.createSnapshot({
     openProjects: cases.map((entry) => entry.config)
   })
   try {
     for (const entry of cases) {
-      const project = snapshot.getProject(entry.config)
+      const project = snapshot.getConfiguredProject(entry.config)
       assert.ok(project, `Cannot open ${entry.name} (${entry.mode})`)
       const diagnostics = await collectProgramDiagnostics(project.program)
       assert.equal(

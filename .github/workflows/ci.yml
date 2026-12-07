@@ -41,7 +41,8 @@ jobs:
 
       - name: Verify TypeScript toolchain
         run: |
-          test "$(./node_modules/.bin/tsc --version)" = "Version 7.0.2"
+          ./node_modules/.bin/tsrs --version | grep -q 'tsrs 7.1.0-beta.tsrs9'
+          ./node_modules/.bin/tsrs --version | grep -q '+effect-tsgo'
           ./node_modules/.bin/tsc6 --version | grep -q 'Version 6\.'
 
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0

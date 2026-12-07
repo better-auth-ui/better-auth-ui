@@ -11,7 +11,7 @@
     "build:cloudflare": "bun scripts/write-build-output.ts",
     "registry:build": "bun nx run-many -t registry:build -p start-shadcn-example start-solid-zaidan-example",
     "type-tables:generate": "tsx scripts/generate-type-tables.ts",
-    "typecheck": "bun nx run docs:type-tables && fumadocs-mdx && tsr generate && tsc --noEmit",
+    "typecheck": "bun nx run docs:type-tables && fumadocs-mdx && tsr generate && tsrs --noEmit",
     "start": "serve dist/client",
     "postinstall": "fumadocs-mdx",
     "lint": "oxlint --deny-warnings . && oxfmt --check .",

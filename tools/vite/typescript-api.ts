@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises"
 import { relative } from "node:path"
-import type { Diagnostic, Program } from "@typescript/native/unstable/async"
+import type { Diagnostic, Program } from "tsrs/async"
 
 const categories = ["warning", "error", "suggestion", "message"] as const
 
-/** Collect the diagnostics that `tsc --noEmit` reports for a program. */
+/** Collect the diagnostics that `tsrs --noEmit` reports for a program. */
 export async function collectProgramDiagnostics(program: Program) {
   return [
     ...(await program.getConfigFileParsingDiagnostics()),

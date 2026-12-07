@@ -7,7 +7,7 @@
     "build": "cf build",
     "storybook": "storybook dev --config-dir .storybook --port 6008",
     "storybook:build": "storybook build --config-dir .storybook --output-dir storybook-static",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "preview": "vite preview",
     "deploy": "cf deploy",
     "cf-typegen": "cf workers types --include-runtime=false"

@@ -14,7 +14,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsrs --noEmit",
     "start": "next start",
     "lint": "oxlint --deny-warnings . && oxfmt --check .",
     "format": "oxfmt ."

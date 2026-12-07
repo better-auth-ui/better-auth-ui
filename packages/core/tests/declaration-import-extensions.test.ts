@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { resolve } from "node:path"
-import { API } from "@typescript/native/unstable/async"
+import { API } from "tsrs/async"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { rewriteRelativeImportExtensionsInDeclarations } from "../../../tools/vite/rewrite-declarations"
 
@@ -22,10 +22,7 @@ let counter = 0
 async function rewrite(content: string, fileName = `case-${counter++}.d.ts`) {
   const filePath = resolve(directory, fileName)
   await writeFile(filePath, content)
-  const snapshot = await api.updateSnapshot({
-    openFiles: [filePath],
-    fileChanges: { changed: [filePath] }
-  })
+  const snapshot = await api.createSnapshot({ openFiles: [filePath] })
   try {
     const project = await snapshot.getDefaultProjectForFile(filePath)
     const source = await project?.program.getSourceFile(filePath)

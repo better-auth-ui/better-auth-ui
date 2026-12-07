@@ -65,7 +65,7 @@
     "storybook:build": "storybook build --config-dir .storybook --output-dir storybook-static",
     "storybook:docs:build": "bun scripts/build-docs-storybook.ts",
     "test": "vitest",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "registry": "bun run registry:build",
     "registry:build": "bun scripts/build-registry.ts"
   },

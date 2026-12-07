@@ -24,7 +24,10 @@ export function LLMCopyButton({
   const [isLoading, setIsLoading] = useState(false)
   const [checked, onClick] = useCopyButton(async () => {
     const cached = cache.get(markdownUrl)
-    if (cached) return navigator.clipboard.writeText(cached)
+    if (cached) {
+      await navigator.clipboard.writeText(cached)
+      return
+    }
 
     setIsLoading(true)
 

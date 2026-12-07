@@ -3,13 +3,13 @@
   "version": "1.7.35",
   "type": "module",
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.json --emitDeclarationOnly && bun ../../tools/vite/rewrite-declarations.ts dist",
+    "build": "vite build && tsrs -p tsconfig.json --emitDeclarationOnly && bun ../../tools/vite/rewrite-declarations.ts dist",
     "test": "vitest"
   },
   "nx": {
     "targets": {
       "typecheck": {
-        "command": "tsc --build tsconfig.typecheck.json --emitDeclarationOnly",
+        "command": "tsrs --build tsconfig.typecheck.json --emitDeclarationOnly",
         "options": {
           "cwd": "packages/core"
         },

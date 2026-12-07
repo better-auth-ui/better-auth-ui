@@ -1,6 +1,6 @@
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { basename, dirname, relative, resolve } from "node:path"
-import { API } from "@typescript/native/unstable/async"
+import { API } from "tsrs/async"
 import { describe, expect, it } from "vitest"
 import {
   collectProgramDiagnostics,
@@ -120,11 +120,11 @@ describe("React registry import graph", () => {
         )
         const api = new API({ cwd: installation })
         try {
-          const snapshot = await api.updateSnapshot({
+          const snapshot = await api.createSnapshot({
             openProjects: [config]
           })
           try {
-            const project = snapshot.getProject(config)
+            const project = snapshot.getConfiguredProject(config)
             if (!project)
               throw new Error(`Cannot open ${entryName} installation`)
             const diagnostics = await collectProgramDiagnostics(project.program)

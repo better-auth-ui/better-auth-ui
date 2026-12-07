@@ -1681,6 +1681,20 @@
       "rules": {
         "testing-library/render-result-naming-convention": "off"
       }
+    },
+    // With tsrs installed, Oxlint's checker resolves react-native-svg's Rect
+    // x/y attributes to the deprecated React Native translateX/translateY
+    // style shorthands. The SVG attributes are not deprecated and the
+    // suggested transform replacement would change rendering, so keep the
+    // rule off for these generated icon files.
+    {
+      "files": [
+        "packages/react-native/src/components/icons/twitch.tsx",
+        "packages/react-native/src/primitives/ui-icons.tsx"
+      ],
+      "rules": {
+        "typescript/no-deprecated": "off"
+      }
     }
   ]
 }

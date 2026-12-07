@@ -169,7 +169,7 @@
           "@tanstack/devtools-vite",
           "@tanstack/react-start",
           "@tanstack/solid-start",
-          "@typescript/native",
+          "tsrs",
           "@vitejs/plugin-react",
           "fumadocs-mdx",
           "next",
@@ -182,7 +182,7 @@
     ],
     "typecheckToolchain": [
       {
-        "externalDependencies": ["@typescript/native", "next", "typescript"]
+        "externalDependencies": ["tsrs", "next", "typescript"]
       }
     ],
     "testToolchain": [
