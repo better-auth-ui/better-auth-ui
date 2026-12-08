@@ -95,7 +95,14 @@ function SiteLink({ item }: { item: LinkItemType }) {
               ) : (
                 <DropdownMenuItem
                   key={child.url}
-                  render={<Link href={child.url} external={child.external} />}
+                  render={
+                    <Link
+                      href={child.url}
+                      {...(child.external !== undefined && {
+                        external: child.external
+                      })}
+                    />
+                  }
                 >
                   {child.text}
                 </DropdownMenuItem>
@@ -110,7 +117,7 @@ function SiteLink({ item }: { item: LinkItemType }) {
   return (
     <Link
       href={item.url}
-      external={item.external}
+      {...(item.external !== undefined && { external: item.external })}
       className="docs-site-link"
       data-active={
         (!item.external && pathname.startsWith(item.url)) || undefined
@@ -392,7 +399,9 @@ function NavigationNode({ node }: { node: PageTree.Node }) {
       <SidebarFolder
         active={path.includes(node)}
         defaultOpen={false}
-        collapsible={node.collapsible}
+        {...(node.collapsible !== undefined && {
+          collapsible: node.collapsible
+        })}
         className="docs-nav-folder"
         data-depth={depth}
       >
@@ -410,7 +419,7 @@ function NavigationNode({ node }: { node: PageTree.Node }) {
   return (
     <Link
       href={node.url}
-      external={node.external}
+      {...(node.external !== undefined && { external: node.external })}
       data-active={node.url === pathname}
       aria-current={node.url === pathname ? "page" : false}
       className="docs-nav-item"
