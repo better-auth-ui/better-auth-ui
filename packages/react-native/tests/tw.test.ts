@@ -55,6 +55,16 @@ describe("tw", () => {
     expect(tw("h-px", LIGHT_THEME)).toStrictEqual({ height: 1 })
   })
 
+  it("resolves arbitrary px and percent lengths", () => {
+    expect(tw("w-[48%] max-h-[70%]", LIGHT_THEME)).toStrictEqual({
+      width: "48%",
+      maxHeight: "70%"
+    })
+    expect(tw("mt-[0.5px]", LIGHT_THEME)).toStrictEqual({ marginTop: 0.5 })
+    expect(tw("-mt-[2px]", LIGHT_THEME)).toStrictEqual({ marginTop: -2 })
+    expect(tw("w-[3rem]", LIGHT_THEME)).toStrictEqual({})
+  })
+
   it("expands size-* to both dimensions", () => {
     expect(tw("size-5", LIGHT_THEME)).toStrictEqual({ width: 20, height: 20 })
   })

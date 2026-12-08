@@ -70,13 +70,19 @@ const RADIUS: Record<string, number> = {
   full: 9999
 }
 
-/** tailwind spacing scale: `n` -> n * 4 px (supports `full`, `px`, fractions). */
+/**
+ * tailwind spacing scale: `n` -> n * 4 px (supports `full`, `px`, fractions,
+ * and arbitrary `[12px]` / `[48%]` lengths).
+ */
 function space(n: string): number | `${number}%` | undefined {
   if (n === "full") return "100%"
   if (n === "px") return 1
   if (n === "auto") return undefined
   if (n.endsWith("/2")) return "50%"
   if (n.endsWith("/3")) return "33.333333%"
+  const [, amount, unit] = /^\[(\d*\.?\d+)(px|%)\]$/u.exec(n) ?? []
+  if (amount && unit)
+    return unit === "%" ? `${Number(amount)}%` : Number(amount)
   const v = Number(n)
   return Number.isNaN(v) ? undefined : v * 4
 }

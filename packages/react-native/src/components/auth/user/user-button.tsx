@@ -79,8 +79,8 @@ function renderUserLink(
       {icon}
       <Txt
         className={cn(
-          "text-sm text-neutral-900 dark:text-neutral-50",
-          variant === "danger" && "text-red-600 dark:text-red-400"
+          "text-sm text-foreground",
+          variant === "danger" && "text-danger"
         )}
       >
         {label}
@@ -196,7 +196,7 @@ export function UserButton({
           }}
         >
           <Btn
-            className="gap-1 rounded-t-2xl border border-neutral-200 bg-white p-2 dark:border-neutral-800 dark:bg-neutral-900"
+            className="gap-1 rounded-t-2xl border border-border bg-surface p-2"
             onPress={(event) => {
               event.stopPropagation()
             }}
@@ -220,7 +220,7 @@ export function UserButton({
                     }}
                   >
                     <Gear width={18} height={18} color={colors.muted} />
-                    <Txt className="text-sm text-neutral-900 dark:text-neutral-50">
+                    <Txt className="text-sm text-foreground">
                       {localization.settings.settings}
                     </Txt>
                   </Btn>
@@ -240,7 +240,7 @@ export function UserButton({
                     height={18}
                     color={colors.danger}
                   />
-                  <Txt className="text-sm text-red-600 dark:text-red-400">
+                  <Txt className="text-sm text-danger">
                     {localization.auth.signOut}
                   </Txt>
                 </Btn>
@@ -261,7 +261,7 @@ export function UserButton({
                     height={18}
                     color={colors.muted}
                   />
-                  <Txt className="text-sm text-neutral-900 dark:text-neutral-50">
+                  <Txt className="text-sm text-foreground">
                     {localization.auth.signIn}
                   </Txt>
                 </Btn>
@@ -274,7 +274,7 @@ export function UserButton({
                   }}
                 >
                   <PersonPlus width={18} height={18} color={colors.muted} />
-                  <Txt className="text-sm text-neutral-900 dark:text-neutral-50">
+                  <Txt className="text-sm text-foreground">
                     {localization.auth.signUp}
                   </Txt>
                 </Btn>
