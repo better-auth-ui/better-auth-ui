@@ -17,7 +17,7 @@ export type UseListAccountsOptions<TAuthClient extends AuthClient> = Omit<
   UseQueryOptions<ListAccountsData<TAuthClient>>,
   "queryKey"
 > &
-  ListAccountsParams<TAuthClient>
+  Pick<NonNullable<ListAccountsParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * Subscribe to the current user's linked social accounts via TanStack Query.

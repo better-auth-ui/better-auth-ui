@@ -17,7 +17,7 @@ export type UseListTeamsOptions<T extends OrganizationTeamsAuthClient> = Omit<
   UseQueryOptions<ListTeamsData<T>>,
   "queryKey"
 > &
-  ListTeamsParams<T>
+  Pick<NonNullable<ListTeamsParams<T>>, "fetchOptions" | "query">
 export function useListTeams<T extends OrganizationTeamsAuthClient>(
   authClient: T,
   options: UseListTeamsOptions<T>,

@@ -64,7 +64,10 @@ export function usePasskeyAutoFill<TAuthClient extends PasskeyAuthClient>(
       if (!available || cancelled) return
 
       started.current = true
-      signInPasskey({ autoFill: true, fetchOptions })
+      signInPasskey({
+        autoFill: true,
+        ...(fetchOptions !== undefined && { fetchOptions })
+      })
     })
 
     return () => {

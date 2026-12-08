@@ -17,7 +17,10 @@ import { useSession } from "../../../../hooks/queries/use-session"
 export type UseListDeviceSessionsOptions<
   TAuthClient extends MultiSessionAuthClient
 > = Omit<UseQueryOptions<ListDeviceSessionsData<TAuthClient>>, "queryKey"> &
-  ListDeviceSessionsParams<TAuthClient>
+  Pick<
+    NonNullable<ListDeviceSessionsParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * React query hook for device sessions for the current user.

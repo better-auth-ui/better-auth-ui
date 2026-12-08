@@ -17,7 +17,7 @@ export type UseAccountInfoOptions<TAuthClient extends AuthClient> = Omit<
   UseQueryOptions<AccountInfoData<TAuthClient>>,
   "queryKey"
 > &
-  AccountInfoParams<TAuthClient>
+  Pick<NonNullable<AccountInfoParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * Subscribe to provider-specific info for a linked account via TanStack Query.

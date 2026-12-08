@@ -15,7 +15,7 @@ import {
 export type UseSessionOptions<TAuthClient extends AuthClient> = Partial<
   UseQueryOptions<SessionData<TAuthClient>>
 > &
-  SessionParams<TAuthClient>
+  Pick<NonNullable<SessionParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * Subscribe to the current session via TanStack Query.

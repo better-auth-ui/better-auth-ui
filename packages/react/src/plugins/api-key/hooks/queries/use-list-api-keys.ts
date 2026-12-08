@@ -17,7 +17,7 @@ export type UseListApiKeysOptions<TAuthClient extends ApiKeyAuthClient> = Omit<
   UseQueryOptions<ListApiKeysData<TAuthClient>>,
   "queryKey"
 > &
-  ListApiKeysParams<TAuthClient>
+  Pick<NonNullable<ListApiKeysParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * Subscribe to API keys visible to the current user.

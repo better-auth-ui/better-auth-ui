@@ -16,7 +16,7 @@ import { useSession } from "../../../../hooks/queries/use-session"
  */
 export type UseListPasskeysOptions<TAuthClient extends PasskeyAuthClient> =
   Omit<UseQueryOptions<ListPasskeysData<TAuthClient>>, "queryKey"> &
-    ListPasskeysParams<TAuthClient>
+    Pick<NonNullable<ListPasskeysParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * React query hook for passkeys for the current user.

@@ -47,8 +47,8 @@ export function useAuthQuery<
 
   return useQuery({
     ...authQueryOptions(authFn, queryKey, {
-      query,
-      fetchOptions
+      ...(query !== undefined && { query }),
+      ...(fetchOptions !== undefined && { fetchOptions })
     }),
     ...queryOptions
   })

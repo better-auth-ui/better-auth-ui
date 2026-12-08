@@ -17,7 +17,10 @@ import { useSession } from "../../../../hooks/queries/use-session"
 export type UseListUserInvitationsOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Omit<UseQueryOptions<ListUserInvitationsData<TAuthClient>>, "queryKey"> &
-  ListUserInvitationsParams<TAuthClient>
+  Pick<
+    NonNullable<ListUserInvitationsParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * React query hook for the current user's organization invitations.
