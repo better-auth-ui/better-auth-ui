@@ -26,6 +26,34 @@ const themeLabel = (
   option: ThemeOption
 ) => localization[option.value]
 
+const handleTabsKeyDown = (event: KeyboardEvent) => {
+  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return
+
+  const target = event.target
+  if (!(target instanceof HTMLElement) || target.getAttribute("role") !== "tab")
+    return
+
+  const wrapper = target.closest<HTMLElement>('[role="menuitem"]')
+  const content = wrapper?.closest<HTMLElement>(
+    '[data-slot="dropdown-menu-content"]'
+  )
+  if (!wrapper || !content) return
+
+  const items = Array.from(
+    content.querySelectorAll<HTMLElement>(
+      '[role="menuitem"]:not([aria-disabled="true"])'
+    )
+  )
+  const currentIndex = items.indexOf(wrapper)
+  const nextIndex =
+    event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1
+  const next = items[nextIndex]
+  if (!next) return
+
+  event.preventDefault()
+  next.focus()
+}
+
 export function ThemeToggleItem(props: ThemeToggleItemProps = {}) {
   const auth = useAuth()
   const themeState = () => resolveThemePluginState(auth.plugins)
@@ -50,37 +78,6 @@ export function ThemeToggleItem(props: ThemeToggleItemProps = {}) {
     )
 
     activeTab?.focus({ preventScroll: true })
-  }
-
-  const handleTabsKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return
-
-    const target = event.target
-    if (
-      !(target instanceof HTMLElement) ||
-      target.getAttribute("role") !== "tab"
-    )
-      return
-
-    const wrapper = target.closest<HTMLElement>('[role="menuitem"]')
-    const content = wrapper?.closest<HTMLElement>(
-      '[data-slot="dropdown-menu-content"]'
-    )
-    if (!wrapper || !content) return
-
-    const items = Array.from(
-      content.querySelectorAll<HTMLElement>(
-        '[role="menuitem"]:not([aria-disabled="true"])'
-      )
-    )
-    const currentIndex = items.indexOf(wrapper)
-    const nextIndex =
-      event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1
-    const next = items[nextIndex]
-    if (!next) return
-
-    event.preventDefault()
-    next.focus()
   }
 
   return (

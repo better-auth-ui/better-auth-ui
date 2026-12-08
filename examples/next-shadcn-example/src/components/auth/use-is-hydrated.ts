@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react"
 
+const subscribe = () => () => {}
+
 /**
  * Returns `true` once the component is mounted on the client (hydrated) and
  * `false` while rendering on the server, so client-only reads (e.g.
@@ -10,7 +12,6 @@ import { useSyncExternalStore } from "react"
  * @returns Whether the component has hydrated on the client.
  */
 export function useIsHydrated() {
-  const subscribe = () => () => {}
   return useSyncExternalStore(
     subscribe,
     () => true,

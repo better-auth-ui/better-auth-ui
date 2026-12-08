@@ -50,7 +50,6 @@
         "ignore": ["^[a-z]{2}-[A-Z]{2}"]
       }
     ],
-    "unicorn/no-useless-fallback-in-spread": "off",
     "eslint/no-unused-vars": [
       "warn",
       {
@@ -74,8 +73,6 @@
         ]
       }
     ],
-    // Still off: 59 findings need each nested helper moved by hand.
-    "unicorn/consistent-function-scoping": "off",
     // The packages build for Vite's baseline-widely-available target, which
     // includes Firefox 114. It lacks toSorted() and toReversed().
     "unicorn/no-array-sort": "off",
@@ -87,8 +84,6 @@
     ],
     // Effects start promise chains that end in a side effect.
     "promise/always-return": ["error", { "ignoreLastCallback": true }],
-    // Still off: 68 findings in table-driven tests need the cases split.
-    "vitest/no-conditional-expect": "off",
     // Vitest's expect accepts a custom message as its second argument.
     "vitest/valid-expect": ["error", { "maxArgs": 2 }],
     "vitest/expect-expect": [
@@ -183,8 +178,7 @@
     // and consistent-return needs the default.
     "unicorn/no-useless-switch-case": "off",
     // Table-driven tests branch on case fields, and the rule also reports
-    // && and ?: in filter callbacks. vitest/no-conditional-expect stays off
-    // for the same reason.
+    // && and ?: in filter callbacks.
     "vitest/no-conditional-in-test": "off",
 
     // Style rules promoted on top of the categories and presets.

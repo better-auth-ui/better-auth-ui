@@ -17,7 +17,7 @@ export function useSignInEmailOtp<TAuthClient extends EmailOtpAuthClient>(
   return useMutation(
     () => ({
       ...signInEmailOtpOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

@@ -148,32 +148,39 @@ function submitName(view: (typeof views)[number]) {
       ? /send magic link/iu
       : /send code/iu
 }
-it.each(views)(
+async function retryInlineFailure(view: (typeof views)[number]) {
+  const app = setup(view)
+  const email = screen.getByLabelText("Email", { exact: true })
+  await app.user.type(email, "ada@example.com")
+  const submit = screen.getByRole("button", { name: submitName(view) })
+  await app.user.click(submit)
+  expect(await screen.findByText(failure.error.message)).toBeVisible()
+  expect(screen.getAllByText(failure.error.message)).toHaveLength(1)
+  expect(app.errorToast).not.toHaveBeenCalled()
+  expect(email).toHaveValue("ada@example.com")
+  expect(app.navigate).not.toHaveBeenCalled()
+  app.request.mockResolvedValueOnce({})
+  await app.user.click(submit)
+  await waitFor(() => {
+    expect(app.request).toHaveBeenCalledTimes(2)
+  })
+  return app
+}
+it.each(["forgot", "magic"] as const)(
   "shows one inline %s failure without a toast and permits retry",
   async (view) => {
-    const app = setup(view)
-    const email = screen.getByLabelText("Email", { exact: true })
-    await app.user.type(email, "ada@example.com")
-    const submit = screen.getByRole("button", { name: submitName(view) })
-    await app.user.click(submit)
-    expect(await screen.findByText(failure.error.message)).toBeVisible()
-    expect(screen.getAllByText(failure.error.message)).toHaveLength(1)
-    expect(app.errorToast).not.toHaveBeenCalled()
-    expect(email).toHaveValue("ada@example.com")
-    expect(app.navigate).not.toHaveBeenCalled()
-    app.request.mockResolvedValueOnce({})
-    await app.user.click(submit)
+    const app = await retryInlineFailure(view)
     await waitFor(() => {
-      expect(app.request).toHaveBeenCalledTimes(2)
+      expect(app.navigate).toHaveBeenCalled()
     })
-    if (view === "otp")
-      expect(
-        await screen.findByLabelText("Code", { exact: true })
-      ).toBeVisible()
-    else
-      await waitFor(() => {
-        expect(app.navigate).toHaveBeenCalled()
-      })
+    expect(screen.queryByText(failure.error.message)).toBeNull()
+  }
+)
+it.each(["otp"] as const)(
+  "shows one inline %s failure without a toast and permits retry",
+  async (view) => {
+    await retryInlineFailure(view)
+    expect(await screen.findByLabelText("Code", { exact: true })).toBeVisible()
     expect(screen.queryByText(failure.error.message)).toBeNull()
   }
 )
@@ -207,7 +214,7 @@ it.each([false, true])(
     expect(await screen.findByText(expected)).toBeVisible()
     expect(screen.getAllByText(expected)).toHaveLength(1)
     expect(screen.queryByText(noProvider)).toBeNull()
-    if (!status) expect(screen.queryByText(ssoFallback)).toBeNull()
+    expect(screen.queryAllByText(ssoFallback)).toHaveLength(status ? 1 : 0)
     expect(app.errorToast).not.toHaveBeenCalled()
   }
 )

@@ -87,6 +87,15 @@ export function TwoFactorSettings(props: CardSlotProps): JSX.Element {
   )
 }
 
+async function copy(value: string, success: string, failure: string) {
+  try {
+    await copyText(value)
+    toast.success(success)
+  } catch {
+    toast.danger(failure)
+  }
+}
+
 function TwoFactorManagement({
   action,
   onClose
@@ -174,14 +183,6 @@ function TwoFactorManagement({
       : action === "regenerate"
         ? localization.regenerateBackupCodes
         : localization.enableTwoFactor
-  async function copy(value: string, success: string, failure: string) {
-    try {
-      await copyText(value)
-      toast.success(success)
-    } catch {
-      toast.danger(failure)
-    }
-  }
   return (
     <AlertDialog
       isOpen

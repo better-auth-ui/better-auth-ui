@@ -18,7 +18,7 @@ export function useUpdateSession<TAuthClient extends AuthClient>(
   return useMutation(
     () => ({
       ...updateSessionOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

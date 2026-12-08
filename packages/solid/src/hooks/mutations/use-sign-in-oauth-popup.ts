@@ -19,7 +19,7 @@ export function useSignInOAuthPopup<TAuthClient extends OAuthPopupAuthClient>(
   return useMutation(
     () => ({
       ...signInOAuthPopupOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

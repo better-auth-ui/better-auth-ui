@@ -22,7 +22,7 @@ export function useDeleteApiKey<TAuthClient extends ApiKeyAuthClient>(
 
     return {
       ...deleteApiKeyOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

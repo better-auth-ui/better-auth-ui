@@ -17,7 +17,7 @@ export function useRequestPasswordReset<TAuthClient extends AuthClient>(
   return useMutation(
     () => ({
       ...requestPasswordResetOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

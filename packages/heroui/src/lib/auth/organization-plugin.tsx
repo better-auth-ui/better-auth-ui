@@ -12,22 +12,23 @@ import { Briefcase } from "@gravity-ui/icons"
 import { AcceptInvitation } from "../../components/auth/organization/accept-invitation"
 import { OrganizationsSettings } from "../../components/auth/organization/organizations-settings"
 
+const settingsTabs = (localization: OrganizationLocalization) => [
+  {
+    view: "organizations" as const,
+    label: (
+      <>
+        <Briefcase className="text-muted" />
+        {localization.organizations}
+      </>
+    ),
+    component: OrganizationsSettings
+  }
+]
+
 export const organizationPlugin = createAuthPlugin(
   coreOrganizationPlugin.id,
   (options: OrganizationPluginOptions = {}) => {
     const coreOptions = coreOrganizationPlugin(options)
-    const settingsTabs = (localization: OrganizationLocalization) => [
-      {
-        view: "organizations" as const,
-        label: (
-          <>
-            <Briefcase className="text-muted" />
-            {localization.organizations}
-          </>
-        ),
-        component: OrganizationsSettings
-      }
-    ]
 
     return {
       ...coreOptions,

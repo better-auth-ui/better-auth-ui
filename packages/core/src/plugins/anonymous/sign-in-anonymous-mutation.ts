@@ -21,7 +21,7 @@ export function signInAnonymousOptions<TAuthClient extends AnonymousAuthClient>(
   // oxlint-disable-next-line typescript/no-invalid-void-type -- Preserve the published no-argument mutate signature.
   const mutationFn = (params?: SignInAnonymousParams<TAuthClient> | void) =>
     authClient.signIn.anonymous({
-      ...(params ?? {}),
+      ...params,
       fetchOptions: { ...params?.fetchOptions, throw: true }
     })
 

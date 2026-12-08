@@ -19,6 +19,12 @@ export type OrganizationApiKeysProps = {
   variant?: CardVariant
 }
 
+const permissions = (action: string) =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the API key plugin adds the apiKey resource, which the default organization access-control types do not list
+  ({ apiKey: [action] }) as Parameters<
+    OrganizationAuthClient["organization"]["hasPermission"]
+  >[0]["permissions"]
+
 /**
  * {@link ApiKeys} scoped to an explicit organization.
  *
@@ -41,11 +47,6 @@ export function OrganizationApiKeys({
     enabled: !memberRole.isPending && !isCreator,
     organizationId
   }
-  const permissions = (action: string) =>
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the API key plugin adds the apiKey resource, which the default organization access-control types do not list
-    ({ apiKey: [action] }) as Parameters<
-      OrganizationAuthClient["organization"]["hasPermission"]
-    >[0]["permissions"]
   const canRead = useHasPermission(client, {
     ...permissionOptions,
     permissions: permissions("read")

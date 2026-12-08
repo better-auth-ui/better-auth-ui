@@ -45,7 +45,7 @@ export function useUpdateOrganization<
         userId,
         activeOrganization.data?.id
       ),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

@@ -117,6 +117,11 @@ describe("Solid/Zaidan additional boolean fields", () => {
   )
 })
 
+const slotText = () =>
+  [...document.querySelectorAll('[data-slot="input-otp-slot"]')]
+    .map((slot) => slot.textContent)
+    .join("")
+
 describe("Solid/Zaidan one-time code input", () => {
   it("reports each typed digit and clears slots when the code resets", async () => {
     const [code, setCode] = createSignal("")
@@ -134,10 +139,6 @@ describe("Solid/Zaidan one-time code input", () => {
       />
     ))
     const input = screen.getByRole("textbox", { name: "Code" })
-    const slotText = () =>
-      [...document.querySelectorAll('[data-slot="input-otp-slot"]')]
-        .map((slot) => slot.textContent)
-        .join("")
 
     await userEvent.type(input, "123")
     expect(document.activeElement).toBe(input)

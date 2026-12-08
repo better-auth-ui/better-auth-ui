@@ -69,6 +69,14 @@ const registryDependencyName = (dependency: string, solid: boolean) => {
   return dependency.match(pattern)?.[1]
 }
 
+const fileCandidates = (path: string) => [
+  path,
+  `${path}.ts`,
+  `${path}.tsx`,
+  `${path}/index.ts`,
+  `${path}/index.tsx`
+]
+
 const collectRegistryInstall = ({
   entry,
   registryRoot,
@@ -111,13 +119,6 @@ const collectRegistryInstall = ({
     }
   }
 
-  const fileCandidates = (path: string) => [
-    path,
-    `${path}.ts`,
-    `${path}.tsx`,
-    `${path}/index.ts`,
-    `${path}/index.tsx`
-  ]
   const unresolvedImports: string[] = []
 
   for (const [path, content] of files) {
@@ -275,6 +276,16 @@ const extractCssImports = (css: string) =>
     .map((line) => line.trim())
     .filter((line) => line.startsWith("@import"))
 
+const localSolidRegistryDependencyName = (dependency: string) => {
+  const solidPrefixMatch = /^solid\/(.+)$/u.exec(dependency)
+  if (solidPrefixMatch?.[1]) return solidPrefixMatch[1]
+
+  const directUrlMatch =
+    /^https:\/\/better-auth-ui\.com\/r\/solid\/(.+)\.json$/u.exec(dependency)
+
+  return directUrlMatch?.[1]
+}
+
 describe("Solid registry isolation", () => {
   afterEach(() => {
     for (const root of tempRoots.splice(0)) {
@@ -302,16 +313,16 @@ describe("Solid registry isolation", () => {
   })
 
   it("installs cn for every payload that imports it", () => {
-    for (const item of solidRegistryManifest.items) {
-      const importsCn = item.files.some((file) =>
+    const itemsImportingCn = solidRegistryManifest.items.filter((item) =>
+      item.files.some((file) =>
         extractModuleSpecifiers(
           readFileSync(resolve(import.meta.dirname, "..", file.path), "utf8")
         ).includes("cn")
       )
+    )
 
-      if (importsCn) {
-        expect(item.dependencies, item.name).toContain("cn")
-      }
+    for (const item of itemsImportingCn) {
+      expect(item.dependencies, item.name).toContain("cn")
     }
   })
 
@@ -898,17 +909,6 @@ describe("Solid registry isolation", () => {
         }>(join(outputRoot, "solid", registryFile))
       ])
     )
-    const localSolidRegistryDependencyName = (dependency: string) => {
-      const solidPrefixMatch = /^solid\/(.+)$/u.exec(dependency)
-      if (solidPrefixMatch?.[1]) return solidPrefixMatch[1]
-
-      const directUrlMatch =
-        /^https:\/\/better-auth-ui\.com\/r\/solid\/(.+)\.json$/u.exec(
-          dependency
-        )
-
-      return directUrlMatch?.[1]
-    }
     const collectRegistryDependencies = (
       name: string,
       seen = new Set<string>()
@@ -2281,19 +2281,26 @@ describe("Solid registry isolation", () => {
       ...solidRegistryManifest.items.map((item) => `${item.name}.json`)
     ])
 
+    const previewlessDocs = solidAndZaidanDocs.filter(
+      (path) => !path.includes("/zaidan/components/email/")
+    )
+
+    for (const docsPath of previewlessDocs) {
+      const content = readFileSync(docsPath, "utf8")
+
+      expect(
+        content,
+        `${docsPath} should not claim live Solid previews`
+      ).not.toContain("ComponentPreview")
+      expect(
+        content,
+        `${docsPath} should not claim live Solid previews`
+      ).not.toContain("live Solid preview")
+    }
+
     for (const docsPath of solidAndZaidanDocs) {
       const content = readFileSync(docsPath, "utf8")
 
-      if (!docsPath.includes("/zaidan/components/email/")) {
-        expect(
-          content,
-          `${docsPath} should not claim live Solid previews`
-        ).not.toContain("ComponentPreview")
-        expect(
-          content,
-          `${docsPath} should not claim live Solid previews`
-        ).not.toContain("live Solid preview")
-      }
       expect(
         content,
         `${docsPath} should not keep stale pending claims`

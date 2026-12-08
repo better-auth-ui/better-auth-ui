@@ -58,10 +58,11 @@ export function OAuthConsent(props: OAuthConsentProps) {
   const oauthClient = auth.authClient
   const session = useSession(oauthClient)
   const [browserQuery, setBrowserQuery] = createSignal<string>()
+  const updateQuery = () => {
+    setBrowserQuery(window.location.search)
+  }
+
   onMount(() => {
-    const updateQuery = () => {
-      setBrowserQuery(window.location.search)
-    }
     updateQuery()
     window.addEventListener("popstate", updateQuery)
     onCleanup(() => {

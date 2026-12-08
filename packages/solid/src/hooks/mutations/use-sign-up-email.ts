@@ -18,7 +18,7 @@ export function useSignUpEmail<TAuthClient extends AuthClient>(
   return useMutation(
     () => ({
       ...signUpEmailOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

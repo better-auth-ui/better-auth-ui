@@ -44,28 +44,30 @@ const rows: TestRow[] = [
 ]
 const TEST_COLUMN_IDS = ["group", "name"] as const
 
+const noop = () => undefined
+
 afterEach(() => {
   window.history.replaceState({}, "", "/")
   window.localStorage.clear()
 })
 
+function HeaderTableFixture() {
+  const table = useOrganizationTable({
+    columns,
+    data: rows.slice(0, 1),
+    getRowId: (row) => row.id
+  })
+
+  return (
+    <table.AppTable>
+      <OrganizationTableRenderer ariaLabel="People" empty="No people" />
+    </table.AppTable>
+  )
+}
+
 describe("organization table state", () => {
   it("renders header groups and visible cells through column renderers", () => {
-    function TableFixture() {
-      const table = useOrganizationTable({
-        columns,
-        data: rows.slice(0, 1),
-        getRowId: (row) => row.id
-      })
-
-      return (
-        <table.AppTable>
-          <OrganizationTableRenderer ariaLabel="People" empty="No people" />
-        </table.AppTable>
-      )
-    }
-
-    render(<TableFixture />)
+    render(<HeaderTableFixture />)
 
     expect(screen.getByRole("columnheader", { name: "Group" })).toBeVisible()
     expect(screen.getByRole("columnheader", { name: "Name" })).toBeVisible()
@@ -311,7 +313,7 @@ describe("organization table state", () => {
 
   it("restores state when a router adapter reports navigation", async () => {
     let params = new URLSearchParams("router.search=first")
-    let notifyNavigation: () => void = () => undefined
+    let notifyNavigation: () => void = noop
     const adapters: TablePersistenceAdapters = {
       search: {
         read: () => new URLSearchParams(params),
@@ -321,7 +323,7 @@ describe("organization table state", () => {
         subscribe: (listener) => {
           notifyNavigation = listener
           return () => {
-            notifyNavigation = () => undefined
+            notifyNavigation = noop
           }
         }
       }

@@ -18,6 +18,12 @@ function FetchOptionsConsumer() {
   }`
 }
 
+function CaptchaState() {
+  const { fetchOptions } = useFetchOptions()
+
+  return fetchOptions()?.headers?.["x-captcha-response"] ?? "missing"
+}
+
 describe("Solid captcha plugin", () => {
   it("provides fetch options state and reset callbacks through AuthProvider", () => {
     const authClient = { getSession: vi.fn<(...args: unknown[]) => unknown>() }
@@ -41,12 +47,6 @@ describe("Solid captcha plugin", () => {
       }
     })
     const Captcha = plugin.captchaComponent
-
-    function CaptchaState() {
-      const { fetchOptions } = useFetchOptions()
-
-      return fetchOptions()?.headers?.["x-captcha-response"] ?? "missing"
-    }
 
     expect(
       renderToString(() => (

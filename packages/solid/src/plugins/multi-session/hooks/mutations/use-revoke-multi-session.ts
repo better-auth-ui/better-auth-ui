@@ -25,7 +25,7 @@ export function useRevokeMultiSession<
 
     return {
       ...revokeMultiSessionOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

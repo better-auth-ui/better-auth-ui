@@ -20,7 +20,7 @@ export function useDenyDevice<
   return useMutation(
     () => ({
       ...denyDeviceOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

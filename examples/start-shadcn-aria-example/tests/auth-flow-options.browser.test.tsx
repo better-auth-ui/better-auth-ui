@@ -66,32 +66,38 @@ afterEach(() => {
   window.history.replaceState({}, "", "/")
 })
 
-it.each([false, true])(
-  "uses the configured password setup delivery (OTP: %s)",
-  async (otp) => {
-    const app = fixture(<ChangePassword />, otp)
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: otp ? /^send code$/iu : /send reset link/iu
-      })
-    )
-    await waitFor(() => {
-      expect(otp ? app.requestOtp : app.requestLink).toHaveBeenCalledOnce()
+async function requestPasswordSetup(otp: boolean) {
+  const app = fixture(<ChangePassword />, otp)
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: otp ? /^send code$/iu : /send reset link/iu
     })
-    expect(otp ? app.requestLink : app.requestOtp).not.toHaveBeenCalled()
-    if (otp) {
-      await waitFor(() => {
-        expect(app.navigate).toHaveBeenCalledWith({
-          to: "/auth/reset-password?redirectTo=%2Finvitation%3Ftoken%3Dabc"
-        })
-      })
-      expect(sessionStorage.getItem("better-auth-ui.reset-password-otp")).toBe(
-        "user@example.com"
-      )
-    }
-    app.queryClient.clear()
-  }
-)
+  )
+  await waitFor(() => {
+    expect(otp ? app.requestOtp : app.requestLink).toHaveBeenCalledOnce()
+  })
+  return app
+}
+
+it("uses the configured password setup delivery (OTP: false)", async () => {
+  const app = await requestPasswordSetup(false)
+  expect(app.requestOtp).not.toHaveBeenCalled()
+  app.queryClient.clear()
+})
+
+it("uses the configured password setup delivery (OTP: true)", async () => {
+  const app = await requestPasswordSetup(true)
+  expect(app.requestLink).not.toHaveBeenCalled()
+  await waitFor(() => {
+    expect(app.navigate).toHaveBeenCalledWith({
+      to: "/auth/reset-password?redirectTo=%2Finvitation%3Ftoken%3Dabc"
+    })
+  })
+  expect(sessionStorage.getItem("better-auth-ui.reset-password-otp")).toBe(
+    "user@example.com"
+  )
+  app.queryClient.clear()
+})
 
 it("retains the destination when switching to phone sign-in", () => {
   const app = fixture(<PhoneNumberButton />)

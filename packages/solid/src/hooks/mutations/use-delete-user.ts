@@ -25,7 +25,7 @@ export function useDeleteUser<TAuthClient extends AuthClient>(
   return useMutation(
     () => ({
       ...deleteUserOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

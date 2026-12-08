@@ -18,7 +18,7 @@ export function useLinkSocial<TAuthClient extends AuthClient>(
   return useMutation(
     () => ({
       ...linkSocialOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

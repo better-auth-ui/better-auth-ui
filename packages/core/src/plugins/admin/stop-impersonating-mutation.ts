@@ -25,7 +25,7 @@ export function stopImpersonatingOptions<TAuthClient extends AdminAuthClient>(
 
   const mutationFn = (params?: StopImpersonatingParams<TAuthClient>) =>
     authClient.admin.stopImpersonating({
-      ...(params ?? {}),
+      ...params,
       fetchOptions: { ...params?.fetchOptions, throw: true }
     })
 

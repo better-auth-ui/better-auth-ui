@@ -33,7 +33,7 @@ export function useRejectInvitation<TAuthClient extends OrganizationAuthClient>(
 
     return {
       ...rejectInvitationOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

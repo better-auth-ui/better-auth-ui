@@ -89,9 +89,10 @@ function toDate(value: unknown): Date | undefined {
   }
   return undefined
 }
+const pad = (n: number) => n.toString().padStart(2, "0")
+
 /** Format a Date as `HH:mm:ss` for an `<input type="time">`. */
 function formatTime(date: Date) {
-  const pad = (n: number) => n.toString().padStart(2, "0")
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
 /**

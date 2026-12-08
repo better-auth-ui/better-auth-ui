@@ -31,9 +31,10 @@ export type TeamSwitcherProps = {
   trigger?: ValidComponent
 }
 
+const localization = () => organizationPlugin().localization
+
 export function TeamSwitcher(props: TeamSwitcherProps) {
   const auth = useAuth<OrganizationTeamsAuthClient>()
-  const localization = () => organizationPlugin().localization
   const [open, setOpen] = createSignal(false)
   const teams = useListUserTeams(auth.authClient, () => ({
     query: { organizationId: props.organizationId }

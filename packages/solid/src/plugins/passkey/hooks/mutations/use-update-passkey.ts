@@ -21,7 +21,7 @@ export function useUpdatePasskey<TAuthClient extends PasskeyAuthClient>(
   return useMutation(
     () => ({
       ...updatePasskeyOptions(authClient, session.data?.user.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

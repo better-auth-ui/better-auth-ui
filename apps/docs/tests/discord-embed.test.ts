@@ -88,8 +88,9 @@ describe("Discord component embeds", () => {
     const gallery = card.components.find(
       (component) => component.type === ComponentType.MediaGallery
     )
-    if (gallery?.type === ComponentType.MediaGallery)
-      expect(gallery.items.length).toBeLessThanOrEqual(4)
+    const galleryItemCount =
+      gallery?.type === ComponentType.MediaGallery ? gallery.items.length : 0
+    expect(galleryItemCount).toBeLessThanOrEqual(4)
   })
 
   test("rejects unsafe URLs and omits invalid media and buttons", () => {

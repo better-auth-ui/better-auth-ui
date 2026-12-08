@@ -20,7 +20,7 @@ export function useRegisterSsoProvider<TAuthClient extends SsoAuthClient>(
   return useMutation(
     () => ({
       ...registerSsoProviderOptions(authClient, session.data?.user.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

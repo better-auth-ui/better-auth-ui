@@ -22,7 +22,7 @@ export function useAddPasskey<TAuthClient extends PasskeyAuthClient>(
 
     return {
       ...addPasskeyOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

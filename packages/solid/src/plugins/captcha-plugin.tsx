@@ -27,6 +27,7 @@ export type CaptchaPluginOptions = {
 export const captchaPlugin = createAuthPlugin(
   "captcha",
   ({ render: Render }: CaptchaPluginOptions) => {
+    // oxlint-disable-next-line unicorn/consistent-function-scoping -- false positive: renders `Render` from this scope as a JSX tag
     const CaptchaWidget = () => {
       const { setCaptchaToken, registerReset } = useFetchOptions()
 

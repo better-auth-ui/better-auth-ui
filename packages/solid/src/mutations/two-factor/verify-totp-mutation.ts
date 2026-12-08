@@ -17,7 +17,7 @@ export function useVerifyTotp<TAuthClient extends TwoFactorAuthClient>(
   return useMutation(
     () => ({
       ...verifyTotpOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

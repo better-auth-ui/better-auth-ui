@@ -32,11 +32,12 @@ export const applyThemePreference = (theme: ThemeMode) => {
   setDocumentThemeClass(resolveThemePreference(theme, prefersDark))
 }
 
+const applyStoredPreference = () => {
+  applyThemePreference(readStoredThemePreference())
+}
+
 export const syncDocumentThemePreference = () => {
   const mediaQuery = matchMedia("(prefers-color-scheme: dark)")
-  const applyStoredPreference = () => {
-    applyThemePreference(readStoredThemePreference())
-  }
   const handleSystemThemeChange = () => {
     if (readStoredThemePreference() === "system") applyStoredPreference()
   }

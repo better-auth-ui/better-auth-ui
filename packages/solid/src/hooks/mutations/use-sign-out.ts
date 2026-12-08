@@ -18,7 +18,7 @@ export function useSignOut<TAuthClient extends AuthClient>(
   return useMutation(
     () => ({
       ...signOutOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

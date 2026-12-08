@@ -18,7 +18,7 @@ export function useIsUsernameAvailable<TAuthClient extends UsernameAuthClient>(
   return useMutation(
     () => ({
       ...isUsernameAvailableOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

@@ -23,7 +23,7 @@ export function useDeleteOAuthConsent<
   return useMutation(
     () => ({
       ...deleteOAuthConsentOptions(authClient, session.data?.user.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

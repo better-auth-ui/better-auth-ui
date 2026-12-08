@@ -28,6 +28,53 @@ describe("useAuth", () => {
     baseURL: "http://localhost:3000"
   })
 
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <AuthProvider authClient={mockAuthClient} navigate={() => {}}>
+      {children}
+    </AuthProvider>
+  )
+
+  const configuredWrapper = ({ children }: { children: ReactNode }) => (
+    <AuthProvider
+      authClient={mockAuthClient}
+      baseURL="http://example.com"
+      redirectTo="/dashboard"
+      navigate={() => {}}
+    >
+      {children}
+    </AuthProvider>
+  )
+
+  const fallbackRedirectWrapper = ({ children }: { children: ReactNode }) => (
+    <AuthProvider
+      authClient={mockAuthClient}
+      redirectTo="/fallback"
+      navigate={() => {}}
+    >
+      {children}
+    </AuthProvider>
+  )
+
+  const emailAndPasswordWrapper = ({ children }: { children: ReactNode }) => (
+    <AuthProvider
+      authClient={mockAuthClient}
+      emailAndPassword={{ enabled: true, rememberMe: true }}
+      navigate={() => {}}
+    >
+      {children}
+    </AuthProvider>
+  )
+
+  const socialProvidersWrapper = ({ children }: { children: ReactNode }) => (
+    <AuthProvider
+      authClient={mockAuthClient}
+      socialProviders={["github", "google"]}
+      navigate={() => {}}
+    >
+      {children}
+    </AuthProvider>
+  )
+
   afterEach(() => {
     vi.clearAllMocks()
     // Reset URL to base
@@ -42,12 +89,6 @@ describe("useAuth", () => {
     })
 
     it("should return config when authClient is provided via context", () => {
-      const wrapper = ({ children }: { children: ReactNode }) => (
-        <AuthProvider authClient={mockAuthClient} navigate={() => {}}>
-          {children}
-        </AuthProvider>
-      )
-
       const { result } = renderHook(() => useAuth(), { wrapper })
 
       expect(result.current.authClient).toBeDefined()
@@ -56,12 +97,6 @@ describe("useAuth", () => {
     })
 
     it("supports generic auth client narrowing for consumers", () => {
-      const wrapper = ({ children }: { children: ReactNode }) => (
-        <AuthProvider authClient={mockAuthClient} navigate={() => {}}>
-          {children}
-        </AuthProvider>
-      )
-
       const { result } = renderHook(() => useAuth<ApiKeyTestClient>(), {
         wrapper
       })
@@ -71,12 +106,6 @@ describe("useAuth", () => {
   })
 
   describe("default configuration", () => {
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <AuthProvider authClient={mockAuthClient} navigate={() => {}}>
-        {children}
-      </AuthProvider>
-    )
-
     it("should have default basePaths", () => {
       const { result } = renderHook(() => useAuth(), { wrapper })
 
@@ -112,35 +141,18 @@ describe("useAuth", () => {
 
   describe("configuration merging", () => {
     it("should use configurations from AuthProvider", () => {
-      const wrapper = ({ children }: { children: ReactNode }) => (
-        <AuthProvider
-          authClient={mockAuthClient}
-          baseURL="http://example.com"
-          redirectTo="/dashboard"
-          navigate={() => {}}
-        >
-          {children}
-        </AuthProvider>
-      )
-
-      const { result } = renderHook(() => useAuth(), { wrapper })
+      const { result } = renderHook(() => useAuth(), {
+        wrapper: configuredWrapper
+      })
 
       expect(result.current.baseURL).toBe("http://example.com")
       expect(result.current.redirectTo).toBe("/dashboard")
     })
 
     it("reads redirectTo from the current URL after client navigation", () => {
-      const wrapper = ({ children }: { children: ReactNode }) => (
-        <AuthProvider
-          authClient={mockAuthClient}
-          redirectTo="/fallback"
-          navigate={() => {}}
-        >
-          {children}
-        </AuthProvider>
-      )
-
-      const { result } = renderHook(() => useAuth(), { wrapper })
+      const { result } = renderHook(() => useAuth(), {
+        wrapper: fallbackRedirectWrapper
+      })
 
       expect(result.current.redirectTo).toBe("/fallback")
 
@@ -152,17 +164,9 @@ describe("useAuth", () => {
     })
 
     it("should merge nested configurations from AuthProvider", () => {
-      const wrapper = ({ children }: { children: ReactNode }) => (
-        <AuthProvider
-          authClient={mockAuthClient}
-          emailAndPassword={{ enabled: true, rememberMe: true }}
-          navigate={() => {}}
-        >
-          {children}
-        </AuthProvider>
-      )
-
-      const { result } = renderHook(() => useAuth(), { wrapper })
+      const { result } = renderHook(() => useAuth(), {
+        wrapper: emailAndPasswordWrapper
+      })
 
       expect(result.current.emailAndPassword.enabled).toBe(true)
       expect(result.current.emailAndPassword.rememberMe).toBe(true)
@@ -171,29 +175,15 @@ describe("useAuth", () => {
 
   describe("social providers configuration", () => {
     it("uses redirect sign-in by default", () => {
-      const wrapper = ({ children }: { children: ReactNode }) => (
-        <AuthProvider authClient={mockAuthClient} navigate={() => {}}>
-          {children}
-        </AuthProvider>
-      )
-
       const { result } = renderHook(() => useAuth(), { wrapper })
 
       expect(result.current.socialSignInMode).toBe("redirect")
     })
 
     it("should accept social providers array", () => {
-      const wrapper = ({ children }: { children: ReactNode }) => (
-        <AuthProvider
-          authClient={mockAuthClient}
-          socialProviders={["github", "google"]}
-          navigate={() => {}}
-        >
-          {children}
-        </AuthProvider>
-      )
-
-      const { result } = renderHook(() => useAuth(), { wrapper })
+      const { result } = renderHook(() => useAuth(), {
+        wrapper: socialProvidersWrapper
+      })
 
       expect(result.current.socialProviders).toStrictEqual(["github", "google"])
     })
@@ -201,7 +191,7 @@ describe("useAuth", () => {
     it("accepts custom provider metadata", () => {
       const icon = <svg aria-label="Acme logo" />
       const provider = { id: "acme-sso", label: "Acme ID", icon }
-      const wrapper = ({ children }: { children: ReactNode }) => (
+      const customProviderWrapper = ({ children }: { children: ReactNode }) => (
         <AuthProvider
           authClient={mockAuthClient}
           socialProviders={["github", provider]}
@@ -211,7 +201,9 @@ describe("useAuth", () => {
         </AuthProvider>
       )
 
-      const { result } = renderHook(() => useAuth(), { wrapper })
+      const { result } = renderHook(() => useAuth(), {
+        wrapper: customProviderWrapper
+      })
 
       expect(result.current.socialProviders?.[1]).toStrictEqual(provider)
     })

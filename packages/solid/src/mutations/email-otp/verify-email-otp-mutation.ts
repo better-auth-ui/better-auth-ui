@@ -17,7 +17,7 @@ export function useVerifyEmailOtp<TAuthClient extends EmailOtpAuthClient>(
   return useMutation(
     () => ({
       ...verifyEmailOtpOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

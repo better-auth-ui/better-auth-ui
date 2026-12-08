@@ -17,7 +17,7 @@ export function useResetPasswordOtp<TAuthClient extends EmailOtpAuthClient>(
   return useMutation(
     () => ({
       ...resetPasswordOtpOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

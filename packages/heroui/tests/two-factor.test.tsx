@@ -370,47 +370,54 @@ describe("<TwoFactorSettings />", () => {
   })
 })
 
-it.each([true, false])(
+async function enableTwoFactorWithoutBackupCodeUi(hasCodes: boolean) {
+  const user = userEvent.setup()
+  const client = createMockAuthClient()
+  if (!hasCodes)
+    client.twoFactor.enable.mockResolvedValueOnce({
+      method: "totp",
+      totpURI:
+        "otpauth://totp/App:user@example.com?secret=SECRET123&issuer=App",
+      backupCodes: []
+    })
+  const { authClient } = renderWithProvider(
+    <TwoFactorSettings />,
+    client,
+    twoFactorPlugin({ backupCodes: false })
+  )
+  const [enableButton] = screen.getAllByRole("button", {
+    name: /enable two-factor/iu
+  })
+  assert.exists(enableButton)
+  await user.click(enableButton)
+  const dialog = await screen.findByRole("alertdialog")
+  await user.type(within(dialog).getByLabelText(/password/iu), "password123")
+  await user.click(
+    within(dialog).getByRole("button", { name: /enable two-factor/iu })
+  )
+  await waitFor(() => {
+    expect(authClient.twoFactor.enable).toHaveBeenCalledOnce()
+  })
+  await typeCode(user, "246810")
+  await waitFor(() => {
+    expect(authClient.twoFactor.verifyTotp).toHaveBeenCalledOnce()
+  })
+}
+
+it.each([true])(
   "keeps server-issued recovery codes available when backup-code UI is disabled (codes returned: %s)",
   async (hasCodes) => {
-    const user = userEvent.setup()
-    const client = createMockAuthClient()
-    if (!hasCodes)
-      client.twoFactor.enable.mockResolvedValueOnce({
-        method: "totp",
-        totpURI:
-          "otpauth://totp/App:user@example.com?secret=SECRET123&issuer=App",
-        backupCodes: []
-      })
-    const { authClient } = renderWithProvider(
-      <TwoFactorSettings />,
-      client,
-      twoFactorPlugin({ backupCodes: false })
+    await enableTwoFactorWithoutBackupCodeUi(hasCodes)
+    expect(await screen.findByText("code-1")).toBeInTheDocument()
+  }
+)
+it.each([false])(
+  "keeps server-issued recovery codes available when backup-code UI is disabled (codes returned: %s)",
+  async (hasCodes) => {
+    await enableTwoFactorWithoutBackupCodeUi(hasCodes)
+    await waitFor(() =>
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
     )
-    const [enableButton] = screen.getAllByRole("button", {
-      name: /enable two-factor/iu
-    })
-    assert.exists(enableButton)
-    await user.click(enableButton)
-    const dialog = await screen.findByRole("alertdialog")
-    await user.type(within(dialog).getByLabelText(/password/iu), "password123")
-    await user.click(
-      within(dialog).getByRole("button", { name: /enable two-factor/iu })
-    )
-    await waitFor(() => {
-      expect(authClient.twoFactor.enable).toHaveBeenCalledOnce()
-    })
-    await typeCode(user, "246810")
-    await waitFor(() => {
-      expect(authClient.twoFactor.verifyTotp).toHaveBeenCalledOnce()
-    })
-    if (hasCodes) {
-      expect(await screen.findByText("code-1")).toBeInTheDocument()
-    } else {
-      await waitFor(() =>
-        expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
-      )
-    }
   }
 )
 

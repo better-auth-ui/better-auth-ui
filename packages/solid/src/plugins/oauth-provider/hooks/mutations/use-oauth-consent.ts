@@ -18,7 +18,7 @@ export function useOAuthConsent<TAuthClient extends OAuthProviderAuthClient>(
   return useMutation(
     () => ({
       ...oauthConsentOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

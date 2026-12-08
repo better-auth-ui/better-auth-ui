@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { deepmerge } from "../src/lib/utils"
 
+const fn1 = () => "old"
+
+const fn2 = () => "new"
+
 describe("deepmerge", () => {
   describe("basic merging", () => {
     it("should merge two simple objects", () => {
@@ -265,8 +269,6 @@ describe("deepmerge", () => {
 
   describe("edge cases", () => {
     it("should handle functions as values", () => {
-      const fn1 = () => "old"
-      const fn2 = () => "new"
       const target = { func: fn1 }
       const source = { func: fn2 }
       const result = deepmerge(target, source)

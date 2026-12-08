@@ -27,7 +27,7 @@ export function signOutOptions<TAuthClient extends AuthClient>(
   // oxlint-disable-next-line typescript/no-invalid-void-type -- Preserve the published no-argument mutate signature.
   const mutationFn = (params?: SignOutParams<TAuthClient> | void) =>
     authClient.signOut({
-      ...(params ?? {}),
+      ...params,
       fetchOptions: { ...params?.fetchOptions, throw: true }
     })
 

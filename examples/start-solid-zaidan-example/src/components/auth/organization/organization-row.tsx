@@ -27,6 +27,8 @@ type OrganizationPluginConfig = {
   localization?: Pick<OrganizationLocalization, "manage">
 }
 
+const organizationViewPaths = () => organizationPlugin().viewPaths.organization
+
 export function OrganizationRow(props: OrganizationRowProps) {
   const auth = useAuth<OrganizationAuthClient>()
   const client = auth.authClient
@@ -44,8 +46,6 @@ export function OrganizationRow(props: OrganizationRowProps) {
 
     return plugin.slug !== undefined
   }
-  const organizationViewPaths = () =>
-    organizationPlugin().viewPaths.organization
 
   const navigateToOrganization = () => {
     auth.navigate({

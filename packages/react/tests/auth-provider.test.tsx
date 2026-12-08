@@ -95,6 +95,8 @@ describe("AuthProvider query defaults", () => {
   )
 })
 
+const navigate = () => {}
+
 describe("AuthProvider locale changes", () => {
   const germanLocale = defineAuthLocale({
     languageTag: "de-DE",
@@ -139,7 +141,6 @@ describe("AuthProvider locale changes", () => {
 
   it("keeps resolved config identities stable across equivalent renders", () => {
     let currentConfig: ReturnType<typeof useAuth> | undefined
-    const navigate = () => {}
 
     function ConfigConsumer() {
       currentConfig = useAuth()

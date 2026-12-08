@@ -18,7 +18,7 @@ export function useSendTwoFactorOtp<TAuthClient extends TwoFactorAuthClient>(
   return useMutation(
     () => ({
       ...sendTwoFactorOtpOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

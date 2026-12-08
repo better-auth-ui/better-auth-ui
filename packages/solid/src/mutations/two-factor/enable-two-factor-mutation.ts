@@ -17,7 +17,7 @@ export function useEnableTwoFactor<TAuthClient extends TwoFactorAuthClient>(
   return useMutation(
     () => ({
       ...enableTwoFactorOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

@@ -21,7 +21,7 @@ export function useCreateRole<T extends OrganizationRolesAuthClient>(
   return useMutation(
     () => ({
       ...createRoleOptions(authClient, session.data?.user.id, organizationId()),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )
@@ -37,7 +37,7 @@ export function useUpdateRole<T extends OrganizationRolesAuthClient>(
   return useMutation(
     () => ({
       ...updateRoleOptions(authClient, session.data?.user.id, organizationId()),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )
@@ -53,7 +53,7 @@ export function useDeleteRole<T extends OrganizationRolesAuthClient>(
   return useMutation(
     () => ({
       ...deleteRoleOptions(authClient, session.data?.user.id, organizationId()),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

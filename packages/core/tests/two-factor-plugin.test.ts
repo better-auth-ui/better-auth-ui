@@ -81,6 +81,10 @@ describe("formatBackupCodesText", () => {
   })
 })
 
+const throwing = () => {
+  throw new Error("storage disabled")
+}
+
 describe("two-factor challenge helpers", () => {
   it("detects the redirect payload sign-in returns instead of a session", () => {
     expect(
@@ -118,9 +122,6 @@ describe("two-factor challenge helpers", () => {
   })
 
   it("survives storage that throws, so sign-in still reaches the challenge", () => {
-    const throwing = () => {
-      throw new Error("storage disabled")
-    }
     vi.stubGlobal("sessionStorage", {
       getItem: throwing,
       setItem: throwing,

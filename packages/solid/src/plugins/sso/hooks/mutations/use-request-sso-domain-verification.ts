@@ -23,7 +23,7 @@ export function useRequestSsoDomainVerification<
   return useMutation(
     () => ({
       ...requestSsoDomainVerificationOptions(authClient, session.data?.user.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

@@ -202,34 +202,34 @@ function Page() {
   )
 }
 
-function transformPageTree(root: PageTree.Root): PageTree.Root {
-  function mapNode<T extends PageTree.Node>(node: T): T {
-    let item = node
-    if (typeof item.icon === "string") {
-      item = {
-        ...item,
-        icon: (
-          <span
-            // oxlint-disable-next-line react/no-danger -- Page tree icons are trusted SVG markup from the docs source.
-            dangerouslySetInnerHTML={{
-              __html: item.icon
-            }}
-          />
-        )
-      }
+function mapNode<T extends PageTree.Node>(node: T): T {
+  let item = node
+  if (typeof item.icon === "string") {
+    item = {
+      ...item,
+      icon: (
+        <span
+          // oxlint-disable-next-line react/no-danger -- Page tree icons are trusted SVG markup from the docs source.
+          dangerouslySetInnerHTML={{
+            __html: item.icon
+          }}
+        />
+      )
     }
-
-    if (item.type === "folder") {
-      return {
-        ...item,
-        index: item.index ? mapNode(item.index) : undefined,
-        children: item.children.map(mapNode)
-      }
-    }
-
-    return item
   }
 
+  if (item.type === "folder") {
+    return {
+      ...item,
+      index: item.index ? mapNode(item.index) : undefined,
+      children: item.children.map(mapNode)
+    }
+  }
+
+  return item
+}
+
+function transformPageTree(root: PageTree.Root): PageTree.Root {
   return {
     ...root,
     children: root.children.map(mapNode),

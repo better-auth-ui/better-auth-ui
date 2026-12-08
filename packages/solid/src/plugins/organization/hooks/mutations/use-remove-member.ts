@@ -32,7 +32,7 @@ export function useRemoveMember<TAuthClient extends OrganizationAuthClient>(
 
     return {
       ...removeMemberOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

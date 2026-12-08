@@ -181,7 +181,7 @@ it.each([false, true])(
     expect(await screen.findByText(expected)).toBeVisible()
     expect(screen.getAllByText(expected)).toHaveLength(1)
     expect(screen.queryByText(noProvider)).toBeNull()
-    if (!status) expect(screen.queryByText(ssoFallback)).toBeNull()
+    expect(screen.queryAllByText(ssoFallback)).toHaveLength(status ? 1 : 0)
     expect(app.errorToast).not.toHaveBeenCalled()
   }
 )

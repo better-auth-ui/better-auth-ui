@@ -18,6 +18,8 @@ import {
 
 const context = { clientId: "client-123", requestedScopes: ["openid"] }
 
+const resolver = () => undefined
+
 describe("oauthProviderPlugin", () => {
   it("adapts Better Auth user client endpoints without accepting organization state", async () => {
     const getClients = vi.fn<() => Promise<never[]>>(() => Promise.resolve([]))
@@ -115,8 +117,6 @@ describe("oauthProviderPlugin", () => {
   })
 
   it("passes the scope metadata source through untouched", () => {
-    const resolver = () => undefined
-
     expect(oauthProviderPlugin({ scopeMetadata: resolver }).scopeMetadata).toBe(
       resolver
     )

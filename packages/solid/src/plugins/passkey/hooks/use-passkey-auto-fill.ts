@@ -47,7 +47,7 @@ export function usePasskeyAutoFill<TAuthClient extends PasskeyAuthClient>(
   const auth = useAuth()
   const signInPasskey = useMutation(() => ({
     ...passkeyAutoFillOptions(authClient),
-    ...(options?.mutation?.() ?? {})
+    ...options?.mutation?.()
   }))
 
   onMount(() => {

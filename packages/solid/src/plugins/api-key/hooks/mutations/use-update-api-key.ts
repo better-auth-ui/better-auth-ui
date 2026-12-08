@@ -19,7 +19,7 @@ export function useUpdateApiKey<TAuthClient extends ApiKeyAuthClient>(
   return useMutation(
     () => ({
       ...updateApiKeyOptions(authClient, session.data?.user.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

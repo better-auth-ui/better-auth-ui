@@ -482,58 +482,65 @@ it("uses code delivery when setting a password with OTP recovery enabled", async
   )
 })
 
-it.each([true, false])(
+async function enableNativeTwoFactorWithoutBackupCodeUi(hasCodes: boolean) {
+  const enable = vi.fn<
+    () => Promise<{ method: string; totpURI: string; backupCodes: string[] }>
+  >(() =>
+    Promise.resolve({
+      method: "totp",
+      totpURI: "otpauth://totp/App:ada@example.com?secret=SECRET123&issuer=App",
+      backupCodes: hasCodes ? ["recovery-code"] : []
+    })
+  )
+  const verifyTotp = vi.fn<() => Promise<Record<string, never>>>(() =>
+    Promise.resolve({})
+  )
+  const app = nativeApp({
+    authenticated: true,
+    plugins: [twoFactorPlugin({ backupCodes: false })],
+    client: {
+      listAccounts: () => Promise.resolve([{ providerId: "credential" }]),
+      twoFactor: { enable, verifyTotp }
+    }
+  })
+  app.render(<TwoFactorSettings />)
+  const user = userEvent.setup()
+  await user.click(
+    await screen.findByRole("button", { name: /enable two-factor/iu })
+  )
+  await user.type(
+    await screen.findByLabelText("Password", { exact: true }),
+    "password123"
+  )
+  const dialog = screen.getByRole("alert")
+  await user.click(
+    within(dialog).getByRole("button", { name: /enable two-factor/iu })
+  )
+  await user.type(
+    await screen.findByRole("textbox", {
+      name: "Authenticator code"
+    }),
+    "123456"
+  )
+  await user.click(within(dialog).getByRole("button", { name: "Verify" }))
+  await waitFor(() => {
+    expect(verifyTotp).toHaveBeenCalledOnce()
+  })
+}
+
+it.each([true])(
   "keeps server-issued recovery codes available when native backup-code UI is disabled (codes returned: %s)",
   async (hasCodes) => {
-    const enable = vi.fn<
-      () => Promise<{ method: string; totpURI: string; backupCodes: string[] }>
-    >(() =>
-      Promise.resolve({
-        method: "totp",
-        totpURI:
-          "otpauth://totp/App:ada@example.com?secret=SECRET123&issuer=App",
-        backupCodes: hasCodes ? ["recovery-code"] : []
-      })
+    await enableNativeTwoFactorWithoutBackupCodeUi(hasCodes)
+    expect(await screen.findByText("recovery-code")).toBeInTheDocument()
+  }
+)
+it.each([false])(
+  "keeps server-issued recovery codes available when native backup-code UI is disabled (codes returned: %s)",
+  async (hasCodes) => {
+    await enableNativeTwoFactorWithoutBackupCodeUi(hasCodes)
+    await waitFor(() =>
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument()
     )
-    const verifyTotp = vi.fn<() => Promise<Record<string, never>>>(() =>
-      Promise.resolve({})
-    )
-    const app = nativeApp({
-      authenticated: true,
-      plugins: [twoFactorPlugin({ backupCodes: false })],
-      client: {
-        listAccounts: () => Promise.resolve([{ providerId: "credential" }]),
-        twoFactor: { enable, verifyTotp }
-      }
-    })
-    app.render(<TwoFactorSettings />)
-    const user = userEvent.setup()
-    await user.click(
-      await screen.findByRole("button", { name: /enable two-factor/iu })
-    )
-    await user.type(
-      await screen.findByLabelText("Password", { exact: true }),
-      "password123"
-    )
-    const dialog = screen.getByRole("alert")
-    await user.click(
-      within(dialog).getByRole("button", { name: /enable two-factor/iu })
-    )
-    await user.type(
-      await screen.findByRole("textbox", {
-        name: "Authenticator code"
-      }),
-      "123456"
-    )
-    await user.click(within(dialog).getByRole("button", { name: "Verify" }))
-    await waitFor(() => {
-      expect(verifyTotp).toHaveBeenCalledOnce()
-    })
-    if (hasCodes)
-      expect(await screen.findByText("recovery-code")).toBeInTheDocument()
-    else
-      await waitFor(() =>
-        expect(screen.queryByRole("alert")).not.toBeInTheDocument()
-      )
   }
 )

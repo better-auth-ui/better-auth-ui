@@ -102,6 +102,19 @@ const sorters = {
     b.name.localeCompare(a.name)
 }
 
+const useList = () => {
+  const state = useOrganizationTableState("people", 10)
+  return {
+    state,
+    list: useNativeList(items, columns, sorters, state, {
+      accessors: {
+        ascending: (row) => row.name,
+        descending: (row) => row.name
+      }
+    })
+  }
+}
+
 it("sorts and pages native rows, clears selection on changes, and restores preferences", async () => {
   const adapters = createNativeTablePersistenceAdapters()
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -109,18 +122,6 @@ it("sorts and pages native rows, clears selection on changes, and restores prefe
       {children}
     </NativeTablePersistenceProvider>
   )
-  const useList = () => {
-    const state = useOrganizationTableState("people", 10)
-    return {
-      state,
-      list: useNativeList(items, columns, sorters, state, {
-        accessors: {
-          ascending: (row) => row.name,
-          descending: (row) => row.name
-        }
-      })
-    }
-  }
   const first = renderHook(useList, { wrapper })
   await waitFor(() => {
     expect(first.result.current.state.sorting).toHaveLength(1)

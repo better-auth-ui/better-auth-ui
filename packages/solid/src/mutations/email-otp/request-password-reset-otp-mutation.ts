@@ -20,7 +20,7 @@ export function useRequestPasswordResetOtp<
   return useMutation(
     () => ({
       ...requestPasswordResetOtpOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

@@ -28,7 +28,7 @@ export function signInPasskeyOptions<TAuthClient extends PasskeyAuthClient>(
     params?: SignInPasskeyParams<TAuthClient> | void
   ) => {
     const result = await authClient.signIn.passkey({
-      ...(params ?? {}),
+      ...params,
       fetchOptions: { ...params?.fetchOptions, throw: true }
     })
     // oxlint-disable-next-line typescript/only-throw-error -- Better Auth error payloads are plain objects that the error toaster reads by code and status.

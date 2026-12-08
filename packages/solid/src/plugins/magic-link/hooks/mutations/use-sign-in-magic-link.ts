@@ -17,7 +17,7 @@ export function useSignInMagicLink<TAuthClient extends MagicLinkAuthClient>(
   return useMutation(
     () => ({
       ...signInMagicLinkOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

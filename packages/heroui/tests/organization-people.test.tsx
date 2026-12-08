@@ -113,11 +113,8 @@ describe("organization people columns", () => {
       await waitFor(() => {
         expectAligned(table, count)
       })
-      if (hidden) {
-        expect(table.querySelector("thead")?.textContent).not.toContain(
-          plugin.localization.role
-        )
-      }
+      const headerText = table.querySelector("thead")?.textContent ?? ""
+      expect(headerText.includes(plugin.localization.role)).toBe(!hidden)
 
       membersPending = false
       view.rerender(<OrganizationMembers />)

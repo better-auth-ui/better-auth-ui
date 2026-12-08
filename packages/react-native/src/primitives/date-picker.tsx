@@ -33,8 +33,9 @@ function resolveNativePicker(): ComponentType<NativeDateTimePickerProps> | null 
     return null
   }
 }
+const pad = (n: number) => String(n).padStart(2, "0")
+
 function localDate(value: Date, mode: DatePickerMode) {
-  const pad = (n: number) => String(n).padStart(2, "0")
   const date = `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`
   const time = `${pad(value.getHours())}:${pad(value.getMinutes())}`
   return mode === "time" ? time : mode === "datetime" ? `${date}T${time}` : date

@@ -18,7 +18,7 @@ export function useVerifyBackupCode<TAuthClient extends TwoFactorAuthClient>(
   return useMutation(
     () => ({
       ...verifyBackupCodeOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

@@ -24,7 +24,7 @@ export function useCreateTeam<T extends OrganizationTeamsAuthClient>(
   return useMutation(
     () => ({
       ...createTeamOptions(authClient, session.data?.user.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )
@@ -38,7 +38,7 @@ export function useUpdateTeam<T extends OrganizationTeamsAuthClient>(
   return useMutation(
     () => ({
       ...updateTeamOptions(authClient, session.data?.user.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )
@@ -52,7 +52,7 @@ export function useRemoveTeam<T extends OrganizationTeamsAuthClient>(
   return useMutation(
     () => ({
       ...removeTeamOptions(authClient, session.data?.user.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )
@@ -66,7 +66,7 @@ export function useAddTeamMember<T extends OrganizationTeamsAuthClient>(
   return useMutation(
     () => ({
       ...addTeamMemberOptions(authClient, session.data?.user.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )
@@ -80,7 +80,7 @@ export function useRemoveTeamMember<T extends OrganizationTeamsAuthClient>(
   return useMutation(
     () => ({
       ...removeTeamMemberOptions(authClient, session.data?.user.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

@@ -19,7 +19,7 @@ export function useSignInPhoneNumber<TAuthClient extends PhoneNumberAuthClient>(
   return useMutation(
     () => ({
       ...signInPhoneNumberOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

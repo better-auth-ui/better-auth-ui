@@ -35,7 +35,7 @@ export function useCreateOrganization<
 
     return {
       ...createOrganizationOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

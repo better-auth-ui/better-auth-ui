@@ -1081,9 +1081,7 @@ describe("Solid auth route component selection", () => {
       )
 
       expect(source, wrapper.file).toContain(wrapper.expected)
-      if (wrapper.expected.startsWith("export function")) {
-        expect(isSimpleReExportOnly(source), wrapper.file).toBe(false)
-      }
+      expect(isSimpleReExportOnly(source), wrapper.file).toBe(false)
     }
 
     const compatibilityWrappers = [

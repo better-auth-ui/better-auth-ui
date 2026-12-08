@@ -65,6 +65,14 @@ export type OAuthClientManager = {
   ) => Promise<ManagedOAuthClient>
 }
 
+const assertUserOwner = (owner: OAuthClientOwner) => {
+  if (owner.type !== "user") {
+    throw new Error(
+      "Better Auth's browser OAuth client endpoints cannot safely scope organization clients. Provide an organization OAuthClientManager instead."
+    )
+  }
+}
+
 /**
  * Adapt Better Auth's signed-in user OAuth endpoints to the UI manager.
  *
@@ -76,14 +84,6 @@ export function createBetterAuthOAuthClientManager<
   // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- public API: callers instantiate this factory with their client type
   TAuthClient extends OAuthProviderAuthClient
 >(authClient: TAuthClient): OAuthClientManager {
-  const assertUserOwner = (owner: OAuthClientOwner) => {
-    if (owner.type !== "user") {
-      throw new Error(
-        "Better Auth's browser OAuth client endpoints cannot safely scope organization clients. Provide an organization OAuthClientManager instead."
-      )
-    }
-  }
-
   return {
     async list(owner, signal) {
       assertUserOwner(owner)

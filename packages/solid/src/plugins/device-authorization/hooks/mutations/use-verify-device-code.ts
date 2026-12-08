@@ -20,7 +20,7 @@ export function useVerifyDeviceCode<
   return useMutation(
     () => ({
       ...verifyDeviceCodeOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

@@ -258,20 +258,29 @@ describe("Solid auth behavior parity", () => {
       "../src/hooks/mutations/use-update-user.ts"
     ]
 
-    for (const file of baseFiles) {
-      const source = readFileSync(resolve(import.meta.dirname, file), "utf8")
+    const baseSources = baseFiles.map((file) => ({
+      file,
+      source: readFileSync(resolve(import.meta.dirname, file), "utf8")
+    }))
 
+    for (const { source } of baseSources) {
       expect(source).not.toContain("createAuthMutationOptions")
       expect(source).not.toContain("createUserScopedQuery")
+    }
 
-      if (file.includes("/mutations/")) {
-        expect(source).toMatch(/useMutation\([\s\S]*,\s*queryClient\s*\)/u)
-        expect(source).toContain("queryClient?: Accessor<QueryClient>")
-        expect(source).not.toContain("createMutation")
-      } else {
-        expect(source).toMatch(/useQuery\([\s\S]*,\s*queryClient\s*\)/u)
-        expect(source).not.toContain("createQuery")
-      }
+    for (const { source } of baseSources.filter(({ file }) =>
+      file.includes("/mutations/")
+    )) {
+      expect(source).toMatch(/useMutation\([\s\S]*,\s*queryClient\s*\)/u)
+      expect(source).toContain("queryClient?: Accessor<QueryClient>")
+      expect(source).not.toContain("createMutation")
+    }
+
+    for (const { source } of baseSources.filter(
+      ({ file }) => !file.includes("/mutations/")
+    )) {
+      expect(source).toMatch(/useQuery\([\s\S]*,\s*queryClient\s*\)/u)
+      expect(source).not.toContain("createQuery")
     }
   })
 
@@ -315,16 +324,17 @@ describe("Solid auth behavior parity", () => {
 
     for (const file of guardedQueryFiles) {
       const source = readFileSync(resolve(import.meta.dirname, file), "utf8")
+      const membersGate =
+        "() => ({ enabled: !options?.().query?.organizationId })"
 
       expect(source).not.toContain("skipToken")
       expect(source).not.toContain("queryFn:")
-      if (file.endsWith("use-list-members.ts")) {
-        expect(source).toContain(
-          "() => ({ enabled: !options?.().query?.organizationId })"
-        )
-      } else {
-        expect(source).not.toContain("enabled:")
-      }
+      expect(source.includes("enabled:")).toBe(
+        file.endsWith("use-list-members.ts")
+      )
+      expect(source.includes(membersGate)).toBe(
+        file.endsWith("use-list-members.ts")
+      )
       expect(source).toContain("...passInitialData(initialData)")
     }
   })
@@ -353,18 +363,27 @@ describe("Solid auth behavior parity", () => {
       "../src/plugins/username/hooks/mutations/use-is-username-available.ts"
     ]
 
-    for (const file of mutationFiles) {
-      const source = readFileSync(resolve(import.meta.dirname, file), "utf8")
+    const mutationSources = mutationFiles.map((file) => ({
+      file,
+      source: readFileSync(resolve(import.meta.dirname, file), "utf8")
+    }))
 
+    for (const { source } of mutationSources) {
       expect(source).toMatch(/useMutation\([\s\S]*,\s*queryClient\s*\)/u)
       expect(source).toContain("queryClient?: Accessor<QueryClient>")
+    }
 
-      if (file.includes("use-set-active-organization")) {
-        expect(source).toContain("const mutationOptions = options?.() ?? {}")
-        expect(source).toContain("...mutationOptions")
-      } else {
-        expect(source).toContain("...(options?.() ?? {})")
-      }
+    for (const { source } of mutationSources.filter(({ file }) =>
+      file.includes("use-set-active-organization")
+    )) {
+      expect(source).toContain("const mutationOptions = options?.() ?? {}")
+      expect(source).toContain("...mutationOptions")
+    }
+
+    for (const { source } of mutationSources.filter(
+      ({ file }) => !file.includes("use-set-active-organization")
+    )) {
+      expect(source).toContain("...options?.()")
     }
 
     const sessionScopedFiles = [

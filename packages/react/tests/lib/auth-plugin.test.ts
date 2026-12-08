@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { getOrganizationCardKey } from "../../src/lib/auth-plugin"
 
+const FirstCard = () => null
+const SecondCard = () => null
+FirstCard.displayName = "OrganizationCard"
+SecondCard.displayName = "OrganizationCard"
+
 describe("getOrganizationCardKey", () => {
   it("keeps component identities stable when display names match", () => {
-    const FirstCard = () => null
-    const SecondCard = () => null
-    FirstCard.displayName = "OrganizationCard"
-    SecondCard.displayName = "OrganizationCard"
-
     const firstKey = getOrganizationCardKey("api-key", FirstCard)
     const secondKey = getOrganizationCardKey("api-key", SecondCard)
 

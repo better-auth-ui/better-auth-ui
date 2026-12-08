@@ -185,6 +185,9 @@ function clamp(value: number, min?: number, max?: number): number {
   return next
 }
 
+const display = (number: number) =>
+  Number.isFinite(number) ? String(number) : ""
+
 /**
  * Numeric `TextInput` flanked by decrement/increment `Pressable`s, mirroring
  * heroui's `NumberField.Group` (`.DecrementButton`/`.Input`/`.IncrementButton`).
@@ -205,8 +208,6 @@ export function NumberField({
   "aria-label": ariaLabel
 }: NumberFieldProps): JSX.Element {
   const colors = useThemeColors()
-  const display = (number: number) =>
-    Number.isFinite(number) ? String(number) : ""
   const [text, setText] = useState(() => display(value))
   const [previous, setPrevious] = useState(value)
   if (!Object.is(previous, value)) {

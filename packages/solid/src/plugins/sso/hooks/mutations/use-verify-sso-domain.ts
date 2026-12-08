@@ -20,7 +20,7 @@ export function useVerifySsoDomain<TAuthClient extends SsoAuthClient>(
   return useMutation(
     () => ({
       ...verifySsoDomainOptions(authClient, session.data?.user.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

@@ -41,9 +41,9 @@ export const Route = createFileRoute("/settings/$path")({
   component: SettingsPage
 })
 
-function SettingsPage() {
-  const path = () => Route.useParams()().path
+const path = () => Route.useParams()().path
 
+function SettingsPage() {
   return (
     <div class="mx-auto w-full max-w-3xl p-4 md:p-6">
       <Settings path={path()} />

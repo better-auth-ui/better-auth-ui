@@ -22,7 +22,7 @@ export function sendTwoFactorOtpOptions<
     params?: SendTwoFactorOtpParams<TAuthClient> | void
   ) =>
     authClient.twoFactor.sendOtp({
-      ...(params ?? {}),
+      ...params,
       fetchOptions: { ...params?.fetchOptions, throw: true }
     })
 

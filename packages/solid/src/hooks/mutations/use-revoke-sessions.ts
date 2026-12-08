@@ -18,7 +18,7 @@ export function useRevokeSessions<TAuthClient extends AuthClient>(
   return useMutation(
     () => ({
       ...revokeSessionsOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

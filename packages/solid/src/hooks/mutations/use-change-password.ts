@@ -18,7 +18,7 @@ export function useChangePassword<TAuthClient extends AuthClient>(
   return useMutation(
     () => ({
       ...changePasswordOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

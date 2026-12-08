@@ -17,6 +17,6 @@ export function useSignInSso<TAuthClient extends SsoAuthClient>(
 ) {
   return useMutation(() => ({
     ...signInSsoOptions(authClient),
-    ...(options?.() ?? {})
+    ...options?.()
   }))
 }

@@ -144,91 +144,144 @@ async function settle(app: ReturnType<typeof setup>, count = 1) {
     expect(app.queryClient.isMutating()).toBe(0)
   })
 }
-it.each([failure, compromised])(
+async function rejectSignUp(error: typeof failure) {
+  const app = setup()
+  app.mutation.mockRejectedValueOnce(error)
+  await app.user.type(screen.getByLabelText("Name"), "Ada")
+  await app.user.type(screen.getByLabelText("Email"), "ada@example.com")
+  const password = screen.getByLabelText("Password", { exact: true })
+  const confirm = screen.getByLabelText(/^confirm password$/iu)
+  await app.user.type(password, passwordValue)
+  await app.user.type(confirm, passwordValue)
+  await app.user.click(screen.getByRole("button", { name: "Sign Up" }))
+  await settle(app)
+  expect(password).toHaveValue(passwordValue)
+  expect(confirm).toHaveValue(passwordValue)
+  expect(screen.queryByText("This field is required")).toBeNull()
+  return { app, password, confirm }
+}
+
+async function expectEditedSignUpRetry({
+  app,
+  password,
+  confirm
+}: Awaited<ReturnType<typeof rejectSignUp>>) {
+  await app.user.type(password, "!")
+  await app.user.type(confirm, "!")
+  expect(screen.queryByText(compromisedMessage)).toBeNull()
+  await app.user.click(screen.getByRole("button", { name: "Sign Up" }))
+  await settle(app, 2)
+  expect(app.mutation).toHaveBeenLastCalledWith(
+    expect.objectContaining({ password: `${passwordValue}!` })
+  )
+}
+
+it.each([failure])(
   "preserves native sign-up passwords after $error.code and clears compromised feedback on edit",
   async (error) => {
-    const app = setup()
-    app.mutation.mockRejectedValueOnce(error)
-    await app.user.type(screen.getByLabelText("Name"), "Ada")
-    await app.user.type(screen.getByLabelText("Email"), "ada@example.com")
-    const password = screen.getByLabelText("Password", { exact: true })
-    const confirm = screen.getByLabelText(/^confirm password$/iu)
-    await app.user.type(password, passwordValue)
-    await app.user.type(confirm, passwordValue)
-    await app.user.click(screen.getByRole("button", { name: "Sign Up" }))
-    await settle(app)
-    expect(password).toHaveValue(passwordValue)
-    expect(confirm).toHaveValue(passwordValue)
-    expect(screen.queryByText("This field is required")).toBeNull()
-    if (error === compromised)
-      expect(screen.getByText(compromisedMessage)).toBeVisible()
-    await app.user.type(password, "!")
-    await app.user.type(confirm, "!")
+    const signUp = await rejectSignUp(error)
     expect(screen.queryByText(compromisedMessage)).toBeNull()
-    await app.user.click(screen.getByRole("button", { name: "Sign Up" }))
-    await settle(app, 2)
-    expect(app.mutation).toHaveBeenLastCalledWith(
-      expect.objectContaining({ password: `${passwordValue}!` })
-    )
+    await expectEditedSignUpRetry(signUp)
   }
 )
-it.each(["reset", "change", "emailOtp", "phoneReset"] as const)(
+it.each([compromised])(
+  "preserves native sign-up passwords after $error.code and clears compromised feedback on edit",
+  async (error) => {
+    const signUp = await rejectSignUp(error)
+    expect(screen.getByText(compromisedMessage)).toBeVisible()
+    await expectEditedSignUpRetry(signUp)
+  }
+)
+type PasswordView = "reset" | "change" | "emailOtp" | "phoneReset"
+async function openPasswordForm(view: PasswordView) {
+  const app = setup(view)
+  const password = await screen.findByLabelText(
+    view === "phoneReset" ? /^password$/iu : /^new password$/iu
+  )
+  const confirm = screen.getByLabelText(/^confirm password$/iu)
+  const submit = screen.getByRole("button", {
+    name: view === "change" ? /update password/iu : /reset password/iu
+  })
+  return { app, view, password, confirm, submit }
+}
+async function expectRetainedPasswords(
+  {
+    app,
+    view,
+    password,
+    confirm,
+    submit
+  }: Awaited<ReturnType<typeof openPasswordForm>>,
+  attempt: {
+    enterCode?: (code: string) => Promise<void>
+    expectRetainedFields?: () => void
+  } = {}
+) {
+  await app.user.type(password, passwordValue)
+  await app.user.type(confirm, passwordValue)
+  for (const [index, error] of [failure, compromised].entries()) {
+    app.mutation.mockRejectedValueOnce(error)
+    await attempt.enterCode?.("123456")
+    await app.user.click(submit)
+    await settle(app, index + 1)
+    expect(password).toHaveValue(passwordValue)
+    expect(confirm).toHaveValue(passwordValue)
+    attempt.expectRetainedFields?.()
+  }
+  expect(screen.getByText(compromisedMessage)).toBeVisible()
+  await app.user.type(password, "!")
+  await app.user.type(confirm, "!")
+  expect(screen.queryByText(compromisedMessage)).toBeNull()
+  app.mutation.mockResolvedValueOnce({})
+  await attempt.enterCode?.("654321")
+  await app.user.click(submit)
+  await settle(app, 3)
+  const submittedPassword = view === "emailOtp" ? "password" : "newPassword"
+  expect(app.mutation).toHaveBeenLastCalledWith(
+    expect.objectContaining({ [submittedPassword]: `${passwordValue}!` })
+  )
+}
+it.each(["reset"] as const)(
   "retains %s passwords for ordinary and compromised failures, then retries successfully",
   async (view) => {
-    const app = setup(view)
-    const password = await screen.findByLabelText(
-      view === "phoneReset" ? /^password$/iu : /^new password$/iu
+    const form = await openPasswordForm(view)
+    await expectRetainedPasswords(form)
+    expect(form.app.navigation.push).toHaveBeenCalled()
+  }
+)
+it.each(["change"] as const)(
+  "retains %s passwords for ordinary and compromised failures, then retries successfully",
+  async (view) => {
+    const form = await openPasswordForm(view)
+    const current = screen.getByLabelText(/^current password$/iu)
+    await waitFor(() =>
+      expect(current).not.toHaveAttribute("aria-disabled", "true")
     )
-    const confirm = screen.getByLabelText(/^confirm password$/iu)
-    const current =
-      view === "change"
-        ? screen.getByLabelText(/^current password$/iu)
-        : undefined
-    if (current) {
-      await waitFor(() =>
-        expect(current).not.toHaveAttribute("aria-disabled", "true")
-      )
-      await app.user.type(current, "old password")
-    }
-    await app.user.type(password, passwordValue)
-    await app.user.type(confirm, passwordValue)
-    const code =
-      view === "emailOtp" || view === "phoneReset"
-        ? screen.getByLabelText(
-            view === "emailOtp" ? /^code$/iu : /^phone code$/iu
-          )
-        : undefined
-    const submit = screen.getByRole("button", {
-      name: view === "change" ? /update password/iu : /reset password/iu
+    await form.app.user.type(current, "old password")
+    await expectRetainedPasswords(form, {
+      expectRetainedFields: () => {
+        expect(current).toHaveValue("old password")
+      }
     })
-    for (const [index, error] of [failure, compromised].entries()) {
-      app.mutation.mockRejectedValueOnce(error)
-      if (code) await app.user.type(code, "123456")
-      await app.user.click(submit)
-      await settle(app, index + 1)
-      expect(password).toHaveValue(passwordValue)
-      expect(confirm).toHaveValue(passwordValue)
-      if (current) expect(current).toHaveValue("old password")
-      if (code) expect(code).toHaveValue("")
-      if (error === compromised)
-        expect(screen.getByText(compromisedMessage)).toBeVisible()
-    }
-    await app.user.type(password, "!")
-    await app.user.type(confirm, "!")
-    expect(screen.queryByText(compromisedMessage)).toBeNull()
-    app.mutation.mockResolvedValueOnce({})
-    if (code) await app.user.type(code, "654321")
-    await app.user.click(submit)
-    await settle(app, 3)
-    const submittedPassword = view === "emailOtp" ? "password" : "newPassword"
-    expect(app.mutation).toHaveBeenLastCalledWith(
-      expect.objectContaining({ [submittedPassword]: `${passwordValue}!` })
+    expect(form.password).toHaveValue("")
+    expect(form.confirm).toHaveValue("")
+    expect(current).toHaveValue("")
+  }
+)
+it.each(["emailOtp", "phoneReset"] as const)(
+  "retains %s passwords for ordinary and compromised failures, then retries successfully",
+  async (view) => {
+    const form = await openPasswordForm(view)
+    const code = screen.getByLabelText(
+      view === "emailOtp" ? /^code$/iu : /^phone code$/iu
     )
-    if (view === "change") {
-      expect(password).toHaveValue("")
-      expect(confirm).toHaveValue("")
-      expect(current).toHaveValue("")
-    } else expect(app.navigation.push).toHaveBeenCalled()
+    await expectRetainedPasswords(form, {
+      enterCode: (value) => form.app.user.type(code, value),
+      expectRetainedFields: () => {
+        expect(code).toHaveValue("")
+      }
+    })
+    expect(form.app.navigation.push).toHaveBeenCalled()
   }
 )
 it("retains a native phone sign-in password after a rejected request", async () => {

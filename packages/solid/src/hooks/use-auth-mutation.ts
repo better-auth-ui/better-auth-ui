@@ -77,7 +77,7 @@ export function useAuthMutation<
   return useMutation(
     () => ({
       ...createAuthMutationOptions(authFn, mutationKey),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

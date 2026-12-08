@@ -160,19 +160,20 @@ function AuthFormRoot(props: AuthFormRootProps) {
   let formElement: HTMLFormElement | undefined
   let submitting = false
 
+  const clearServerError = (event: Event) => {
+    const target = event.target
+    const fieldName =
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLSelectElement ||
+      target instanceof HTMLTextAreaElement
+        ? target.name
+        : ""
+    clearAuthFormFieldServerError(form, fieldName)
+  }
+
   onMount(() => {
     if (!formElement) return
 
-    const clearServerError = (event: Event) => {
-      const target = event.target
-      const fieldName =
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLSelectElement ||
-        target instanceof HTMLTextAreaElement
-          ? target.name
-          : ""
-      clearAuthFormFieldServerError(form, fieldName)
-    }
     formElement.addEventListener("input", clearServerError)
     onCleanup(() => {
       formElement.removeEventListener("input", clearServerError)

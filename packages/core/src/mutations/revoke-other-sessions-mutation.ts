@@ -23,7 +23,7 @@ export function revokeOtherSessionsOptions<TAuthClient extends AuthClient>(
     params?: RevokeOtherSessionsParams<TAuthClient> | void
   ) =>
     authClient.revokeOtherSessions({
-      ...(params ?? {}),
+      ...params,
       fetchOptions: { ...params?.fetchOptions, throw: true }
     })
 

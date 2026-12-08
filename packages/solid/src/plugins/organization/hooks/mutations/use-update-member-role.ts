@@ -41,7 +41,7 @@ export function useUpdateMemberRole(
         userId,
         activeOrganization.data?.id
       ),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

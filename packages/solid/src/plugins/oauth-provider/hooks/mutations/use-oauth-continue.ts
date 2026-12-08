@@ -19,7 +19,7 @@ export function useOAuthContinue<
   return useMutation(
     () => ({
       ...oauthContinueOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

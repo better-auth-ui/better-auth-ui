@@ -38,7 +38,7 @@ export function useInviteMember<TAuthClient extends OrganizationAuthClient>(
 
     return {
       ...inviteMemberOptions(authClient, userId, activeOrganization.data?.id),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

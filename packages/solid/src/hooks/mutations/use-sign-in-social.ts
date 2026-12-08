@@ -18,7 +18,7 @@ export function useSignInSocial<TAuthClient extends AuthClient>(
   return useMutation(
     () => ({
       ...signInSocialOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

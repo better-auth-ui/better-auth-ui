@@ -17,7 +17,7 @@ export function useChangeEmailOtp<TAuthClient extends EmailOtpAuthClient>(
   return useMutation(
     () => ({
       ...changeEmailOtpOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

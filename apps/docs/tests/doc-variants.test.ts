@@ -22,6 +22,12 @@ async function resolve(source: string, variant: unknown = "react") {
   return { tree, file }
 }
 
+const headings = (root: Root) => {
+  const result: unknown[] = []
+  visit(root, "heading", (node) => result.push(node.data))
+  return result
+}
+
 describe("documentation variants", () => {
   it.each(docsVariantSchema.options)(
     "selects %s before heading and search extraction",
@@ -45,11 +51,6 @@ describe("documentation variants", () => {
         .use(remarkHeading)
         .use(remarkStructure)
         .run(processor.parse(expectedFile), expectedFile)
-      const headings = (root: Root) => {
-        const result: unknown[] = []
-        visit(root, "heading", (node) => result.push(node.data))
-        return result
-      }
       expect(headings(selected)).toStrictEqual(headings(expected))
       expect(file.data.structuredData).toStrictEqual(
         expectedFile.data.structuredData

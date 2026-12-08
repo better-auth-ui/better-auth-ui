@@ -24,7 +24,7 @@ export function useVerifyPhoneNumber<TAuthClient extends PhoneNumberAuthClient>(
   return useMutation(
     () => ({
       ...verifyPhoneNumberOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

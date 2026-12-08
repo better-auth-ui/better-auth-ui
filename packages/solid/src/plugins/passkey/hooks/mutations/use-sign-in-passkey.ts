@@ -17,7 +17,7 @@ export function useSignInPasskey<TAuthClient extends PasskeyAuthClient>(
   return useMutation(
     () => ({
       ...signInPasskeyOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

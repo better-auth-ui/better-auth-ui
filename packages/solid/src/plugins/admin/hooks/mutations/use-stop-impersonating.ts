@@ -17,7 +17,7 @@ export function useStopImpersonating<TAuthClient extends AdminAuthClient>(
   return useMutation(
     () => ({
       ...stopImpersonatingOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

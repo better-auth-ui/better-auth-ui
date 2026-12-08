@@ -35,7 +35,7 @@ export function useLeaveOrganization<
 
     return {
       ...leaveOrganizationOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

@@ -18,7 +18,7 @@ export function useGenerateBackupCodes<TAuthClient extends TwoFactorAuthClient>(
   return useMutation(
     () => ({
       ...generateBackupCodesOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

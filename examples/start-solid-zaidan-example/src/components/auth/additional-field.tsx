@@ -69,8 +69,9 @@ const toDate = (value: AdditionalFieldFormValue) => {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed
 }
 
+const pad = (value: number) => value.toString().padStart(2, "0")
+
 const formatTime = (date: Date) => {
-  const pad = (value: number) => value.toString().padStart(2, "0")
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
 

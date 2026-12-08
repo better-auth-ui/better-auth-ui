@@ -18,7 +18,7 @@ export function useSignInAnonymous<TAuthClient extends AnonymousAuthClient>(
   return useMutation(
     () => ({
       ...signInAnonymousOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

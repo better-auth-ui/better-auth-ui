@@ -23,7 +23,7 @@ export function useRevokeSession<TAuthClient extends AuthClient>(
 
     return {
       ...revokeSessionOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

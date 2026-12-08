@@ -27,7 +27,7 @@ export function useCheckSlug<TAuthClient extends OrganizationAuthClient>(
   return useMutation(
     () => ({
       ...checkSlugOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

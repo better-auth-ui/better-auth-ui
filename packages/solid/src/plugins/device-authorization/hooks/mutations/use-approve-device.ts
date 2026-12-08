@@ -20,7 +20,7 @@ export function useApproveDevice<
   return useMutation(
     () => ({
       ...approveDeviceOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

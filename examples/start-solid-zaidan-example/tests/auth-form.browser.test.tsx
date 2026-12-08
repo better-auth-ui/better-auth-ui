@@ -273,6 +273,8 @@ function RouterTableStateFixture(props: {
   )
 }
 
+const noop = () => undefined
+
 describe("Solid auth form", () => {
   it("captures native invalid events and focuses the first invalid control", async () => {
     const view = render(() => <NativeValidationForm />)
@@ -517,7 +519,7 @@ describe("Solid organization table selection", () => {
 
   it("restores URL state when a router adapter reports navigation", async () => {
     let params = new URLSearchParams("router.search=first")
-    let notifyNavigation: () => void = () => undefined
+    let notifyNavigation: () => void = noop
     const adapters: TablePersistenceAdapters = {
       search: {
         read: () => new URLSearchParams(params),
@@ -527,7 +529,7 @@ describe("Solid organization table selection", () => {
         subscribe: (listener) => {
           notifyNavigation = listener
           return () => {
-            notifyNavigation = () => undefined
+            notifyNavigation = noop
           }
         }
       }

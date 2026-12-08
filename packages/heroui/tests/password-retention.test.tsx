@@ -103,32 +103,52 @@ async function fillSignUp(app: ReturnType<typeof setup>) {
     passwordValue
   )
 }
-it.each([failure, compromised])(
+async function rejectSignUp(error: typeof failure) {
+  const app = setup()
+  app.mutation.mockRejectedValueOnce(error)
+  await fillSignUp(app)
+  await app.user.click(screen.getByRole("button", { name: "Sign Up" }))
+  await settle(app)
+  const password = screen.getByLabelText("Password", { exact: true })
+  const confirm = screen.getByLabelText(/^confirm password$/iu, {
+    exact: true
+  })
+  expect(password).toHaveValue(passwordValue)
+  expect(confirm).toHaveValue(passwordValue)
+  expect(screen.queryByText("This field is required")).toBeNull()
+  return { app, password, confirm }
+}
+
+async function expectEditedSignUpRetry({
+  app,
+  password,
+  confirm
+}: Awaited<ReturnType<typeof rejectSignUp>>) {
+  await app.user.type(password, "!")
+  await app.user.type(confirm, "!")
+  expect(screen.queryByText(compromisedMessage)).toBeNull()
+  await app.user.click(screen.getByRole("button", { name: "Sign Up" }))
+  await settle(app, 2)
+  expect(app.mutation).toHaveBeenLastCalledWith(
+    expect.objectContaining({ password: `${passwordValue}!` })
+  )
+  expect(app.navigate).not.toHaveBeenCalled()
+}
+
+it.each([failure])(
   "preserves sign-up passwords after $error.code and clears compromised feedback on edit",
   async (error) => {
-    const app = setup()
-    app.mutation.mockRejectedValueOnce(error)
-    await fillSignUp(app)
-    await app.user.click(screen.getByRole("button", { name: "Sign Up" }))
-    await settle(app)
-    const password = screen.getByLabelText("Password", { exact: true })
-    const confirm = screen.getByLabelText(/^confirm password$/iu, {
-      exact: true
-    })
-    expect(password).toHaveValue(passwordValue)
-    expect(confirm).toHaveValue(passwordValue)
-    expect(screen.queryByText("This field is required")).toBeNull()
-    if (error === compromised)
-      expect(screen.getByText(compromisedMessage)).toBeVisible()
-    await app.user.type(password, "!")
-    await app.user.type(confirm, "!")
+    const signUp = await rejectSignUp(error)
     expect(screen.queryByText(compromisedMessage)).toBeNull()
-    await app.user.click(screen.getByRole("button", { name: "Sign Up" }))
-    await settle(app, 2)
-    expect(app.mutation).toHaveBeenLastCalledWith(
-      expect.objectContaining({ password: `${passwordValue}!` })
-    )
-    expect(app.navigate).not.toHaveBeenCalled()
+    await expectEditedSignUpRetry(signUp)
+  }
+)
+it.each([compromised])(
+  "preserves sign-up passwords after $error.code and clears compromised feedback on edit",
+  async (error) => {
+    const signUp = await rejectSignUp(error)
+    expect(screen.getByText(compromisedMessage)).toBeVisible()
+    await expectEditedSignUpRetry(signUp)
   }
 )
 it("replaces compromised-password feedback when an unchanged sign-up retry fails for another reason", async () => {

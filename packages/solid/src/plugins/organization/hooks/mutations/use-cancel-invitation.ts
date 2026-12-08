@@ -33,7 +33,7 @@ export function useCancelInvitation<TAuthClient extends OrganizationAuthClient>(
 
     return {
       ...cancelInvitationOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

@@ -41,6 +41,56 @@ function references(tree: Root, file: VFile) {
   return result
 }
 
+function runFactoryExample(variant: "react" | "solid") {
+  const authClient = {}
+  const payload = {}
+  const options = {}
+  const mutate = vi.fn<(...args: unknown[]) => unknown>()
+  const factory = vi.fn<() => Record<string, never>>(() => options)
+  const query = vi.fn<(options: unknown) => { mutate: typeof mutate }>(
+    (_options) => ({ mutate })
+  )
+  const definition = {
+    name: "perform",
+    plugin: "example",
+    params: "source.ts#Params"
+  } as const
+  const code = mutationExample(definition, variant, "options", {
+    binding: "operation",
+    call: "operation.mutate(payload)"
+  })
+  const compiled = transformSync(code, { loader: "tsx", format: "cjs" })
+  const require = vi.fn<(module: string) => object>((module) =>
+    module.startsWith("@tanstack/")
+      ? { useMutation: query }
+      : { performOptions: factory }
+  )
+  runInNewContext(compiled.code, {
+    authClient,
+    payload,
+    require,
+    exports: {}
+  })
+  expect(mutate).toHaveBeenCalledWith(payload)
+  return { authClient, definition, factory, options, query, require }
+}
+
+function expectFactoryModules(
+  variant: "react" | "solid",
+  {
+    authClient,
+    definition,
+    factory,
+    require
+  }: ReturnType<typeof runFactoryExample>
+) {
+  expect(factory).toHaveBeenCalledWith(authClient)
+  expect(require.mock.calls.map(([module]) => module)).toStrictEqual([
+    `@better-auth-ui/core/plugins/${definition.plugin}`,
+    `@tanstack/${variant}-query`
+  ])
+}
+
 describe("documentation page templates", () => {
   it("uses the configured hook binding and client context", () => {
     const authClient = {}
@@ -65,51 +115,23 @@ describe("documentation page templates", () => {
     expect(mutate).toHaveBeenCalledOnce()
   })
 
-  it.each(["react", "solid"] as const)(
+  it.each(["react"] as const)(
     "generates executable %s factory examples with the right evaluation timing",
     (variant) => {
-      const authClient = {}
-      const payload = {}
-      const options = {}
-      const mutate = vi.fn<(...args: unknown[]) => unknown>()
-      const factory = vi.fn<() => Record<string, never>>(() => options)
-      const query = vi.fn<(options: unknown) => { mutate: typeof mutate }>(
-        (_options) => ({ mutate })
-      )
-      const definition = {
-        name: "perform",
-        plugin: "example",
-        params: "source.ts#Params"
-      } as const
-      const code = mutationExample(definition, variant, "options", {
-        binding: "operation",
-        call: "operation.mutate(payload)"
-      })
-      const compiled = transformSync(code, { loader: "tsx", format: "cjs" })
-      const require = vi.fn<(module: string) => object>((module) =>
-        module.startsWith("@tanstack/")
-          ? { useMutation: query }
-          : { performOptions: factory }
-      )
-      runInNewContext(compiled.code, {
-        authClient,
-        payload,
-        require,
-        exports: {}
-      })
-      expect(mutate).toHaveBeenCalledWith(payload)
-      if (variant === "solid") {
-        expect(factory).not.toHaveBeenCalled()
-        const getOptions = query.mock.calls[0]?.[0] as () => unknown
-        expect(getOptions()).toBe(options)
-      } else {
-        expect(query).toHaveBeenCalledWith(options)
-      }
-      expect(factory).toHaveBeenCalledWith(authClient)
-      expect(require.mock.calls.map(([module]) => module)).toStrictEqual([
-        `@better-auth-ui/core/plugins/${definition.plugin}`,
-        `@tanstack/${variant}-query`
-      ])
+      const run = runFactoryExample(variant)
+      expect(run.query).toHaveBeenCalledWith(run.options)
+      expectFactoryModules(variant, run)
+    }
+  )
+
+  it.each(["solid"] as const)(
+    "generates executable %s factory examples with the right evaluation timing",
+    (variant) => {
+      const run = runFactoryExample(variant)
+      expect(run.factory).not.toHaveBeenCalled()
+      const getOptions = run.query.mock.calls[0]?.[0] as () => unknown
+      expect(getOptions()).toBe(run.options)
+      expectFactoryModules(variant, run)
     }
   )
 
@@ -159,9 +181,11 @@ A section inside the template.
           variant
         )
         expect(references(tree, file)).toHaveLength(1)
+        const fileIncludeValues: string[] = []
         visit(tree, "code", (node) => {
-          if (node.meta?.startsWith("file=")) expect(node.value).toBe("")
+          if (node.meta?.startsWith("file=")) fileIncludeValues.push(node.value)
         })
+        expect(fileIncludeValues).toStrictEqual(fileIncludeValues.map(() => ""))
         // The routed page also exercises native includes and platform-specific notes.
         const route = routes.find(
           (routePath) => basename(routePath) === `${id.split("/").at(-1)}.mdx`

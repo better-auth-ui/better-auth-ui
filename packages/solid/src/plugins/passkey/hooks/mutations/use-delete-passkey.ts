@@ -22,7 +22,7 @@ export function useDeletePasskey<TAuthClient extends PasskeyAuthClient>(
 
     return {
       ...deletePasskeyOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

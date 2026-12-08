@@ -23,7 +23,7 @@ export function useSetActiveSession<TAuthClient extends MultiSessionAuthClient>(
 
     return {
       ...setActiveSessionOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

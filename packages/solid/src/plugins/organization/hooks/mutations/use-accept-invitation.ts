@@ -33,7 +33,7 @@ export function useAcceptInvitation<TAuthClient extends OrganizationAuthClient>(
 
     return {
       ...acceptInvitationOptions(authClient, userId),
-      ...(options?.() ?? {})
+      ...options?.()
     }
   }, queryClient)
 }

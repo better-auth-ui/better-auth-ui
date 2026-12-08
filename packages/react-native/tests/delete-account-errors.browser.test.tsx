@@ -43,52 +43,73 @@ function setup(verification = false, error: unknown = failure) {
   app.render(<DeleteAccount />)
   return { ...app, deleteUser, errorToast, user: userEvent.setup() }
 }
-it.each([false, true])(
-  "shows one inline deletion failure and allows retry (verification email: %s)",
-  async (verification) => {
-    const app = setup(verification)
-    const open = screen.getByRole("button", { name: "Delete account" })
-    await waitFor(() => expect(open).toBeEnabled())
-    await app.user.click(open)
-    const heading = await screen.findByRole("heading", {
-      name: "Delete account"
-    })
-    const dialog = heading.closest<HTMLElement>('[role="alert"]')
-    assert.exists(dialog)
-    const submit = within(dialog).getByRole("button", {
-      name: "Delete account"
-    })
-    if (!verification)
-      await app.user.type(
-        within(dialog).getByLabelText("Password"),
-        "password123"
-      )
-    await app.user.click(submit)
-    expect(await within(dialog).findByText(failure.error.message)).toBeVisible()
-    expect(screen.getAllByText(failure.error.message)).toHaveLength(1)
-    expect(app.errorToast).not.toHaveBeenCalled()
-    expect(app.navigation.push).not.toHaveBeenCalled()
-    if (!verification) {
-      const password = within(dialog).getByLabelText("Password")
-      expect(password).toHaveValue("password123")
-      await app.user.type(password, "-corrected")
-      expect(within(dialog).queryByText(failure.error.message)).toBeNull()
-    }
-    await app.user.click(submit)
-    await waitFor(() => {
-      expect(app.deleteUser).toHaveBeenCalledTimes(2)
-    })
-    expect(await within(dialog).findByText(failure.error.message)).toBeVisible()
-    await app.user.click(within(dialog).getByRole("button", { name: "Cancel" }))
-    await waitFor(() => {
-      expect(
-        screen.queryByRole("heading", { name: "Delete account" })
-      ).toBeNull()
-    })
-    await app.user.click(open)
-    expect(screen.queryByText(failure.error.message)).toBeNull()
-  }
-)
+async function openDeletionDialog(verification: boolean) {
+  const app = setup(verification)
+  const open = screen.getByRole("button", { name: "Delete account" })
+  await waitFor(() => expect(open).toBeEnabled())
+  await app.user.click(open)
+  const heading = await screen.findByRole("heading", {
+    name: "Delete account"
+  })
+  const dialog = heading.closest<HTMLElement>('[role="alert"]')
+  assert.exists(dialog)
+  const submit = within(dialog).getByRole("button", {
+    name: "Delete account"
+  })
+  return { app, open, dialog, submit }
+}
+
+type DeletionDialog = Awaited<ReturnType<typeof openDeletionDialog>>
+
+async function expectInlineDeletionFailure({
+  app,
+  dialog,
+  submit
+}: DeletionDialog) {
+  await app.user.click(submit)
+  expect(await within(dialog).findByText(failure.error.message)).toBeVisible()
+  expect(screen.getAllByText(failure.error.message)).toHaveLength(1)
+  expect(app.errorToast).not.toHaveBeenCalled()
+  expect(app.navigation.push).not.toHaveBeenCalled()
+}
+
+async function retryAndReopenDeletion({
+  app,
+  open,
+  dialog,
+  submit
+}: DeletionDialog) {
+  await app.user.click(submit)
+  await waitFor(() => {
+    expect(app.deleteUser).toHaveBeenCalledTimes(2)
+  })
+  expect(await within(dialog).findByText(failure.error.message)).toBeVisible()
+  await app.user.click(within(dialog).getByRole("button", { name: "Cancel" }))
+  await waitFor(() => {
+    expect(screen.queryByRole("heading", { name: "Delete account" })).toBeNull()
+  })
+  await app.user.click(open)
+}
+
+it("shows one inline deletion failure and allows retry (verification email: false)", async () => {
+  const deletion = await openDeletionDialog(false)
+  const { app, dialog } = deletion
+  await app.user.type(within(dialog).getByLabelText("Password"), "password123")
+  await expectInlineDeletionFailure(deletion)
+  const password = within(dialog).getByLabelText("Password")
+  expect(password).toHaveValue("password123")
+  await app.user.type(password, "-corrected")
+  expect(within(dialog).queryByText(failure.error.message)).toBeNull()
+  await retryAndReopenDeletion(deletion)
+  expect(screen.queryByText(failure.error.message)).toBeNull()
+})
+
+it("shows one inline deletion failure and allows retry (verification email: true)", async () => {
+  const deletion = await openDeletionDialog(true)
+  await expectInlineDeletionFailure(deletion)
+  await retryAndReopenDeletion(deletion)
+  expect(screen.queryByText(failure.error.message)).toBeNull()
+})
 it("preserves native reauthentication recovery without duplicating the server error", async () => {
   const app = setup(false, {
     ...failure,

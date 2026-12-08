@@ -17,7 +17,7 @@ export function useGetTotpUri<TAuthClient extends TwoFactorAuthClient>(
   return useMutation(
     () => ({
       ...getTotpUriOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

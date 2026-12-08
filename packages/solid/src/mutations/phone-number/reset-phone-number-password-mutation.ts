@@ -21,7 +21,7 @@ export function useResetPhoneNumberPassword<
   return useMutation(
     () => ({
       ...resetPhoneNumberPasswordOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

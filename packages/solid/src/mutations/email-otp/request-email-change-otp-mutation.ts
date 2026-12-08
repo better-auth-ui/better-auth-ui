@@ -20,7 +20,7 @@ export function useRequestEmailChangeOtp<
   return useMutation(
     () => ({
       ...requestEmailChangeOtpOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

@@ -26,6 +26,14 @@ function OrganizationsTabLabel({ label }: { label: string }) {
   )
 }
 
+const settingsTabs = (localization: OrganizationLocalization) => [
+  {
+    view: "organizations" as const,
+    label: <OrganizationsTabLabel label={localization.organizations} />,
+    component: OrganizationsSettings
+  }
+]
+
 /**
  * React Native organization plugin. Adds an "Organizations" settings tab whose
  * panel is `OrganizationsSettings`. Mirrors the heroui registration.
@@ -34,14 +42,6 @@ export const organizationPlugin = createAuthPlugin(
   organizationPluginBase.id,
   (options: NativeOrganizationPluginOptions = {}) => {
     const coreOptions = organizationPluginBase(options)
-
-    const settingsTabs = (localization: OrganizationLocalization) => [
-      {
-        view: "organizations" as const,
-        label: <OrganizationsTabLabel label={localization.organizations} />,
-        component: OrganizationsSettings
-      }
-    ]
 
     const organizationTabs = (localization: OrganizationLocalization) => [
       ...(coreOptions.teams

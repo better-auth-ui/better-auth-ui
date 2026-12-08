@@ -21,7 +21,7 @@ export function useSendPhoneNumberOtp<
   return useMutation(
     () => ({
       ...sendPhoneNumberOtpOptions(authClient),
-      ...(options?.() ?? {})
+      ...options?.()
     }),
     queryClient
   )

@@ -83,6 +83,8 @@ function OrganizationSwitcherTrigger(rawProps: OrganizationSwitcherProps = {}) {
   )
 }
 
+const organizationViewPaths = () => organizationPlugin().viewPaths.organization
+
 function MountedOrganizationSwitcher(rawProps: OrganizationSwitcherProps = {}) {
   const props = rawProps
   const auth = useAuth<OrganizationAuthClient>()
@@ -98,8 +100,6 @@ function MountedOrganizationSwitcher(rawProps: OrganizationSwitcherProps = {}) {
     auth.plugins.find((plugin) => plugin.id === organizationPlugin.id) as
       | OrganizationPluginConfig
       | undefined
-  const organizationViewPaths = () =>
-    organizationPlugin().viewPaths.organization
   const localization = () =>
     organizationPluginConfig()?.localization ?? defaultOrganizationLocalization
   const isSlugMode = () => {
