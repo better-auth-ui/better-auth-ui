@@ -26,9 +26,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 function setup(verification = false, error: unknown = failure) {
-  const deleteUser = vi.fn<() => Promise<never>>(() => {
-    return Promise.reject(error)
-  })
+  const deleteUser = vi.fn<() => Promise<never>>(() => Promise.reject(error))
   const errorToast = vi.spyOn(toast, "danger").mockImplementation(() => {})
   const app = nativeApp({
     authenticated: true,

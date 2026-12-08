@@ -22,12 +22,11 @@ import { LLMCopyButton, ViewOptions } from "@/components/page-actions"
 import { baseOptions } from "@/lib/layout.shared"
 import { getMDXComponents } from "@/lib/mdx-components"
 import { slugsToMarkdownPath, source } from "@/lib/source"
+import herouiCss from "@/styles/heroui.css?url"
+import shadcnCss from "@/styles/shadcn.css?url"
 
 const owner = "better-auth-ui"
 const repo = "better-auth-ui"
-
-import herouiCss from "@/styles/heroui.css?url"
-import shadcnCss from "@/styles/shadcn.css?url"
 
 export const Route = createFileRoute("/docs/$")({
   component: Page,

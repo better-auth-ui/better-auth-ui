@@ -88,18 +88,18 @@ function createReauthenticationError(
 }
 
 const reauthenticationActions = {
-  addPasskey: fn(() => {
-    return Promise.reject(createReauthenticationError("SESSION_NOT_FRESH"))
-  }).mockName("authClient.passkey.addPasskey"),
+  addPasskey: fn(() =>
+    Promise.reject(createReauthenticationError("SESSION_NOT_FRESH"))
+  ).mockName("authClient.passkey.addPasskey"),
   deletePasskey: fn(() =>
     Promise.resolve({ data: null, error: null })
   ).mockName("authClient.passkey.deletePasskey"),
-  deleteUser: fn(() => {
-    return Promise.reject(createReauthenticationError("SESSION_EXPIRED"))
-  }).mockName("authClient.deleteUser"),
-  listSessions: fn(() => {
-    return Promise.reject(createReauthenticationError("SESSION_NOT_FRESH"))
-  }).mockName("authClient.listSessions"),
+  deleteUser: fn(() =>
+    Promise.reject(createReauthenticationError("SESSION_EXPIRED"))
+  ).mockName("authClient.deleteUser"),
+  listSessions: fn(() =>
+    Promise.reject(createReauthenticationError("SESSION_NOT_FRESH"))
+  ).mockName("authClient.listSessions"),
   navigate: fn((_options: { to: string }) => undefined).mockName("navigate"),
   signInPasskey: fn(() =>
     Promise.resolve({ data: null, error: null })
@@ -107,9 +107,9 @@ const reauthenticationActions = {
   signOut: fn(() => Promise.resolve({ data: null, error: null })).mockName(
     "authClient.signOut"
   ),
-  unlinkAccount: fn(() => {
-    return Promise.reject(createReauthenticationError("SESSION_NOT_FRESH"))
-  }).mockName("authClient.unlinkAccount"),
+  unlinkAccount: fn(() =>
+    Promise.reject(createReauthenticationError("SESSION_NOT_FRESH"))
+  ).mockName("authClient.unlinkAccount"),
   updatePasskey: fn(() =>
     Promise.resolve({ data: null, error: null })
   ).mockName("authClient.passkey.updatePasskey")

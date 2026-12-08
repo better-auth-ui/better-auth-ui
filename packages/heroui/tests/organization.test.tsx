@@ -251,9 +251,9 @@ describe("<SlugField />", () => {
   it("shows the X icon when the slug is unavailable", async () => {
     const user = userEvent.setup()
     const { container } = renderSlugField({
-      authClient: createSlugFieldAuthClient(() => {
-        return Promise.reject(new Error("ORGANIZATION_SLUG_ALREADY_TAKEN"))
-      })
+      authClient: createSlugFieldAuthClient(() =>
+        Promise.reject(new Error("ORGANIZATION_SLUG_ALREADY_TAKEN"))
+      )
     })
 
     await user.type(screen.getByLabelText("Slug"), "taken")
@@ -364,9 +364,9 @@ describe("<CreateOrganizationDialog />", () => {
   it("keeps hidden creation open when the server rejects creation", async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn<(...args: unknown[]) => void>()
-    const authClient = createOrganizationAuthClient(() => {
-      return Promise.reject(new Error("Organization limit reached"))
-    })
+    const authClient = createOrganizationAuthClient(() =>
+      Promise.reject(new Error("Organization limit reached"))
+    )
     renderCreateOrganizationDialog({ authClient, hideSlug: true, onOpenChange })
     await user.type(screen.getByLabelText("Name"), "Acme")
     const submit = screen.getByRole("button", { name: "Create organization" })

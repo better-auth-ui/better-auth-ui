@@ -234,9 +234,9 @@ describe("<SignUp />", () => {
 
   it("validates matching passwords and retains them after request errors", async () => {
     const user = userEvent.setup()
-    const signUpEmail = vi.fn<() => Promise<never>>(() => {
-      return Promise.reject({ code: "PASSWORD_COMPROMISED" })
-    })
+    const signUpEmail = vi.fn<() => Promise<never>>(() =>
+      Promise.reject({ code: "PASSWORD_COMPROMISED" })
+    )
 
     render(
       <AuthProvider

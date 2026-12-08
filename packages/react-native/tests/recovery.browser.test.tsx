@@ -83,13 +83,13 @@ it.each([true, false])(
   }
 )
 it("cancels recovery without replaying the sensitive action", async () => {
-  const action = vi.fn<() => Promise<never>>(() => {
-    return Promise.reject(
+  const action = vi.fn<() => Promise<never>>(() =>
+    Promise.reject(
       Object.assign(new Error("Fresh session required"), {
         code: "SESSION_NOT_FRESH"
       })
     )
-  })
+  )
   const app = nativeApp({ authenticated: true })
   app.render(<SensitiveAction action={action} />)
   const user = userEvent.setup()

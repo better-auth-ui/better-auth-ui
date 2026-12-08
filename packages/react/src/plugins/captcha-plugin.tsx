@@ -50,12 +50,13 @@ function CaptchaWidget(): ReactNode {
     [registerReset]
   )
 
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       setCaptchaToken(undefined)
       registerReset(null)
-    }
-  }, [setCaptchaToken, registerReset])
+    },
+    [setCaptchaToken, registerReset]
+  )
 
   return (
     <Render setToken={setToken} clearToken={clearToken} setReset={setReset} />

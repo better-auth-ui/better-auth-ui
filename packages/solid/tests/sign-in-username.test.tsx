@@ -11,9 +11,7 @@ describe("username sign-in mutation options", () => {
     "uses the supplied query client and preserves session invalidation with %s presentation",
     async (errorPresentation) => {
       const error = { error: { message: "Invalid username or password" } }
-      const username = vi.fn<() => Promise<never>>(() => {
-        return Promise.reject(error)
-      })
+      const username = vi.fn<() => Promise<never>>(() => Promise.reject(error))
       const authClient = { signIn: { username } }
       const defaultClient = new QueryClient()
       const queryClient = new QueryClient()

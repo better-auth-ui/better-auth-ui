@@ -102,9 +102,9 @@ describe("<ChangePassword /> without a credential account", () => {
 
   it("keeps the send button usable when the request fails", async () => {
     const user = userEvent.setup()
-    const authClient = createMockAuthClient(() => {
-      return Promise.reject(new Error("network down"))
-    })
+    const authClient = createMockAuthClient(() =>
+      Promise.reject(new Error("network down"))
+    )
     renderChangePassword(authClient)
 
     await user.click(

@@ -95,9 +95,7 @@ describe("<MagicLink />", () => {
     const user = userEvent.setup()
     const { authClient, navigate } = renderWithProvider(
       <MagicLink />,
-      createMockAuthClient(() => {
-        return Promise.reject(new Error("network down"))
-      })
+      createMockAuthClient(() => Promise.reject(new Error("network down")))
     )
 
     await user.type(screen.getByLabelText(/email/iu), "user@example.com")

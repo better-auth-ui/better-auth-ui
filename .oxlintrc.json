@@ -411,7 +411,15 @@
     "vitest/prefer-each": "error",
     "vitest/prefer-hooks-in-order": "error",
     "vitest/prefer-importing-vitest-globals": "error",
-    "vitest/prefer-mock-promise-shorthand": "error"
+    "vitest/prefer-mock-promise-shorthand": "error",
+    "unicorn/catch-error-name": [
+      "error",
+      {
+        "ignore": ["^cause$"]
+      }
+    ],
+    "import/first": "error",
+    "eslint/arrow-body-style": "error"
   },
   "overrides": [
     {

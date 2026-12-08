@@ -83,9 +83,9 @@ describe("<ForgotPassword />", () => {
 
   it("keeps the form and entered email when the request fails", async () => {
     const user = userEvent.setup()
-    const authClient = createMockAuthClient(() => {
-      return Promise.reject(new Error("network down"))
-    })
+    const authClient = createMockAuthClient(() =>
+      Promise.reject(new Error("network down"))
+    )
     const { navigate } = renderWithProvider(<ForgotPassword />, authClient)
 
     await user.type(screen.getByLabelText(/email/iu), "user@gmail.com")

@@ -65,9 +65,8 @@ type EmailStylesProps = {
 export const EmailStyles = ({
   colors,
   darkMode = true
-}: EmailStylesProps): JSX.Element => {
-  return (
-    <style type="text/css">{`
+}: EmailStylesProps): JSX.Element => (
+  <style type="text/css">{`
       .bg-background {
         background-color: ${colors?.light?.background || defaultColors.light.background} !important;
       }
@@ -145,7 +144,6 @@ export const EmailStyles = ({
           : ""
       }
     `}</style>
-  )
-}
+)
 
 export default EmailStyles

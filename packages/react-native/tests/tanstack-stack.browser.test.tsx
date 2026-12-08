@@ -399,9 +399,9 @@ it("reports change-email failures once inline and preserves the edited value", a
   const { toast } = await import("../src/primitives/toast")
   const danger = vi.spyOn(toast, "danger").mockImplementation(() => {})
   try {
-    const changeEmail = vi.fn<() => Promise<never>>(() => {
-      return Promise.reject(new Error("Email is already registered"))
-    })
+    const changeEmail = vi.fn<() => Promise<never>>(() =>
+      Promise.reject(new Error("Email is already registered"))
+    )
     const app = nativeApp({ authenticated: true, client: { changeEmail } })
     app.render(<ChangeEmail />)
     const input = screen.getByRole("textbox", { name: "Email" })

@@ -214,14 +214,14 @@ describe("AuthFormRoot", () => {
   })
 
   it("keeps validation and rejected submission errors in TanStack state", async () => {
-    const onSubmit = vi.fn<() => Promise<never>>(() => {
-      return Promise.reject({
+    const onSubmit = vi.fn<() => Promise<never>>(() =>
+      Promise.reject({
         body: {
           fieldErrors: { email: "This email cannot be used" },
           message: "Account creation failed"
         }
       })
-    })
+    )
     render(<TestFieldForm onSubmit={onSubmit} />)
     const input = screen.getByRole("textbox", { name: "Email" })
 
@@ -270,9 +270,7 @@ describe("AuthFormRoot", () => {
           fields: { email: "This password is compromised" },
           message: "Mutation-owned form error"
         }}
-        onSubmit={() => {
-          return Promise.reject(new Error("Mutation rejected"))
-        }}
+        onSubmit={() => Promise.reject(new Error("Mutation rejected"))}
       />
     )
     const input = screen.getByRole("textbox", { name: "Email" })

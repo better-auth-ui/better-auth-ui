@@ -1,4 +1,6 @@
 import { EmailFrame } from "@/components/email-frame"
+import { OrganizationInvitationEmail } from "@better-auth-ui/react/email"
+import { render } from "@react-email/render"
 
 export function OrganizationInvitationEmailDemo() {
   return (
@@ -9,9 +11,6 @@ export function OrganizationInvitationEmailDemo() {
     />
   )
 }
-
-import { OrganizationInvitationEmail } from "@better-auth-ui/react/email"
-import { render } from "@react-email/render"
 
 const html = await render(
   // `role` is a prop on the email component, not an ARIA role.

@@ -56,12 +56,8 @@ describe.each([
   }
 ])("native $kind sign-in errors", ({ kind, Component, label, identifier }) => {
   function setup(error: unknown = failure) {
-    const email = vi.fn<() => Promise<never>>(() => {
-      return Promise.reject(error)
-    })
-    const username = vi.fn<() => Promise<never>>(() => {
-      return Promise.reject(error)
-    })
+    const email = vi.fn<() => Promise<never>>(() => Promise.reject(error))
+    const username = vi.fn<() => Promise<never>>(() => Promise.reject(error))
     const toastError = vi.spyOn(toast, "danger").mockImplementation(() => {})
     const app = nativeApp({
       plugins: kind === "email" ? [] : [usernamePlugin()],

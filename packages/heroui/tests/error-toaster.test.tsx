@@ -14,6 +14,10 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+function rejectWith(error: unknown): Promise<never> {
+  return Promise.reject(error)
+}
+
 function setup() {
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
   const previousOnError = vi.fn<(...args: unknown[]) => unknown>()
@@ -36,9 +40,7 @@ function setup() {
     const mutation = client.getMutationCache().build(client, {
       mutationKey,
       meta,
-      mutationFn: () => {
-        return Promise.reject(error)
-      }
+      mutationFn: () => rejectWith(error)
     })
     await expect(mutation.execute(undefined)).rejects.toBe(error)
   }
@@ -60,9 +62,7 @@ describe("error toaster cache integration", () => {
       client.fetchQuery({
         queryKey: authQueryKeys.session,
         retry: false,
-        queryFn: () => {
-          return Promise.reject({ error })
-        }
+        queryFn: () => Promise.reject({ error })
       })
     ).rejects.toStrictEqual({ error })
     expect(danger).toHaveBeenCalledTimes(2)
@@ -112,9 +112,7 @@ describe("error toaster cache integration", () => {
       client.fetchQuery({
         queryKey: authQueryKeys.session,
         retry: false,
-        queryFn: () => {
-          return Promise.reject(error)
-        }
+        queryFn: () => Promise.reject(error)
       })
     ).rejects.toBe(error)
     expect(consoleError).toHaveBeenCalledExactlyOnceWith(

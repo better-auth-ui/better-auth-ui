@@ -1,4 +1,6 @@
 import { EmailFrame } from "@/components/email-frame"
+import { MagicLinkEmail } from "@better-auth-ui/solid/email"
+import { render } from "@solidjs-email/main"
 
 export function MagicLinkEmailDemo() {
   return (
@@ -9,9 +11,6 @@ export function MagicLinkEmailDemo() {
     />
   )
 }
-
-import { MagicLinkEmail } from "@better-auth-ui/solid/email"
-import { render } from "@solidjs-email/main"
 
 const html = await render(() =>
   MagicLinkEmail({

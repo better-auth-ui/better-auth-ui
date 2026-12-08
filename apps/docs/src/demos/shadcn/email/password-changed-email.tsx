@@ -1,4 +1,6 @@
 import { EmailFrame } from "@/components/email-frame"
+import { PasswordChangedEmail } from "@better-auth-ui/react/email"
+import { render } from "@react-email/render"
 
 export function PasswordChangedEmailDemo() {
   return (
@@ -9,9 +11,6 @@ export function PasswordChangedEmailDemo() {
     />
   )
 }
-
-import { PasswordChangedEmail } from "@better-auth-ui/react/email"
-import { render } from "@react-email/render"
 
 const html = await render(
   <PasswordChangedEmail

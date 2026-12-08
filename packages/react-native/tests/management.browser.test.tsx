@@ -404,9 +404,8 @@ it("blocks OAuth consent if the authorization server rejects the signed request"
     },
     client: {
       oauth2: {
-        publicClientPrelogin: () => {
-          return Promise.reject(new Error("Expired request"))
-        },
+        publicClientPrelogin: () =>
+          Promise.reject(new Error("Expired request")),
         consent
       }
     }
@@ -419,11 +418,9 @@ it("blocks OAuth consent if the authorization server rejects the signed request"
   expect(screen.queryByRole("button", { name: "Authorize" })).toBeNull()
 })
 it("keeps the entered email when SSO discovery returns no provider", async () => {
-  const sso = vi.fn<() => Promise<never>>(() => {
-    return Promise.reject(
-      Object.assign(new Error("Not found"), { status: 404 })
-    )
-  })
+  const sso = vi.fn<() => Promise<never>>(() =>
+    Promise.reject(Object.assign(new Error("Not found"), { status: 404 }))
+  )
   const app = nativeApp({
     plugins: [ssoPlugin({ emailFirst: true })],
     client: { signIn: { sso } }

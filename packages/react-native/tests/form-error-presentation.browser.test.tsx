@@ -56,19 +56,13 @@ afterEach(() => {
 type View = "forgot" | "magic" | "otp" | "sso" | "standalone" | "otpSignIn"
 function setup(view: View, error: unknown = failure) {
   const request = vi.fn<(_params: unknown) => Promise<unknown>>(
-    (_params: unknown): Promise<unknown> => {
-      return Promise.reject(error)
-    }
+    (_params: unknown): Promise<unknown> => Promise.reject(error)
   )
   const discovery = vi.fn<(_params: unknown) => Promise<unknown>>(
-    (_params: unknown): Promise<unknown> => {
-      return Promise.reject(error)
-    }
+    (_params: unknown): Promise<unknown> => Promise.reject(error)
   )
   const signIn = vi.fn<(_params: unknown) => Promise<unknown>>(
-    (_params: unknown): Promise<unknown> => {
-      return Promise.reject(error)
-    }
+    (_params: unknown): Promise<unknown> => Promise.reject(error)
   )
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } }

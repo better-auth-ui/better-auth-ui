@@ -228,13 +228,13 @@ it("normalizes a phone number before requesting and verifying a code", async () 
 })
 
 it("recovers an unverified phone password sign-in through OTP without resubmitting the password", async () => {
-  const signIn = vi.fn<() => Promise<never>>(() => {
-    return Promise.reject(
+  const signIn = vi.fn<() => Promise<never>>(() =>
+    Promise.reject(
       Object.assign(new Error("Verify your phone"), {
         code: "PHONE_NUMBER_NOT_VERIFIED"
       })
     )
-  })
+  )
   const sendOtp = vi.fn<() => Promise<Record<string, never>>>(() =>
       Promise.resolve({})
     ),

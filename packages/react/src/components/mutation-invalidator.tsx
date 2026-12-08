@@ -5,9 +5,7 @@ import { useEffect } from "react"
 export function MutationInvalidator(): null {
   const queryClient = useQueryClient()
 
-  useEffect(() => {
-    return setupMutationInvalidation(queryClient)
-  }, [queryClient])
+  useEffect(() => setupMutationInvalidation(queryClient), [queryClient])
 
   return null
 }

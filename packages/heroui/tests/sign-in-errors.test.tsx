@@ -38,9 +38,7 @@ it.each(["email", "username"])(
   "keeps standalone %s sign-in hook failures as toasts",
   async (kind) => {
     const toastError = vi.spyOn(toast, "danger").mockReturnValue("test")
-    const reject = vi.fn<() => Promise<never>>(() => {
-      return Promise.reject(failure)
-    })
+    const reject = vi.fn<() => Promise<never>>(() => Promise.reject(failure))
     const authClient = {
       getSession: () => Promise.resolve(null),
       signIn: { email: reject, username: reject }
@@ -104,12 +102,8 @@ describe.each([
   }
 ])("$kind sign-in errors", ({ kind, Component, label, identifier }) => {
   function setup(error: unknown = failure) {
-    const email = vi.fn<() => Promise<never>>(() => {
-      return Promise.reject(error)
-    })
-    const username = vi.fn<() => Promise<never>>(() => {
-      return Promise.reject(error)
-    })
+    const email = vi.fn<() => Promise<never>>(() => Promise.reject(error))
+    const username = vi.fn<() => Promise<never>>(() => Promise.reject(error))
     const navigate = vi.fn<(...args: unknown[]) => void>()
     const toastError = vi.spyOn(toast, "danger").mockReturnValue("test")
     const queryClient = new QueryClient({

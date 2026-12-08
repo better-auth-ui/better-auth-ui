@@ -1,4 +1,6 @@
 import { EmailFrame } from "@/components/email-frame"
+import { NewDeviceEmail } from "@better-auth-ui/heroui/email"
+import { render } from "@react-email/render"
 
 export function NewDeviceEmailDemo() {
   return (
@@ -9,9 +11,6 @@ export function NewDeviceEmailDemo() {
     />
   )
 }
-
-import { NewDeviceEmail } from "@better-auth-ui/heroui/email"
-import { render } from "@react-email/render"
 
 const html = await render(
   <NewDeviceEmail

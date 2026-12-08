@@ -253,11 +253,9 @@ function renderPhoneNumber() {
 }
 
 function renderEmailFirstSignIn(status: number) {
-  const sso = vi.fn<() => Promise<never>>(() => {
-    return Promise.reject(
-      Object.assign(new Error("SSO discovery failed"), { status })
-    )
-  })
+  const sso = vi.fn<() => Promise<never>>(() =>
+    Promise.reject(Object.assign(new Error("SSO discovery failed"), { status }))
+  )
   const authClient = {
     signIn: { sso },
     useSession: () => ({ data: null, isPending: false, error: null })

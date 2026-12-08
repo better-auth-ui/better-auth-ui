@@ -30,13 +30,11 @@ afterEach(() => {
 })
 function setup(view: "signup" | "sso" | "phone" = "signup") {
   const mutation = vi.fn<(_params: unknown) => Promise<unknown>>(
-    (_params: unknown): Promise<unknown> => {
-      return Promise.reject(failure)
-    }
+    (_params: unknown): Promise<unknown> => Promise.reject(failure)
   )
-  const discovery = vi.fn<() => Promise<never>>(() => {
-    return Promise.reject({ status: 404, message: "No provider" })
-  })
+  const discovery = vi.fn<() => Promise<never>>(() =>
+    Promise.reject({ status: 404, message: "No provider" })
+  )
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
   })

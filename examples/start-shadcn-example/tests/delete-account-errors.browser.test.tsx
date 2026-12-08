@@ -32,9 +32,7 @@ function setup(
   sendDeleteAccountVerification = false,
   error: unknown = failure
 ) {
-  const deleteUser = vi.fn<() => Promise<never>>(() => {
-    return Promise.reject(error)
-  })
+  const deleteUser = vi.fn<() => Promise<never>>(() => Promise.reject(error))
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
   })

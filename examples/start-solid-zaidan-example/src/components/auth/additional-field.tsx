@@ -71,9 +71,8 @@ const toDate = (value: AdditionalFieldFormValue) => {
 
 const pad = (value: number) => value.toString().padStart(2, "0")
 
-const formatTime = (date: Date) => {
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
-}
+const formatTime = (date: Date) =>
+  `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 
 export function AdditionalField(props: AdditionalFieldProps) {
   const inputType = () => resolveInputType(props.field)

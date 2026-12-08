@@ -59,9 +59,7 @@ type View =
   | "phoneSignIn"
 function setup(view: View = "signup") {
   const mutation = vi.fn<(_params: unknown) => Promise<unknown>>(
-    (_params: unknown): Promise<unknown> => {
-      return Promise.reject(failure)
-    }
+    (_params: unknown): Promise<unknown> => Promise.reject(failure)
   )
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -305,9 +303,7 @@ it("retains a native phone sign-in password after a rejected request", async () 
 
 it("retains an admin password change for retry and closes it on success", async () => {
   const setUserPassword = vi.fn<(_params: unknown) => Promise<unknown>>(
-    (_params: unknown): Promise<unknown> => {
-      return Promise.reject(failure)
-    }
+    (_params: unknown): Promise<unknown> => Promise.reject(failure)
   )
   const target = {
     id: "other",

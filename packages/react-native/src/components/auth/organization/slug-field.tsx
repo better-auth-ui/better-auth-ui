@@ -3,6 +3,13 @@ import { useAuthPlugin } from "@better-auth-ui/react"
 import { FieldError, Label, TextField } from "../../../primitives/field"
 import { InputGroup } from "../../../primitives/input"
 import { Txt } from "../../../primitives/styled"
+import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
+import {
+  getErrorMessage,
+  getErrorBodyMessage
+} from "../../../lib/error-message"
+import type { JSX } from "react/jsx-runtime"
+
 export const sanitizeOrganizationSlug = (value: string): string =>
   value.toLowerCase().replaceAll(/[^a-z0-9]+/gu, "-")
 
@@ -44,12 +51,6 @@ export function SlugField({
     </TextField>
   )
 }
-import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
-import {
-  getErrorMessage,
-  getErrorBodyMessage
-} from "../../../lib/error-message"
-import type { JSX } from "react/jsx-runtime"
 
 export function getSlugAvailabilityValidator(
   client: OrganizationAuthClient,

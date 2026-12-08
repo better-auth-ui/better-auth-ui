@@ -1,4 +1,6 @@
 import { EmailFrame } from "@/components/email-frame"
+import { EmailVerificationEmail } from "@better-auth-ui/solid/email"
+import { render } from "@solidjs-email/main"
 
 export function EmailVerificationEmailDemo() {
   return (
@@ -9,9 +11,6 @@ export function EmailVerificationEmailDemo() {
     />
   )
 }
-
-import { EmailVerificationEmail } from "@better-auth-ui/solid/email"
-import { render } from "@solidjs-email/main"
 
 const html = await render(() =>
   EmailVerificationEmail({

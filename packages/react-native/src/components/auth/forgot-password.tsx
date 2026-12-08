@@ -81,12 +81,11 @@ export function ForgotPassword({
             <form.AppField
               name="email"
               validators={{
-                onChange: ({ value }) => {
-                  return validateEmailAddress(value, {
+                onChange: ({ value }) =>
+                  validateEmailAddress(value, {
                     requiredMessage: localization.auth.fieldRequired,
                     invalidMessage: localization.auth.invalidEmail
                   })?.message
-                }
               }}
             >
               {(field) => (

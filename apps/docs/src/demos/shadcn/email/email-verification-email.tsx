@@ -1,4 +1,6 @@
 import { EmailFrame } from "@/components/email-frame"
+import { EmailVerificationEmail } from "@better-auth-ui/react/email"
+import { render } from "@react-email/render"
 
 export function EmailVerificationEmailDemo() {
   return (
@@ -9,9 +11,6 @@ export function EmailVerificationEmailDemo() {
     />
   )
 }
-
-import { EmailVerificationEmail } from "@better-auth-ui/react/email"
-import { render } from "@react-email/render"
 
 const html = await render(
   <EmailVerificationEmail

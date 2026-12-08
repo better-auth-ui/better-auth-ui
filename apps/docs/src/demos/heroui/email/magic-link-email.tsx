@@ -1,4 +1,6 @@
 import { EmailFrame } from "@/components/email-frame"
+import { MagicLinkEmail } from "@better-auth-ui/heroui/email"
+import { render } from "@react-email/render"
 
 export function MagicLinkEmailDemo() {
   return (
@@ -9,9 +11,6 @@ export function MagicLinkEmailDemo() {
     />
   )
 }
-
-import { MagicLinkEmail } from "@better-auth-ui/heroui/email"
-import { render } from "@react-email/render"
 
 const html = await render(
   <MagicLinkEmail

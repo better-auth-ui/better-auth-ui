@@ -439,8 +439,7 @@ export const validateBuiltRegistryDirectory = (directory: string) => {
   return files
 }
 
-const readDirectoryItems = (directory: string) => {
-  return readdirSync(directory)
+const readDirectoryItems = (directory: string) =>
+  readdirSync(directory)
     .filter((entry) => entry.endsWith(".json") && entry !== "registry.json")
     .sort()
-}

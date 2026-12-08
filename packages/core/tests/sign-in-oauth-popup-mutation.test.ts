@@ -82,9 +82,7 @@ describe("popup sign-in session refresh", () => {
       signIn: {
         popup: () => Promise.resolve({ data: { success: true }, error: null })
       },
-      getSession: () => {
-        return Promise.reject(error)
-      }
+      getSession: () => Promise.reject(error)
     } as unknown as OAuthPopupAuthClient
     const onSuccess = vi.fn<(...args: unknown[]) => unknown>()
     const mutation = client.getMutationCache().build(client, {

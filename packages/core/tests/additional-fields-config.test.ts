@@ -47,9 +47,7 @@ describe("model field helpers", () => {
   it("normalizes required and configured validation errors", async () => {
     const requiredField = baseField({ required: true })
     const customField = baseField({
-      validate: () => {
-        return Promise.reject(new Error("Already taken"))
-      }
+      validate: () => Promise.reject(new Error("Already taken"))
     })
 
     expect(
