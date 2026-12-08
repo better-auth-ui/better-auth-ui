@@ -53,12 +53,13 @@ import {
 import { FieldSeparator } from "../field-separator"
 import { ProviderButtons, type SocialLayout } from "../provider-buttons"
 import { ReauthenticationNotice } from "../reauthentication"
+import { definedProps } from "../../../lib/defined-props"
 
 export type EmailFirstSignInProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 type Step = "email" | "fallback"
@@ -193,7 +194,9 @@ export function EmailFirstSignIn({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <AuthPrompts view="signIn" />

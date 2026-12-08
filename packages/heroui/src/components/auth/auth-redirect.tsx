@@ -2,9 +2,10 @@ import { getAuthRedirectAction } from "@better-auth-ui/core"
 import { useAuth, useSession } from "@better-auth-ui/react"
 import { cn, Spinner } from "@heroui/react"
 import { useEffect, useRef, type JSX } from "react"
+import { definedProps } from "../../lib/defined-props"
 
 export type AuthRedirectProps = {
-  className?: string
+  className?: string | undefined
 }
 
 /**
@@ -36,6 +37,9 @@ export function AuthRedirect({ className }: AuthRedirectProps): JSX.Element {
   }, [basePaths.auth, isPending, session, viewPaths.auth.signIn])
 
   return (
-    <Spinner className={cn("mx-auto my-auto", className)} color="current" />
+    <Spinner
+      {...definedProps({ className: cn("mx-auto my-auto", className) })}
+      color="current"
+    />
   )
 }

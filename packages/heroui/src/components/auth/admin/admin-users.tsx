@@ -77,6 +77,7 @@ import { useServerTableState } from "../server-table-state"
 import { getHeroUISortDescriptor, getTanStackSorting } from "../table-bridge"
 import { UserAvatar } from "../user/user-avatar"
 import { createAdminColumnHelper, useAdminTable } from "./admin-table"
+import { definedProps } from "../../../lib/defined-props"
 
 const SEARCH_FIELDS = ["email", "name"] as const
 type SearchFieldName = (typeof SEARCH_FIELDS)[number]
@@ -87,7 +88,7 @@ const STATUS_FILTERS = ["all", "active", "banned"] as const
 type DangerousAction = "ban" | "delete" | "impersonate" | "revokeAll"
 
 export type AdminUsersProps = {
-  className?: string
+  className?: string | undefined
   onSelectedUserIdChange?: (userId: string | undefined) => void
   selectedUserId?: string
 }
@@ -450,8 +451,12 @@ export function AdminUsers({
                 selectedUserId ? new Set([selectedUserId]) : new Set()
               }
               selectionBehavior="replace"
-              selectionMode={getPermission.data?.success ? "single" : undefined}
-              sortDescriptor={getHeroUISortDescriptor(sorting)}
+              {...definedProps({
+                selectionMode: getPermission.data?.success
+                  ? "single"
+                  : undefined,
+                sortDescriptor: getHeroUISortDescriptor(sorting)
+              })}
               onSelectionChange={(selection) => {
                 if (selection === "all") return
                 const [userId] = selection
@@ -464,7 +469,9 @@ export function AdminUsers({
               <Table.Header>
                 <Table.Column id="name" isRowHeader allowsSorting>
                   {({ sortDirection }) => (
-                    <Table.SortableColumnHeader sortDirection={sortDirection}>
+                    <Table.SortableColumnHeader
+                      {...definedProps({ sortDirection })}
+                    >
                       {config.localization.name}
                     </Table.SortableColumnHeader>
                   )}
@@ -477,7 +484,9 @@ export function AdminUsers({
                 </Table.Column>
                 <Table.Column id="createdAt" allowsSorting>
                   {({ sortDirection }) => (
-                    <Table.SortableColumnHeader sortDirection={sortDirection}>
+                    <Table.SortableColumnHeader
+                      {...definedProps({ sortDirection })}
+                    >
                       {config.localization.created}
                     </Table.SortableColumnHeader>
                   )}
@@ -902,7 +911,7 @@ function UserDrawer({
   canGetUser: boolean
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  userId?: string
+  userId?: string | undefined
 }) {
   const { additionalFields, authClient, localization, navigate, plugins } =
     useAuth<AdminAuthClient>()
@@ -1764,7 +1773,7 @@ function PasswordDialog({
   isOpen: boolean
   mutation: ReturnType<typeof useSetAdminUserPassword>
   onOpenChange: (open: boolean) => void
-  userId?: string
+  userId?: string | undefined
 }) {
   const config = useAuthPlugin(adminPlugin)
   const form = useAuthForm({

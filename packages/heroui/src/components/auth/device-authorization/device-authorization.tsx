@@ -32,6 +32,7 @@ import {
 
 import { deviceAuthorizationPlugin } from "@better-auth-ui/core/plugins/device-authorization"
 import { submitAuthForm, useAuthForm } from "../auth-form"
+import { definedProps } from "../../../lib/defined-props"
 
 type DeviceAuthorizationStep = "code" | "approval" | "approved" | "denied"
 
@@ -96,8 +97,8 @@ function createDeviceCodeSlots(length: number) {
 }
 
 export type DeviceAuthorizationProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -323,7 +324,7 @@ type DeviceCodeFormProps = {
   localization: DeviceAuthorizationLocalization
   initialUserCode: string
   userCodeLength: number
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
   onCodeChange: (value: string) => void
   onSubmitCode: (code: string) => Promise<void>
 }
@@ -476,7 +477,7 @@ type DeviceApprovalProps = {
     name: string
   }
   userCode: string
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
   onApprove: () => void
   onDeny: () => void
 }
@@ -496,7 +497,9 @@ function DeviceApproval({
 
   return (
     <Card
-      className={cn("w-full max-w-lg gap-0 overflow-hidden p-0", className)}
+      {...definedProps({
+        className: cn("w-full max-w-lg gap-0 overflow-hidden p-0", className)
+      })}
       variant={variant}
     >
       <Card.Header className="grid justify-items-center gap-5 p-6 text-center">
@@ -553,7 +556,7 @@ type DeviceAuthorizationResultProps = {
   className: string
   localization: DeviceAuthorizationLocalization
   status: "approved" | "denied"
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 function DeviceAuthorizationResult({

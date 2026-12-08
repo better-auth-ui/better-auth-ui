@@ -7,8 +7,8 @@ import { ChangePassword } from "./change-password"
 import { LinkedAccounts } from "./linked-accounts"
 
 export type SecuritySettingsProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**

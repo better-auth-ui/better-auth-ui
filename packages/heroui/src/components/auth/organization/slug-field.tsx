@@ -21,9 +21,9 @@ import { sanitizeSlug } from "./sanitize-slug"
 export type SlugFieldProps = {
   value: string
   onChange: (value: string) => void
-  currentSlug?: string
+  currentSlug?: string | undefined
   isDisabled?: boolean
-  variant?: InputProps["variant"]
+  variant?: InputProps["variant"] | undefined
 }
 
 /**

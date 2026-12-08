@@ -2,6 +2,7 @@ import type { OrganizationLocalization } from "@better-auth-ui/core/plugins/orga
 import { Gear } from "@gravity-ui/icons"
 import { Button, Dropdown, Label } from "@heroui/react"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export type OrganizationTableViewColumn = {
   id: string
@@ -21,7 +22,11 @@ export function OrganizationTableViewOptions({
 }): JSX.Element {
   return (
     <Dropdown>
-      <Button size="sm" variant="secondary" isDisabled={disabled}>
+      <Button
+        size="sm"
+        variant="secondary"
+        {...definedProps({ isDisabled: disabled })}
+      >
         <Gear />
         {localization.columns}
       </Button>

@@ -40,6 +40,7 @@ import {
   isAuthFormFieldInvalid,
   useAuthForm
 } from "../auth-form"
+import { definedProps } from "../../../lib/defined-props"
 
 type Team = { id: string; name: string; [key: string]: unknown }
 
@@ -62,7 +63,7 @@ export function OrganizationTeams(): JSX.Element {
   })
   const userTeamIds = new Set(userTeams.data?.map((team) => team.id))
   const activeTeamId = (
-    session?.session as { activeTeamId?: string | null } | undefined
+    session?.session as { activeTeamId?: string | null | undefined } | undefined
   )?.activeTeamId
   const canCreate = useHasPermission(client, {
     organizationId: activeOrganization?.id,
@@ -172,18 +173,18 @@ function TeamDialog({
   teamFields,
   teamLimitReached
 }: {
-  activeTeamId?: string | null
+  activeTeamId?: string | null | undefined
   allowRemovingAllTeams: boolean
   canListMembers: boolean
   isOpen: boolean
-  maximumMembersPerTeam?: number
+  maximumMembersPerTeam?: number | undefined
   onOpenChange: (open: boolean) => void
   organizationId: string
   organizationMembers: {
     userId: string
     user: { name: string; email: string }
   }[]
-  team?: Team
+  team?: Team | undefined
   teamCount: number
   teamFields: AdditionalFields
   teamLimitReached: boolean
@@ -376,7 +377,7 @@ function TeamDialog({
                           onChange={(value) => {
                             setUserId(String(value))
                           }}
-                          value={userId}
+                          {...definedProps({ value: userId })}
                         >
                           <Label>{labels.addTeamMember}</Label>
                           <Select.Trigger>

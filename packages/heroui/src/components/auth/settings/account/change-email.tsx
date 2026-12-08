@@ -14,10 +14,11 @@ import {
 } from "@heroui/react"
 import { useEffect, type JSX } from "react"
 import { useAuthForm } from "../../auth-form"
+import { definedProps } from "../../../../lib/defined-props"
 
 export type ChangeEmailProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -63,7 +64,11 @@ export function ChangeEmail({
         {localization.settings.changeEmail}
       </h2>
 
-      <Card className={cn("p-4 gap-4", className)} variant={variant} {...props}>
+      <Card
+        {...definedProps({ className: cn("p-4 gap-4", className) })}
+        variant={variant}
+        {...props}
+      >
         <Card.Content>
           <form.AppForm>
             <form.AuthFormRoot>

@@ -27,7 +27,7 @@ import { ReauthenticationAction } from "../../reauthentication"
 import type { JSX } from "react/jsx-runtime"
 
 export type LinkedAccountProps = {
-  account?: Account
+  account?: Account | undefined
   canUnlink?: boolean
   provider: AuthSocialProvider | (string & Record<never, never>)
 }

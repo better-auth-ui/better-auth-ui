@@ -15,8 +15,8 @@ import { AuthorizedApplicationsEmpty } from "./authorized-applications-empty"
 import type { JSX } from "react/jsx-runtime"
 
 export type AuthorizedApplicationsProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**

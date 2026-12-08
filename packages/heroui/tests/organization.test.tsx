@@ -130,7 +130,7 @@ function renderCreateOrganizationDialog({
       navigate={() => {}}
       plugins={[
         organizationPlugin({
-          hideSlug,
+          ...(hideSlug !== undefined && { hideSlug }),
           checkSlug: false,
           additionalFields: [
             {
@@ -168,8 +168,8 @@ function ControlledSlugField({
   initialValue = "",
   currentSlug
 }: {
-  initialValue?: string
-  currentSlug?: string
+  initialValue?: string | undefined
+  currentSlug?: string | undefined
 }) {
   const [value, setValue] = useState(initialValue)
   return (
@@ -508,7 +508,10 @@ describe("<OrganizationSwitcher />", () => {
           navigate={() => {}}
           queryClient={createTestQueryClient()}
           plugins={[
-            organizationPlugin({ slug: "acme", hideSlug: pluginHideSlug })
+            organizationPlugin({
+              slug: "acme",
+              ...(pluginHideSlug !== undefined && { hideSlug: pluginHideSlug })
+            })
           ]}
         >
           <OrganizationSwitcher hideSlug={localHideSlug} />

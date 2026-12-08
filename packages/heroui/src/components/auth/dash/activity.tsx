@@ -83,32 +83,32 @@ type ActivityFeedProps = {
   access: ActivityAccess
   organizationId?: string
   ready?: boolean
-  className?: string
+  className?: string | undefined
   userId?: string
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 export type AdminUserActivityProps = {
-  className?: string
+  className?: string | undefined
   userId: string
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 export type AdminActivityProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 export type UserActivityProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 export type OrganizationActivityProps = {
-  className?: string
+  className?: string | undefined
   organizationId: string
   organizationSlug: string
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 const generateN = (count: number) =>
@@ -249,11 +249,11 @@ function ActivityFeed({
   const numberFormatter = new Intl.NumberFormat(locale.languageTag)
   const offset = pagination.pageIndex * pagination.pageSize
   const params = {
-    eventType: eventType === "all" ? undefined : eventType,
-    identifier: debouncedIdentifier || undefined,
+    ...(eventType !== "all" && { eventType }),
+    ...(debouncedIdentifier ? { identifier: debouncedIdentifier } : {}),
     limit: pagination.pageSize,
     offset,
-    organizationId
+    ...(organizationId !== undefined && { organizationId })
   }
   const userQuery = useDashAuditLogs(authClient, {
     enabled: ready && access === "user",
@@ -268,8 +268,8 @@ function ActivityFeed({
   const adminUserQuery = useDashUserAuditLogs(authClient, userId, {
     enabled: ready && access === "admin-user",
     params: {
-      eventType: params.eventType,
-      identifier: params.identifier,
+      ...(params.eventType !== undefined && { eventType: params.eventType }),
+      ...(params.identifier !== undefined && { identifier: params.identifier }),
       limit: pagination.pageSize,
       offset
     }

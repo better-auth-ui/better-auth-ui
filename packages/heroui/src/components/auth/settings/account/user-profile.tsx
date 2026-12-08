@@ -23,10 +23,11 @@ import {
   useAuthForm
 } from "../../auth-form"
 import { ChangeAvatar } from "./change-avatar"
+import { definedProps } from "../../../../lib/defined-props"
 
 export type UserProfileProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -83,7 +84,11 @@ export function UserProfile({
         {localization.settings.userProfile}
       </h2>
 
-      <Card className={cn("p-4 gap-4", className)} variant={variant} {...props}>
+      <Card
+        {...definedProps({ className: cn("p-4 gap-4", className) })}
+        variant={variant}
+        {...props}
+      >
         <Card.Content>
           <form.AppForm>
             <form.AuthFormRoot className="flex flex-col gap-4">
@@ -110,13 +115,15 @@ export function UserProfile({
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={field.handleChange}
-                        isInvalid={isInvalid || undefined}
+                        {...definedProps({ isInvalid: isInvalid || undefined })}
                         validationBehavior="aria"
                       >
                         <Label>{localization.auth.name}</Label>
 
                         <Input
-                          className={cn(!session && "hidden")}
+                          {...definedProps({
+                            className: cn(!session && "hidden")
+                          })}
                           autoComplete="name"
                           placeholder={localization.auth.name}
                           variant={

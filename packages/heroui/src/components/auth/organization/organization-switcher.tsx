@@ -22,17 +22,18 @@ import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 import { UserView } from "../user/user-view"
 import { CreateOrganizationDialog } from "./create-organization-dialog"
 import { OrganizationView } from "./organization-view"
+import { definedProps } from "../../../lib/defined-props"
 
 /** Props for the {@link OrganizationSwitcher} component. */
 export type OrganizationSwitcherProps = {
-  className?: string
+  className?: string | undefined
   placement?: DropdownPopoverProps["placement"]
-  variant?: ButtonProps["variant"]
+  variant?: ButtonProps["variant"] | undefined
   trigger?: ReactNode
   hideCreate?: boolean
   hidePersonal?: boolean
   hideSettings?: boolean
-  hideSlug?: boolean
+  hideSlug?: boolean | undefined
   setActive?: (organization: Organization | null) => void
 }
 
@@ -102,7 +103,9 @@ export function OrganizationSwitcher({
         ) : (
           <Button
             variant={variant}
-            className={cn("h-auto px-2 py-2 text-left", className)}
+            {...definedProps({
+              className: cn("h-auto px-2 py-2 text-left", className)
+            })}
             isDisabled={!session || isPending}
             aria-label={organizationLocalization.organization}
             {...props}
@@ -133,7 +136,10 @@ export function OrganizationSwitcher({
           </Button>
         )}
 
-        <Dropdown.Popover placement={placement} className="max-w-svw">
+        <Dropdown.Popover
+          {...definedProps({ placement })}
+          className="max-w-svw"
+        >
           {activeOrganization ? (
             <div className="flex items-center justify-between gap-4 px-4 pt-3">
               <OrganizationView
@@ -149,10 +155,12 @@ export function OrganizationSwitcher({
                       ? `${basePaths.organization}/${slugPrefix}${slug}/${organizationViewPaths.organization.settings}`
                       : `${basePaths.organization}/${organizationViewPaths.organization.settings}`
                   }
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "sm" }),
-                    "shrink-0 gap-2"
-                  )}
+                  {...definedProps({
+                    className: cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "shrink-0 gap-2"
+                    )
+                  })}
                   onPress={() => {
                     setDropdownOpen(false)
                   }}
@@ -170,10 +178,12 @@ export function OrganizationSwitcher({
               {!hideSettings && (
                 <Link
                   href={`${basePaths.settings}/${viewPaths.settings.account}`}
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "sm" }),
-                    "shrink-0 gap-2"
-                  )}
+                  {...definedProps({
+                    className: cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "shrink-0 gap-2"
+                    )
+                  })}
                   onPress={() => {
                     setDropdownOpen(false)
                   }}

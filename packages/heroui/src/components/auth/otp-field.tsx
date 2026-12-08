@@ -6,6 +6,7 @@ import {
   REGEXP_ONLY_DIGITS
 } from "@heroui/react"
 import { useId, type JSX } from "react"
+import { definedProps } from "../../lib/defined-props"
 
 export type OtpFieldProps = {
   /** Visible label rendered above the slots. */
@@ -16,12 +17,12 @@ export type OtpFieldProps = {
   onChange: (value: string) => void
   onComplete?: (value: string) => void
   autoFocus?: boolean
-  className?: string
+  className?: string | undefined
   errorMessage?: string
   isDisabled?: boolean
   name?: string
   /** Card variant, so the slots match the surface they sit on. */
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 /** Strip everything the numeric slots can't hold — pasted codes often carry spaces or dashes. */
@@ -68,7 +69,7 @@ export function OtpField({
         className="w-full justify-center"
         id={inputId}
         inputMode="numeric"
-        isDisabled={isDisabled}
+        {...definedProps({ isDisabled })}
         isInvalid={Boolean(errorMessage)}
         maxLength={length}
         name={name}

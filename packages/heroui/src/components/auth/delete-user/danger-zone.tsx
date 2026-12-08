@@ -5,8 +5,8 @@ import type { ComponentProps, JSX } from "react"
 import { DeleteAccount } from "./delete-account"
 
 export type DangerZoneProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**

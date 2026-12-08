@@ -11,13 +11,14 @@ import {
 import { useEffect, useState, type JSX } from "react"
 
 import { OpenEmailButton } from "./open-email-button"
+import { definedProps } from "../../lib/defined-props"
 
 /** `sessionStorage` key the forgot-password form stores the submitted email under. */
 export const RESET_LINK_SENT_STORAGE_KEY = "better-auth-ui.reset-link-sent"
 
 export type ResetLinkSentProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -49,7 +50,9 @@ export function ResetLinkSent({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <Card.Header>

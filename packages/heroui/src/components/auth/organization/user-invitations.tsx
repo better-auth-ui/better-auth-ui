@@ -10,7 +10,7 @@ import { UserInvitationsEmpty } from "./user-invitations-empty"
 import type { JSX } from "react/jsx-runtime"
 
 export type UserInvitationsProps = {
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 /**

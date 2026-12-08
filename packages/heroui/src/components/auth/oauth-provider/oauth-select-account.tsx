@@ -33,10 +33,11 @@ import {
 import { useEffect, useState, type JSX } from "react"
 
 import { UserAvatar } from "../user/user-avatar"
+import { definedProps } from "../../../lib/defined-props"
 
 export type OAuthSelectAccountProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 const interpolateClient = (template: string, clientName: string) =>
@@ -114,7 +115,7 @@ export function OAuthSelectAccount({
 
   if (invalidRequest) {
     return (
-      <Card className={cardClassName} variant={variant}>
+      <Card {...definedProps({ className: cardClassName })} variant={variant}>
         <Card.Header>
           <Card.Title className="text-xl font-semibold">
             {localization.invalidRequest}
@@ -131,10 +132,12 @@ export function OAuthSelectAccount({
 
   return (
     <Card
-      className={cn(
-        "max-h-[calc(100dvh-2rem)] w-full max-w-lg gap-0 overflow-y-auto p-0",
-        className
-      )}
+      {...definedProps({
+        className: cn(
+          "max-h-[calc(100dvh-2rem)] w-full max-w-lg gap-0 overflow-y-auto p-0",
+          className
+        )
+      })}
       variant={variant}
     >
       <Card.Header className="grid justify-items-center gap-5 p-6 text-center">

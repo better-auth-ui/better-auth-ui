@@ -11,7 +11,7 @@ import { OrganizationViewSkeleton } from "./organization-view-skeleton"
 import { OrganizationsEmpty } from "./organizations-empty"
 
 export type OrganizationsProps = {
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 /**

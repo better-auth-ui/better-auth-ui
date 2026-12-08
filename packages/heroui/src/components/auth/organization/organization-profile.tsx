@@ -31,11 +31,12 @@ import {
 } from "../auth-form"
 import { ChangeOrganizationLogo } from "./change-organization-logo"
 import { SlugField } from "./slug-field"
+import { definedProps } from "../../../lib/defined-props"
 
 export type OrganizationProfileProps = {
-  className?: string
+  className?: string | undefined
   hideSlug?: boolean
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -108,7 +109,11 @@ export function OrganizationProfile({
         {organizationLocalization.organizationProfile}
       </h2>
 
-      <Card className={cn(className)} variant={variant} {...props}>
+      <Card
+        {...definedProps({ className: cn(className) })}
+        variant={variant}
+        {...props}
+      >
         <Card.Content>
           <form.AppForm>
             <form.AuthFormRoot className="flex flex-col gap-4">
@@ -134,13 +139,15 @@ export function OrganizationProfile({
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={field.handleChange}
-                      isInvalid={isInvalid || undefined}
+                      {...definedProps({ isInvalid: isInvalid || undefined })}
                       validationBehavior="aria"
                     >
                       <Label>{organizationLocalization.name}</Label>
 
                       <Input
-                        className={cn(!activeOrganization && "hidden")}
+                        {...definedProps({
+                          className: cn(!activeOrganization && "hidden")
+                        })}
                         autoComplete="organization"
                         placeholder={organizationLocalization.namePlaceholder}
                         variant={inputVariant}

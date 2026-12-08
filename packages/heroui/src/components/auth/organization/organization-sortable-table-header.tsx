@@ -3,6 +3,7 @@ import { Button, cn, Table } from "@heroui/react"
 import { type Column, type RowData, Subscribe } from "@tanstack/react-table"
 import type { ComponentProps, ReactNode } from "react"
 import type { organizationTableFeatures } from "./organization-table"
+import { definedProps } from "../../../lib/defined-props"
 
 export function OrganizationSortableTableHeader<TData extends RowData>({
   children,
@@ -11,8 +12,8 @@ export function OrganizationSortableTableHeader<TData extends RowData>({
   nativeSortDirection
 }: {
   children: ReactNode
-  column?: Column<typeof organizationTableFeatures, TData>
-  interactive?: boolean
+  column?: Column<typeof organizationTableFeatures, TData> | undefined
+  interactive?: boolean | undefined
   nativeSortDirection?: ComponentProps<
     typeof Table.SortableColumnHeader
   >["sortDirection"]
@@ -48,7 +49,9 @@ export function OrganizationSortableTableHeader<TData extends RowData>({
 
         if (!interactive) {
           return (
-            <Table.SortableColumnHeader sortDirection={nativeSortDirection}>
+            <Table.SortableColumnHeader
+              {...definedProps({ sortDirection: nativeSortDirection })}
+            >
               <span className="flex items-center gap-1">{content}</span>
             </Table.SortableColumnHeader>
           )

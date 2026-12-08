@@ -20,7 +20,7 @@ import { UserView } from "../user/user-view"
 import type { JSX } from "react/jsx-runtime"
 
 export type ManageAccountProps = {
-  deviceSession?: ListDeviceSession | null
+  deviceSession?: ListDeviceSession | null | undefined
   isPending?: boolean
 }
 

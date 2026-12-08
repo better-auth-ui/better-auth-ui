@@ -24,6 +24,7 @@ import {
 
 import { UserAvatar } from "./user-avatar"
 import { UserView } from "./user-view"
+import { definedProps } from "../../../lib/defined-props"
 
 /** Auth states a `UserButton` link can be visible in. */
 export type UserButtonLinkVisibility =
@@ -49,11 +50,11 @@ export type UserButtonLink = {
 }
 
 export type UserButtonProps = {
-  className?: string
+  className?: string | undefined
   size?: "default" | "icon"
   /** The placement of the element with respect to its anchor element. */
   placement?: DropdownPopoverProps["placement"]
-  variant?: ButtonProps["variant"]
+  variant?: ButtonProps["variant"] | undefined
   /** Additional menu entries rendered above the built-in items. */
   links?: (UserButtonLink | ReactElement)[]
   /** Hide the built-in "Settings" link. Useful when replacing it via `links`. */
@@ -74,7 +75,9 @@ function renderUserLink(
       key={fallbackKey}
       href={href}
       variant={variant}
-      textValue={typeof label === "string" ? label : undefined}
+      {...definedProps({
+        textValue: typeof label === "string" ? label : undefined
+      })}
     >
       {icon}
       <Label>{label}</Label>
@@ -111,7 +114,7 @@ export function UserButton({
       plugin.userMenuItems?.map((Item, index) => (
         <Item
           key={`${plugin.id}-${index.toString()}`}
-          hideSubtitle={hideSubtitle}
+          {...(hideSubtitle !== undefined && { hideSubtitle })}
         />
       )) ?? []
   )
@@ -128,16 +131,18 @@ export function UserButton({
   return (
     <Dropdown>
       {size === "icon" ? (
-        <Dropdown.Trigger className={cn("rounded-full")}>
+        <Dropdown.Trigger {...definedProps({ className: cn("rounded-full") })}>
           <UserAvatar className={className} />
         </Dropdown.Trigger>
       ) : (
         <Button
           variant={variant}
-          className={cn(
-            "h-auto font-normal justify-start px-2 py-2 text-left",
-            className
-          )}
+          {...definedProps({
+            className: cn(
+              "h-auto font-normal justify-start px-2 py-2 text-left",
+              className
+            )
+          })}
         >
           {session || sessionPending ? (
             <UserView isPending={sessionPending} hideSubtitle={hideSubtitle} />
@@ -154,7 +159,7 @@ export function UserButton({
       )}
 
       <Dropdown.Popover
-        placement={placement}
+        {...definedProps({ placement })}
         className="min-w-40 md:min-w-56 max-w-[48svw]"
       >
         {session && (

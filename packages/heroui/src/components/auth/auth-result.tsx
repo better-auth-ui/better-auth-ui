@@ -11,11 +11,12 @@ import {
 } from "@gravity-ui/icons"
 import { Button, Card, type CardProps, cn } from "@heroui/react"
 import { useEffect, useState, type JSX } from "react"
+import { definedProps } from "../../lib/defined-props"
 
 type AuthResultProps = {
-  className?: string
+  className?: string | undefined
   fallbackIntent: "danger" | "success"
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 function AuthResultView({
@@ -84,7 +85,9 @@ function AuthResultView({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <Card.Header className="items-center text-center">

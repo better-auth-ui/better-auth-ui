@@ -17,12 +17,13 @@ import { useEffect, useState, type JSX } from "react"
 
 import type { SocialLayout } from "../provider-buttons"
 import { SignUp } from "../sign-up"
+import { definedProps } from "../../../lib/defined-props"
 
 export type OAuthSignUpProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 const interpolateClient = (template: string, clientName: string) =>
@@ -69,7 +70,9 @@ export function OAuthSignUp({
   if (isCreated) {
     return (
       <Card
-        className={cn("w-full max-w-sm gap-5 md:p-6", className)}
+        {...definedProps({
+          className: cn("w-full max-w-sm gap-5 md:p-6", className)
+        })}
         variant={variant}
       >
         <Card.Header>

@@ -15,12 +15,13 @@ import { OrganizationPeople } from "./organization-people"
 import { OrganizationRoles } from "./organization-roles"
 import { OrganizationSettings } from "./organization-settings"
 import { OrganizationTeams } from "./organization-teams"
+import { definedProps } from "../../../lib/defined-props"
 
 export type OrganizationProps = {
-  className?: string
+  className?: string | undefined
   hideNav?: boolean
   path?: string
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
   /** Built-in view name or a plugin-contributed organization tab id. */
   view?: OrganizationView | (string & Record<never, never>)
 }
@@ -125,10 +126,10 @@ export function Organization({
 
   return (
     <Tabs
-      className={cn(className)}
+      {...definedProps({ className: cn(className) })}
       orientation="horizontal"
       selectedKey={selectedView}
-      {...props}
+      {...definedProps(props)}
     >
       {!hideNav && (
         <Tabs.ListContainer>

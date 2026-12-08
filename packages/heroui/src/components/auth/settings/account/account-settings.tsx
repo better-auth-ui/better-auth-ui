@@ -6,8 +6,8 @@ import { ChangeEmail } from "./change-email"
 import { UserProfile } from "./user-profile"
 
 export type AccountSettingsProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**

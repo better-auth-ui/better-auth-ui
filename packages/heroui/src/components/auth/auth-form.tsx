@@ -32,6 +32,7 @@ import {
   useRef
 } from "react"
 import { AdditionalField, type AdditionalFieldProps } from "./additional-field"
+import { definedProps } from "../../lib/defined-props"
 
 const { fieldContext, formContext, useFieldContext, useFormContext } =
   createFormHookContexts()
@@ -105,11 +106,15 @@ export function clearAuthFormFieldServerError(
   if (!fieldMeta?.errorMap.onServer) return
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- AnyFormApi has untyped field names
-  form.setFieldMeta(fieldName as never, (current = fieldMeta) => ({
-    ...current,
-    errorMap: { ...current.errorMap, onServer: undefined },
-    errorSourceMap: { ...current.errorSourceMap, onServer: undefined }
-  }))
+  form.setFieldMeta(fieldName as never, (current = fieldMeta) => {
+    const { onServer: _onServer, ...errorSourceMap } = current.errorSourceMap
+
+    return {
+      ...current,
+      errorMap: { ...current.errorMap, onServer: undefined },
+      errorSourceMap
+    }
+  })
 }
 
 export async function submitAuthForm(
@@ -215,7 +220,7 @@ function AuthFormTextField({
   return (
     <TextField
       {...props}
-      isInvalid={isInvalid || undefined}
+      {...definedProps({ isInvalid: isInvalid || undefined })}
       name={field.name}
       onBlur={field.handleBlur}
       onChange={(value) => {
@@ -240,6 +245,8 @@ function AuthFormSubmitButton({
   children,
   isDisabled,
   isPending,
+  // The button always sets its own aria-disabled, as the explicit prop did.
+  "aria-disabled": _ariaDisabled,
   ...props
 }: Omit<ComponentProps<typeof Button>, "children"> & { children?: ReactNode }) {
   const form = useFormContext()
@@ -252,9 +259,9 @@ function AuthFormSubmitButton({
         <Button
           {...props}
           isPending={isPending || isSubmitting}
-          aria-disabled={
-            isDisabled || isPending || isSubmitting || isValidating || undefined
-          }
+          {...((isDisabled || isPending || isSubmitting || isValidating) && {
+            "aria-disabled": true
+          })}
           isDisabled={isDisabled || isPending || isSubmitting || isValidating}
           type="submit"
         >
@@ -336,13 +343,12 @@ export function getAuthAdditionalFieldValidators(
       value: AdditionalFieldFormValue
     }): string | undefined =>
       validateAdditionalFieldRequired(field, value, requiredMessage),
-    onChangeAsync: field.validate
-      ? ({ value }: { value: AdditionalFieldFormValue }) =>
-          validateAdditionalFieldValue(field, value)
-      : undefined,
-    onChangeAsyncDebounceMs: field.validate
-      ? (field.validateDebounceMs ??
-        DEFAULT_ADDITIONAL_FIELD_VALIDATION_DEBOUNCE_MS)
-      : undefined
+    ...(field.validate && {
+      onChangeAsync: ({ value }: { value: AdditionalFieldFormValue }) =>
+        validateAdditionalFieldValue(field, value),
+      onChangeAsyncDebounceMs:
+        field.validateDebounceMs ??
+        DEFAULT_ADDITIONAL_FIELD_VALIDATION_DEBOUNCE_MS
+    })
   }
 }

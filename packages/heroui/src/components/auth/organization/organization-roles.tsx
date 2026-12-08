@@ -57,6 +57,7 @@ import {
 } from "./organization-table-selection"
 import { useOrganizationTableState } from "./organization-table-state"
 import { OrganizationTableViewOptions } from "./organization-table-view-options"
+import { definedProps } from "../../../lib/defined-props"
 
 type Role = {
   id: string
@@ -333,7 +334,9 @@ export function OrganizationRoles({
                   getTanStackSorting(descriptor, tableState.sorting)
                 )
               }}
-              sortDescriptor={getHeroUISortDescriptor(tableState.sorting)}
+              {...definedProps({
+                sortDescriptor: getHeroUISortDescriptor(tableState.sorting)
+              })}
             >
               <Table.Header>
                 {showSelection && (
@@ -475,7 +478,7 @@ function OrganizationRoleRow({
   onEdit: () => void
   organizationId: string
   role: Role
-  selectableRow?: OrganizationSelectableRow<Role>
+  selectableRow?: OrganizationSelectableRow<Role> | undefined
   showPermissions: boolean
 }) {
   const { localization: authLocalization } = useAuth()
@@ -649,7 +652,7 @@ function RoleDialog({
   onOpenChange: (open: boolean) => void
   organizationId: string
   registry: OrganizationPermissionRegistry
-  role?: Role
+  role?: Role | undefined
   roleFields: AdditionalFields
 }) {
   const { authClient, localization: authLocalization } =

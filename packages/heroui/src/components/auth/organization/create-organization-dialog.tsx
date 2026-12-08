@@ -18,12 +18,13 @@ import {
 } from "../auth-form"
 import { sanitizeSlug } from "./sanitize-slug"
 import { SlugField } from "./slug-field"
+import { definedProps } from "../../../lib/defined-props"
 
 /** Props for the {@link CreateOrganizationDialog} component. */
 export type CreateOrganizationDialogProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  hideSlug?: boolean
+  hideSlug?: boolean | undefined
 }
 
 /**
@@ -70,7 +71,7 @@ export function CreateOrganizationDialog({
             value.additionalFields
           ),
           name: value.name,
-          slug: hideSlug ? undefined : value.slug
+          ...(!hideSlug && { slug: value.slug })
         })
         if (generation === submissionGeneration.current) onOpenChange(false)
       } catch {
@@ -141,7 +142,7 @@ export function CreateOrganizationDialog({
                             form.setFieldValue("slug", sanitizeSlug(value))
                           }
                         }}
-                        isInvalid={isInvalid || undefined}
+                        {...definedProps({ isInvalid: isInvalid || undefined })}
                         validationBehavior="aria"
                       >
                         <Label>{organizationLocalization.name}</Label>

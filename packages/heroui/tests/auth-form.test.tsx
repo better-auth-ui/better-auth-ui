@@ -24,7 +24,9 @@ function TestAuthForm({
   return (
     <form.AppForm>
       <form.AuthFormRoot>
-        <form.AuthFormSubmitButton isPending={isPending}>
+        <form.AuthFormSubmitButton
+          {...(isPending !== undefined && { isPending })}
+        >
           Continue
         </form.AuthFormSubmitButton>
       </form.AuthFormRoot>

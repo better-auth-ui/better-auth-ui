@@ -49,6 +49,7 @@ import { OrganizationTablePagination } from "./organization-table-pagination"
 import { OrganizationTableSelectAll } from "./organization-table-selection"
 import { useOrganizationTableState } from "./organization-table-state"
 import { OrganizationTableViewOptions } from "./organization-table-view-options"
+import { definedProps } from "../../../lib/defined-props"
 
 type MemberRow = Member & { user: Partial<User> }
 
@@ -77,7 +78,7 @@ const MEMBER_COLUMN_IDS = ["user", "role", "teams"] as const
 
 /** Props for the {@link OrganizationMembers} component. */
 export type OrganizationMembersProps = {
-  className?: string
+  className?: string | undefined
   /**
    * Number of rows per page. This value must be a positive integer. Setting it
    * moves paging, role filtering, and role sorting
@@ -150,7 +151,7 @@ export function OrganizationMembers({
   const { data: membersData, isPending: membersPending } =
     useListOrganizationMembers(authClient, {
       enabled: !paged || tableState.ready,
-      placeholderData: paged ? keepPreviousData : undefined,
+      ...(paged && { placeholderData: keepPreviousData }),
       query: paged
         ? {
             limit: pagination.pageSize,
@@ -262,7 +263,7 @@ export function OrganizationMembers({
       manualFiltering: paged,
       manualPagination: paged,
       manualSorting: paged,
-      rowCount: paged ? total : undefined
+      ...(paged && { rowCount: total })
     },
     () => null
   )
@@ -519,7 +520,9 @@ export function OrganizationMembers({
               onSortChange={(descriptor) => {
                 table.setSorting(getTanStackSorting(descriptor, sorting))
               }}
-              sortDescriptor={getHeroUISortDescriptor(sorting)}
+              {...definedProps({
+                sortDescriptor: getHeroUISortDescriptor(sorting)
+              })}
             >
               <Table.Header>
                 {columnIds.map((id) => headerCells[id])}

@@ -7,6 +7,7 @@ import { useIsMutating } from "@tanstack/react-query"
 
 import { magicLinkPlugin } from "@better-auth-ui/core/plugins/magic-link"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export type MagicLinkButtonProps = {
   /** @remarks `AuthView` */
@@ -45,11 +46,13 @@ export function MagicLinkButton({
     <Link
       href={`${basePaths.auth}/${isMagicLinkView ? viewPaths.auth.signIn : magicLinkViewPaths.auth.magicLink}`}
       isDisabled={isPending}
-      className={cn(
-        buttonVariants({ variant: "tertiary" }),
-        "w-full gap-2",
-        isPending && "status-disabled"
-      )}
+      {...definedProps({
+        className: cn(
+          buttonVariants({ variant: "tertiary" }),
+          "w-full gap-2",
+          isPending && "status-disabled"
+        )
+      })}
     >
       {isMagicLinkView ? <Lock /> : <Envelope />}
 

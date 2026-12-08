@@ -162,7 +162,7 @@ function WalletRow({ wallet }: { wallet: SiweWalletAccount }) {
 }
 
 export type WalletAccountsProps = Omit<CardProps, "children"> & {
-  className?: string
+  className?: string | undefined
 }
 
 export function WalletAccounts({

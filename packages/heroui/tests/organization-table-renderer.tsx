@@ -39,7 +39,7 @@ export function OrganizationTableRenderer({
           }}
           selectedKeys={getHeroUISelection(table.state.rowSelection)}
           selectionMode={selectable ? "multiple" : "none"}
-          sortDescriptor={sortDescriptor}
+          {...(sortDescriptor !== undefined && { sortDescriptor })}
         >
           <Table.Header>
             {table.getHeaderGroups().flatMap((headerGroup) =>

@@ -6,7 +6,7 @@ import { OrganizationMembers } from "./organization-members"
 
 /** Props for the {@link OrganizationPeople} component. */
 export type OrganizationPeopleProps = {
-  className?: string
+  className?: string | undefined
 }
 
 /**

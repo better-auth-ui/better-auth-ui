@@ -17,6 +17,7 @@ import {
 } from "@heroui/react"
 import { useEffect, type JSX } from "react"
 import { useAuthForm } from "../auth-form"
+import { definedProps } from "../../../lib/defined-props"
 
 export type EditMemberRolesDialogProps = {
   isOpen: boolean
@@ -152,7 +153,7 @@ export function EditMemberRolesDialog({
                               return (
                                 <Checkbox
                                   className="w-full rounded-lg border p-3"
-                                  isDisabled={disabled}
+                                  {...definedProps({ isDisabled: disabled })}
                                   isSelected={selected}
                                   key={role}
                                   onChange={(checked) => {
@@ -203,7 +204,7 @@ export function EditMemberRolesDialog({
                                 return (
                                   <Radio
                                     className="w-full rounded-lg border p-3"
-                                    isDisabled={disabled}
+                                    {...definedProps({ isDisabled: disabled })}
                                     key={role}
                                     value={role}
                                   >

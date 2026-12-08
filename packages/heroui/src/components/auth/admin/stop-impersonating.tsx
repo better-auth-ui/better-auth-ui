@@ -8,9 +8,10 @@ import { useStopImpersonating } from "@better-auth-ui/react/plugins/admin"
 import { ArrowRotateLeft } from "@gravity-ui/icons"
 import { Dropdown, Label, Spinner } from "@heroui/react"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export type StopImpersonatingProps = {
-  className?: string
+  className?: string | undefined
 }
 
 /**
@@ -31,7 +32,7 @@ export function StopImpersonating({
 
   return (
     <Dropdown.Item
-      className={className}
+      {...definedProps({ className })}
       isDisabled={stopImpersonating.isPending}
       onPress={() => {
         stopImpersonating.mutate(undefined)

@@ -40,14 +40,15 @@ import {
   Spinner
 } from "@heroui/react"
 import { useState, type JSX } from "react"
+import { definedProps } from "../../../lib/defined-props"
 
 type SubscriptionAction = "cancel" | "restore"
 
 export type BillingSettingsProps = {
   adapter: BillingAdapter
   scope: BillingScope
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 const formatPrice = (amount: number, currency: string, languageTag: string) => {
@@ -80,7 +81,7 @@ function PlanCard({
 }: {
   plan: BillingPlan
   interval: BillingInterval
-  currentPlanId?: string
+  currentPlanId?: string | undefined
   isPending: boolean
   onChoose: (plan: BillingPlan, priceId: string) => void
   variant?: CardProps["variant"]
@@ -100,10 +101,12 @@ function PlanCard({
   return (
     <Card
       variant={plan.highlighted ? "tertiary" : variant}
-      className={cn(
-        "relative h-full",
-        plan.highlighted && "ring-accent ring-1"
-      )}
+      {...definedProps({
+        className: cn(
+          "relative h-full",
+          plan.highlighted && "ring-accent ring-1"
+        )
+      })}
     >
       <Card.Header className="flex-row items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
@@ -424,7 +427,7 @@ export function BillingSettings({
                     {
                       planId: selectedPlan.id,
                       priceId,
-                      seats: selectedPlan.seatBased ? 1 : undefined
+                      ...(selectedPlan.seatBased && { seats: 1 })
                     },
                     { onSuccess: followBillingAction }
                   )

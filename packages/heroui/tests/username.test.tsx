@@ -226,7 +226,9 @@ function renderUsernameField(
           placeholder: "Enter your username",
           inputType: "input",
           required: true,
-          defaultValue: options.defaultValue
+          ...(options.defaultValue !== undefined && {
+            defaultValue: options.defaultValue
+          })
         }}
         value={value}
         onBlur={() => {}}

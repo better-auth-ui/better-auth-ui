@@ -18,6 +18,7 @@ import { useIsMutating } from "@tanstack/react-query"
 import { useState, type JSX } from "react"
 
 import { isAuthFormFieldInvalid, useAuthForm } from "../auth-form"
+import { definedProps } from "../../../lib/defined-props"
 
 export type SignInEthereumButtonProps = {
   view?: AuthView
@@ -100,17 +101,20 @@ export function SignInEthereumButton({
                 <Modal.Body className="overflow-visible">
                   <form.AppField
                     name="email"
-                    validators={
-                      plugin.email === "required"
-                        ? {
-                            onChange: ({ value }) =>
-                              validateEmailAddress(value, {
-                                invalidMessage: localization.auth.invalidEmail,
-                                requiredMessage: localization.auth.fieldRequired
-                              })
-                          }
-                        : undefined
-                    }
+                    {...definedProps({
+                      validators:
+                        plugin.email === "required"
+                          ? {
+                              onChange: ({ value }) =>
+                                validateEmailAddress(value, {
+                                  invalidMessage:
+                                    localization.auth.invalidEmail,
+                                  requiredMessage:
+                                    localization.auth.fieldRequired
+                                })
+                            }
+                          : undefined
+                    })}
                   >
                     {(field) => (
                       <TextField

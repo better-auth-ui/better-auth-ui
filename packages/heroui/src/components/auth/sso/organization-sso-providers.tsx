@@ -40,6 +40,7 @@ import { ssoPlugin } from "@better-auth-ui/core/plugins/sso"
 import { isAuthFormFieldInvalid, useAuthForm } from "../auth-form"
 import { SsoDomainVerification } from "./sso-domain-verification"
 import { SsoProviderSetup } from "./sso-provider-setup"
+import { definedProps } from "../../../lib/defined-props"
 
 export type OrganizationSsoProvidersProps = {
   organizationId: string
@@ -111,7 +112,11 @@ export function OrganizationSsoProviders({
   )
 
   return (
-    <Card className={cn(className)} variant={variant} {...props}>
+    <Card
+      {...definedProps({ className: cn(className) })}
+      variant={variant}
+      {...props}
+    >
       <Card.Header className="flex-row items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <Card.Title>{localization.providerList}</Card.Title>
@@ -287,7 +292,7 @@ function EditSsoProviderDialog({
   provider
 }: {
   onOpenChange: (provider: SsoProvider | undefined) => void
-  provider?: SsoProvider
+  provider?: SsoProvider | undefined
 }) {
   const { authClient, localization: authLocalization } =
     useAuth<SsoAuthClient>()
@@ -370,9 +375,10 @@ function EditSsoProviderDialog({
                 >
                   {(field) => (
                     <TextField
-                      isInvalid={
-                        isAuthFormFieldInvalid(field.state.meta) || undefined
-                      }
+                      {...definedProps({
+                        isInvalid:
+                          isAuthFormFieldInvalid(field.state.meta) || undefined
+                      })}
                       isRequired
                       name={field.name}
                       onBlur={field.handleBlur}
@@ -398,9 +404,10 @@ function EditSsoProviderDialog({
                 >
                   {(field) => (
                     <TextField
-                      isInvalid={
-                        isAuthFormFieldInvalid(field.state.meta) || undefined
-                      }
+                      {...definedProps({
+                        isInvalid:
+                          isAuthFormFieldInvalid(field.state.meta) || undefined
+                      })}
                       isRequired
                       name={field.name}
                       onBlur={field.handleBlur}
@@ -427,10 +434,11 @@ function EditSsoProviderDialog({
                     >
                       {(field) => (
                         <TextField
-                          isInvalid={
-                            isAuthFormFieldInvalid(field.state.meta) ||
-                            undefined
-                          }
+                          {...definedProps({
+                            isInvalid:
+                              isAuthFormFieldInvalid(field.state.meta) ||
+                              undefined
+                          })}
                           name={field.name}
                           onBlur={field.handleBlur}
                           onChange={field.handleChange}
@@ -494,10 +502,11 @@ function EditSsoProviderDialog({
                     >
                       {(field) => (
                         <TextField
-                          isInvalid={
-                            isAuthFormFieldInvalid(field.state.meta) ||
-                            undefined
-                          }
+                          {...definedProps({
+                            isInvalid:
+                              isAuthFormFieldInvalid(field.state.meta) ||
+                              undefined
+                          })}
                           isRequired
                           name={field.name}
                           onBlur={field.handleBlur}
@@ -555,7 +564,7 @@ function DeleteSsoProviderDialog({
   provider
 }: {
   onOpenChange: (provider: SsoProvider | undefined) => void
-  provider?: SsoProvider
+  provider?: SsoProvider | undefined
 }) {
   const { authClient } = useAuth<SsoAuthClient>()
   const { localization } = useAuthPlugin(ssoPlugin)

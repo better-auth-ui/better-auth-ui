@@ -11,6 +11,7 @@ import { useIsMutating } from "@tanstack/react-query"
 
 import { emailOtpPlugin } from "@better-auth-ui/core/plugins/email-otp"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export type EmailOtpButtonProps = {
   /** @remarks `AuthView` */
@@ -51,11 +52,13 @@ export function EmailOtpButton({
         redirectTo
       )}
       isDisabled={isPending}
-      className={cn(
-        buttonVariants({ variant: "tertiary" }),
-        "w-full gap-2",
-        isPending && "status-disabled"
-      )}
+      {...definedProps({
+        className: cn(
+          buttonVariants({ variant: "tertiary" }),
+          "w-full gap-2",
+          isPending && "status-disabled"
+        )
+      })}
     >
       {isEmailOtpView ? <Lock /> : <Keyboard />}
 

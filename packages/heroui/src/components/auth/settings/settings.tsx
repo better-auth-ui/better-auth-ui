@@ -5,12 +5,13 @@ import { type CardProps, cn, Tabs } from "@heroui/react"
 import { type ComponentProps, type JSX, useMemo } from "react"
 import { AccountSettings } from "./account/account-settings"
 import { SecuritySettings } from "./security/security-settings"
+import { definedProps } from "../../../lib/defined-props"
 
 export type SettingsProps = {
-  className?: string
+  className?: string | undefined
   hideNav?: boolean
   path?: string
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
   /** @remarks `SettingsView` */
   view?: SettingsView
 }
@@ -72,10 +73,10 @@ export function Settings({
 
   return (
     <Tabs
-      className={cn(className)}
+      {...definedProps({ className: cn(className) })}
       orientation="horizontal"
       selectedKey={currentView}
-      {...props}
+      {...definedProps(props)}
     >
       <Tabs.ListContainer>
         <Tabs.List

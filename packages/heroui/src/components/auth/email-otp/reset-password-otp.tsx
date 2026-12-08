@@ -36,10 +36,11 @@ import { OpenEmailButton } from "../open-email-button"
 import { OtpField } from "../otp-field"
 import { PasswordStrengthMeter } from "../password-strength-meter"
 import { RESET_PASSWORD_OTP_STORAGE_KEY } from "./forgot-password-otp"
+import { definedProps } from "../../../lib/defined-props"
 
 export type ResetPasswordOtpProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -141,7 +142,9 @@ export function ResetPasswordOtp({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <Card.Header>

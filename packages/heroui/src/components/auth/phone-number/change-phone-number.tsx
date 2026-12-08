@@ -30,14 +30,15 @@ import { useAuthForm } from "../auth-form"
 import { OtpField } from "../otp-field"
 import { InternationalPhoneField } from "./international-phone-field"
 import { RemovePhoneNumberDialog } from "./remove-phone-number-dialog"
+import { definedProps } from "../../../lib/defined-props"
 
 type PhoneNumberUser = {
-  phoneNumber?: string | null
+  phoneNumber?: string | null | undefined
 }
 
 export type ChangePhoneNumberProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /** Add, replace, or remove the authenticated user's verified phone number. */
@@ -139,7 +140,11 @@ export function ChangePhoneNumber({
       <h2 className="mb-3 text-sm font-semibold">
         {localization.changePhoneNumber}
       </h2>
-      <Card className={cn("gap-4 p-4", className)} variant={variant} {...props}>
+      <Card
+        {...definedProps({ className: cn("gap-4 p-4", className) })}
+        variant={variant}
+        {...props}
+      >
         <Card.Content>
           <form.AppForm>
             <form.AuthFormRoot>

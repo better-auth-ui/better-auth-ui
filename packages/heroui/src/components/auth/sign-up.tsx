@@ -39,18 +39,19 @@ import {
 import { FieldSeparator } from "./field-separator"
 import { PasswordStrengthMeter } from "./password-strength-meter"
 import { ProviderButtons, type SocialLayout } from "./provider-buttons"
+import { definedProps } from "../../lib/defined-props"
 
 export type SignUpProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardProps["variant"] | undefined
   /**
    * Runs instead of the post-sign-up redirect, but only when the sign-up
    * created an immediately usable session. Email verification still takes
    * priority, and social sign-ups are unaffected.
    */
-  onSignUpSuccess?: () => void
+  onSignUpSuccess?: (() => void) | undefined
 }
 
 /**
@@ -164,7 +165,9 @@ export function SignUp({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <AuthPrompts view="signUp" />
@@ -210,9 +213,10 @@ export function SignUp({
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={field.handleChange}
-                      isInvalid={
-                        isAuthFormFieldInvalid(field.state.meta) || undefined
-                      }
+                      {...definedProps({
+                        isInvalid:
+                          isAuthFormFieldInvalid(field.state.meta) || undefined
+                      })}
                       validationBehavior="aria"
                     >
                       <Label>{localization.auth.name}</Label>
@@ -250,9 +254,10 @@ export function SignUp({
                     value={field.state.value}
                     onBlur={field.handleBlur}
                     onChange={field.handleChange}
-                    isInvalid={
-                      isAuthFormFieldInvalid(field.state.meta) || undefined
-                    }
+                    {...definedProps({
+                      isInvalid:
+                        isAuthFormFieldInvalid(field.state.meta) || undefined
+                    })}
                     validationBehavior="aria"
                   >
                     <Label>{localization.auth.email}</Label>
@@ -329,7 +334,7 @@ export function SignUp({
                         field.handleChange(value)
                         setIsCompromised(false)
                       }}
-                      isInvalid={isInvalid || undefined}
+                      {...definedProps({ isInvalid: isInvalid || undefined })}
                       validationBehavior="aria"
                     >
                       <Label>{localization.auth.password}</Label>
@@ -416,9 +421,10 @@ export function SignUp({
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={field.handleChange}
-                      isInvalid={
-                        isAuthFormFieldInvalid(field.state.meta) || undefined
-                      }
+                      {...definedProps({
+                        isInvalid:
+                          isAuthFormFieldInvalid(field.state.meta) || undefined
+                      })}
                       validationBehavior="aria"
                     >
                       <Label>{localization.auth.confirmPassword}</Label>

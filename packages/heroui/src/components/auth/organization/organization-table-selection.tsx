@@ -3,6 +3,7 @@ import { Checkbox } from "@heroui/react"
 import { type Row, type RowData, Subscribe } from "@tanstack/react-table"
 import { useRef, type JSX } from "react"
 import type { organizationTableFeatures } from "./organization-table"
+import { definedProps } from "../../../lib/defined-props"
 
 export type OrganizationSelectableRow<TData extends RowData> = Row<
   typeof organizationTableFeatures,
@@ -17,9 +18,9 @@ function SelectionCheckbox({
   onChange
 }: {
   ariaLabel: string
-  disabled?: boolean
+  disabled?: boolean | undefined
   selected: boolean
-  indeterminate?: boolean
+  indeterminate?: boolean | undefined
   onChange: (selected: boolean, shiftKey: boolean) => void
 }) {
   const shiftKey = useRef(false)
@@ -27,8 +28,10 @@ function SelectionCheckbox({
   return (
     <Checkbox
       aria-label={ariaLabel}
-      isDisabled={disabled}
-      isIndeterminate={indeterminate}
+      {...definedProps({
+        isDisabled: disabled,
+        isIndeterminate: indeterminate
+      })}
       isSelected={selected}
       onChange={(next) => {
         onChange(next, shiftKey.current)

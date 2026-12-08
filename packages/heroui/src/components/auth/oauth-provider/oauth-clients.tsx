@@ -56,6 +56,7 @@ import {
 } from "@heroui/react"
 import { useMemo, useState, type JSX } from "react"
 import { isAuthFormFieldInvalid, useAuthForm } from "../auth-form"
+import { definedProps } from "../../../lib/defined-props"
 
 type ClientAction =
   | { kind: "delete"; client: ManagedOAuthClient }
@@ -73,9 +74,9 @@ type OAuthClientFormValues = {
 export type OAuthClientsProps = {
   manager: OAuthClientManager
   owner: OAuthClientOwner
-  ownerKey?: string
-  className?: string
-  variant?: CardProps["variant"]
+  ownerKey?: string | undefined
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 const lines = (value: string) =>
@@ -127,13 +128,16 @@ export function OAuthClients({
   const form = useAuthForm({
     defaultValues: getOAuthClientFormValues(),
     onSubmit: async ({ value }) => {
+      const clientUri = value.clientUri.trim()
+      const logoUri = value.logoUri.trim()
+      const scope = value.scope.trim()
       const input: OAuthClientInput = {
         client_name: value.clientName.trim(),
         application_type: value.applicationType,
         redirect_uris: lines(value.redirectUris),
-        client_uri: value.clientUri.trim() || undefined,
-        logo_uri: value.logoUri.trim() || undefined,
-        scope: value.scope.trim() || undefined
+        ...(clientUri ? { client_uri: clientUri } : {}),
+        ...(logoUri ? { logo_uri: logoUri } : {}),
+        ...(scope ? { scope } : {})
       }
 
       try {
@@ -369,9 +373,11 @@ export function OAuthClients({
                         onBlur={field.handleBlur}
                         onChange={field.handleChange}
                         value={field.state.value}
-                        isInvalid={
-                          isAuthFormFieldInvalid(field.state.meta) || undefined
-                        }
+                        {...definedProps({
+                          isInvalid:
+                            isAuthFormFieldInvalid(field.state.meta) ||
+                            undefined
+                        })}
                         validationBehavior="aria"
                       >
                         <Label>{oauthLocalization.clientName}</Label>
@@ -427,9 +433,11 @@ export function OAuthClients({
                         onBlur={field.handleBlur}
                         onChange={field.handleChange}
                         value={field.state.value}
-                        isInvalid={
-                          isAuthFormFieldInvalid(field.state.meta) || undefined
-                        }
+                        {...definedProps({
+                          isInvalid:
+                            isAuthFormFieldInvalid(field.state.meta) ||
+                            undefined
+                        })}
                         validationBehavior="aria"
                       >
                         <Label>{oauthLocalization.redirectUrls}</Label>
@@ -458,11 +466,12 @@ export function OAuthClients({
                         >
                           <Label>{label}</Label>
                           <Input
-                            placeholder={
-                              name === "scope"
-                                ? "openid profile email"
-                                : undefined
-                            }
+                            {...definedProps({
+                              placeholder:
+                                name === "scope"
+                                  ? "openid profile email"
+                                  : undefined
+                            })}
                             type={type}
                             variant="secondary"
                           />

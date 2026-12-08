@@ -22,12 +22,12 @@ export type AdditionalFieldProps = {
   value: AdditionalFieldFormValue
   onBlur: () => void
   onChange: (value: AdditionalFieldFormValue) => void
-  isInvalid?: boolean
-  errors?: unknown[]
-  isPending?: boolean
+  isInvalid?: boolean | undefined
+  errors?: unknown[] | undefined
+  isPending?: boolean | undefined
   /** Complete suffix appended to labels for fields that are not required. */
-  optionalLabel?: string
-  variant?: CardProps["variant"]
+  optionalLabel?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 // Lives here (rather than next to `<AdditionalField>`) so the augmentation
@@ -52,27 +52,29 @@ export type AuthPluginComponents = Omit<
   "securityCards" | "accountCards" | "organizationCards"
 > & {
   /** Rendered as cards inside security settings */
-  securityCards?: ComponentType<
-    SecurityCardProps & { variant?: CardProps["variant"] }
-  >[]
+  securityCards?:
+    | ComponentType<SecurityCardProps & { variant?: CardProps["variant"] }>[]
+    | undefined
   /** Rendered as cards inside account settings */
-  accountCards?: ComponentType<
-    AccountCardProps & { variant?: CardProps["variant"] }
-  >[]
+  accountCards?:
+    | ComponentType<AccountCardProps & { variant?: CardProps["variant"] }>[]
+    | undefined
   /** Rendered as cards inside the active organization's settings */
-  organizationCards?: ComponentType<
-    OrganizationCardProps & { variant?: CardProps["variant"] }
-  >[]
+  organizationCards?:
+    | ComponentType<
+        OrganizationCardProps & { variant?: CardProps["variant"] }
+      >[]
+    | undefined
   /** Rendered as items inside the `UserButton` dropdown (e.g. account switcher). */
-  userMenuItems?: ComponentType<UserMenuItemProps>[]
+  userMenuItems?: ComponentType<UserMenuItemProps>[] | undefined
 }
 
 /** Props the heroui `<Auth>` router passes to plugin-contributed auth views. */
 export type AuthViewProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /** Props the heroui `<Settings>` router spreads onto plugin-contributed settings views. */

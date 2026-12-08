@@ -19,6 +19,7 @@ import {
 } from "@heroui/react"
 import { type JSX, type ReactNode, useState } from "react"
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
+import { definedProps } from "../../../lib/defined-props"
 
 export type TeamSwitcherProps = {
   organizationId: string
@@ -26,7 +27,7 @@ export type TeamSwitcherProps = {
   onTeamChange?: (team: ListedUserTeam | null) => void
   syncSession?: boolean
   allowClear?: boolean
-  className?: string
+  className?: string | undefined
   placement?: DropdownPopoverProps["placement"]
   trigger?: ReactNode
 }
@@ -68,7 +69,9 @@ export function TeamSwitcher({
       ) : (
         <Button
           variant={variant}
-          className={cn("justify-between gap-3", className)}
+          {...definedProps({
+            className: cn("justify-between gap-3", className)
+          })}
           isDisabled={teams.isPending || setActiveTeam.isPending}
           {...props}
         >
@@ -85,7 +88,7 @@ export function TeamSwitcher({
           <ChevronsExpandVertical className="size-3 shrink-0 text-muted" />
         </Button>
       )}
-      <Dropdown.Popover placement={placement}>
+      <Dropdown.Popover {...definedProps({ placement })}>
         <Dropdown.Menu>
           {allowClear && (
             <Dropdown.Item

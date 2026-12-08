@@ -14,10 +14,11 @@ import {
 import { useEffect, useState, type JSX } from "react"
 
 import { OpenEmailButton } from "./open-email-button"
+import { definedProps } from "../../lib/defined-props"
 
 export type VerifyEmailProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /** Seconds the resend button stays disabled to prevent spamming the endpoint. */
@@ -85,7 +86,9 @@ export function VerifyEmail({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <Card.Header>

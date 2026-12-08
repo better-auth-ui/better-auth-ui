@@ -42,13 +42,14 @@ import {
   useAuthForm
 } from "../auth-form"
 import { OtpField } from "../otp-field"
+import { definedProps } from "../../../lib/defined-props"
 
 /** Challenge surfaces the view can render, in the order they are offered. */
 type ChallengeMethod = TwoFactorMethod | "backup"
 
 export type TwoFactorChallengeProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -219,7 +220,9 @@ export function TwoFactorChallenge({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <Card.Header>

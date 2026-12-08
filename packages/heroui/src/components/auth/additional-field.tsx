@@ -39,6 +39,7 @@ import {
 import { type ComponentType, type JSX, useRef } from "react"
 
 import type { AdditionalFieldProps } from "../../lib/auth/auth-plugin"
+import { definedProps } from "../../lib/defined-props"
 
 // Re-exported here so the main entrypoint surface is unchanged.
 export type { AdditionalFieldProps } from "../../lib/auth/auth-plugin"
@@ -88,7 +89,7 @@ function CopyButton({
   isDisabled
 }: {
   getValue: () => string | undefined
-  isDisabled?: boolean
+  isDisabled?: boolean | undefined
 }) {
   const { localization } = useAuth()
   const { copied, copy } = useCopyToClipboard({
@@ -115,7 +116,7 @@ function CopyButton({
       }
       size="sm"
       variant="ghost"
-      isDisabled={isDisabled}
+      {...definedProps({ isDisabled })}
       onPress={() => void handleCopy()}
     >
       {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
@@ -201,9 +202,11 @@ export function AdditionalField({
         onChange={(nextValue) => {
           onChange(nextValue || null)
         }}
-        isInvalid={isInvalid}
-        isDisabled={isPending}
-        isReadOnly={field.readOnly}
+        {...definedProps({
+          isInvalid,
+          isDisabled: isPending,
+          isReadOnly: field.readOnly
+        })}
         validationBehavior="aria"
       >
         <Label>{field.label}</Label>
@@ -230,15 +233,19 @@ export function AdditionalField({
         onChange={(nextValue) => {
           onChange(Number.isNaN(nextValue) ? null : nextValue)
         }}
-        isInvalid={isInvalid}
-        minValue={field.min}
-        maxValue={field.max}
+        {...definedProps({
+          isInvalid,
+          minValue: field.min,
+          maxValue: field.max
+        })}
         step={
           field.step ?? (maxFractionDigits ? 1 / 10 ** maxFractionDigits : 1)
         }
-        formatOptions={field.formatOptions}
-        isDisabled={isPending}
-        isReadOnly={field.readOnly}
+        {...definedProps({
+          formatOptions: field.formatOptions,
+          isDisabled: isPending,
+          isReadOnly: field.readOnly
+        })}
         validationBehavior="aria"
         variant={inputVariant}
       >
@@ -247,7 +254,7 @@ export function AdditionalField({
         <NumberField.Group>
           <NumberField.DecrementButton />
           <NumberField.Input
-            placeholder={field.placeholder}
+            {...definedProps({ placeholder: field.placeholder })}
             aria-required={field.required}
           />
           <NumberField.IncrementButton />
@@ -274,8 +281,10 @@ export function AdditionalField({
         step={
           field.step ?? (maxFractionDigits ? 1 / 10 ** maxFractionDigits : 1)
         }
-        formatOptions={field.formatOptions}
-        isDisabled={isPending || field.readOnly}
+        {...definedProps({
+          formatOptions: field.formatOptions,
+          isDisabled: isPending || field.readOnly
+        })}
         className="flex flex-col gap-2"
       >
         <div className="flex items-center justify-between gap-2">
@@ -299,9 +308,11 @@ export function AdditionalField({
         isSelected={value === true}
         onBlur={onBlur}
         onChange={onChange}
-        isInvalid={isInvalid}
-        isDisabled={isPending}
-        isReadOnly={field.readOnly}
+        {...definedProps({
+          isInvalid,
+          isDisabled: isPending,
+          isReadOnly: field.readOnly
+        })}
       >
         <Switch.Content>
           <Switch.Control>
@@ -322,9 +333,11 @@ export function AdditionalField({
         isSelected={value === true}
         onBlur={onBlur}
         onChange={onChange}
-        isInvalid={isInvalid}
-        isDisabled={isPending}
-        isReadOnly={field.readOnly}
+        {...definedProps({
+          isInvalid,
+          isDisabled: isPending,
+          isReadOnly: field.readOnly
+        })}
         aria-required={field.required}
         variant={inputVariant}
       >
@@ -350,9 +363,11 @@ export function AdditionalField({
         onChange={(nextValue) => {
           onChange(nextValue || null)
         }}
-        isInvalid={isInvalid}
-        placeholder={field.placeholder}
-        isDisabled={isPending || field.readOnly}
+        {...definedProps({
+          isInvalid,
+          placeholder: field.placeholder,
+          isDisabled: isPending || field.readOnly
+        })}
         aria-required={field.required}
         validationBehavior="aria"
         variant={inputVariant}
@@ -398,9 +413,11 @@ export function AdditionalField({
         onChange={(key) => {
           onChange(key == null ? null : String(key))
         }}
-        isInvalid={isInvalid}
-        isDisabled={isPending}
-        isReadOnly={field.readOnly}
+        {...definedProps({
+          isInvalid,
+          isDisabled: isPending,
+          isReadOnly: field.readOnly
+        })}
         aria-required={field.required}
         validationBehavior="aria"
         variant={inputVariant}
@@ -409,7 +426,7 @@ export function AdditionalField({
         <Label>{field.label}</Label>
 
         <ComboBox.InputGroup>
-          <Input placeholder={field.placeholder} />
+          <Input {...definedProps({ placeholder: field.placeholder })} />
           <ComboBox.Trigger />
         </ComboBox.InputGroup>
 
@@ -449,10 +466,9 @@ export function AdditionalField({
         onChange={(nextValue) => {
           onChange(nextValue?.toDate(getLocalTimeZone()) ?? null)
         }}
-        isInvalid={isInvalid}
+        {...definedProps({ isInvalid })}
         granularity={isDateTime ? "minute" : "day"}
-        isDisabled={isPending}
-        isReadOnly={field.readOnly}
+        {...definedProps({ isDisabled: isPending, isReadOnly: field.readOnly })}
         aria-required={field.required}
         validationBehavior="aria"
       >
@@ -586,9 +602,11 @@ function HeroInputField({
         onChange={(nextValue) => {
           onChange(nextValue || null)
         }}
-        isInvalid={isInvalid}
-        isDisabled={isPending}
-        isReadOnly={field.readOnly}
+        {...definedProps({
+          isInvalid,
+          isDisabled: isPending,
+          isReadOnly: field.readOnly
+        })}
         validationBehavior="aria"
       >
         <Label>{field.label}</Label>
@@ -598,7 +616,7 @@ function HeroInputField({
 
           <InputGroup.Input
             ref={inputRef}
-            placeholder={field.placeholder}
+            {...definedProps({ placeholder: field.placeholder })}
             aria-required={field.required}
             type={nativeInputType}
             inputMode={nativeInputMode}
@@ -632,15 +650,17 @@ function HeroInputField({
       onChange={(nextValue) => {
         onChange(nextValue || null)
       }}
-      isInvalid={isInvalid}
-      isDisabled={isPending}
-      isReadOnly={field.readOnly}
+      {...definedProps({
+        isInvalid,
+        isDisabled: isPending,
+        isReadOnly: field.readOnly
+      })}
       validationBehavior="aria"
     >
       <Label>{field.label}</Label>
 
       <Input
-        placeholder={field.placeholder}
+        {...definedProps({ placeholder: field.placeholder })}
         aria-required={field.required}
         variant={inputVariant}
         type={nativeInputType}

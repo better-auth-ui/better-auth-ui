@@ -38,10 +38,11 @@ import { isAuthFormFieldInvalid, useAuthForm } from "../../auth-form"
 
 import { OpenEmailButton } from "../../open-email-button"
 import { PasswordStrengthMeter } from "../../password-strength-meter"
+import { definedProps } from "../../../../lib/defined-props"
 
 export type ChangePasswordProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -68,12 +69,18 @@ export function ChangePassword({
   )
 
   if (!isAccountsPending && !hasCredentialAccount) {
-    return <SetPassword className={className} variant={variant} {...props} />
+    return (
+      <SetPassword
+        {...definedProps({ className })}
+        variant={variant}
+        {...props}
+      />
+    )
   }
 
   return (
     <ChangePasswordForm
-      className={className}
+      {...definedProps({ className })}
       variant={variant}
       emailAndPassword={emailAndPassword}
       localization={localization}
@@ -161,7 +168,11 @@ function SetPassword({
         {localization.settings.changePassword}
       </h2>
 
-      <Card className={cn(className)} variant={variant} {...props}>
+      <Card
+        {...definedProps({ className: cn(className) })}
+        variant={variant}
+        {...props}
+      >
         <Card.Content className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-medium leading-tight">
@@ -268,7 +279,11 @@ function ChangePasswordForm({
         {localization.settings.changePassword}
       </h2>
 
-      <Card className={cn("p-4 gap-4", className)} variant={variant} {...props}>
+      <Card
+        {...definedProps({ className: cn("p-4 gap-4", className) })}
+        variant={variant}
+        {...props}
+      >
         <Card.Content>
           <form.AppForm>
             <form.AuthFormRoot>
@@ -290,15 +305,19 @@ function ChangePasswordForm({
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={field.handleChange}
-                        isInvalid={
-                          isAuthFormFieldInvalid(field.state.meta) || undefined
-                        }
+                        {...definedProps({
+                          isInvalid:
+                            isAuthFormFieldInvalid(field.state.meta) ||
+                            undefined
+                        })}
                         validationBehavior="aria"
                       >
                         <Label>{localization.settings.currentPassword}</Label>
 
                         <InputGroup
-                          className={cn(!session && "hidden")}
+                          {...definedProps({
+                            className: cn(!session && "hidden")
+                          })}
                           variant={
                             variant === "transparent" ? "primary" : "secondary"
                           }
@@ -385,13 +404,17 @@ function ChangePasswordForm({
                             field.handleChange(value)
                             setIsCompromised(false)
                           }}
-                          isInvalid={isInvalid || undefined}
+                          {...definedProps({
+                            isInvalid: isInvalid || undefined
+                          })}
                           validationBehavior="aria"
                         >
                           <Label>{localization.auth.newPassword}</Label>
 
                           <InputGroup
-                            className={cn(!session && "hidden")}
+                            {...definedProps({
+                              className: cn(!session && "hidden")
+                            })}
                             variant={
                               variant === "transparent"
                                 ? "primary"
@@ -482,16 +505,19 @@ function ChangePasswordForm({
                           value={field.state.value}
                           onBlur={field.handleBlur}
                           onChange={field.handleChange}
-                          isInvalid={
-                            isAuthFormFieldInvalid(field.state.meta) ||
-                            undefined
-                          }
+                          {...definedProps({
+                            isInvalid:
+                              isAuthFormFieldInvalid(field.state.meta) ||
+                              undefined
+                          })}
                           validationBehavior="aria"
                         >
                           <Label>{localization.auth.confirmPassword}</Label>
 
                           <InputGroup
-                            className={cn(!session && "hidden")}
+                            {...definedProps({
+                              className: cn(!session && "hidden")
+                            })}
                             variant={
                               variant === "transparent"
                                 ? "primary"

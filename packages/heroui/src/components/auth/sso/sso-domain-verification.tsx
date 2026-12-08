@@ -30,6 +30,7 @@ import { useState, type JSX } from "react"
 
 import { ssoPlugin } from "@better-auth-ui/core/plugins/sso"
 import { useAuthForm } from "../auth-form"
+import { definedProps } from "../../../lib/defined-props"
 
 export type SsoDomainVerificationProps = {
   defaultProviderId?: string
@@ -104,7 +105,11 @@ export function SsoDomainVerification({
       : verify.error
 
   return (
-    <Card className={cn(className)} variant={variant} {...props}>
+    <Card
+      {...definedProps({ className: cn(className) })}
+      variant={variant}
+      {...props}
+    >
       <Card.Header>
         <Card.Title>{localization.domainVerification}</Card.Title>
         <Card.Description>

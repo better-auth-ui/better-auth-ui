@@ -1,6 +1,7 @@
 import { useLastLoginMethod } from "@better-auth-ui/react"
 import { Chip, cn } from "@heroui/react"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export type LastUsedBadgeProps = {
   /** Login method IDs that should display the indicator. */
@@ -27,10 +28,12 @@ export function LastUsedBadge({
 
   return (
     <Chip
-      className={cn(
-        floating &&
-          "pointer-events-none absolute top-0 right-0 z-10 translate-x-1/4 -translate-y-1/2 shadow-sm"
-      )}
+      {...definedProps({
+        className: cn(
+          floating &&
+            "pointer-events-none absolute top-0 right-0 z-10 translate-x-1/4 -translate-y-1/2 shadow-sm"
+        )
+      })}
       color={floating ? "accent" : "default"}
       size="sm"
       variant={floating ? "soft" : "secondary"}

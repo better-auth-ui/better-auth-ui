@@ -22,12 +22,13 @@ import type { Invitation } from "better-auth/client"
 
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 type UserInvitation = Invitation & { organizationName?: string }
 
 export type AcceptInvitationProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 function isPendingInvitation(invitation: UserInvitation | undefined) {
@@ -88,7 +89,9 @@ export function AcceptInvitation({
 
   return (
     <Card
-      className={cn("w-full max-w-lg gap-0 overflow-hidden p-0", className)}
+      {...definedProps({
+        className: cn("w-full max-w-lg gap-0 overflow-hidden p-0", className)
+      })}
       variant={variant}
     >
       <Card.Header className="grid justify-items-center gap-5 p-6 text-center">
