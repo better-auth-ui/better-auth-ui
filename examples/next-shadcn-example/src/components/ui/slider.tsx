@@ -25,8 +25,9 @@ function Slider({
   return (
     <SliderPrimitive.Root
       data-slot="slider"
-      defaultValue={defaultValue}
-      value={value}
+      // exactOptionalPropertyTypes: omit defaultValue and value when undefined.
+      {...(defaultValue !== undefined && { defaultValue })}
+      {...(value !== undefined && { value })}
       min={min}
       max={max}
       className={cn(

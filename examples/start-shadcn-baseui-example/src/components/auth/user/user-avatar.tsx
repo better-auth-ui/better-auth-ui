@@ -11,14 +11,16 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "cn"
 
 export type UserAvatarProps = {
-  className?: string
-  fallback?: ReactNode
-  isPending?: boolean
+  className?: string | undefined
+  fallback?: ReactNode | undefined
+  isPending?: boolean | undefined
   /** @remarks `User` */
-  user?: Partial<User> & {
-    username?: string | null
-    displayUsername?: string | null
-  }
+  user?:
+    | (Partial<User> & {
+        username?: string | null | undefined
+        displayUsername?: string | null | undefined
+      })
+    | undefined
 }
 
 /**

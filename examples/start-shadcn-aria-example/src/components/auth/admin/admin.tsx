@@ -32,7 +32,7 @@ export function Admin({ className, hideNav, path, view }: AdminProps) {
       {!hideNav && (
         <nav aria-label={localization.admin} className="flex gap-1 border-b">
           <LinkButton
-            aria-current={currentView === "users" ? "page" : undefined}
+            {...(currentView === "users" && { "aria-current": "page" })}
             href={`${basePaths.admin}/${viewPaths.admin.users}`}
             className="rounded-b-none"
             variant={currentView === "users" ? "secondary" : "ghost"}
@@ -44,7 +44,7 @@ export function Admin({ className, hideNav, path, view }: AdminProps) {
           {contributedTabs.map((tab) => (
             <LinkButton
               key={`${tab.id}-${tab.path}`}
-              aria-current={currentView === tab.id ? "page" : undefined}
+              {...(currentView === tab.id && { "aria-current": "page" })}
               href={`${basePaths.admin}/${tab.path}`}
               className="rounded-b-none"
               variant={currentView === tab.id ? "secondary" : "ghost"}

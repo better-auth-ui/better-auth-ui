@@ -41,6 +41,7 @@ export function Appearance({ className }: AppearanceProps) {
   useEffect(() => {
     setIsMounted(true)
   }, [])
+  const selectedTheme = isMounted ? theme : ""
 
   return (
     <div>
@@ -52,7 +53,7 @@ export function Appearance({ className }: AppearanceProps) {
             <FieldLabel>{localization.theme}</FieldLabel>
 
             <RadioGroup
-              value={isMounted ? theme : ""}
+              {...(selectedTheme !== undefined && { value: selectedTheme })}
               onValueChange={setTheme}
               className="grid gap-3 grid-cols-2 sm:grid-cols-3"
               disabled={!isMounted || !theme}

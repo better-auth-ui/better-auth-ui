@@ -23,11 +23,11 @@ import {
 type InternationalPhoneFieldProps = {
   adapter: PhoneNumberAdapter
   countryLabel: string
-  countryCodes?: readonly PhoneNumberCountryCode[]
-  disabled?: boolean
-  error?: string
-  locale?: string
-  name?: string
+  countryCodes?: readonly PhoneNumberCountryCode[] | undefined
+  disabled?: boolean | undefined
+  error?: string | undefined
+  locale?: string | undefined
+  name?: string | undefined
   phoneLabel: string
   placeholder: string
   value: PhoneNumberValue
@@ -63,7 +63,7 @@ export function InternationalPhoneField({
         <FieldLabel htmlFor={`${id}-country`}>{countryLabel}</FieldLabel>
         <Select
           items={countryItems}
-          disabled={disabled}
+          {...(disabled !== undefined && { disabled })}
           value={value.country}
           onValueChange={(country) => {
             if (!country) return
@@ -103,7 +103,7 @@ export function InternationalPhoneField({
           id={`${id}-number`}
           aria-invalid={Boolean(error)}
           autoComplete="tel-national"
-          disabled={disabled}
+          {...(disabled !== undefined && { disabled })}
           inputMode="tel"
           name={name}
           placeholder={placeholder}

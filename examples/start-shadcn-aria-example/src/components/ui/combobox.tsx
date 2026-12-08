@@ -144,7 +144,8 @@ function ComboboxContent({
       placement={placement}
       offset={offset}
       crossOffset={crossOffset}
-      triggerRef={anchor}
+      // exactOptionalPropertyTypes: omit triggerRef when it is undefined.
+      {...(anchor !== undefined && { triggerRef: anchor })}
       className={cn("relative isolate z-50 max-h-72 w-(--trigger-width) min-w-36 origin-(--trigger-anchor-point) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-[placement=bottom]:slide-in-from-top-2 data-[placement=left]:slide-in-from-right-2 data-[placement=right]:slide-in-from-left-2 data-[placement=top]:slide-in-from-bottom-2 **:data-[slot$=-item]:data-focused:bg-foreground/10 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none", className )}
       {...props}
     />
@@ -175,7 +176,8 @@ function ComboboxItem<T extends object>({
   return (
     <ListBoxItemPrimitive
       data-slot="combobox-item"
-      textValue={typeof children === "string" ? children : undefined}
+      // exactOptionalPropertyTypes: omit textValue unless children is a string.
+      {...(typeof children === "string" && { textValue: children })}
       className={cn(
         "relative flex w-full cursor-default items-center gap-2 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none data-focused:bg-accent data-focused:text-accent-foreground not-data-[variant=destructive]:data-focused:**:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className

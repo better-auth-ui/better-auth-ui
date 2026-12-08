@@ -618,7 +618,7 @@ function SortButton({
   sorted
 }: {
   children: React.ReactNode
-  onClick?: (event: unknown) => void
+  onClick?: ((event: unknown) => void) | undefined
   sorted: false | "asc" | "desc"
 }) {
   return (
@@ -963,7 +963,7 @@ function UserInspector({
   canGetUser: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
-  userId?: string
+  userId?: string | undefined
 }) {
   const auth = useAuth<AdminAuthClient>()
   const config = useAuthPlugin(adminPlugin)
@@ -1026,7 +1026,11 @@ function UserInspector({
     { enabled: Boolean(userId) }
   )
   const targetIsAdmin = user
-    ? isAdminTarget(user, config.adminRoles, config.adminUserIds)
+    ? isAdminTarget(
+        { id: user.id, role: user.role ?? null },
+        config.adminRoles,
+        config.adminUserIds
+      )
     : false
   const canImpersonateAdmins = useAdminPermission(
     auth.authClient,
@@ -1898,7 +1902,7 @@ function PasswordDialog({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  userId?: string
+  userId?: string | undefined
 }) {
   const auth = useAuth<AdminAuthClient>()
   const config = useAuthPlugin(adminPlugin)

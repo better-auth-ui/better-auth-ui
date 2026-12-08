@@ -115,7 +115,8 @@ function SelectContent({
 }) {
   return (
     <SelectPopover
-      className={className}
+      // exactOptionalPropertyTypes: omit className when it is undefined.
+      {...(className !== undefined && { className })}
       placement={placement}
       offset={offset}
       crossOffset={crossOffset}
@@ -212,7 +213,8 @@ function SelectItem({
   return (
     <ListBoxItemPrimitive
       data-slot="select-item"
-      textValue={typeof children === "string" ? children : undefined}
+      // exactOptionalPropertyTypes: omit textValue unless children is a string.
+      {...(typeof children === "string" && { textValue: children })}
       className={cn(
         "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-focused:bg-accent data-focused:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className

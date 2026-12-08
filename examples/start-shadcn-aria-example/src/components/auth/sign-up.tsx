@@ -45,15 +45,15 @@ import { PasswordStrengthMeter } from "./password-strength-meter"
 import { ProviderButtons, type SocialLayout } from "./provider-buttons"
 
 export type SignUpProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
   /**
    * Runs instead of the post-sign-up redirect, but only when the sign-up
    * created an immediately usable session. Email verification still takes
    * priority, and social sign-ups are unaffected.
    */
-  onSignUpSuccess?: () => void
+  onSignUpSuccess?: (() => void) | undefined
 }
 /**
  * Renders a sign-up form with name, email, and password fields, optional social provider buttons, and submission handling.

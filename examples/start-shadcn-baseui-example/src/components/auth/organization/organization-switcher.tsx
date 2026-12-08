@@ -141,9 +141,9 @@ export function OrganizationSwitcher({
         )}
 
         <DropdownMenuContent
-          align={align}
-          side={side}
-          sideOffset={sideOffset}
+          {...(align !== undefined && { align })}
+          {...(side !== undefined && { side })}
+          {...(sideOffset !== undefined && { sideOffset })}
           className="min-w-64 max-w-svw"
         >
           {activeOrganization ? (

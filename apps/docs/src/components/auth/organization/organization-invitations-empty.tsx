@@ -15,8 +15,8 @@ import {
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 
 export type OrganizationInvitationsEmptyProps = {
-  isInvitePending?: boolean
-  onInvitePress?: () => void
+  isInvitePending?: boolean | undefined
+  onInvitePress?: (() => void) | undefined
 }
 
 /**

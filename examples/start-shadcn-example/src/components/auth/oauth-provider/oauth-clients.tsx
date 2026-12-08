@@ -101,7 +101,7 @@ type OAuthClientFormValues = {
 export type OAuthClientsProps = {
   manager: OAuthClientManager
   owner: OAuthClientOwner
-  ownerKey?: string
+  ownerKey?: string | undefined
   className?: string
 }
 
@@ -153,13 +153,16 @@ export function OAuthClients({
   const form = useAuthForm({
     defaultValues: getOAuthClientFormValues(),
     onSubmit: async ({ value }) => {
+      const clientUri = value.clientUri.trim()
+      const logoUri = value.logoUri.trim()
+      const scope = value.scope.trim()
       const input: OAuthClientInput = {
         client_name: value.clientName.trim(),
         application_type: value.applicationType,
         redirect_uris: uniqueLines(value.redirectUris),
-        client_uri: value.clientUri.trim() || undefined,
-        logo_uri: value.logoUri.trim() || undefined,
-        scope: value.scope.trim() || undefined
+        ...(clientUri && { client_uri: clientUri }),
+        ...(logoUri && { logo_uri: logoUri }),
+        ...(scope && { scope })
       }
 
       try {

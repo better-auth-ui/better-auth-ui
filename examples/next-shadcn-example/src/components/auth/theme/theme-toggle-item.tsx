@@ -75,7 +75,7 @@ export function ThemeToggleItem() {
 
       <Tabs
         className="ml-auto"
-        value={theme}
+        {...(theme !== undefined && { value: theme })}
         onValueChange={setTheme}
         onKeyDown={handleTabsKeyDown}
       >

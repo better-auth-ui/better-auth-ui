@@ -90,11 +90,15 @@ export function clearAuthFormFieldServerError(
   const fieldMeta = form.getFieldMeta(fieldName as never)
   if (!fieldMeta?.errorMap.onServer) return
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- AnyFormApi has untyped field names
-  form.setFieldMeta(fieldName as never, (current = fieldMeta) => ({
-    ...current,
-    errorMap: { ...current.errorMap, onServer: undefined },
-    errorSourceMap: { ...current.errorSourceMap, onServer: undefined }
-  }))
+  form.setFieldMeta(fieldName as never, (current = fieldMeta) => {
+    const { onServer: _onServer, ...errorSourceMap } = current.errorSourceMap
+
+    return {
+      ...current,
+      errorMap: { ...current.errorMap, onServer: undefined },
+      errorSourceMap
+    }
+  })
 }
 export async function runAuthFormAction(
   form: AnyFormApi,
@@ -221,9 +225,9 @@ function AuthFormSubmitButton({
   isDisabled: disabled,
   isPending,
   ...props
-}: Omit<ComponentProps<typeof Button>, "children"> & {
+}: Omit<ComponentProps<typeof Button>, "children" | "isPending"> & {
   children?: ReactNode
-  isPending?: boolean
+  isPending?: boolean | undefined
 }) {
   const form = useFormContext()
   return (
@@ -233,10 +237,10 @@ function AuthFormSubmitButton({
       {([isSubmitting, isValidating]) => (
         <Button
           {...props}
-          aria-busy={isPending || isSubmitting || undefined}
-          aria-disabled={
-            disabled || isPending || isSubmitting || isValidating || undefined
-          }
+          {...((isPending || isSubmitting) && { "aria-busy": true })}
+          {...((disabled || isPending || isSubmitting || isValidating) && {
+            "aria-disabled": true
+          })}
           isDisabled={disabled || isPending || isSubmitting || isValidating}
           type="submit"
         >
@@ -308,13 +312,12 @@ export function getAuthAdditionalFieldValidators(
   return {
     onChange: ({ value }: { value: AdditionalFieldFormValue }) =>
       validateAdditionalFieldRequired(field, value, requiredMessage),
-    onChangeAsync: field.validate
-      ? ({ value }: { value: AdditionalFieldFormValue }) =>
-          validateAdditionalFieldValue(field, value)
-      : undefined,
-    onChangeAsyncDebounceMs: field.validate
-      ? (field.validateDebounceMs ??
-        DEFAULT_ADDITIONAL_FIELD_VALIDATION_DEBOUNCE_MS)
-      : undefined
+    ...(field.validate && {
+      onChangeAsync: ({ value }: { value: AdditionalFieldFormValue }) =>
+        validateAdditionalFieldValue(field, value),
+      onChangeAsyncDebounceMs:
+        field.validateDebounceMs ??
+        DEFAULT_ADDITIONAL_FIELD_VALIDATION_DEBOUNCE_MS
+    })
   }
 }

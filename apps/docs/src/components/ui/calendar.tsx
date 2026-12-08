@@ -160,7 +160,8 @@ function Calendar({
           )
         },
         DayButton: ({ ...props }) => (
-          <CalendarDayButton locale={locale} {...props} />
+          // exactOptionalPropertyTypes: omit locale when it is undefined.
+          <CalendarDayButton {...(locale !== undefined && { locale })} {...props} />
         ),
         WeekNumber: ({ children, ...props }) => {
           return (

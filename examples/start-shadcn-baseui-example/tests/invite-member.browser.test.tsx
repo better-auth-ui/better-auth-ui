@@ -15,6 +15,12 @@ import type * as BetterAuthUiReactModule from "@better-auth-ui/react"
 
 const config = resolveAuthConfig({ authClient: {} as AuthClient })
 const plugin = organizationPlugin()
+
+function roleLabel(role: string) {
+  const label = plugin.roles[role]
+  if (label === undefined) throw new Error(`Missing role label: ${role}`)
+  return label
+}
 const organization = { id: "organization-1" }
 const inviteMember = vi
   .fn<(...args: unknown[]) => unknown>()
@@ -55,10 +61,10 @@ describe("Base UI invitation roles", () => {
       screen.getByRole("button", { name: plugin.localization.role })
     )
     const member = await screen.findByRole("menuitemcheckbox", {
-      name: plugin.roles["member"]
+      name: roleLabel("member")
     })
     const admin = screen.getByRole("menuitemcheckbox", {
-      name: plugin.roles["admin"]
+      name: roleLabel("admin")
     })
     expect(member.getAttribute("aria-disabled")).toBe("true")
     await userEvent.click(admin)
@@ -106,7 +112,7 @@ describe("Base UI invitation roles", () => {
     trigger.focus()
     await userEvent.keyboard("{ArrowDown}")
     const owner = await screen.findByRole("menuitemcheckbox", {
-      name: plugin.roles["owner"]
+      name: roleLabel("owner")
     })
     await waitFor(() => {
       expect(document.activeElement).toBe(owner)

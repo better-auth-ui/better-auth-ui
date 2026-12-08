@@ -130,7 +130,7 @@ export function OrganizationSwitcher({
         <DropdownMenu
           className="min-w-64 max-w-svw"
           placement={getMenuPlacement(side, align)}
-          offset={sideOffset}
+          {...(sideOffset !== undefined && { offset: sideOffset })}
         >
           <DropdownMenuGroup>
             <DropdownMenuLabel className="py-2">

@@ -307,7 +307,7 @@ function EditSsoProviderDialog({
   provider
 }: {
   onOpenChange: (provider: SsoProvider | undefined) => void
-  provider?: SsoProvider
+  provider?: SsoProvider | undefined
 }) {
   const { authClient, localization: authLocalization } =
     useAuth<SsoAuthClient>()
@@ -609,7 +609,7 @@ function DeleteSsoProviderDialog({
   provider
 }: {
   onOpenChange: (provider: SsoProvider | undefined) => void
-  provider?: SsoProvider
+  provider?: SsoProvider | undefined
 }) {
   const { authClient } = useAuth<SsoAuthClient>()
   const { localization } = useAuthPlugin(ssoPlugin)

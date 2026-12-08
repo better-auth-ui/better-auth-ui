@@ -37,10 +37,12 @@ import { RemoveMemberDialog } from "./remove-member-dialog"
 export type OrganizationMemberRowProps = {
   columnIds: readonly string[]
   member: Member & { user: Partial<User> }
-  isOwner?: boolean
-  ownerCount?: number
+  isOwner?: boolean | undefined
+  ownerCount?: number | undefined
   organization: Organization
-  selectableRow?: OrganizationSelectableRow<Member & { user: Partial<User> }>
+  selectableRow?:
+    | OrganizationSelectableRow<Member & { user: Partial<User> }>
+    | undefined
 }
 
 export function OrganizationMemberRow({

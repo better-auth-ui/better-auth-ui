@@ -239,12 +239,16 @@ function ActivityFeed({
     [localization.eventLabels]
   )
   const offset = pagination.pageIndex * pagination.pageSize
-  const params = {
-    eventType: eventType === "all" ? undefined : eventType,
-    identifier: debouncedIdentifier || undefined,
+  // The Dash client rejects explicit undefined filters, so leave unset ones out.
+  const userParams = {
+    ...(eventType !== "all" && { eventType }),
+    ...(debouncedIdentifier && { identifier: debouncedIdentifier }),
     limit: pagination.pageSize,
-    offset,
-    organizationId
+    offset
+  }
+  const params = {
+    ...userParams,
+    ...(organizationId !== undefined && { organizationId })
   }
   const userQuery = useDashAuditLogs(authClient, {
     enabled: ready && access === "user",
@@ -258,12 +262,7 @@ function ActivityFeed({
   })
   const adminUserQuery = useDashUserAuditLogs(authClient, userId, {
     enabled: ready && access === "admin-user",
-    params: {
-      eventType: params.eventType,
-      identifier: params.identifier,
-      limit: pagination.pageSize,
-      offset
-    }
+    params: userParams
   })
   const query =
     access === "admin" || access === "organization"

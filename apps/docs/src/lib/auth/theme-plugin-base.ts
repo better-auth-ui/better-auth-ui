@@ -11,9 +11,9 @@ import {
  * inner component.
  */
 export type UseThemeHook = () => {
-  theme?: string
+  theme?: string | undefined
   setTheme: (theme: string) => void
-  themes?: string[]
+  themes?: string[] | undefined
 }
 
 type CommonThemeOptions = {

@@ -10,7 +10,7 @@ import {
 } from "./organization-logo"
 
 export type OrganizationViewSkeletonProps = {
-  className?: string
+  className?: string | undefined
   hideSlug?: boolean
   size?: OrganizationLogoSize
 }

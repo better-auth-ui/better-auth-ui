@@ -62,7 +62,11 @@ export function OrganizationTablePagination({
 
       <div className="flex flex-wrap items-center gap-2">
         <DropdownMenuTrigger>
-          <Button isDisabled={disabled} size="sm" variant="outline">
+          <Button
+            {...(disabled !== undefined && { isDisabled: disabled })}
+            size="sm"
+            variant="outline"
+          >
             {localization.rowsPerPage}: {pageSize}
           </Button>
           <DropdownMenu placement="bottom end">

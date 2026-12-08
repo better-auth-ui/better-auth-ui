@@ -65,11 +65,11 @@ export type AdditionalFieldProps = {
   value: AdditionalFieldFormValue
   onBlur: () => void
   onChange: (value: AdditionalFieldFormValue) => void
-  isInvalid?: boolean
-  errors?: unknown[]
-  isPending?: boolean
+  isInvalid?: boolean | undefined
+  errors?: unknown[] | undefined
+  isPending?: boolean | undefined
   /** Complete suffix appended to labels for fields that are not required. */
-  optionalLabel?: string
+  optionalLabel?: string | undefined
 }
 /**
  * React Aria buttons drop `aria-invalid`, so invalid select and date triggers
@@ -106,7 +106,7 @@ function CopyButton({
   isDisabled
 }: {
   getValue: () => string | undefined
-  isDisabled?: boolean
+  isDisabled?: boolean | undefined
 }) {
   const { localization } = useAuth()
   const { copied, copy } = useCopyToClipboard({
@@ -133,7 +133,7 @@ function CopyButton({
           : localization.settings.copyToClipboard
       }
       onPress={() => void handleCopy()}
-      isDisabled={isDisabled}
+      {...(isDisabled !== undefined && { isDisabled })}
     >
       {copied ? <Check /> : <Copy />}
     </InputGroupButton>
@@ -165,6 +165,8 @@ export function AdditionalField({
       : configuredField
   const inputType = resolveInputType(field)
   const fieldErrors = getFormFieldErrors(errors ?? [])
+  // React Aria props reject an explicit undefined, so omit `isDisabled` when unset.
+  const isFieldDisabled = isPending || field.readOnly
   if (field.render) {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- renderers receive AdditionalFieldProps; the field config type erases their props
     const FieldRenderer = field.render as ComponentType<AdditionalFieldProps>
@@ -239,7 +241,9 @@ export function AdditionalField({
               event.target.value === "" ? null : event.target.valueAsNumber
             )
           }}
-          placeholder={field.placeholder}
+          {...(field.placeholder !== undefined && {
+            placeholder: field.placeholder
+          })}
           required={field.required}
           readOnly={field.readOnly}
           disabled={isPending}
@@ -273,7 +277,9 @@ export function AdditionalField({
           isSelected={value === true}
           onBlur={onBlur}
           onChange={onChange}
-          isDisabled={isPending || field.readOnly}
+          {...(isFieldDisabled !== undefined && {
+            isDisabled: isFieldDisabled
+          })}
           aria-invalid={isInvalid}
         />
 
@@ -297,9 +303,11 @@ export function AdditionalField({
           onChange={(checked) => {
             onChange(checked)
           }}
-          isRequired={field.required}
-          isDisabled={isPending || field.readOnly}
-          isInvalid={isInvalid}
+          {...(field.required !== undefined && { isRequired: field.required })}
+          {...(isFieldDisabled !== undefined && {
+            isDisabled: isFieldDisabled
+          })}
+          {...(isInvalid !== undefined && { isInvalid })}
         />
 
         <FieldContent>
@@ -325,10 +333,14 @@ export function AdditionalField({
             const nextValue = String(key ?? "")
             onChange(nextValue)
           }}
-          isRequired={field.required}
-          isInvalid={isInvalid}
-          isDisabled={isPending || field.readOnly}
-          placeholder={field.placeholder}
+          {...(field.required !== undefined && { isRequired: field.required })}
+          {...(isInvalid !== undefined && { isInvalid })}
+          {...(isFieldDisabled !== undefined && {
+            isDisabled: isFieldDisabled
+          })}
+          {...(field.placeholder !== undefined && {
+            placeholder: field.placeholder
+          })}
           aria-labelledby={`${name}-label`}
         >
           <SelectTrigger
@@ -368,8 +380,10 @@ export function AdditionalField({
             onChange(key === null ? null : String(key))
           }}
           aria-labelledby={`${name}-label`}
-          isRequired={field.required}
-          isDisabled={isPending || field.readOnly}
+          {...(field.required !== undefined && { isRequired: field.required })}
+          {...(isFieldDisabled !== undefined && {
+            isDisabled: isFieldDisabled
+          })}
         >
           <ComboboxInput
             placeholder={field.placeholder}
@@ -525,7 +539,9 @@ function InputField({
         onChange={(event) => {
           onChange(event.target.value || null)
         }}
-        placeholder={field.placeholder}
+        {...(field.placeholder !== undefined && {
+          placeholder: field.placeholder
+        })}
         required={field.required}
         readOnly={field.readOnly}
         disabled={isPending}
@@ -557,6 +573,7 @@ function SliderField({
     field.step ?? (maxFractionDigits ? 1 / 10 ** maxFractionDigits : 1)
   const numericValue = typeof value === "number" ? value : min
   const fieldErrors = getFormFieldErrors(errors ?? [])
+  const isFieldDisabled = isPending || field.readOnly
   const formatter = new Intl.NumberFormat(undefined, field.formatOptions)
   return (
     <Field data-invalid={isInvalid} onBlur={onBlur}>
@@ -566,7 +583,7 @@ function SliderField({
         minValue={min}
         maxValue={max}
         step={step}
-        isDisabled={isPending || field.readOnly}
+        {...(isFieldDisabled !== undefined && { isDisabled: isFieldDisabled })}
         className="flex flex-col gap-3 data-disabled:opacity-50"
       >
         <div className="flex items-center justify-between gap-2">
@@ -582,7 +599,7 @@ function SliderField({
           <SliderThumb
             name={name}
             // oxlint-disable-next-line typescript/no-deprecated -- React Aria has no other API that puts aria-invalid on the slider input
-            isInvalid={isInvalid}
+            {...(isInvalid !== undefined && { isInvalid })}
             className="top-1/2 size-3 rounded-full border border-ring bg-background ring-ring/50 outline-none data-focus-visible:ring-3 data-dragging:ring-3"
           />
         </SliderTrack>
@@ -611,6 +628,7 @@ function DateInput({
   const inputType = resolveInputType(field)
   const isDateTime = inputType === "datetime"
   const fieldErrors = getFormFieldErrors(errors ?? [])
+  const isFieldDisabled = isPending || field.readOnly
   const date = toDate(value)
   const [time, setTime] = useState<string>(
     isDateTime && date ? formatTime(date) : ""
@@ -631,9 +649,11 @@ function DateInput({
             id={`${name}-date`}
             data-empty={date ? undefined : ""}
             data-invalid={isInvalid || undefined}
-            aria-describedby={isInvalid ? `${name}-error` : undefined}
+            {...(isInvalid && { "aria-describedby": `${name}-error` })}
             onBlur={onBlur}
-            isDisabled={isPending || field.readOnly}
+            {...(isFieldDisabled !== undefined && {
+              isDisabled: isFieldDisabled
+            })}
             className={cn(
               "flex-1 justify-between font-normal",
               "data-empty:text-muted-foreground",
@@ -707,7 +727,7 @@ function DateInput({
                 )
                 onChange(nextValue)
               }}
-              disabled={isPending || field.readOnly}
+              disabled={isFieldDisabled}
               // oxlint-disable-next-line shadcn/no-restyle -- No Tailwind variant targets the native time picker icon, which this field hides.
               className="appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
             />

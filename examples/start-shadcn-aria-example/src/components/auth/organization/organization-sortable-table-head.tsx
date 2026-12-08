@@ -12,7 +12,7 @@ export function OrganizationSortableTableHead<TData extends RowData>({
   column
 }: {
   children: ReactNode
-  column?: Column<typeof organizationTableFeatures, TData>
+  column?: Column<typeof organizationTableFeatures, TData> | undefined
 }) {
   if (!column) return <TableHead>{children}</TableHead>
   const onClick = column.getToggleSortingHandler()

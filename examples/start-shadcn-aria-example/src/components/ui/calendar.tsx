@@ -71,7 +71,8 @@ function Calendar<
     captionLayout?: "label" | "dropdown"
     numberOfMonths?: number
     showWeekNumber?: boolean
-    headerFormat?: Intl.DateTimeFormatOptions
+    // exactOptionalPropertyTypes: react-aria format options, not Intl ones.
+    headerFormat?: React.ComponentProps<typeof CalendarHeading>["format"]
     renderCell?: (
       renderProps: CalendarCellRenderProps & {
         defaultChildren: React.ReactNode
@@ -98,7 +99,8 @@ function RangeCalendar<T extends DateValue>(
   props: RangeCalendarProps<T> & {
     buttonVariant?: React.ComponentProps<typeof Button>["variant"]
     captionLayout?: "label" | "dropdown"
-    headerFormat?: Intl.DateTimeFormatOptions
+    // exactOptionalPropertyTypes: react-aria format options, not Intl ones.
+    headerFormat?: React.ComponentProps<typeof CalendarHeading>["format"]
     numberOfMonths?: number
     showWeekNumber?: boolean
     renderCell?: (
@@ -136,7 +138,8 @@ function CalendarInner({
   captionLayout?: "label" | "dropdown"
   numberOfMonths?: number
   showWeekNumber?: boolean
-  headerFormat?: Intl.DateTimeFormatOptions
+  // exactOptionalPropertyTypes: react-aria format options, not Intl ones.
+  headerFormat?: React.ComponentProps<typeof CalendarHeading>["format"]
   renderCell?: (
     renderProps: CalendarCellRenderProps & { defaultChildren: React.ReactNode }
   ) => React.ReactNode
@@ -171,7 +174,8 @@ function CalendarInner({
             ) : (
               <CalendarHeading
                 offset={{ months: i }}
-                format={headerFormat}
+                // exactOptionalPropertyTypes: omit format when it is undefined.
+                {...(headerFormat !== undefined && { format: headerFormat })}
                 className="text-sm font-medium select-none"
               />
             )}
@@ -226,9 +230,17 @@ function CalendarInner({
   )
 }
 
-function MonthDropdown({ format }: { format?: Intl.DateTimeFormatOptions }) {
+// exactOptionalPropertyTypes: accept an undefined react-aria format.
+function MonthDropdown({
+  format
+}: {
+  format?: React.ComponentProps<typeof CalendarHeading>["format"] | undefined
+}) {
   return (
-    <CalendarMonthPicker format={format?.month}>
+    <CalendarMonthPicker
+      // exactOptionalPropertyTypes: omit format when it is undefined.
+      {...(format?.month !== undefined && { format: format.month })}
+    >
       {(props) => (
         <Select {...props} className="relative">
           <SelectTrigger>
@@ -249,9 +261,17 @@ function MonthDropdown({ format }: { format?: Intl.DateTimeFormatOptions }) {
   )
 }
 
-function YearDropdown({ format }: { format?: Intl.DateTimeFormatOptions }) {
+// exactOptionalPropertyTypes: accept an undefined react-aria format.
+function YearDropdown({
+  format
+}: {
+  format?: React.ComponentProps<typeof CalendarHeading>["format"] | undefined
+}) {
   return (
-    <CalendarYearPicker format={format}>
+    <CalendarYearPicker
+      // exactOptionalPropertyTypes: omit format when it is undefined.
+      {...(format !== undefined && { format })}
+    >
       {(props) => (
         <Select {...props} className="relative">
           <SelectTrigger>

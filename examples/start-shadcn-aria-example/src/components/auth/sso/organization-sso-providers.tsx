@@ -295,7 +295,7 @@ function EditSsoProviderDialog({
   provider
 }: {
   onOpenChange: (provider: SsoProvider | undefined) => void
-  provider?: SsoProvider
+  provider?: SsoProvider | undefined
 }) {
   const { authClient, localization: authLocalization } =
     useAuth<SsoAuthClient>()
@@ -492,11 +492,9 @@ function EditSsoProviderDialog({
                             onChange={(event) => {
                               field.handleChange(event.target.value)
                             }}
-                            placeholder={
-                              name === "clientId"
-                                ? `••••${provider.oidcConfig?.clientIdLastFour}`
-                                : undefined
-                            }
+                            {...(name === "clientId" && {
+                              placeholder: `••••${provider.oidcConfig?.clientIdLastFour}`
+                            })}
                             type={name === "clientSecret" ? "password" : "text"}
                             value={field.state.value}
                           />
@@ -595,7 +593,7 @@ function DeleteSsoProviderDialog({
   provider
 }: {
   onOpenChange: (provider: SsoProvider | undefined) => void
-  provider?: SsoProvider
+  provider?: SsoProvider | undefined
 }) {
   const { authClient } = useAuth<SsoAuthClient>()
   const { localization } = useAuthPlugin(ssoPlugin)

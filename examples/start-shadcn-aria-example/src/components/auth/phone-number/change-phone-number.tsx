@@ -29,7 +29,7 @@ import { InternationalPhoneField } from "./international-phone-field"
 import { RemovePhoneNumberDialog } from "./remove-phone-number-dialog"
 
 type PhoneNumberUser = {
-  phoneNumber?: string | null
+  phoneNumber?: string | null | undefined
 }
 export type ChangePhoneNumberProps = {
   className?: string

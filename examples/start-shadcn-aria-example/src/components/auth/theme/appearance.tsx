@@ -37,6 +37,8 @@ export function Appearance({ className }: AppearanceProps) {
   useEffect(() => {
     setIsMounted(true)
   }, [])
+  // React Aria rejects an explicit undefined value, so omit it until the theme is known.
+  const selectedTheme = isMounted ? theme : ""
   return (
     <div>
       <h2 className="text-sm font-semibold mb-3">{localization.appearance}</h2>
@@ -47,7 +49,7 @@ export function Appearance({ className }: AppearanceProps) {
             <FieldLabel>{localization.theme}</FieldLabel>
 
             <RadioGroup
-              value={isMounted ? theme : ""}
+              {...(selectedTheme !== undefined && { value: selectedTheme })}
               onChange={setTheme}
               className="grid gap-3 grid-cols-2 sm:grid-cols-3"
               isDisabled={!isMounted || !theme}

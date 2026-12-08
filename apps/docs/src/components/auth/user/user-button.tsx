@@ -80,7 +80,7 @@ function renderUserLink(
   return (
     <DropdownMenuItem
       key={fallbackKey}
-      variant={variant}
+      {...(variant !== undefined && { variant })}
       render={<Link href={href} />}
     >
       {icon}
@@ -175,9 +175,9 @@ export function UserButton({
 
       <DropdownMenuContent
         className="min-w-40 md:min-w-56 max-w-[48svw]"
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
+        {...(side !== undefined && { side })}
+        {...(sideOffset !== undefined && { sideOffset })}
+        {...(align !== undefined && { align })}
       >
         {session && (
           <>
