@@ -31,7 +31,7 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "noUncheckedSideEffectImports": false,
+    "noUncheckedSideEffectImports": true,
     "types": ["*"]
   },
   "include": [

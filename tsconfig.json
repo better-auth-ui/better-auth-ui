@@ -23,7 +23,7 @@
     "erasableSyntaxOnly": true,
     "target": "esnext",
     "jsx": "react-jsx",
-    "noUncheckedSideEffectImports": false,
+    "noUncheckedSideEffectImports": true,
     "types": ["*"]
   },
   "references": []

@@ -35,6 +35,6 @@
       "fumadocs-mdx:collections/*": ["./.source/*"]
     },
     "noEmit": true,
-    "noUncheckedSideEffectImports": false
+    "noUncheckedSideEffectImports": true
   }
 }
