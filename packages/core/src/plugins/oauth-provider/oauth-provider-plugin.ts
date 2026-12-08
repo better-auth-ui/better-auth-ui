@@ -30,7 +30,7 @@ declare module "../../lib/view-paths" {
  * The display-safe parts of Better Auth's signed authorization query.
  */
 export type OAuthAuthorizationRequest = {
-  clientId?: string
+  clientId?: string | undefined
   scopes: string[]
   prompts: string[]
 }

@@ -9,15 +9,15 @@ import { adminQueryKeys } from "./admin-query-keys"
 import type { UserWithRole } from "better-auth/plugins"
 
 type AdminResultError = {
-  code?: string
-  message?: string
+  code?: string | undefined
+  message?: string | undefined
   status: number
   statusText: string
 }
 
 /** Error returned by a Better Auth Admin client request. */
 export class AdminClientError extends Error {
-  readonly code?: string
+  readonly code?: string | undefined
   readonly status: number
   readonly statusText: string
 

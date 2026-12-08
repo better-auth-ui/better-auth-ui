@@ -18,7 +18,7 @@ export type ListSessionsParams<TAuthClient extends AuthClient> = Parameters<
 export type ListSessionsOptions<TAuthClient extends AuthClient> = Partial<
   Omit<QueryOptions<ListSessionsData<TAuthClient>>, "queryKey">
 > &
-  ListSessionsParams<TAuthClient>
+  Pick<NonNullable<ListSessionsParams<TAuthClient>>, "fetchOptions" | "query">
 
 export type ListSession<TAuthClient extends AuthClient = AuthClient> =
   NonNullable<ListSessionsData<TAuthClient>>[number]

@@ -8,7 +8,7 @@ import type { SsoAuthClient } from "./sso-auth-client"
 import { ssoQueryKeys } from "./sso-query-keys"
 
 type SsoResultError = {
-  message?: string
+  message?: string | undefined
   status: number
   statusText: string
 }

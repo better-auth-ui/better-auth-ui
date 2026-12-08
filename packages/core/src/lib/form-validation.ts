@@ -1,8 +1,8 @@
 export type FormFieldError = Readonly<{ message: string }>
 
 export type AuthFormServerError = Readonly<{
-  fields?: Readonly<Record<string, FormFieldError>>
-  form?: FormFieldError
+  fields?: Readonly<Record<string, FormFieldError>> | undefined
+  form?: FormFieldError | undefined
 }>
 
 export type StringLengthValidation = {

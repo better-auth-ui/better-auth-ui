@@ -16,7 +16,7 @@ export type InvitationParams<
 export type InvitationOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Omit<QueryOptions<InvitationData<TAuthClient>>, "queryKey"> &
-  InvitationParams<TAuthClient>
+  Pick<NonNullable<InvitationParams<TAuthClient>>, "query" | "fetchOptions">
 
 export function invitationOptions<TAuthClient extends OrganizationAuthClient>(
   authClient: TAuthClient,

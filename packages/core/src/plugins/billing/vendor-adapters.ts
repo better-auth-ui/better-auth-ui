@@ -16,6 +16,7 @@ import type {
   BillingUsage
 } from "./billing-adapter"
 import { isObjectRecord } from "../../lib/object-record"
+import { throwingFetchOptions } from "../../lib/throwing-fetch-options"
 
 export type StripeBillingClient = AuthClient<{
   plugins: [ReturnType<typeof stripeClient<{ subscription: true }>>]
@@ -383,7 +384,7 @@ export function createStripeBillingAdapter(
     const subscription = items(
       await client.subscription.list({
         query: scopeParams(scope),
-        fetchOptions: { signal, throw: true }
+        fetchOptions: throwingFetchOptions(signal)
       })
     )
       .map((value) => mapSubscription(value))
@@ -486,11 +487,11 @@ export function createPolarBillingAdapter(
       const [subscriptionsResult, usageResult] = await Promise.all([
         client.customer.subscriptions.list({
           query: subscriptionQuery,
-          fetchOptions: { signal, throw: true }
+          fetchOptions: throwingFetchOptions(signal)
         }),
         client.usage.meters.list({
           query: { page: 1, limit: 100 },
-          fetchOptions: { signal, throw: true }
+          fetchOptions: throwingFetchOptions(signal)
         })
       ])
       const subscription = items(subscriptionsResult)
@@ -723,7 +724,7 @@ export function createDodoPaymentsBillingAdapter(
       const subscriptions = items(
         await client.dodopayments.customer.subscriptions.list({
           query: { limit: 100, page: 1 },
-          fetchOptions: { signal, throw: true }
+          fetchOptions: throwingFetchOptions(signal)
         })
       )
       const subscription = subscriptions
@@ -792,12 +793,12 @@ export function createCommetBillingAdapter(
       userOnlyScope(scope, "Commet")
       const [subscriptionResult, featuresResult, seatsResult] =
         await Promise.all([
-          client.subscription.get({ signal, throw: true }),
+          client.subscription.get(throwingFetchOptions(signal)),
           options.usage
-            ? client.features.list({ signal, throw: true })
+            ? client.features.list(throwingFetchOptions(signal))
             : undefined,
           options.seatFeatureCode
-            ? client.seats.list({ signal, throw: true })
+            ? client.seats.list(throwingFetchOptions(signal))
             : undefined
         ])
       const subscription = mapSubscription(unwrap(subscriptionResult))

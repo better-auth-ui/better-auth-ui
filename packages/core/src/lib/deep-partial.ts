@@ -8,5 +8,5 @@ export type DeepPartial<T> = T extends (...args: never[]) => unknown
   : T extends readonly unknown[]
     ? T
     : T extends object
-      ? { [P in keyof T]?: DeepPartial<T[P]> }
+      ? { [P in keyof T]?: DeepPartial<T[P]> | undefined }
       : T

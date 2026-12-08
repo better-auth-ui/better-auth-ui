@@ -6,12 +6,12 @@ export type AgentGrantStatus = "active" | "pending" | "denied" | "revoked"
 
 export type AgentCapabilityGrant = {
   capability: string
-  description?: string
+  description?: string | undefined
   status: AgentGrantStatus
   approvalStrength: AgentApprovalStrength
-  reason?: string
-  constraints?: Record<string, unknown>
-  expiresAt?: Date
+  reason?: string | undefined
+  constraints?: Record<string, unknown> | undefined
+  expiresAt?: Date | undefined
 }
 
 export type AgentAuthorization = {
@@ -20,11 +20,11 @@ export type AgentAuthorization = {
   status: string
   mode: "delegated" | "autonomous"
   hostId: string
-  hostName?: string
+  hostName?: string | undefined
   grants: AgentCapabilityGrant[]
   createdAt: Date
-  lastUsedAt?: Date
-  expiresAt?: Date
+  lastUsedAt?: Date | undefined
+  expiresAt?: Date | undefined
 }
 
 export type AgentApprovalRequest = {

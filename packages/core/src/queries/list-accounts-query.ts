@@ -22,7 +22,7 @@ export type ListAccountsOptions<TAuthClient extends AuthClient> = Omit<
   QueryOptions<ListAccountsData<TAuthClient>>,
   "queryKey"
 > &
-  ListAccountsParams<TAuthClient>
+  Pick<NonNullable<ListAccountsParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * Query options factory for a user's linked social accounts.

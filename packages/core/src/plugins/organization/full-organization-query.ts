@@ -29,7 +29,10 @@ export type FullOrganizationParams<
 export type FullOrganizationOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Omit<QueryOptions<FullOrganizationData<TAuthClient>>, "queryKey"> &
-  FullOrganizationParams<TAuthClient>
+  Pick<
+    NonNullable<FullOrganizationParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * Query options factory for fetching a full organization.

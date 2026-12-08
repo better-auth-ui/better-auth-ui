@@ -1,4 +1,8 @@
-import type { QueryClient, QueryOptions } from "@tanstack/query-core"
+import type {
+  FetchQueryOptions,
+  QueryClient,
+  QueryOptions
+} from "@tanstack/query-core"
 import type { BetterFetchError } from "better-auth/client"
 import type { AuthClient, InferData } from "../../lib/auth-client"
 import { authQueryKeys } from "../../lib/auth-query-keys"
@@ -16,7 +20,8 @@ export type SessionParams<TAuthClient extends AuthClient> = Parameters<
 export type SessionOptions<TAuthClient extends AuthClient> = Partial<
   Omit<QueryOptions<SessionData<TAuthClient>>, "queryKey">
 > &
-  SessionParams<TAuthClient>
+  Pick<FetchQueryOptions<SessionData<TAuthClient>>, "staleTime"> &
+  Pick<NonNullable<SessionParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * Query options factory for the current session.

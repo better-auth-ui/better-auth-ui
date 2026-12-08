@@ -1,5 +1,6 @@
 import type { OAuthProviderAuthClient } from "./oauth-provider-auth-client"
 import { authRequestData } from "../../lib/auth-request-data"
+import { throwingFetchOptions } from "../../lib/throwing-fetch-options"
 
 export type OAuthClientOwner =
   | { type: "user" }
@@ -89,7 +90,7 @@ export function createBetterAuthOAuthClientManager<
       assertUserOwner(owner)
       const clients = await authRequestData<ManagedOAuthClient[] | null>(
         authClient.oauth2.getClients({
-          fetchOptions: { signal, throw: true }
+          fetchOptions: throwingFetchOptions(signal)
         })
       )
 

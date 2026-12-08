@@ -38,26 +38,26 @@ export type BillingSubscriptionStatus =
 export type BillingSubscription = {
   id: string
   planId: string
-  priceId?: string
-  interval?: BillingInterval
-  planName?: string
+  priceId?: string | undefined
+  interval?: BillingInterval | undefined
+  planName?: string | undefined
   status: BillingSubscriptionStatus
-  currentPeriodEnd?: Date
-  cancelAtPeriodEnd?: boolean
-  canceledAt?: Date
-  seats?: number
+  currentPeriodEnd?: Date | undefined
+  cancelAtPeriodEnd?: boolean | undefined
+  canceledAt?: Date | undefined
+  seats?: number | undefined
 }
 
 export type BillingUsage = {
   id: string
   label: string
   used: number
-  limit?: number
-  unit?: string
+  limit?: number | undefined
+  unit?: string | undefined
 }
 
 export type BillingState = {
-  subscription?: BillingSubscription
+  subscription?: BillingSubscription | undefined
   usage: BillingUsage[]
 }
 
@@ -68,7 +68,7 @@ export type BillingCheckoutInput = {
 }
 
 export type BillingActionResult = {
-  url?: string
+  url?: string | undefined
 }
 
 export type BillingCapabilities = {

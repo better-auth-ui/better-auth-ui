@@ -23,7 +23,7 @@ export type GetApiKeyParams<
 export type GetApiKeyOptions<
   TAuthClient extends ApiKeyAuthClient = ApiKeyAuthClient
 > = Omit<QueryOptions<GetApiKeyData<TAuthClient>>, "queryKey"> &
-  GetApiKeyParams<TAuthClient>
+  Pick<NonNullable<GetApiKeyParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * Query options factory for one API key visible to the current user.

@@ -36,7 +36,7 @@ export type ListPasskey<
 export type ListPasskeysOptions<
   TAuthClient extends PasskeyAuthClient = PasskeyAuthClient
 > = Omit<QueryOptions<ListPasskeysData<TAuthClient>>, "queryKey"> &
-  ListPasskeysParams<TAuthClient>
+  Pick<NonNullable<ListPasskeysParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * Query options factory for listing the current user's passkeys.
