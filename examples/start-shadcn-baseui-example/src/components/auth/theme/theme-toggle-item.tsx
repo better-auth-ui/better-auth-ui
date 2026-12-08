@@ -78,7 +78,7 @@ export function ThemeToggleItem() {
         onValueChange={setTheme}
         onKeyDown={handleTabsKeyDown}
       >
-        <TabsList ref={tabsListRef} className="h-6!">
+        <TabsList ref={tabsListRef} className="group-data-horizontal/tabs:h-6">
           {themes.includes("system") && (
             <TabsTrigger
               value="system"

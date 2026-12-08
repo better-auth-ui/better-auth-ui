@@ -63,10 +63,10 @@ export function ActiveSessions({ className }: ActiveSessionsProps) {
           ) : isPending ? (
             <SessionRowSkeleton />
           ) : (
-            <ItemGroup className="gap-0!">
+            <ItemGroup className="gap-0">
               {activeSessions.map((activeSession, index) => (
                 <Fragment key={activeSession.id}>
-                  {index > 0 && <ItemSeparator className="my-0!" />}
+                  {index > 0 && <ItemSeparator className="my-0" />}
                   <ActiveSession activeSession={activeSession} />
                 </Fragment>
               ))}

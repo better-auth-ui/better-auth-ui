@@ -255,7 +255,7 @@ export function OrganizationInvitations({
 
               <SearchField.Input
                 placeholder={organizationLocalization.search}
-                className="sm:w-[200px]"
+                className="sm:w-50"
               />
 
               <SearchField.ClearButton />

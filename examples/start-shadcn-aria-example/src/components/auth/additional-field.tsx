@@ -628,14 +628,14 @@ function DateInput({
           <Button
             type="button"
             id={`${name}-date`}
-            data-empty={!date}
+            data-empty={date ? undefined : ""}
             data-invalid={isInvalid || undefined}
             aria-describedby={isInvalid ? `${name}-error` : undefined}
             onBlur={onBlur}
             isDisabled={isPending || field.readOnly}
             className={cn(
               "flex-1 justify-between font-normal",
-              "data-[empty=true]:text-muted-foreground",
+              "data-empty:text-muted-foreground",
               invalidTriggerClassName
             )}
             variant="outline"
@@ -707,6 +707,7 @@ function DateInput({
                 onChange(nextValue)
               }}
               disabled={isPending || field.readOnly}
+              // oxlint-disable-next-line shadcn/no-restyle -- No Tailwind variant targets the native time picker icon, which this field hides.
               className="appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
             />
           </Field>

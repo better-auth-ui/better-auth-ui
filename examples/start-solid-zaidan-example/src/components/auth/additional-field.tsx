@@ -482,8 +482,8 @@ function DateInput(props: LabeledAdditionalFieldProps) {
             aria-invalid={props.isInvalid}
             aria-required={props.field.required}
             as={Button}
-            class="flex-1 justify-between font-normal data-[empty=true]:text-muted-foreground"
-            data-empty={!date()}
+            class="flex-1 justify-between font-normal data-empty:text-muted-foreground"
+            data-empty={date() ? undefined : ""}
             disabled={props.isPending || props.field.readOnly}
             id={`${props.name}-date`}
             onBlur={props.onBlur}
@@ -533,6 +533,7 @@ function DateInput(props: LabeledAdditionalFieldProps) {
               {auth.localization.settings.time}
             </FieldLabel>
             <Input
+              // oxlint-disable-next-line shadcn/no-restyle -- No Tailwind variant targets the native time picker icon, which this field hides.
               class="appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden"
               disabled={props.isPending || props.field.readOnly}
               id={`${props.name}-time`}

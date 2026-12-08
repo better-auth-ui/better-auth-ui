@@ -73,7 +73,10 @@ export function UserAvatar({
         }
       />
 
-      <AvatarFallback className="text-muted-foreground!">
+      <AvatarFallback
+        // oxlint-disable-next-line better-tailwindcss/no-restricted-classes -- DropdownMenuItem focus:**:text-accent-foreground would recolor the fallback.
+        className="text-muted-foreground!"
+      >
         {fallback || initials || <User2 className="size-4" />}
       </AvatarFallback>
     </Avatar>

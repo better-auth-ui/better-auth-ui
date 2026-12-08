@@ -78,6 +78,18 @@ Before completing any task, ensure all of the following pass:
 - After an update, run the source sync and check the dependency changes that the CLI suggests.
 - List each example with a shadcn `components.json` in `EXAMPLES` in `tools/shadcn/check-ui-upstream.ts`.
 
+## UI lint policy
+
+`@shadcn/lint` checks classes, colors, and styles in the library packages, the docs app, and the examples. `bun nx run workspace:lint` runs it.
+
+- The UI components belong to the consumer's design system. Restyle them with `className` only for layout, spacing, typography, shape, theme colors, effects, and motion.
+- Do not use arbitrary variants such as `[&>svg]:size-3` or `has-[>svg]:gap-2`, and do not use the important modifier (`gap-0!`). They fight the primitive's own variants. Use a named variant, or `cn` and the same variant as the primitive.
+- Use theme tokens instead of raw palette colors such as `bg-green-600` and instead of arbitrary values such as `text-[13px]`. Arbitrary layout values, such as grid templates, are allowed.
+- Do not use inline styles in web code. Pass dynamic values as CSS custom properties and read them with classes such as `w-(--usage-percent)`.
+- In React Native, use the theme tokens that `tw()` in `packages/react-native/src/lib/tw.ts` knows. It ignores other classes.
+- Every exception needs a reason: a comment on the override in `.oxlintrc.json`, or `-- <reason>` on an inline `oxlint-disable` comment.
+- `tools/ui-lint/ratchet.ts` fails when exceptions grow. When you remove one, lower its baseline in the same change.
+
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->
 

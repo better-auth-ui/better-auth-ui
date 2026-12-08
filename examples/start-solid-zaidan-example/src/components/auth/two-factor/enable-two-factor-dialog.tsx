@@ -260,6 +260,7 @@ export function EnableTwoFactorDialog(props: {
                     class="size-44 rounded-md border"
                     viewBox={`0 0 ${data().size} ${data().size}`}
                   >
+                    {/* oxlint-disable shadcn/no-raw-colors -- QR codes need black modules on a white field to scan in any theme. */}
                     <path
                       d={`M0 0h${data().size}v${data().size}H0z`}
                       fill="white"
@@ -269,6 +270,7 @@ export function EnableTwoFactorDialog(props: {
                       fill="black"
                       shape-rendering="crispEdges"
                     />
+                    {/* oxlint-enable shadcn/no-raw-colors */}
                   </svg>
                 )}
               </Show>

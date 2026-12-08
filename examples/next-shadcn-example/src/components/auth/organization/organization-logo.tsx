@@ -66,6 +66,7 @@ export function OrganizationLogo({
       />
 
       <AvatarFallback
+        // oxlint-disable-next-line better-tailwindcss/no-restricted-classes -- DropdownMenuItem focus:**:text-accent-foreground would recolor the fallback.
         className={cn("text-muted-foreground!", fallbackTextClasses[size])}
       >
         {fallback || initials || <Briefcase className="size-4" />}

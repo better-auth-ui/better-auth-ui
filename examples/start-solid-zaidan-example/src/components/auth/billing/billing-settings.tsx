@@ -219,8 +219,8 @@ function UsageBar(props: { label: string; percent: number }) {
       role="progressbar"
     >
       <div
-        class="h-full rounded-full bg-primary transition-[width]"
-        style={{ width: `${props.percent}%` }}
+        class="h-full w-(--usage-percent) rounded-full bg-primary transition-all"
+        style={{ "--usage-percent": `${props.percent}%` }}
       />
     </div>
   )

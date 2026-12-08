@@ -222,7 +222,7 @@ export function OrganizationRoles({
             <SearchField.SearchIcon />
             <SearchField.Input
               placeholder={localization.search}
-              className="sm:w-[200px]"
+              className="sm:w-50"
             />
             <SearchField.ClearButton />
           </SearchField.Group>

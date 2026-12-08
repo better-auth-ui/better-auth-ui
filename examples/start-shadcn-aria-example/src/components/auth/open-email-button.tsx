@@ -74,8 +74,10 @@ export function OpenEmailButton({
             focusable="false"
             className="size-40"
           >
+            {/* oxlint-disable shadcn/no-raw-colors -- QR codes need black modules on a white field to scan in any theme. */}
             <path fill="white" d={`M0 0h${qrCode.size}v${qrCode.size}H0z`} />
             <path fill="black" d={qrCode.path} shapeRendering="crispEdges" />
+            {/* oxlint-enable shadcn/no-raw-colors */}
           </svg>
           <p className="max-w-40 text-center leading-snug">{scanLabel}</p>
         </Tooltip>

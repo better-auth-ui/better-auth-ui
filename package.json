@@ -26,6 +26,7 @@
     "@better-auth/core": "1.7.2",
     "@effect/tsgo": "0.76.0",
     "@nx/js": "23.1.2",
+    "@shadcn/lint": "0.2.5",
     "@swc-node/register": "~1.12.1",
     "@swc/core": "~1.16.0",
     "@swc/helpers": "~0.5.23",

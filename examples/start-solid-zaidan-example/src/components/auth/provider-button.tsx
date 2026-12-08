@@ -37,6 +37,7 @@ function GitHubIcon(props: ComponentProps<"svg">) {
   )
 }
 
+// oxlint-disable shadcn/no-raw-colors -- Google brand colors.
 function GoogleIcon(props: ComponentProps<"svg">) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" {...props}>
@@ -59,6 +60,7 @@ function GoogleIcon(props: ComponentProps<"svg">) {
     </svg>
   )
 }
+// oxlint-enable shadcn/no-raw-colors
 
 function BuiltInProviderIcon(props: { provider: AuthSocialProvider }) {
   const providerId = () => getProviderId(props.provider)

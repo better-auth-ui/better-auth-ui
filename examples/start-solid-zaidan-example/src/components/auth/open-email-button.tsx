@@ -72,6 +72,7 @@ export function OpenEmailButton(props: OpenEmailButtonProps) {
                 aria-hidden="true"
                 class="size-40"
               >
+                {/* oxlint-disable shadcn/no-raw-colors -- QR codes need black modules on a white field to scan in any theme. */}
                 <path
                   fill="white"
                   d={`M0 0h${qrCode.size}v${qrCode.size}H0z`}
@@ -81,6 +82,7 @@ export function OpenEmailButton(props: OpenEmailButtonProps) {
                   d={qrCode.path}
                   shape-rendering="crispEdges"
                 />
+                {/* oxlint-enable shadcn/no-raw-colors */}
               </svg>
               <p class="max-w-40 text-center leading-snug">{scanLabel}</p>
             </TooltipContent>

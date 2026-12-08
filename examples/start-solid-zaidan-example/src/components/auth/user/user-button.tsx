@@ -290,11 +290,13 @@ function MountedUserButton(rawProps: UserButtonProps = {}) {
 
         <DropdownMenuContent
           class={contentClass()}
+          /* oxlint-disable shadcn/no-inline-styles -- The unlayered .z-dropdown-menu-content min-width in base.css beats utility classes. */
           style={{
             "min-width": "min(14rem, 48svw)",
             "max-width": "48svw",
             width: "max-content"
           }}
+          /* oxlint-enable shadcn/no-inline-styles */
         >
           <Show when={session.data}>
             <DropdownMenuGroup>

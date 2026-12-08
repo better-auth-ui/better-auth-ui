@@ -9,6 +9,14 @@
     "promise",
     "vitest"
   ],
+  "jsPlugins": ["@shadcn/lint"],
+  "settings": {
+    "shadcn": {
+      "note": "See AGENTS.md, UI lint policy.",
+      // The docs theme imports Fumadocs color tokens (fd-*) from node_modules.
+      "themeImports": ["^fumadocs-ui/"]
+    }
+  },
   "categories": {
     "nursery": "error",
     "correctness": "error",
@@ -37,6 +45,75 @@
     "examples/*/src/components/ui/**"
   ],
   "rules": {
+    // UI lint policy (see AGENTS.md). Library components render inside the
+    // consumer's design system, so restyles of consumer-owned components stay
+    // broad. Arbitrary variants and raw colors stay out.
+    "shadcn/no-restyle": [
+      "error",
+      {
+        "allow": [
+          "layout",
+          "spacing",
+          "typography",
+          "shape",
+          "color",
+          "effects",
+          "motion"
+        ],
+        // Deny arbitrary variants ([&]:gap-0, md:[&>li]:p-2, has-[>svg]:x) and
+        // the important modifier after a variant (md:gap-0!). Entries without
+        // a colon match the class after variants and "!" are stripped, so
+        // "*!" would match every class. Bare gap-0! is caught by
+        // better-tailwindcss/no-restricted-classes below.
+        "deny": ["[*:*", "*-[*:*", "*:[*]:*", "*:*!"],
+        "contracts": [
+          {
+            // FieldSeparator draws its label on bg-background. Inside a Card
+            // the label must sit on the card surface, and the upstream
+            // primitive has no variant for that.
+            "pattern": "^FieldSeparator$",
+            "allow": [
+              "layout",
+              "spacing",
+              "typography",
+              "shape",
+              "color",
+              "effects",
+              "motion",
+              "*:data-[slot=field-separator-content]:bg-card"
+            ],
+            "deny": ["[*:*", "*:[*]:*", "*:*!"]
+          }
+        ]
+      }
+    ],
+    "shadcn/no-raw-colors": [
+      "error",
+      {
+        // Registry components ship into consumer themes that have no success
+        // or warning token, so these status colors stay on the palette.
+        "allow": [
+          "text-emerald-600",
+          "text-amber-600",
+          "dark:text-amber-400",
+          "bg-amber-500/5",
+          "border-amber-500/30"
+        ]
+      }
+    ],
+    "shadcn/no-arbitrary-values": [
+      "error",
+      {
+        // The library cannot add tokens to the consumer's theme, so layout
+        // values such as grid templates and viewport-clamped heights stay
+        // arbitrary. text-[10px] is the sort-order badge in table headers,
+        // below the type scale.
+        "allow": ["layout", "text-[10px]"]
+      }
+    ],
+    "shadcn/no-unknown-classes": "error",
+    "shadcn/require-static-classes": "error",
+    "shadcn/no-inline-styles": "error",
     // Disabled or reconfigured rules. These override the enabled categories and presets.
     "eslint/no-duplicate-imports": [
       "error",
@@ -529,14 +606,13 @@
         "better-tailwindcss/no-deprecated-classes": "error",
         "better-tailwindcss/enforce-canonical-classes": "error",
         // Email templates use theme classes that EmailStyles defines in its
-        // own <style> block, and the Twitch icon uses SVG classes.
+        // own <style> block.
         "better-tailwindcss/no-unknown-classes": [
           "error",
           {
             "ignore": [
               "^(bg|text|border)-(background|border|card|card-foreground|muted|muted-foreground|primary|primary-foreground)$",
-              "^logo-(light|dark)$",
-              "^st[01]$"
+              "^logo-(light|dark)$"
             ]
           }
         ]
@@ -1668,6 +1744,201 @@
       ],
       "rules": {
         "testing-library/render-result-naming-convention": "off"
+      }
+    },
+    {
+      // shadcn/no-restyle cannot see a bare important modifier (gap-0!), so
+      // better-tailwindcss rejects it wherever that plugin already runs.
+      "files": [
+        "apps/docs/**",
+        "apps/heroui-dev/**",
+        "packages/react/**",
+        "examples/next-heroui-example/**",
+        "examples/next-shadcn-example/**",
+        "examples/start-heroui-example/**",
+        "examples/start-shadcn-aria-example/**",
+        "examples/start-shadcn-baseui-example/**",
+        "examples/start-shadcn-example/**",
+        "examples/start-solid-zaidan-example/**"
+      ],
+      "jsPlugins": ["eslint-plugin-better-tailwindcss"],
+      "rules": {
+        "better-tailwindcss/no-restricted-classes": [
+          "error",
+          {
+            "restrict": [
+              {
+                "pattern": "^!|!$",
+                "message": "Do not override a component with the important modifier. See AGENTS.md, UI lint policy."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    // UI lint exceptions. Each one states why the rule cannot apply. The
+    // ratchet in tools/ui-lint/ratchet.test.ts keeps this list from growing.
+    {
+      // Brand logos and the light/dark theme preview illustrations draw fixed
+      // colors on purpose.
+      "files": [
+        "packages/react/src/components/icons/**",
+        "packages/react/src/components/settings/account/theme-preview.tsx",
+        "apps/docs/src/components/icons/**",
+        "examples/start-solid-zaidan-example/src/components/auth/theme/appearance.tsx"
+      ],
+      "rules": {
+        "shadcn/no-raw-colors": "off"
+      }
+    },
+    {
+      // React Native has no CSS. The style prop is the platform styling API,
+      // and the package's tw() resolver covers only a small class subset.
+      "files": ["packages/react-native/**", "examples/expo-example/**"],
+      "rules": {
+        "shadcn/no-inline-styles": "off"
+      }
+    },
+    {
+      // The shared registry sources put buttonVariants() on Radix, Base UI,
+      // and React Aria triggers so one file works with each primitive, and
+      // Solid components forward props.class. @shadcn/lint 0.2.5 resolves
+      // neither (imported cva calls, Solid class props), so every such site
+      // would report.
+      "files": ["examples/**", "apps/docs/**"],
+      "rules": {
+        "shadcn/require-static-classes": "off"
+      }
+    },
+    {
+      // HeroUI styles pending buttons and field errors through its own
+      // status-disabled and field-error classes from @heroui/styles.
+      "files": [
+        "packages/heroui/**",
+        "apps/heroui-dev/**",
+        "examples/*heroui*/**"
+      ],
+      "rules": {
+        "shadcn/no-unknown-classes": [
+          "error",
+          { "allow": ["status-disabled", "field-error"] }
+        ]
+      }
+    },
+    {
+      // Zaidan components take z-* hook classes that its base.css styles (or
+      // keeps as no-op hooks, like z-input-otp-input). base.css is unlayered,
+      // so it beats Tailwind utilities, and call sites need the important
+      // modifier to override it.
+      "files": ["examples/start-solid-zaidan-example/**"],
+      "rules": {
+        "shadcn/no-restyle": [
+          "error",
+          {
+            "allow": [
+              "layout",
+              "spacing",
+              "typography",
+              "shape",
+              "color",
+              "effects",
+              "motion",
+              "z-*"
+            ],
+            "deny": ["[*:*", "*-[*:*", "*:[*]:*"]
+          }
+        ],
+        "shadcn/no-unknown-classes": ["error", { "allow": ["z-*"] }],
+        "better-tailwindcss/no-restricted-classes": "off"
+      }
+    },
+    {
+      // docs-*, home-*, agent-prompt-* and the preview classes are plain CSS
+      // classes from src/styles. not-prose comes from the Fumadocs typography
+      // preset. border-separator is a HeroUI token for previews that render on
+      // HeroUI docs pages. The 404 code scales with the viewport.
+      "files": ["apps/docs/**"],
+      "rules": {
+        "shadcn/no-restyle": [
+          "error",
+          {
+            "allow": [
+              "layout",
+              "spacing",
+              "typography",
+              "shape",
+              "color",
+              "effects",
+              "motion",
+              "docs-*",
+              "agent-prompt-*"
+            ],
+            "deny": ["[*:*", "*-[*:*", "*:[*]:*", "*:*!"],
+            "contracts": [
+              {
+                // FieldSeparator draws its label on bg-background. Inside a Card
+                // the label must sit on the card surface, and the upstream
+                // primitive has no variant for that.
+                "pattern": "^FieldSeparator$",
+                "allow": [
+                  "layout",
+                  "spacing",
+                  "typography",
+                  "shape",
+                  "color",
+                  "effects",
+                  "motion",
+                  "*:data-[slot=field-separator-content]:bg-card"
+                ],
+                "deny": ["[*:*", "*:[*]:*", "*:*!"]
+              }
+            ]
+          }
+        ],
+        "shadcn/no-unknown-classes": [
+          "error",
+          {
+            "allow": [
+              "docs-*",
+              "home-*",
+              "agent-prompt-*",
+              "component-preview-container",
+              "preview",
+              "zaidan-preview",
+              "not-prose",
+              "border-separator"
+            ]
+          }
+        ],
+        "shadcn/no-arbitrary-values": [
+          "error",
+          {
+            "allow": ["layout", "text-[10px]", "text-[clamp(6rem,24vw,12rem)]"]
+          }
+        ]
+      }
+    },
+    {
+      // Listed after the Zaidan override so these options win for its emails.
+      // Email templates render to standalone HTML for email clients.
+      // EmailStyles injects the theme and the logo-light/logo-dark classes in
+      // a <style> block, inline font stacks cover clients that drop <style>,
+      // and the footer uses 11px small print.
+      "files": [
+        "packages/react/src/components/auth/email/**",
+        "packages/solid/src/components/auth/email/**",
+        "examples/start-solid-zaidan-example/src/components/auth/email/**"
+      ],
+      "rules": {
+        "shadcn/no-inline-styles": "off",
+        "shadcn/no-unknown-classes": [
+          "error",
+          { "allow": ["logo-light", "logo-dark"] }
+        ],
+        "shadcn/no-arbitrary-values": [
+          "error",
+          { "allow": ["layout", "text-[10px]", "text-[11px]"] }
+        ]
       }
     },
     // With tsrs installed, Oxlint's checker resolves react-native-svg's Rect

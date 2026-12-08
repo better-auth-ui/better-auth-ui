@@ -632,7 +632,7 @@ function DateInput({
           <PopoverTrigger
             type="button"
             id={`${name}-date`}
-            data-empty={!date}
+            data-empty={date ? undefined : ""}
             aria-invalid={isInvalid}
             aria-required={field.required}
             onBlur={onBlur}
@@ -640,7 +640,7 @@ function DateInput({
             className={cn(
               buttonVariants({ variant: "outline" }),
               "flex-1 justify-between font-normal",
-              "data-[empty=true]:text-muted-foreground"
+              "data-empty:text-muted-foreground"
             )}
           >
             {date ? format(date, "PPP") : <span>{field.placeholder}</span>}
@@ -708,6 +708,7 @@ function DateInput({
                 onChange(nextValue)
               }}
               disabled={isPending || field.readOnly}
+              // oxlint-disable-next-line shadcn/no-restyle -- No Tailwind variant targets the native time picker icon, which this field hides.
               className="appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
             />
           </Field>
