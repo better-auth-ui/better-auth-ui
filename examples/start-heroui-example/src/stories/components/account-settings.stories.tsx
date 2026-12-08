@@ -94,7 +94,7 @@ export const AccountSettingsPreview: Story = {
       <AccountSettings />
     </SettingsPreview>
   ),
-  play: SettingsPreviewStory.play
+  ...(SettingsPreviewStory.play && { play: SettingsPreviewStory.play })
 }
 
 export const UserProfilePreview: Story = {

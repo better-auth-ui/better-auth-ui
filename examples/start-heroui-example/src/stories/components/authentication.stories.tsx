@@ -108,7 +108,7 @@ export const SignInPreview: Story = {
       <SignIn />
     </AuthPreview>
   ),
-  play: AuthPreviewStory.play
+  ...(AuthPreviewStory.play && { play: AuthPreviewStory.play })
 }
 
 export const SignUpPreview: Story = {
