@@ -58,6 +58,39 @@ const TRACKING: Record<string, number> = {
   wider: 0.8,
   widest: 1.6
 }
+// Fixed black and white for scrims and overlays, which stay the same in both
+// color schemes. `bg-black/30` resolves to 30% opacity.
+const FIXED_COLOR: Record<string, string> = {
+  black: "0, 0, 0",
+  white: "255, 255, 255"
+}
+
+// Tailwind's shadow scale, as iOS shadow props plus an Android elevation.
+const SHADOW: Record<string, Style> = {
+  sm: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1
+  },
+  md: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 4
+  },
+  lg: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 15,
+    elevation: 8
+  },
+  none: { shadowOpacity: 0, elevation: 0 }
+}
+
 const RADIUS: Record<string, number> = {
   none: 0,
   sm: 4,
@@ -188,6 +221,13 @@ function token(raw: string, colors: ThemeColors): Style | null {
   const fixed = FIXED[tok]
   if (fixed) return fixed
 
+  const [, insetAxis, insetValue] = /^inset-([xy])-(.+)$/u.exec(tok) ?? []
+  if (insetAxis && insetValue) {
+    const val = space(insetValue)
+    if (val === undefined) return null
+    const n = typeof val === "number" && neg ? -val : val
+    return insetAxis === "x" ? { left: n, right: n } : { top: n, bottom: n }
+  }
   const [, spaceKey, spaceValue] = tok.match(SPACE_RE) ?? []
   if (spaceKey && spaceValue) {
     const prop = SPACE_PROP[spaceKey]
@@ -231,6 +271,17 @@ function token(raw: string, colors: ThemeColors): Style | null {
     const letterSpacing = TRACKING[tracking]
     return letterSpacing === undefined ? null : { letterSpacing }
   }
+
+  const [, fixedColor, alpha] =
+    /^bg-(black|white)(?:\/(\d{1,3}))?$/u.exec(tok) ?? []
+  if (fixedColor) {
+    const rgb = FIXED_COLOR[fixedColor]
+    const a = alpha === undefined ? 1 : Math.min(Number(alpha), 100) / 100
+    return { backgroundColor: `rgba(${rgb}, ${a})` }
+  }
+
+  const [, shadow] = /^shadow(?:-(.+))?$/u.exec(tok) ?? []
+  if (tok === "shadow" || shadow) return SHADOW[shadow ?? "sm"] ?? null
 
   const [, bg] = /^bg-(.+)$/u.exec(tok) ?? []
   if (bg) {

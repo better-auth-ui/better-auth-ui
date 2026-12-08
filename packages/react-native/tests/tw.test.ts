@@ -65,6 +65,11 @@ describe("tw", () => {
     expect(tw("w-[3rem]", LIGHT_THEME)).toStrictEqual({})
   })
 
+  it("expands inset-x-* and inset-y-* to both sides", () => {
+    expect(tw("inset-x-0", LIGHT_THEME)).toStrictEqual({ left: 0, right: 0 })
+    expect(tw("inset-y-2", LIGHT_THEME)).toStrictEqual({ top: 8, bottom: 8 })
+  })
+
   it("expands size-* to both dimensions", () => {
     expect(tw("size-5", LIGHT_THEME)).toStrictEqual({ width: 20, height: 20 })
   })
@@ -102,6 +107,31 @@ describe("tw", () => {
       borderRadius: 9999
     })
     expect(tw("opacity-50", LIGHT_THEME)).toStrictEqual({ opacity: 0.5 })
+  })
+
+  it("resolves black and white scrims with opacity", () => {
+    expect(tw("bg-black/30", LIGHT_THEME)).toStrictEqual({
+      backgroundColor: "rgba(0, 0, 0, 0.3)"
+    })
+    expect(tw("bg-black/50", DARK_THEME)).toStrictEqual({
+      backgroundColor: "rgba(0, 0, 0, 0.5)"
+    })
+    expect(tw("bg-white", LIGHT_THEME)).toStrictEqual({
+      backgroundColor: "rgba(255, 255, 255, 1)"
+    })
+  })
+
+  it("resolves shadows to iOS shadow props and Android elevation", () => {
+    expect(tw("shadow-lg", LIGHT_THEME)).toMatchObject({
+      shadowColor: "#000",
+      shadowRadius: 15,
+      elevation: 8
+    })
+    expect(tw("shadow-none", LIGHT_THEME)).toStrictEqual({
+      shadowOpacity: 0,
+      elevation: 0
+    })
+    expect(tw("shadow-unknown", LIGHT_THEME)).toStrictEqual({})
   })
 
   it("ignores unknown tokens instead of throwing", () => {
