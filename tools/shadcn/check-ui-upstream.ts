@@ -81,6 +81,7 @@ type Result =
   | { status: "drift"; path: string; line: number }
   | { status: "error"; path: string; message: string }
 
+// oxlint-disable-next-line eslint/prefer-regex-literals -- a literal containing ESC would trip no-control-regex
 const ANSI_PATTERN = new RegExp(String.raw`\u001B\[[0-9;]*m`, "gu")
 
 /** Rebuilds the file content that `--dry-run --view` prints in a box. */

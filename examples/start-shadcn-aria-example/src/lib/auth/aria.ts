@@ -55,7 +55,7 @@ function onKeyUp(event: KeyboardEvent) {
   setTimeout(() => {
     handlingSpaceKeyup = false
     spacePress = undefined
-  })
+  }, 0)
 }
 
 /** Share one set of document listeners across mounted providers. */

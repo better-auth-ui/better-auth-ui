@@ -25,12 +25,10 @@ export type AdminPluginOptions = {
   showIpAddress?: boolean
 }
 
-const resolvePageSize = (pageSize?: number) => {
-  const value = pageSize ?? 20
-  return Number.isFinite(value)
-    ? Math.min(100, Math.max(1, Math.floor(value)))
+const resolvePageSize = (pageSize = 20) =>
+  Number.isFinite(pageSize)
+    ? Math.min(100, Math.max(1, Math.floor(pageSize)))
     : 20
-}
 
 const resolveRoles = (roles?: readonly string[]) => {
   const resolved = Array.from(

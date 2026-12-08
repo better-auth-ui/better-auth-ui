@@ -28,12 +28,10 @@ export type DashPluginOptions = {
   localization?: DashLocalizationOverrides
 }
 
-const resolvePageSize = (pageSize?: number) => {
-  const value = pageSize ?? 20
-  return Number.isFinite(value)
-    ? Math.min(100, Math.max(1, Math.floor(value)))
+const resolvePageSize = (pageSize = 20) =>
+  Number.isFinite(pageSize)
+    ? Math.min(100, Math.max(1, Math.floor(pageSize)))
     : 20
-}
 
 /**
  * Adds user and organization activity views backed by Better Auth

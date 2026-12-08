@@ -48,7 +48,7 @@ function interceptLinkClick(event: MouseEvent) {
   }
   setTimeout(() => {
     if (!handledByApp) nativeNavigations.push(anchor.href)
-  })
+  }, 0)
 }
 
 beforeEach(() => {

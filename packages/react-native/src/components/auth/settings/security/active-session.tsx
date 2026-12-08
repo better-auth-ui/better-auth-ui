@@ -46,9 +46,7 @@ function timeAgo(date: Date, languageTag?: string) {
  * React Native client won't have a browser-shaped UA string, so this degrades
  * gracefully to the same "Unknown Browser" fallback heroui already uses.
  */
-function parseUserAgent(userAgent: string) {
-  const ua = userAgent || ""
-
+function parseUserAgent(ua: string) {
   const isMobile =
     /Mobi|iPhone|Android(?!.*Tablet)|Windows Phone/iu.test(ua) &&
     !/iPad|Tablet/iu.test(ua)
