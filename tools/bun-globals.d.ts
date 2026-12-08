@@ -20,4 +20,7 @@ declare const Bun: {
   YAML: {
     parse: (input: string) => unknown
   }
+  JSONC: {
+    parse: (input: string) => unknown
+  }
 }
