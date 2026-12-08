@@ -28,8 +28,8 @@ import { Box, Txt } from "../../../../primitives/styled"
 import { toast } from "../../../../primitives/toast"
 
 export type ChangePasswordProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 /**
@@ -157,8 +157,8 @@ function ChangePasswordForm({
   variant,
   session
 }: {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
   emailAndPassword: ReturnType<typeof useAuth>["emailAndPassword"]
   localization: ReturnType<typeof useAuth>["localization"]
   session: ReturnType<typeof useSession>["data"]

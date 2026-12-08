@@ -19,8 +19,8 @@ export type DeleteApiKeyDialogProps = {
   onOpenChange: (open: boolean) => void
   apiKey: ListedApiKey
   /** Scope the delete payload to an organization (sets `configId`). */
-  organizationId?: string
-  configId?: string
+  organizationId?: string | undefined
+  configId?: string | undefined
 }
 
 /**

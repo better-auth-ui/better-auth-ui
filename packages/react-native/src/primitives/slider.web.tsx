@@ -4,12 +4,12 @@ import { Box } from "./styled"
 
 export type SliderProps = {
   value: number
-  onChange?: (value: number) => void
-  minimumValue?: number
-  maximumValue?: number
-  step?: number
-  isDisabled?: boolean
-  className?: string
+  onChange?: ((value: number) => void) | undefined
+  minimumValue?: number | undefined
+  maximumValue?: number | undefined
+  step?: number | undefined
+  isDisabled?: boolean | undefined
+  className?: string | undefined
 }
 
 /**

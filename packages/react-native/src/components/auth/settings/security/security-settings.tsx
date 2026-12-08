@@ -8,8 +8,8 @@ import { LinkedAccounts } from "./linked-accounts"
 import type { JSX } from "react/jsx-runtime"
 
 export type SecuritySettingsProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 /**

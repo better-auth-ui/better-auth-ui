@@ -9,7 +9,7 @@ export function LastUsedBadge({
   compact
 }: {
   method: string | string[]
-  compact?: boolean
+  compact?: boolean | undefined
 }): JSX.Element | null {
   const { authClient, plugins } = useAuth()
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- reads the config of a plugin registered by id

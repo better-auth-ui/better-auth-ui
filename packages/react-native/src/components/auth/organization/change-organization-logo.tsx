@@ -22,7 +22,7 @@ import { OrganizationLogo } from "./organization-logo"
 import { getErrorMessage } from "../../../lib/error-message"
 
 export type ChangeOrganizationLogoProps = {
-  className?: string
+  className?: string | undefined
 }
 
 /**

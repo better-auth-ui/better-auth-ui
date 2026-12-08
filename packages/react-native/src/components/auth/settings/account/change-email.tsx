@@ -18,8 +18,8 @@ import { Box, Txt } from "../../../../primitives/styled"
 import { toast } from "../../../../primitives/toast"
 
 export type ChangeEmailProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 /** Edit the session email through the shared native form. */

@@ -46,15 +46,15 @@ export type UserButtonLink = {
 }
 
 export type UserButtonProps = {
-  className?: string
-  size?: "default" | "icon"
-  variant?: ButtonProps["variant"]
+  className?: string | undefined
+  size?: "default" | "icon" | undefined
+  variant?: ButtonProps["variant"] | undefined
   /** Additional menu entries rendered above the built-in items. */
-  links?: (UserButtonLink | ReactElement)[]
+  links?: (UserButtonLink | ReactElement)[] | undefined
   /** Hide the built-in "Settings" link. Useful when replacing it via `links`. */
-  hideSettings?: boolean
+  hideSettings?: boolean | undefined
   /** When true, the subtitle line (email when name/username is shown) is hidden. */
-  hideSubtitle?: boolean
+  hideSubtitle?: boolean | undefined
 }
 
 function renderUserLink(
@@ -120,7 +120,7 @@ export function UserButton({
       plugin.userMenuItems?.map((Item, index) => (
         <Item
           key={`${plugin.id}-${index.toString()}`}
-          hideSubtitle={hideSubtitle}
+          {...(hideSubtitle !== undefined && { hideSubtitle })}
         />
       )) ?? []
   )

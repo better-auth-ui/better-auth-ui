@@ -20,9 +20,9 @@ export function PhoneNumberField({
 }: {
   value: PhoneNumberValue
   onChange: (value: PhoneNumberValue) => void
-  onBlur?: () => void
-  error?: string
-  isDisabled?: boolean
+  onBlur?: (() => void) | undefined
+  error?: string | undefined
+  isDisabled?: boolean | undefined
 }): JSX.Element {
   const plugin = useAuthPlugin(phoneNumberPlugin)
   const countries = useMemo(

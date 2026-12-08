@@ -96,11 +96,11 @@ function useSearchableApiKeys(
 }
 
 export type ApiKeysProps = SettingsViewProps & {
-  organizationId?: string
-  isPending?: boolean
-  hideCreate?: boolean
-  hideDelete?: boolean
-  hideUpdate?: boolean
+  organizationId?: string | undefined
+  isPending?: boolean | undefined
+  hideCreate?: boolean | undefined
+  hideDelete?: boolean | undefined
+  hideUpdate?: boolean | undefined
 }
 export function ApiKeys({
   organizationId,
@@ -179,7 +179,7 @@ export function ApiKeys({
     manualFiltering: !searching,
     manualPagination: !searching,
     manualSorting: !searching,
-    pageCount: searching ? undefined : -1
+    ...(!searching && { pageCount: -1 })
   })
   const rows = table.getRowModel().rows
   const query = searching ? all : keys

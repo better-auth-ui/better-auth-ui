@@ -19,11 +19,11 @@ export type AdditionalFieldProps = {
   value: AdditionalFieldFormValue
   onBlur: () => void
   onChange: (value: AdditionalFieldFormValue) => void
-  isInvalid?: boolean
-  errors?: unknown[]
-  optionalLabel?: ReactNode
-  isPending?: boolean
-  variant?: CardVariant
+  isInvalid?: boolean | undefined
+  errors?: unknown[] | undefined
+  optionalLabel?: ReactNode | undefined
+  isPending?: boolean | undefined
+  variant?: CardVariant | undefined
 }
 
 /**
@@ -33,37 +33,41 @@ export type AdditionalFieldProps = {
  * the RN `CardVariant`.
  */
 export type AuthViewProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardVariant
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardVariant | undefined
   /** Deep-link token for token-bearing plugin views. */
-  token?: string
+  token?: string | undefined
 }
 
 /** Props for plugin-provided settings views / cards. */
 export type SettingsViewProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 /** RN card slot props — narrows the react base so cards accept `variant`. */
-export type CardSlotProps = SettingsViewProps & { children?: ReactNode }
+export type CardSlotProps = SettingsViewProps & {
+  children?: ReactNode | undefined
+}
 
 /** RN plugin slot map (cards carry the RN `variant`, matching the hosts). */
 export type AuthPluginComponents = {
-  authButtons?: ComponentType<AuthButtonProps>[]
-  authPrompts?: AuthPrompt[]
-  captchaComponent?: ReactNode
-  securityCards?: ComponentType<CardSlotProps>[]
-  accountCards?: ComponentType<CardSlotProps>[]
-  organizationCards?: ComponentType<
-    CardSlotProps & {
-      organizationId: string
-      organizationSlug: string
-    }
-  >[]
-  userMenuItems?: ComponentType<UserMenuItemProps>[]
+  authButtons?: ComponentType<AuthButtonProps>[] | undefined
+  authPrompts?: AuthPrompt[] | undefined
+  captchaComponent?: ReactNode | undefined
+  securityCards?: ComponentType<CardSlotProps>[] | undefined
+  accountCards?: ComponentType<CardSlotProps>[] | undefined
+  organizationCards?:
+    | ComponentType<
+        CardSlotProps & {
+          organizationId: string
+          organizationSlug: string
+        }
+      >[]
+    | undefined
+  userMenuItems?: ComponentType<UserMenuItemProps>[] | undefined
 }
 
 /**

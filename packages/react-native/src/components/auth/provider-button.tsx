@@ -16,7 +16,7 @@ import type { JSX } from "react/jsx-runtime"
 
 export type ProviderButtonProps = {
   provider: AuthSocialProvider
-  display?: "full" | "name" | "icon"
+  display?: "full" | "name" | "icon" | undefined
 } & Omit<ButtonProps, "children" | "onPress" | "isPending" | "isDisabled">
 
 /**

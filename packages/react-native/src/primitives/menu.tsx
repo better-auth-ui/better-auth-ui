@@ -15,15 +15,15 @@ export type MenuItemVariant = "default" | "danger"
 
 export type MenuItemProps = {
   /** Selection key for this row (required to participate in single-select). */
-  id?: string
+  id?: string | undefined
   /** Leading icon, sized/coloured to match other rows. */
-  icon?: ReactNode
+  icon?: ReactNode | undefined
   /** Row label. Bare strings are wrapped in a styled `Text`. */
-  children?: ReactNode
-  variant?: MenuItemVariant
-  isDisabled?: boolean
-  onPress?: () => void
-  className?: string
+  children?: ReactNode | undefined
+  variant?: MenuItemVariant | undefined
+  isDisabled?: boolean | undefined
+  onPress?: (() => void) | undefined
+  className?: string | undefined
 }
 
 /**
@@ -87,11 +87,11 @@ export type MenuProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   /** The currently selected row's `id`, for single-select menus. */
-  selectedKey?: string
-  onSelect?: (key: string) => void
+  selectedKey?: string | undefined
+  onSelect?: ((key: string) => void) | undefined
   /** `Menu.Item` rows (and arbitrary other content, e.g. a header). */
-  children?: ReactNode
-  className?: string
+  children?: ReactNode | undefined
+  className?: string | undefined
 }
 
 /**
@@ -180,13 +180,13 @@ export type SelectOption<TKey extends string = string> = {
 }
 
 export type SelectProps<TKey extends string = string> = {
-  label?: string
-  placeholder?: string
+  label?: string | undefined
+  placeholder?: string | undefined
   options: SelectOption<TKey>[]
-  selectedKey?: TKey
-  onSelectionChange?: (key: TKey) => void
-  isDisabled?: boolean
-  className?: string
+  selectedKey?: TKey | undefined
+  onSelectionChange?: ((key: TKey) => void) | undefined
+  isDisabled?: boolean | undefined
+  className?: string | undefined
 }
 
 /**

@@ -7,11 +7,11 @@ import { Skeleton } from "../../../primitives/skeleton"
 import { Briefcase } from "../../../primitives/ui-icons"
 
 export type OrganizationLogoProps = {
-  className?: string
-  fallback?: ReactNode
-  isPending?: boolean
-  organization?: Partial<Organization> | null
-  size?: AvatarSize
+  className?: string | undefined
+  fallback?: ReactNode | undefined
+  isPending?: boolean | undefined
+  organization?: Partial<Organization> | null | undefined
+  size?: AvatarSize | undefined
 }
 
 /**

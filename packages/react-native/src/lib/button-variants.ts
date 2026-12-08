@@ -61,10 +61,10 @@ export function buttonVariants({
   isIconOnly = false,
   disabled = false
 }: {
-  variant?: ButtonVariant
-  size?: ButtonSize
-  isIconOnly?: boolean
-  disabled?: boolean
+  variant?: ButtonVariant | undefined
+  size?: ButtonSize | undefined
+  isIconOnly?: boolean | undefined
+  disabled?: boolean | undefined
 } = {}): string {
   return cn(
     "flex-row items-center justify-center gap-2 rounded-lg",
@@ -80,8 +80,8 @@ export function buttonTextVariants({
   variant = "tertiary",
   size = "default"
 }: {
-  variant?: ButtonVariant
-  size?: ButtonSize
+  variant?: ButtonVariant | undefined
+  size?: ButtonSize | undefined
 } = {}): string {
   return cn("font-medium", VARIANT_TEXT[variant], SIZE_TEXT[size])
 }

@@ -23,8 +23,8 @@ export function SlugField({
   value: string
   onChange: (value: string) => void
   onBlur: () => void
-  error?: string
-  isDisabled?: boolean
+  error?: string | undefined
+  isDisabled?: boolean | undefined
 }): JSX.Element {
   const { localization, slugPrefix } = useAuthPlugin(organizationPlugin)
   return (

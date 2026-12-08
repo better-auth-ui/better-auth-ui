@@ -8,15 +8,17 @@ import { Skeleton } from "../../../primitives/skeleton"
 import { Person } from "../../../primitives/ui-icons"
 
 export type UserAvatarProps = {
-  className?: string
-  fallback?: ReactNode
-  isPending?: boolean
+  className?: string | undefined
+  fallback?: ReactNode | undefined
+  isPending?: boolean | undefined
   /** @remarks `User` */
-  user?: Partial<User> & {
-    username?: string | null
-    displayUsername?: string | null
-  }
-  size?: AvatarSize
+  user?:
+    | (Partial<User> & {
+        username?: string | null | undefined
+        displayUsername?: string | null | undefined
+      })
+    | undefined
+  size?: AvatarSize | undefined
 }
 
 /**

@@ -9,8 +9,8 @@ import { LinkedAccount } from "./linked-account"
 import type { JSX } from "react/jsx-runtime"
 
 export type LinkedAccountsProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 /**

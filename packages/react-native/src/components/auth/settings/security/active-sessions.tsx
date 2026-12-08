@@ -13,8 +13,8 @@ import { ActiveSession } from "./active-session"
 import type { JSX } from "react/jsx-runtime"
 
 export type ActiveSessionsProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 /**

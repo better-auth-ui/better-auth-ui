@@ -9,7 +9,7 @@ import { useAuthNavigation } from "../../navigation/navigation-context"
 export function AuthRedirect({
   className
 }: {
-  className?: string
+  className?: string | undefined
 }): JSX.Element {
   const { authClient, baseURL, basePaths, viewPaths, localization } = useAuth()
   const navigation = useAuthNavigation()

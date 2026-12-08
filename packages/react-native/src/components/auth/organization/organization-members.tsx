@@ -37,7 +37,7 @@ import { getErrorMessage } from "../../../lib/error-message"
 
 export type OrganizationMembersProps = SettingsViewProps & {
   /** Move pagination and role filtering onto the server when supplied. */
-  pageSize?: number
+  pageSize?: number | undefined
 }
 export function OrganizationMembers({
   pageSize,

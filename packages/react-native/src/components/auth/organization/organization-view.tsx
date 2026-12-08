@@ -18,12 +18,12 @@ import { OrganizationViewSkeleton } from "./organization-view-skeleton"
 import type { JSX } from "react/jsx-runtime"
 
 export type OrganizationViewProps = {
-  className?: string
-  isPending?: boolean
-  size?: "sm" | "md" | "lg"
-  hideRole?: boolean
-  hideSlug?: boolean
-  organization?: Partial<Organization>
+  className?: string | undefined
+  isPending?: boolean | undefined
+  size?: "sm" | "md" | "lg" | undefined
+  hideRole?: boolean | undefined
+  hideSlug?: boolean | undefined
+  organization?: Partial<Organization> | undefined
 }
 
 /**

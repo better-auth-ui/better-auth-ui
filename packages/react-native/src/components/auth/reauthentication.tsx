@@ -20,7 +20,7 @@ import { toast } from "../../primitives/toast"
 type Recovery = {
   retry: () => Promise<unknown>
   destination: string
-  userId?: string
+  userId?: string | undefined
 }
 type RecoveryContext = {
   capture: (retry: () => Promise<unknown>) => void

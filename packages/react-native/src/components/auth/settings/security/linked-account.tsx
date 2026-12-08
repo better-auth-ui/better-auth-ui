@@ -26,8 +26,8 @@ import {
 import type { JSX } from "react/jsx-runtime"
 
 export type LinkedAccountProps = {
-  account?: Account
-  canUnlink?: boolean
+  account?: Account | undefined
+  canUnlink?: boolean | undefined
   provider: AuthSocialProvider | (string & Record<never, never>)
 }
 

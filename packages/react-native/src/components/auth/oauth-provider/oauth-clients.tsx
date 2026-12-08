@@ -181,6 +181,9 @@ function ClientDialog({
     },
     onSubmit: async ({ value }) => {
       const id = initial?.client_id ?? ""
+      const clientUri = value.client_uri.trim()
+      const logoUri = value.logo_uri.trim()
+      const scope = value.scope.trim()
       const input: OAuthClientInput = {
         client_name: value.client_name.trim(),
         redirect_uris: value.redirect_uris
@@ -191,9 +194,9 @@ function ClientDialog({
           .split(/\n/u)
           .map((uri) => uri.trim())
           .filter(Boolean),
-        client_uri: value.client_uri.trim() || undefined,
-        logo_uri: value.logo_uri.trim() || undefined,
-        scope: value.scope.trim() || undefined,
+        ...(clientUri ? { client_uri: clientUri } : {}),
+        ...(logoUri ? { logo_uri: logoUri } : {}),
+        ...(scope ? { scope } : {}),
         application_type: type,
         token_endpoint_auth_method: authentication
       }

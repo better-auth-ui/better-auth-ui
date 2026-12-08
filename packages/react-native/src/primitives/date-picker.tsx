@@ -10,21 +10,21 @@ import { Button } from "./button"
 
 export type DatePickerMode = "date" | "time" | "datetime"
 export type DatePickerProps = {
-  value?: Date
+  value?: Date | undefined
   onChange?: (date: Date | undefined) => void
-  accessibilityLabel?: string
-  invalidMessage?: string
-  doneLabel?: string
-  mode?: DatePickerMode
-  placeholder?: string
-  isDisabled?: boolean
-  className?: string
+  accessibilityLabel?: string | undefined
+  invalidMessage?: string | undefined
+  doneLabel?: string | undefined
+  mode?: DatePickerMode | undefined
+  placeholder?: string | undefined
+  isDisabled?: boolean | undefined
+  className?: string | undefined
 }
 type NativeDateTimePickerProps = {
   value: Date
-  mode?: DatePickerMode
-  locale?: string
-  onChange?: (event: { type: string }, date?: Date) => void
+  mode?: DatePickerMode | undefined
+  locale?: string | undefined
+  onChange?: ((event: { type: string }, date?: Date) => void) | undefined
 }
 function resolveNativePicker(): ComponentType<NativeDateTimePickerProps> | null {
   try {

@@ -17,7 +17,7 @@ export function EditApiKeyDialog({
   onClose
 }: {
   apiKey: ListedApiKey
-  configId?: string
+  configId?: string | undefined
   onClose: () => void
 }): JSX.Element {
   const { authClient, localization: common } = useAuth<ApiKeyAuthClient>()

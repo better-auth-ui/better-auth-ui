@@ -9,7 +9,7 @@ import type { JSX } from "react/jsx-runtime"
 export type ApiKeysEmptyProps = {
   onCreatePress: () => void
   /** Hide the empty-state "Create API key" button. */
-  hideCreate?: boolean
+  hideCreate?: boolean | undefined
 }
 
 /**

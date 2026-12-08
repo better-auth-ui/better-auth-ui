@@ -9,8 +9,8 @@ import { Display, Moon, Sun } from "../../../primitives/ui-icons"
 import type { JSX } from "react/jsx-runtime"
 
 export type AppearanceProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 /**

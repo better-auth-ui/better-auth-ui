@@ -23,8 +23,8 @@ export type SwitchAccountSubmenuContentProps = {
    * so rows still dismiss it after switching/adding an account. Optional —
    * omit if the parent handles dismissal another way.
    */
-  onOpenChange?: (open: boolean) => void
-  hideSubtitle?: boolean
+  onOpenChange?: ((open: boolean) => void) | undefined
+  hideSubtitle?: boolean | undefined
 }
 
 /**

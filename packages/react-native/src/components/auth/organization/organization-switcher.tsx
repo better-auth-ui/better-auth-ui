@@ -25,16 +25,16 @@ import { OrganizationView } from "./organization-view"
 
 /** Props for the {@link OrganizationSwitcher} component. */
 export type OrganizationSwitcherProps = {
-  className?: string
-  variant?: ButtonProps["variant"]
+  className?: string | undefined
+  variant?: ButtonProps["variant"] | undefined
   /** Avatar size for the trigger / rows. */
-  size?: "sm" | "md" | "lg"
-  trigger?: ReactNode
-  hideCreate?: boolean
-  hidePersonal?: boolean
-  hideSettings?: boolean
-  hideSlug?: boolean
-  setActive?: (organization: Organization | null) => void
+  size?: "sm" | "md" | "lg" | undefined
+  trigger?: ReactNode | undefined
+  hideCreate?: boolean | undefined
+  hidePersonal?: boolean | undefined
+  hideSettings?: boolean | undefined
+  hideSlug?: boolean | undefined
+  setActive?: ((organization: Organization | null) => void) | undefined
 }
 
 /**

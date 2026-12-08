@@ -10,7 +10,7 @@ import type { JSX } from "react/jsx-runtime"
 export function Skeleton({
   className,
   ...props
-}: Omit<ViewProps, "style"> & { className?: string }): JSX.Element {
+}: Omit<ViewProps, "style"> & { className?: string | undefined }): JSX.Element {
   return (
     <Box
       className={cn("bg-surface-secondary opacity-80", className)}

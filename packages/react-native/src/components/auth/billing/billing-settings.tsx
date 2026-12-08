@@ -279,7 +279,7 @@ export function BillingSettings({
                     {
                       planId: plan.id,
                       priceId: price.id,
-                      seats: plan.seatBased ? 1 : undefined
+                      ...(plan.seatBased && { seats: 1 })
                     },
                     { onSuccess: follow }
                   )

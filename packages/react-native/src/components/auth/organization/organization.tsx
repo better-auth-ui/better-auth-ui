@@ -17,11 +17,11 @@ import { OrganizationPeople } from "./organization-people"
 import { OrganizationSettings } from "./organization-settings"
 
 export type OrganizationProps = {
-  className?: string
-  hideNav?: boolean
-  variant?: CardVariant
+  className?: string | undefined
+  hideNav?: boolean | undefined
+  variant?: CardVariant | undefined
   /** @remarks `OrganizationView` */
-  view?: OrganizationView | (string & Record<never, never>)
+  view?: OrganizationView | (string & Record<never, never>) | undefined
 }
 
 /**
@@ -50,10 +50,11 @@ export function Organization({
   const { authClient, localization, plugins } =
     useAuth<OrganizationAuthClient>()
   const navigation = useAuthNavigation()
+  const routeSlug = navigation.getParam("slug")
   const authenticated = useNativeAuthenticate({
     section: "organization",
     view: view ?? "settings",
-    slug: navigation.getParam("slug")
+    ...(routeSlug !== undefined && { slug: routeSlug })
   })
 
   const { localization: organizationLocalization, slug } =
@@ -93,7 +94,7 @@ export function Organization({
         navigation.push({
           section: "organization",
           view: next,
-          slug: slug ?? undefined
+          ...(slug != null && { slug })
         })
       }}
     >

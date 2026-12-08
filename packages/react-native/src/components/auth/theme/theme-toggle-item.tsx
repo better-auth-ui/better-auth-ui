@@ -7,9 +7,9 @@ import { Display, Moon, Palette, Sun } from "../../../primitives/ui-icons"
 import type { JSX } from "react/jsx-runtime"
 
 export type ThemeToggleItemProps = {
-  className?: string
+  className?: string | undefined
   /** When true, the subtitle line (email when name/username is shown) is hidden. */
-  hideSubtitle?: boolean
+  hideSubtitle?: boolean | undefined
 }
 
 const OPTIONS = [

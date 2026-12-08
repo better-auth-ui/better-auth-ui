@@ -5,14 +5,14 @@ import type { JSX } from "react/jsx-runtime"
 
 export type SpinnerProps = {
   /** `"sm"` inside buttons; default otherwise. */
-  size?: "sm" | "md"
+  size?: "sm" | "md" | undefined
   /**
    * Indicator color. `"current"` (the heroui convention for "inherit text
    * color") maps to the platform default, since React Native cannot inherit
    * color onto `ActivityIndicator`.
    */
-  color?: string
-  className?: string
+  color?: string | undefined
+  className?: string | undefined
 }
 
 /**

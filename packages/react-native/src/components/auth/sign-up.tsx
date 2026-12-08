@@ -28,12 +28,12 @@ import { FieldSeparator } from "./field-separator"
 import { ProviderButtons, type SocialLayout } from "./provider-buttons"
 
 export type SignUpProps = {
-  verificationRedirectTo?: string
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardVariant
-  onSignUpSuccess?: () => void
+  verificationRedirectTo?: string | undefined
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardVariant | undefined
+  onSignUpSuccess?: (() => void) | undefined
 }
 
 export function SignUp({

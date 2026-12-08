@@ -15,14 +15,14 @@ import { SignUp } from "./sign-up"
 import { VerifyEmail } from "./verify-email"
 
 export type AuthProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardVariant
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardVariant | undefined
   /** Explicit view. Omit under the state adapter to use the adapter's view. */
-  view?: AuthView
+  view?: AuthView | undefined
   /** Deep-link token for token-bearing views (reset-password). */
-  token?: string
+  token?: string | undefined
 }
 
 /**

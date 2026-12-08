@@ -23,7 +23,7 @@ export type ListBoxSelectionMode = "single" | "multiple" | "none"
 export type ListBoxContextValue = {
   selectionMode: ListBoxSelectionMode
   selectedKeys: ReadonlySet<string>
-  onSelectionChange?: (keys: Set<string>) => void
+  onSelectionChange?: ((keys: Set<string>) => void) | undefined
   variant: "primary" | "secondary"
 }
 
@@ -41,12 +41,12 @@ function useListBox(): ListBoxContextValue {
 
 export type ListBoxProps = {
   /** Mirrors heroui's `selectedKeys`/`onSelectionChange` selection contract. */
-  selectionMode?: ListBoxSelectionMode
-  selectedKeys?: Iterable<string>
-  onSelectionChange?: (keys: Set<string>) => void
-  variant?: "primary" | "secondary"
-  className?: string
-  children?: ReactNode
+  selectionMode?: ListBoxSelectionMode | undefined
+  selectedKeys?: Iterable<string> | undefined
+  onSelectionChange?: ((keys: Set<string>) => void) | undefined
+  variant?: "primary" | "secondary" | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 } & Omit<ViewProps, "style">
 
 function ListBoxBase({
@@ -86,13 +86,13 @@ function ListBoxBase({
 export type ListBoxItemProps = {
   id: string
   /** Accessible label; also used as the fallback text when `children` is a bare string. */
-  textValue?: string
-  isDisabled?: boolean
+  textValue?: string | undefined
+  isDisabled?: boolean | undefined
   /** Leading icon/element rendered before the label. */
-  icon?: ReactNode
-  onPress?: (id: string) => void
-  className?: string
-  children?: ReactNode
+  icon?: ReactNode | undefined
+  onPress?: ((id: string) => void) | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /** A single selectable row. Renders a trailing checkmark when selected. */
@@ -163,8 +163,8 @@ function ListBoxItemIndicator({
   color,
   className
 }: {
-  color?: string
-  className?: string
+  color?: string | undefined
+  className?: string | undefined
 }) {
   const colors = useThemeColors()
   return (
@@ -179,9 +179,9 @@ function ListBoxItemIndicator({
 
 export type ListBoxSectionProps = {
   /** Section heading text. */
-  heading?: string
-  className?: string
-  children?: ReactNode
+  heading?: string | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /** Groups `ListBox.Item`s under an optional heading. */
@@ -229,14 +229,14 @@ export type DataListProps<T> = {
   renderItem: (item: T, index: number) => ReactNode
   keyExtractor: (item: T, index: number) => string
   /** Optional column definitions rendered as a header row above the list. */
-  columns?: DataListColumn[]
+  columns?: DataListColumn[] | undefined
   /** Rendered instead of the list when `data` is empty. */
-  renderEmptyState?: () => ReactNode
+  renderEmptyState?: (() => ReactNode) | undefined
   /** Disables FlatList virtualization in favor of a plain ScrollView; use for
    * short, non-virtualized lists nested inside another scroll container. */
-  scrollEnabled?: boolean
-  className?: string
-  rowClassName?: string
+  scrollEnabled?: boolean | undefined
+  className?: string | undefined
+  rowClassName?: string | undefined
 } & Omit<
   FlatListProps<T>,
   "data" | "renderItem" | "keyExtractor" | "style" | "ItemSeparatorComponent"
@@ -334,8 +334,8 @@ export function DataListScrollContainer({
   className,
   children
 }: {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }): JSX.Element {
   return (
     <ScrollBox horizontal className={cn(className)}>

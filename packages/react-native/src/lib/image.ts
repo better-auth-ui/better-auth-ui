@@ -2,10 +2,10 @@ export type NativeImageAsset = {
   uri: string
   width: number
   height: number
-  base64?: string
-  mimeType?: string
-  fileName?: string
-  fileSize?: number
+  base64?: string | undefined
+  mimeType?: string | undefined
+  fileName?: string | undefined
+  fileSize?: number | undefined
 }
 export type NativeImageFormat = "png" | "jpg" | "webp" | "inherit"
 export type NativeAvatarConfig = {

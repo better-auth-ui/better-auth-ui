@@ -20,9 +20,9 @@ export function SsoDomainVerification({
   tokenPrefix = "better-auth-token",
   ...props
 }: CardSlotProps & {
-  defaultProviderId?: string
-  defaultToken?: string
-  tokenPrefix?: string
+  defaultProviderId?: string | undefined
+  defaultToken?: string | undefined
+  tokenPrefix?: string | undefined
 }): JSX.Element {
   const { authClient, localization: common } = useAuth<SsoAuthClient>()
   const { localization } = useAuthPlugin(ssoPlugin)

@@ -184,7 +184,11 @@ function DeleteOrganizationDialog({
 }
 
 /** Placeholder matching {@link DeleteOrganization} while the delete permission resolves. */
-function DeleteOrganizationSkeleton({ className }: { className?: string }) {
+function DeleteOrganizationSkeleton({
+  className
+}: {
+  className?: string | undefined
+}) {
   return (
     <Box className={cn("flex-col gap-4", className)}>
       <Box className="flex-col gap-1">

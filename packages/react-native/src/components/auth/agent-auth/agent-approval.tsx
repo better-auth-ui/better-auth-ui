@@ -32,7 +32,7 @@ export function AgentGrantDetails({
   showCapability = true
 }: {
   grant: AgentCapabilityGrant
-  showCapability?: boolean
+  showCapability?: boolean | undefined
 }): JSX.Element {
   const { localization } = useAuthPlugin(agentAuthPlugin)
   const { languageTag } = useNativeLocale()
@@ -118,14 +118,16 @@ function AgentApprovalFlow(
     view: "agentApproval"
   })
   const agentId = navigation.getParam("agent_id")
+  const approvalId = navigation.getParam("approval_id")
+  const userCode =
+    navigation.getParam("code") ?? navigation.getParam("user_code")
   const request =
     props.request ??
     (agentId
       ? {
           agentId,
-          approvalId: navigation.getParam("approval_id"),
-          userCode:
-            navigation.getParam("code") ?? navigation.getParam("user_code")
+          ...(approvalId !== undefined && { approvalId }),
+          ...(userCode !== undefined && { userCode })
         }
       : undefined)
   const approval = useAgentApproval(authClient, adapter, request)

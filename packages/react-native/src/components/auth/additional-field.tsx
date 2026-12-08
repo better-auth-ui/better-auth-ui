@@ -33,7 +33,7 @@ function CopyButton({
   isDisabled
 }: {
   value: string
-  isDisabled?: boolean
+  isDisabled?: boolean | undefined
 }) {
   const { localization } = useAuth()
   const [copied, setCopied] = useState(false)

@@ -11,10 +11,10 @@ import { SecuritySettings } from "./security/security-settings"
 import type { JSX } from "react/jsx-runtime"
 
 export type SettingsProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
   /** Explicit view. Omit under the state adapter to use the adapter's view. */
-  view?: SettingsView
+  view?: SettingsView | undefined
 }
 
 /**

@@ -47,8 +47,8 @@ const EMPTY_EVENTS: DashAuditLog[] = []
 
 type ActivityFeedProps = CardSlotProps & {
   access: "user" | "organization" | "admin" | "admin-user"
-  organizationId?: string
-  userId?: string
+  organizationId?: string | undefined
+  userId?: string | undefined
 }
 
 function ActivityFeed({
@@ -89,16 +89,22 @@ function ActivityFeed({
   const params = {
     limit: pageSize,
     offset,
-    eventType: eventType === "all" ? undefined : eventType,
-    identifier: debouncedIdentifier || undefined
+    ...(eventType !== "all" && { eventType }),
+    ...(debouncedIdentifier ? { identifier: debouncedIdentifier } : {})
   }
   const personal = useDashAuditLogs(authClient, {
-    params: { ...params, organizationId },
+    params: {
+      ...params,
+      ...(organizationId !== undefined && { organizationId })
+    },
     enabled: access === "user",
     placeholderData: keepPreviousData
   })
   const all = useDashAllAuditLogs(authClient, {
-    params: { ...params, organizationId },
+    params: {
+      ...params,
+      ...(organizationId !== undefined && { organizationId })
+    },
     enabled: access === "admin" || access === "organization",
     placeholderData: keepPreviousData
   })

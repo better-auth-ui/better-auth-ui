@@ -42,7 +42,7 @@ export function NativeTablePersistenceProvider({
   adapters,
   children
 }: {
-  adapters?: TablePersistenceAdapters
+  adapters?: TablePersistenceAdapters | undefined
   children: ReactNode
 }): JSX.Element {
   const fallback = useMemo(() => createNativeTablePersistenceAdapters(), [])

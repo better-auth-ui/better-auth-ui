@@ -153,7 +153,9 @@ export function OAuthConsent({
                   scopeMetadata,
                   scope,
                   {
-                    clientId: request.clientId,
+                    ...(request.clientId !== undefined && {
+                      clientId: request.clientId
+                    }),
                     requestedScopes: request.scopes
                   }
                 )

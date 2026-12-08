@@ -57,11 +57,15 @@ export function clearAuthFormFieldServerError(
   if (!fieldMeta?.errorMap.onServer) return
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- AnyFormApi has untyped field names
-  form.setFieldMeta(fieldName as never, (current = fieldMeta) => ({
-    ...current,
-    errorMap: { ...current.errorMap, onServer: undefined },
-    errorSourceMap: { ...current.errorSourceMap, onServer: undefined }
-  }))
+  form.setFieldMeta(fieldName as never, (current = fieldMeta) => {
+    // ValidationSource has no undefined member, so drop the key instead.
+    const { onServer: _onServer, ...errorSourceMap } = current.errorSourceMap
+    return {
+      ...current,
+      errorMap: { ...current.errorMap, onServer: undefined },
+      errorSourceMap
+    }
+  })
 }
 
 export async function submitAuthForm(
@@ -85,9 +89,9 @@ function AuthFormRoot({
   className,
   serverErrorMessage = DEFAULT_AUTH_FORM_SERVER_ERROR
 }: {
-  children?: ReactNode
-  className?: string
-  serverErrorMessage?: string
+  children?: ReactNode | undefined
+  className?: string | undefined
+  serverErrorMessage?: string | undefined
 }) {
   const form = useFormContext()
   return (
@@ -298,13 +302,12 @@ export function getAuthAdditionalFieldValidators(
       (typeof value === "number" && !Number.isFinite(value))
         ? requiredMessage
         : validateAdditionalFieldRequired(field, value, requiredMessage),
-    onChangeAsync: field.validate
-      ? ({ value }: { value: AdditionalFieldFormValue }) =>
-          validateAdditionalFieldValue(field, value)
-      : undefined,
-    onChangeAsyncDebounceMs: field.validate
-      ? (field.validateDebounceMs ??
-        DEFAULT_ADDITIONAL_FIELD_VALIDATION_DEBOUNCE_MS)
-      : undefined
+    ...(field.validate && {
+      onChangeAsync: ({ value }: { value: AdditionalFieldFormValue }) =>
+        validateAdditionalFieldValue(field, value),
+      onChangeAsyncDebounceMs:
+        field.validateDebounceMs ??
+        DEFAULT_ADDITIONAL_FIELD_VALIDATION_DEBOUNCE_MS
+    })
   }
 }
