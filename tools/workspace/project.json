@@ -37,7 +37,7 @@
       ],
       "inputs": ["workspaceLint"],
       "options": {
-        "command": "cd apps/docs && tsr generate && cd ../.. && oxlint . && oxfmt --check . && bun tools/ui-lint/ratchet.ts",
+        "command": "cd apps/docs && tsr generate && cd ../.. && oxlint . && oxfmt --check . && bun test ./tools/ui-lint && bun tools/ui-lint/ratchet.ts",
         "cwd": "."
       },
       "cache": true

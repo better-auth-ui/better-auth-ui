@@ -89,6 +89,7 @@ Before completing any task, ensure all of the following pass:
 - In React Native, use the theme tokens that `tw()` in `packages/react-native/src/lib/tw.ts` knows. It ignores other classes.
 - Every exception needs a reason: a comment on the override in `.oxlintrc.json`, or `-- <reason>` on an inline `oxlint-disable` comment.
 - `tools/ui-lint/ratchet.ts` fails when exceptions grow. When you remove one, lower its baseline in the same change.
+- The lint rules cannot see CSS `@apply`. The ratchet also counts arbitrary values and raw palette colors inside `@apply` in the docs and example stylesheets. It skips the Zaidan example's `base.css`, which is registry output.
 
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->

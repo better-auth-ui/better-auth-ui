@@ -6,6 +6,7 @@
  */
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
+import { countApplyViolations } from "./apply"
 
 const BASELINE = {
   /** File globs in overrides that change a UI lint rule. */
@@ -15,7 +16,11 @@ const BASELINE = {
   /** Specific classes and globs in allow lists, including contracts. */
   allowEntries: 28,
   /** Inline oxlint-disable comments that name a UI lint rule. */
-  inlineDisables: 39
+  inlineDisables: 39,
+  /** Classes with `[...]` inside CSS `@apply` in docs and examples. */
+  applyArbitraryValues: 0,
+  /** Raw palette or literal colors inside CSS `@apply` in docs and examples. */
+  applyRawColors: 0
 }
 
 type Metric = keyof typeof BASELINE
@@ -24,7 +29,9 @@ const METRICS: Metric[] = [
   "overrideFiles",
   "categoryGrants",
   "allowEntries",
-  "inlineDisables"
+  "inlineDisables",
+  "applyArbitraryValues",
+  "applyRawColors"
 ]
 
 const CATEGORIES = new Set([
@@ -110,6 +117,22 @@ for (const file of sourceFiles) {
   }
 }
 
+// The lint rules cannot see CSS @apply. The Zaidan base.css is registry
+// output that consumers copy as is, so it is not counted.
+const stylesheets = await Promise.all(
+  Bun.spawnSync(
+    ["git", "ls-files", "--", "apps/docs/*.css", "examples/*.css"],
+    { cwd: root }
+  )
+    .stdout.toString()
+    .split("\n")
+    .filter(
+      (file) =>
+        file !== "" && !file.endsWith("zaidan-example/src/styles/base.css")
+    )
+    .map((file) => readFile(resolve(root, file), "utf8"))
+)
+
 const allowEntries = [config, ...uiOverrides].flatMap((scope) =>
   allowEntriesOf(scope["rules"])
 )
@@ -123,7 +146,8 @@ const actual: Record<Metric, number> = {
   allowEntries: allowEntries.filter(
     (entry) => entry !== "layout" && !CATEGORIES.has(entry)
   ).length,
-  inlineDisables
+  inlineDisables,
+  ...countApplyViolations(stylesheets)
 }
 
 const failures: string[] = []
