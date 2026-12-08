@@ -278,7 +278,10 @@
     "typescript/adjacent-overload-signatures": "error",
     "typescript/ban-tslint-comment": "error",
     "typescript/consistent-type-assertions": "error",
-    "typescript/dot-notation": "error",
+    "typescript/dot-notation": [
+      "error",
+      { "allowIndexSignaturePropertyAccess": true }
+    ],
     "typescript/method-signature-style": "error",
     "typescript/no-unnecessary-qualifier": "error",
     "typescript/prefer-find": "error",
@@ -426,25 +429,6 @@
       "files": ["**/*.{ts,tsx,mts,cts}"],
       "rules": {
         "eslint/no-undef": "off"
-      }
-    },
-    // These projects turn off noPropertyAccessFromIndexSignature so upstream
-    // shadcn/ui and Zaidan files type-check. Keep bracket access to index
-    // signatures valid, because shared auth files also run in the React Aria
-    // example.
-    {
-      "files": [
-        "examples/start-shadcn-example/**",
-        "examples/start-shadcn-baseui-example/**",
-        "examples/next-shadcn-example/**",
-        "examples/start-solid-zaidan-example/**",
-        "apps/docs/**"
-      ],
-      "rules": {
-        "typescript/dot-notation": [
-          "error",
-          { "allowIndexSignaturePropertyAccess": true }
-        ]
       }
     },
     // Babel loads this config as CommonJS.
