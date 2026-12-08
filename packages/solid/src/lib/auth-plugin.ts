@@ -45,15 +45,15 @@ export type AuthPrompt = {
 
 export type SolidAuthPlugin = AuthPluginBase & {
   /** First-class static views contributed to the administration shell. */
-  adminTabs?: AdminTab[]
+  adminTabs?: AdminTab[] | undefined
   /** Tabs contributed to the administration user inspector. */
-  adminUserTabs?: AdminUserTab[]
+  adminUserTabs?: AdminUserTab[] | undefined
   /** Headless prompts mounted by authentication views. */
-  authPrompts?: AuthPrompt[]
+  authPrompts?: AuthPrompt[] | undefined
   /** Captcha widget rendered above submit buttons in auth forms. */
-  captchaComponent?: CaptchaComponent
+  captchaComponent?: CaptchaComponent | undefined
   /** First-class organization settings tabs contributed by the plugin. */
-  organizationTabs?: OrganizationTab[]
+  organizationTabs?: OrganizationTab[] | undefined
   /** Allow app-owned copied components to add Solid-specific plugin slots. */
   [key: string]: unknown
 }
