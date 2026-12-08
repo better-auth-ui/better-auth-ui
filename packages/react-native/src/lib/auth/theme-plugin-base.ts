@@ -7,9 +7,9 @@ import { useThemePreference } from "../theme-colors"
 
 /** Theme hook shape (compatible with next-themes' `useTheme`). */
 export type UseThemeHook = () => {
-  theme?: string
+  theme?: string | undefined
   setTheme: (theme: string) => void
-  themes?: string[]
+  themes?: string[] | undefined
 }
 
 export type ThemePluginOptions = {
