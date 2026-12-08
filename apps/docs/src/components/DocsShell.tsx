@@ -22,6 +22,7 @@ import { ThemeSwitch } from "fumadocs-ui/layouts/shared/slots/theme-switch"
 import { ChevronDown, Menu, X } from "lucide-react"
 import {
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
   useEffect,
   useRef,
@@ -369,6 +370,10 @@ function NavigationNode({ node }: { node: PageTree.Node }) {
   const pathname = usePathname()
   const path = useTreePath()
   const depth = useFolderDepth()
+  // docs.css indents nested navigation rows by this depth.
+  const depthStyle: CSSProperties & { "--docs-nav-depth": number } = {
+    "--docs-nav-depth": depth
+  }
 
   if (node.type === "separator") {
     return <p className="docs-nav-label">{node.name}</p>
@@ -391,10 +396,7 @@ function NavigationNode({ node }: { node: PageTree.Node }) {
         className="docs-nav-folder"
         data-depth={depth}
       >
-        <SidebarFolderTrigger
-          className="docs-nav-group"
-          style={{ paddingInlineStart: 16 + depth * 12 }}
-        >
+        <SidebarFolderTrigger className="docs-nav-group" style={depthStyle}>
           {node.icon}
           <span className="docs-nav-name">{node.name}</span>
         </SidebarFolderTrigger>
@@ -412,7 +414,7 @@ function NavigationNode({ node }: { node: PageTree.Node }) {
       data-active={node.url === pathname}
       aria-current={node.url === pathname ? "page" : false}
       className="docs-nav-item"
-      style={{ paddingInlineStart: 16 + depth * 12 }}
+      style={depthStyle}
     >
       {node.icon}
       {node.name}

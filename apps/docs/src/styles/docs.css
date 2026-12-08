@@ -233,6 +233,7 @@ html body {
   width: 100%;
   min-height: 30px;
   padding: 5px 16px;
+  padding-inline-start: calc(16px + var(--docs-nav-depth, 0) * 12px);
   font-size: 13px;
   line-height: 20px;
   text-align: start;

@@ -77,14 +77,11 @@ export function EmailFrame({ title, srcDoc, className }: EmailFrameProps) {
       sandbox="allow-popups allow-popups-to-escape-sandbox"
       loading="eager"
       className={cn(
-        "w-full rounded-xl border-0 transition-opacity",
+        "w-full rounded-xl border-0 bg-transparent transition-opacity",
+        isDark ? "scheme-dark" : "scheme-light",
         visible ? "opacity-100" : "opacity-0",
         className
       )}
-      style={{
-        backgroundColor: "transparent",
-        colorScheme: isDark ? "dark" : "light"
-      }}
     />
   )
 }

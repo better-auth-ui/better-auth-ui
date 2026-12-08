@@ -29,11 +29,11 @@ export function ComponentPreview({
     return (
       <div
         className={cn(
-          "my-4 rounded-md border border-red-200 bg-red-50 p-4",
+          "my-4 rounded-md border border-destructive/30 bg-destructive/10 p-4",
           className
         )}
       >
-        <p className="text-sm text-red-600">
+        <p className="text-sm text-destructive">
           Component demo &quot;{name}&quot; not found. Make sure the demo is
           registered in the demos index.
         </p>

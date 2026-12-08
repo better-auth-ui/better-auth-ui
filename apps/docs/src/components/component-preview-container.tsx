@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import { cn } from "cn"
 
 type ComponentPreviewContainerProps = {
@@ -21,6 +22,9 @@ export function ComponentPreviewContainer({
   style,
   ...props
 }: React.PropsWithChildren<ComponentPreviewContainerProps>) {
+  const minHeightStyle: CSSProperties & {
+    "--preview-min-height": string | undefined
+  } = { "--preview-min-height": minHeight }
   const alignmentClasses = {
     center: "items-center justify-center",
     end: "items-end justify-end",
@@ -30,11 +34,11 @@ export function ComponentPreviewContainer({
   return (
     <div
       className={cn(
-        "component-preview-container group relative my-4 w-full",
+        "component-preview-container group relative my-4 w-full contain-content",
         className
       )}
       data-name={name}
-      style={{ ...style, contain: style?.contain ?? "content" }}
+      style={style}
       {...props}
     >
       {!!description && (
@@ -52,8 +56,8 @@ export function ComponentPreviewContainer({
         )}
       >
         <div
-          className="flex w-full items-center justify-center"
-          style={{ minHeight }}
+          className="flex min-h-(--preview-min-height) w-full items-center justify-center"
+          style={minHeightStyle}
         >
           {children}
         </div>
