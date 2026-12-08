@@ -22,7 +22,10 @@ export type UseListDeviceSessionsOptions<
   TAuthClient extends MultiSessionAuthClient
 > = Accessor<
   Omit<QueryOptions<ListDeviceSessionsData<TAuthClient>>, "queryKey"> &
-    ListDeviceSessionsParams<TAuthClient>
+    Pick<
+      NonNullable<ListDeviceSessionsParams<TAuthClient>>,
+      "fetchOptions" | "query"
+    >
 >
 
 /**

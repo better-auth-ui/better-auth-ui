@@ -46,7 +46,7 @@ export type EmailColors = {
 }
 
 type EmailStylesProps = {
-  colors?: EmailColors
+  colors?: EmailColors | undefined
   darkMode?: boolean
 }
 

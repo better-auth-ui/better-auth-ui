@@ -22,7 +22,10 @@ export type UseListUserInvitationsOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Accessor<
   Omit<QueryOptions<ListUserInvitationsData<TAuthClient>>, "queryKey"> &
-    ListUserInvitationsParams<TAuthClient>
+    Pick<
+      NonNullable<ListUserInvitationsParams<TAuthClient>>,
+      "fetchOptions" | "query"
+    >
 >
 
 /**

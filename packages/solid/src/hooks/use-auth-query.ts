@@ -54,8 +54,8 @@ export function useAuthQuery<
 
     return {
       ...(authQueryOptions(authFn, queryKey, {
-        query,
-        fetchOptions
+        ...(query !== undefined && { query }),
+        ...(fetchOptions !== undefined && { fetchOptions })
       }) as SolidAuthQueryOptions<TFn, TQueryKey>),
       ...queryOptions
     }

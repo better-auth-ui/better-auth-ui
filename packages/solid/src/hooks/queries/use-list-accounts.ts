@@ -17,7 +17,7 @@ import { passInitialData } from "../../lib/query-initial-data"
 
 export type UseListAccountsOptions<TAuthClient extends AuthClient> = Accessor<
   Omit<QueryOptions<ListAccountsData<TAuthClient>>, "queryKey"> &
-    ListAccountsParams<TAuthClient>
+    Pick<NonNullable<ListAccountsParams<TAuthClient>>, "fetchOptions" | "query">
 >
 
 export function useListAccounts<TAuthClient extends AuthClient>(

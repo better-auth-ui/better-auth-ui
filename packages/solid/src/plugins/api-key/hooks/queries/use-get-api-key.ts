@@ -19,7 +19,7 @@ import type { InferData } from "@better-auth-ui/core"
 export type UseGetApiKeyOptions<TAuthClient extends ApiKeyAuthClient> =
   Accessor<
     Omit<QueryOptions<GetApiKeyData<TAuthClient>>, "queryKey"> &
-      GetApiKeyParams<TAuthClient>
+      Pick<NonNullable<GetApiKeyParams<TAuthClient>>, "fetchOptions" | "query">
   >
 
 /** Subscribe to one API key visible to the current user. */
