@@ -18,7 +18,7 @@ export type OtpFieldProps = {
   onComplete?: (value: string) => void
   autoFocus?: boolean
   className?: string | undefined
-  errorMessage?: string
+  errorMessage?: string | undefined
   isDisabled?: boolean
   name?: string
   /** Card variant, so the slots match the surface they sit on. */
