@@ -1,4 +1,8 @@
-import { getAuthCallbackURL } from "@better-auth-ui/core"
+import {
+  getAuthCallbackURL,
+  recordVerificationEmailSent,
+  remainingVerificationCooldown
+} from "@better-auth-ui/core"
 import { useAuth, useSendVerificationEmail } from "@better-auth-ui/react"
 import {
   Button,
@@ -15,13 +19,15 @@ import { useEffect, useState, type JSX } from "react"
 
 import { OpenEmailButton } from "./open-email-button"
 
+import {
+  RESEND_COOLDOWN_SECONDS,
+  useResendCooldown
+} from "../../lib/auth/use-resend-cooldown"
+
 export type VerifyEmailProps = {
   className?: string
   variant?: CardProps["variant"]
 }
-
-/** Seconds the resend button stays disabled to prevent spamming the endpoint. */
-const RESEND_COOLDOWN_SECONDS = 60
 
 /**
  * Render a card prompting the user to verify their email, with a resend button
@@ -53,35 +59,31 @@ export function VerifyEmail({
   const [email, setEmail] = useState(
     (isHydrated && sessionStorage.getItem("better-auth-ui.verify-email")) || ""
   )
-  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS)
+  const { cooldown, isCoolingDown, startCooldown } = useResendCooldown()
 
   useEffect(() => {
-    setEmail(sessionStorage.getItem("better-auth-ui.verify-email") ?? "")
-  }, [])
-
-  useEffect(() => {
-    if (cooldown <= 0 || !email) return undefined
-
-    const interval = setInterval(() => {
-      setCooldown((current) => (current > 0 ? current - 1 : 0))
-    }, 1000)
-
-    return () => {
-      clearInterval(interval)
-    }
-  }, [cooldown, email])
+    const pendingEmail =
+      sessionStorage.getItem("better-auth-ui.verify-email") ?? ""
+    setEmail(pendingEmail)
+    startCooldown(
+      remainingVerificationCooldown(
+        pendingEmail,
+        sessionStorage,
+        RESEND_COOLDOWN_SECONDS
+      )
+    )
+  }, [startCooldown])
 
   const { mutate: sendVerificationEmail, isPending } = useSendVerificationEmail(
     authClient,
     {
-      onSuccess: () => {
+      onSuccess: (_data, { email: sentTo }) => {
         toast.success(localization.auth.verificationEmailSent)
-        setCooldown(RESEND_COOLDOWN_SECONDS)
+        recordVerificationEmailSent(sentTo, sessionStorage)
+        startCooldown()
       }
     }
   )
-
-  const isCoolingDown = cooldown > 0
 
   return (
     <Card

@@ -1,3 +1,4 @@
+import { remainingVerificationCooldown } from "@better-auth-ui/core"
 import { QueryClient } from "@tanstack/react-query"
 import type { ComponentProps } from "react"
 import {
@@ -106,6 +107,9 @@ describe("sign-up verification redirects", () => {
         expect(signUpEmail).toHaveBeenCalledWith(
           expect.objectContaining({ callbackURL })
         )
+        expect(
+          remainingVerificationCooldown("ada@example.com", sessionStorage, 60)
+        ).toBeGreaterThan(0)
         expect(navigate).toHaveBeenCalledWith({
           to: `/auth/verify-email?redirectTo=${encodeURIComponent(redirectTo)}`
         })

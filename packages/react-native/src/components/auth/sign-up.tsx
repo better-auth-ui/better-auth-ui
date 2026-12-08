@@ -6,6 +6,7 @@ import {
   useSignUpEmail
 } from "@better-auth-ui/react"
 import {
+  recordVerificationEmailSent,
   authMutationKeys,
   getAdditionalFieldDefaultValues,
   getAdditionalFieldSubmitValues,
@@ -18,7 +19,10 @@ import {
 import { useIsMutating } from "@tanstack/react-query"
 import { useMemo, useState, type JSX } from "react"
 import { cn } from "../../lib/cn"
-import { setPendingEmail } from "../../lib/pending-email"
+import {
+  setPendingEmail,
+  verificationEmailStorage
+} from "../../lib/pending-email"
 import { useAuthNavigation } from "../../navigation/navigation-context"
 import { Card, type CardVariant } from "../../primitives/card"
 import { Link } from "../../primitives/link"
@@ -70,6 +74,7 @@ export function SignUp({
     onSuccess: (_data, { email }) => {
       if (emailAndPassword.requireEmailVerification) {
         setPendingEmail(email)
+        recordVerificationEmailSent(email, verificationEmailStorage)
         navigation.push("verifyEmail", {
           params: { redirectTo: verificationRedirectTo ?? redirectTo }
         })
