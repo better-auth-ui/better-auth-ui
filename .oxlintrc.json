@@ -309,10 +309,7 @@
     "typescript/no-explicit-any": "error",
     "unicorn/prefer-node-protocol": "error",
     "unicorn/no-abusive-eslint-disable": "error",
-    "typescript/no-non-null-assertion": "error",
-
-    // Remaining promoted rules.
-    "eslint/no-useless-assignment": "error"
+    "typescript/no-non-null-assertion": "error"
   },
   "overrides": [
     {
