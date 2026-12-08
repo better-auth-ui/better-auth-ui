@@ -69,14 +69,14 @@ export function ToastHost(): JSX.Element | null {
           key={item.id}
           className={cn(
             "max-w-sm rounded-xl px-4 py-3 shadow-lg",
-            item.type === "success" ? "bg-accent" : "bg-danger"
+            item.type === "success" ? "bg-success" : "bg-danger"
           )}
         >
           <Txt
             className={cn(
               "text-center text-sm font-medium",
               item.type === "success"
-                ? "text-accent-foreground"
+                ? "text-success-foreground"
                 : "text-danger-foreground"
             )}
           >

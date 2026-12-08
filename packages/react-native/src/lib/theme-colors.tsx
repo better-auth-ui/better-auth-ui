@@ -24,6 +24,9 @@ export type ThemeColors = {
   muted: string
   danger: string
   dangerForeground: string
+  success: string
+  successForeground: string
+  warning: string
   border: string
 }
 
@@ -36,6 +39,9 @@ export const LIGHT_THEME: ThemeColors = {
   muted: "#737373",
   danger: "#dc2626",
   dangerForeground: "#ffffff",
+  success: "#16a34a",
+  successForeground: "#ffffff",
+  warning: "#d97706",
   border: "#e5e5e5"
 }
 
@@ -48,6 +54,9 @@ export const DARK_THEME: ThemeColors = {
   muted: "#a3a3a3",
   danger: "#ef4444",
   dangerForeground: "#ffffff",
+  success: "#16a34a",
+  successForeground: "#ffffff",
+  warning: "#d97706",
   border: "#2c2c2c"
 }
 

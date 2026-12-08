@@ -7,7 +7,7 @@ import { Box } from "../../../primitives/styled"
  */
 export function DeleteOrganizationSkeleton(): JSX.Element {
   return (
-    <Box className="flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <Box className="flex-col gap-4">
       <Box className="flex-col gap-1">
         <Skeleton className="h-3.5 w-40 rounded-lg" />
         <Skeleton className="h-3 w-64 rounded-lg" />

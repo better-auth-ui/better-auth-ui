@@ -1,6 +1,7 @@
 import { directionalStyle } from "../lib/directional-style"
 import { useMemo, type JSX } from "react"
 import {
+  Platform,
   Pressable,
   type PressableProps,
   ScrollView,
@@ -41,22 +42,35 @@ export function Box({
   return <View style={style ? [s, style] : s} {...props} />
 }
 
+// RN has no generic monospace family on iOS, so map it per platform.
+const MONOSPACE = Platform.OS === "ios" ? "Menlo" : "monospace"
+
 export function Txt({
   className,
   style,
+  numberOfLines,
   ...props
 }: WithClass<TextProps>): JSX.Element {
   const { direction } = useNativeLocale()
   const colors = useThemeColors()
-  const s = useMemo(
-    () => ({
+  const s = useMemo(() => {
+    const resolved = directionalStyle(tw(className, colors), direction)
+    return {
       direction,
       writingDirection: direction,
-      ...directionalStyle(tw(className, colors), direction)
-    }),
-    [className, colors, direction]
+      ...resolved,
+      ...(resolved.fontFamily === "monospace" && { fontFamily: MONOSPACE })
+    }
+  }, [className, colors, direction])
+  // `truncate` limits the text to one line with an ellipsis.
+  const truncate = className?.split(/\s+/u).includes("truncate") ?? false
+  return (
+    <Text
+      style={style ? [s, style] : s}
+      numberOfLines={numberOfLines ?? (truncate ? 1 : undefined)}
+      {...props}
+    />
   )
-  return <Text style={style ? [s, style] : s} {...props} />
 }
 
 export function Btn({

@@ -130,7 +130,7 @@ export function UserProfile({
                         )}
 
                         {!session && (
-                          <Skeleton className="h-10 md:h-9 w-full rounded-xl" />
+                          <Skeleton className="h-10 w-full rounded-xl" />
                         )}
 
                         <field.AuthFormFieldError />
@@ -149,7 +149,7 @@ export function UserProfile({
                   return (
                     <Skeleton
                       key={configuredField.name}
-                      className="h-10 md:h-9 w-full rounded-xl"
+                      className="h-10 w-full rounded-xl"
                     />
                   )
                 }

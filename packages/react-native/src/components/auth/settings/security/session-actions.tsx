@@ -41,7 +41,7 @@ export function SessionActions({
 
   return (
     <>
-      <Box className="flex flex-wrap justify-end gap-2 border-t border-divider px-4 py-3">
+      <Box className="flex flex-wrap justify-end gap-2 border-t border-border px-4 py-3">
         <Button
           variant="secondary"
           size="sm"

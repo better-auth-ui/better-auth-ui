@@ -170,16 +170,16 @@ export type ChipProps = {
 const CHIP_CONTAINER: Record<ChipColor, string> = {
   default: "bg-surface-secondary",
   accent: "bg-accent/10",
-  success: "bg-green-600/10",
-  warning: "bg-amber-600/10",
+  success: "bg-success/10",
+  warning: "bg-warning/10",
   danger: "bg-danger/10"
 }
 
 const CHIP_TEXT: Record<ChipColor, string> = {
   default: "text-muted",
   accent: "text-accent",
-  success: "text-green-600",
-  warning: "text-amber-600",
+  success: "text-success",
+  warning: "text-warning",
   danger: "text-danger"
 }
 
@@ -224,9 +224,8 @@ function ChipLabel({
 
 /**
  * Small color-coded pill. `color` selects the semantic hue (`default`/
- * `accent`/`success`/`warning`/`danger`); `success`/`warning` use raw
- * green/amber-600 tokens (no dedicated theme token for those, matching the
- * house convention already used by `toast.tsx`). String/number children are
+ * `accent`/`success`/`warning`/`danger`), each from its theme token.
+ * String/number children are
  * auto-wrapped in a styled `Text`; use `Chip.Label` directly for custom
  * children composition.
  */

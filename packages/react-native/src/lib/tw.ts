@@ -21,7 +21,27 @@ const COLOR: Record<string, keyof ThemeColors> = {
   muted: "muted",
   danger: "danger",
   "danger-foreground": "dangerForeground",
+  success: "success",
+  "success-foreground": "successForeground",
+  warning: "warning",
   border: "border"
+}
+
+/**
+ * Resolve a theme color class value such as `accent` or `danger/15`. The
+ * opacity suffix applies to hex colors; other color strings are returned as is.
+ */
+function themeColor(value: string, colors: ThemeColors): string | undefined {
+  const [, name = value, alpha] = /^(.+)\/(\d{1,3})$/u.exec(value) ?? []
+  const key = COLOR[name]
+  if (!key) return undefined
+  const color = colors[key]
+  if (alpha === undefined) return color
+  const hex = /^#([\da-f]{3}|[\da-f]{6})$/iu.exec(color)?.[1]
+  if (!hex) return color
+  const full = hex.length === 3 ? hex.replaceAll(/./gu, "$&$&") : hex
+  const a = Math.round((Math.min(Number(alpha), 100) / 100) * 255)
+  return `#${full}${a.toString(16).padStart(2, "0")}`
 }
 
 const FONT_SIZE: Record<string, [number, number]> = {
@@ -89,6 +109,19 @@ const SHADOW: Record<string, Style> = {
     elevation: 8
   },
   none: { shadowOpacity: 0, elevation: 0 }
+}
+
+// Tailwind's named container widths, used by max-w-* and w-*.
+const CONTAINER: Record<string, number> = {
+  "3xs": 256,
+  "2xs": 288,
+  xs: 320,
+  sm: 384,
+  md: 448,
+  lg: 512,
+  xl: 576,
+  "2xl": 672,
+  "3xl": 768
 }
 
 const RADIUS: Record<string, number> = {
@@ -170,9 +203,17 @@ const FIXED: Record<string, Style> = {
   lowercase: { textTransform: "lowercase" },
   capitalize: { textTransform: "capitalize" },
   italic: { fontStyle: "italic" },
+  // Txt maps this generic family to a platform font. It also reads `truncate`
+  // to set numberOfLines, which is a Text prop rather than a style.
+  "font-mono": { fontFamily: "monospace" },
+  "border-transparent": { borderColor: "transparent" },
   "ml-auto": { marginLeft: "auto" },
   "mr-auto": { marginRight: "auto" },
-  "mx-auto": { marginLeft: "auto", marginRight: "auto" }
+  "mx-auto": { marginLeft: "auto", marginRight: "auto" },
+  "mt-auto": { marginTop: "auto" },
+  "mb-auto": { marginBottom: "auto" },
+  "my-auto": { marginTop: "auto", marginBottom: "auto" },
+  truncate: {}
 }
 
 const SPACE_PROP: Record<string, keyof ViewStyle> = {
@@ -228,6 +269,14 @@ function token(raw: string, colors: ThemeColors): Style | null {
     const n = typeof val === "number" && neg ? -val : val
     return insetAxis === "x" ? { left: n, right: n } : { top: n, bottom: n }
   }
+  const [, containerKey, containerValue] =
+    /^(max-w|min-w|w)-(.+)$/u.exec(tok) ?? []
+  const container = containerValue ? CONTAINER[containerValue] : undefined
+  if (containerKey && container !== undefined) {
+    const prop = containerKey === "w" ? "width" : SPACE_PROP[containerKey]
+    return prop ? { [prop]: container } : null
+  }
+
   const [, spaceKey, spaceValue] = tok.match(SPACE_RE) ?? []
   if (spaceKey && spaceValue) {
     const prop = SPACE_PROP[spaceKey]
@@ -251,8 +300,8 @@ function token(raw: string, colors: ThemeColors): Style | null {
   if (text) {
     const fs = FONT_SIZE[text]
     if (fs) return { fontSize: fs[0], lineHeight: fs[1] }
-    const color = COLOR[text]
-    return color ? { color: colors[color] } : null
+    const color = themeColor(text, colors)
+    return color ? { color } : null
   }
   const [, font] = /^font-(.+)$/u.exec(tok) ?? []
   if (font) {
@@ -285,8 +334,8 @@ function token(raw: string, colors: ThemeColors): Style | null {
 
   const [, bg] = /^bg-(.+)$/u.exec(tok) ?? []
   if (bg) {
-    const color = COLOR[bg]
-    return color ? { backgroundColor: colors[color] } : null
+    const backgroundColor = themeColor(bg, colors)
+    return backgroundColor ? { backgroundColor } : null
   }
 
   const [, borderWidth] = /^border-(\d+)$/u.exec(tok) ?? []
@@ -294,8 +343,8 @@ function token(raw: string, colors: ThemeColors): Style | null {
 
   const [, borderColor] = /^border-(.+)$/u.exec(tok) ?? []
   if (borderColor) {
-    const color = COLOR[borderColor]
-    return color ? { borderColor: colors[color] } : null
+    const color = themeColor(borderColor, colors)
+    return color ? { borderColor: color } : null
   }
 
   const [, zIndex] = /^z-(\d+)$/u.exec(tok) ?? []
@@ -304,13 +353,14 @@ function token(raw: string, colors: ThemeColors): Style | null {
   return null
 }
 
-// Module-level cache: each unique (scheme, className) is parsed once, then O(1).
+// Module-level cache: each unique (palette, className) is parsed once, then
+// O(1). The key includes every color, so overriding one token is not stale.
 const cache = new Map<string, Style>()
 
 /** Resolve a class string to a React Native style object. */
 export function tw(className: string | undefined, colors: ThemeColors): Style {
   if (!className) return {}
-  const key = `${colors.surface}|${className}`
+  const key = `${Object.values(colors).join(",")}|${className}`
   const hit = cache.get(key)
   if (hit) return hit
   const out: Style = {}

@@ -14,6 +14,9 @@ const LIGHT_THEME: ThemeColors = {
   muted: "#737373",
   danger: "#dc2626",
   dangerForeground: "#ffffff",
+  success: "#16a34a",
+  successForeground: "#ffffff",
+  warning: "#d97706",
   border: "#e5e5e5"
 }
 
@@ -70,6 +73,33 @@ describe("tw", () => {
     expect(tw("inset-y-2", LIGHT_THEME)).toStrictEqual({ top: 8, bottom: 8 })
   })
 
+  it("resolves named container widths", () => {
+    expect(tw("w-full max-w-sm", LIGHT_THEME)).toStrictEqual({
+      width: "100%",
+      maxWidth: 384
+    })
+    expect(tw("w-xs min-w-md", LIGHT_THEME)).toStrictEqual({
+      width: 320,
+      minWidth: 448
+    })
+  })
+
+  it("resolves auto margins, monospace text, and transparent borders", () => {
+    expect(tw("mx-auto my-auto", LIGHT_THEME)).toStrictEqual({
+      marginLeft: "auto",
+      marginRight: "auto",
+      marginTop: "auto",
+      marginBottom: "auto"
+    })
+    expect(tw("font-mono", LIGHT_THEME)).toStrictEqual({
+      fontFamily: "monospace"
+    })
+    expect(tw("border border-transparent", LIGHT_THEME)).toStrictEqual({
+      borderWidth: 1,
+      borderColor: "transparent"
+    })
+  })
+
   it("expands size-* to both dimensions", () => {
     expect(tw("size-5", LIGHT_THEME)).toStrictEqual({ width: 20, height: 20 })
   })
@@ -85,6 +115,27 @@ describe("tw", () => {
     expect(tw("bg-surface", LIGHT_THEME)).not.toStrictEqual(
       tw("bg-surface", DARK_THEME)
     )
+  })
+
+  it("applies an opacity suffix to theme colors", () => {
+    expect(tw("bg-danger/10", LIGHT_THEME)).toStrictEqual({
+      backgroundColor: "#dc26261a"
+    })
+    expect(tw("text-success", LIGHT_THEME)).toStrictEqual({
+      color: LIGHT_THEME.success
+    })
+    expect(
+      tw("bg-accent/15", { ...LIGHT_THEME, accent: "rgb(0, 0, 255)" })
+    ).toStrictEqual({ backgroundColor: "rgb(0, 0, 255)" })
+  })
+
+  it("does not reuse a cached style after one token changes", () => {
+    expect(tw("bg-accent", LIGHT_THEME)).toStrictEqual({
+      backgroundColor: LIGHT_THEME.accent
+    })
+    expect(
+      tw("bg-accent", { ...LIGHT_THEME, accent: "#000000" })
+    ).toStrictEqual({ backgroundColor: "#000000" })
   })
 
   it("distinguishes border width from border color", () => {
