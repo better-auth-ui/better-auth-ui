@@ -6,6 +6,9 @@ export default defineConfig({
   worker: {
     name: "better-auth-ui-docs",
     domains: ["better-auth-ui.com"],
+    // A custom domain turns workers.dev off, and preview URLs follow it by
+    // default. Keep preview URLs on so pull requests get a docs preview.
+    previewUrls: true,
     compatibilityDate: "2026-11-16",
     assets: {
       htmlHandling: "auto-trailing-slash",
