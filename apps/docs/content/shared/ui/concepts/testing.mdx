@@ -1,0 +1,68 @@
+<section id="shared-overview">
+
+The social buttons from `socialProviders` send the browser to the real provider. In an end-to-end test that page is the problem: providers show bot checks, CAPTCHAs, and MFA to headless browsers, and each environment needs its own OAuth app and redirect URL. Outside production, you can point Better Auth's provider at a mock OAuth server instead. Better Auth UI needs no changes: the provider ID, the button, and the callback URL stay the same.
+
+</section>
+
+<section id="shared-configuration">
+
+## Point the provider at a mock
+
+This example uses [Mockatoo](https://mockatoo.globalunderdog.com), a hosted mock OAuth provider, through its Better Auth plugin [`@mockatoo/connect-better-auth`](https://github.com/mockatoo/connectors/tree/main/packages/connect-better-auth):
+
+```bash
+bun add -D @mockatoo/connect-better-auth
+```
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { mockGitHub } from "@mockatoo/connect-better-auth" // [!code highlight]
+
+const github = {
+  clientId: process.env.GITHUB_CLIENT_ID!,
+  clientSecret: process.env.GITHUB_CLIENT_SECRET!
+}
+const isProduction = process.env.NODE_ENV === "production" // [!code highlight]
+
+export const auth = betterAuth({
+  // ...
+  socialProviders: isProduction ? { github } : {}, // [!code highlight]
+  plugins: isProduction ? [] : [mockGitHub(github)] // [!code highlight]
+})
+```
+
+Production still uses GitHub. Keep `socialProviders={["github"]}` on `<AuthProvider>`; the client doesn't change. The plugin has a mock for each built-in provider Better Auth UI shows: `mockGoogle`, `mockMicrosoft`, `mockApple`, `mockDiscord`, `mockFacebook`, `mockLinkedIn`, and `mockTwitter`.
+
+## Sign in from Playwright
+
+Create a free test account at [app.mockatoo.globalunderdog.com](https://app.mockatoo.globalunderdog.com) and set `MOCKATOO_TEST_EMAIL` and `MOCKATOO_TEST_PASSWORD`. The test skips when they are missing, so CI without them stays green:
+
+```ts title="tests/sign-in.spec.ts"
+import { expect, test } from "@playwright/test"
+
+const email = process.env.MOCKATOO_TEST_EMAIL
+const password = process.env.MOCKATOO_TEST_PASSWORD
+
+test("signs in with GitHub", async ({ page }) => {
+  test.skip(!email || !password, "Mockatoo test credentials are not set")
+
+  await page.goto("/auth/sign-in")
+  await page.getByRole("button", { name: /GitHub/ }).click()
+
+  // The mock's login and consent pages look the same for every provider.
+  await page.getByLabel("Email", { exact: true }).fill(email!)
+  await page.getByLabel("Password", { exact: true }).fill(password!)
+  await page.getByRole("button", { name: "Log in with password" }).click()
+  await page.getByRole("button", { name: "Authorize" }).click()
+
+  await expect(page).toHaveURL("/")
+})
+```
+
+The `/GitHub/` pattern matches the button in every `socialLayout`, including icon-only buttons, which keep the provider name for screen readers. `/` is the default `redirectTo`; use your own if you set one.
+
+## Test failures
+
+Click **Deny** instead of **Authorize** to test a cancelled consent. Add a tag to the email, such as `you+unverified@example.com`, to get an unverified email back, or `+blocked` to see an organization admin policy block your app. See [OAuth failure testing](https://mockatoo.globalunderdog.com/learn/oauth-failure-testing) for every failure you can trigger, and the [Playwright guide](https://mockatoo.globalunderdog.com/docs/playwright) for helpers and CI setup.
+
+</section>
