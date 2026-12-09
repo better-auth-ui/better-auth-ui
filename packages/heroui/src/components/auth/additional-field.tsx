@@ -515,7 +515,7 @@ export function AdditionalField({
                     granularity="minute"
                     value={state.timeValue}
                     onChange={(v) => {
-                      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- react-stately's setTimeValue also accepts null, which its type omits
+                      // oxlint-disable-next-line typescript/no-unsafe-type-assertion, typescript/non-nullable-type-assertion-style -- react-stately's setTimeValue also accepts null to clear the time, which its type omits
                       state.setTimeValue(v as TimeValue)
                     }}
                   >

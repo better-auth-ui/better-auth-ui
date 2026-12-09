@@ -25,6 +25,7 @@ import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 import { UserAvatar } from "../user/user-avatar"
 import { cn } from "cn"
 import { useIsHydrated } from "../use-is-hydrated"
+
 type UserInvitation = Invitation & {
   organizationName?: string
 }

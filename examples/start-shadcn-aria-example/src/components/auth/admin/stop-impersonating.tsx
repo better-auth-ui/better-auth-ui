@@ -9,6 +9,7 @@ import { useStopImpersonating } from "@better-auth-ui/react/plugins/admin"
 import { UserRoundCheck } from "lucide-react"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
+
 export type StopImpersonatingProps = {
   className?: string
 }

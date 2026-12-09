@@ -20,6 +20,7 @@ import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
 import { useTwoFactorPasswordRequirement } from "@/lib/auth/use-two-factor-password"
 import { useAuthForm } from "../auth-form"
 import { BackupCodes } from "./backup-codes"
+
 export type RegenerateBackupCodesDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void

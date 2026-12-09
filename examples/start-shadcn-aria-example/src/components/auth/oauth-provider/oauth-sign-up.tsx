@@ -23,6 +23,7 @@ import {
 import { cn } from "cn"
 import type { SocialLayout } from "../provider-buttons"
 import { SignUp } from "../sign-up"
+
 export type OAuthSignUpProps = {
   className?: string
   socialLayout?: SocialLayout

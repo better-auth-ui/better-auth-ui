@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, assert, describe, expect, it, vi } from "vitest"
 import { focusFirstInvalidAuthFormControl } from "../src/components/auth/auth-form"
 import { AuthProvider } from "../src/components/auth/auth-provider"
 import { ResetPassword } from "../src/components/auth/reset-password"
@@ -113,8 +113,8 @@ describe("<ResetPassword />", () => {
     const form = container.querySelector("form")
     const invalidControls = screen.getAllByRole("textbox").slice(1)
 
-    expect(form).not.toBeNull()
-    focusFirstInvalidAuthFormControl(form as HTMLFormElement)
+    assert.isNotNull(form)
+    focusFirstInvalidAuthFormControl(form)
 
     await waitFor(() => expect(invalidControls[0]).toHaveFocus())
   })

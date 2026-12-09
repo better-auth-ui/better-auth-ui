@@ -118,6 +118,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { getAuthAdditionalFieldValidators, useAuthForm } from "../auth-form"
 import { useServerTableState } from "../server-table-state"
 import { createAdminColumnHelper, useAdminTable } from "./admin-table"
+
 const SEARCH_FIELDS = ["email", "name"] as const
 type SearchField = (typeof SEARCH_FIELDS)[number]
 const SEARCH_OPERATORS = ["contains", "ends_with", "starts_with"] as const

@@ -84,6 +84,7 @@ import {
 } from "./organization-table-selection"
 import { useOrganizationTableState } from "./organization-table-state"
 import { OrganizationTableViewOptions } from "./organization-table-view-options"
+
 type Role = {
   id: string
   role: string

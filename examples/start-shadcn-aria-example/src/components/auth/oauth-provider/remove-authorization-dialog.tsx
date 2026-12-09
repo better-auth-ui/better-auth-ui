@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { oauthProviderPlugin } from "@better-auth-ui/core/plugins/oauth-provider"
+
 export type RemoveAuthorizationDialogProps = {
   /** @remarks `AuthorizedOAuthApplication` */
   application: AuthorizedOAuthApplication

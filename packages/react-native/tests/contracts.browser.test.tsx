@@ -12,6 +12,7 @@ import { oauthProviderPlugin } from "../src/lib/auth/oauth-provider-plugin"
 import { dashPlugin } from "../src/lib/auth/dash-plugin"
 import { organizationPlugin } from "../src/lib/auth/organization-plugin"
 import { nativeApp } from "./support/native-app"
+
 vi.mock("expo-clipboard", () => ({
   setStringAsync: vi.fn<(...args: unknown[]) => unknown>()
 }))

@@ -1,4 +1,5 @@
 import { isObjectRecord } from "./object-record"
+
 export type AuthErrorPresentation = "inline" | "silent" | "toast"
 
 /**

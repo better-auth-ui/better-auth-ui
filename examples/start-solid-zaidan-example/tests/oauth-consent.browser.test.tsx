@@ -32,12 +32,15 @@ const query =
 afterEach(cleanup)
 describe("Solid/Zaidan OAuth consent", () => {
   it("keeps request details and actions unavailable until verification resolves", async () => {
-    let resolve!: (value: { client_id: string; client_name: string }) => void
+    let finishVerification!: (value: {
+      client_id: string
+      client_name: string
+    }) => void
     const verification = new Promise<{
       client_id: string
       client_name: string
-    }>((done) => {
-      resolve = done
+    }>((resolve) => {
+      finishVerification = resolve
     })
     const publicClientPrelogin = vi.fn<
       () => Promise<{ client_id: string; client_name: string }>
@@ -88,7 +91,7 @@ describe("Solid/Zaidan OAuth consent", () => {
       "disabled",
       true
     )
-    resolve({ client_id: "client", client_name: "Acme" })
+    finishVerification({ client_id: "client", client_name: "Acme" })
     await screen.findByRole("heading", { name: "Acme" })
     expect(screen.getByText("private_scope")).toBeTruthy()
     expect(screen.getByText("https://callback.example")).toBeTruthy()

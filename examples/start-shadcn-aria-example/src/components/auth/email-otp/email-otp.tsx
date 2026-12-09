@@ -40,6 +40,7 @@ import { OpenEmailButton } from "../open-email-button"
 import { OtpField } from "../otp-field"
 import { ProviderButtons, type SocialLayout } from "../provider-buttons"
 import { ReauthenticationNotice } from "../reauthentication"
+
 export type EmailOtpProps = {
   className?: string
   socialLayout?: SocialLayout

@@ -11,6 +11,7 @@ import { CreateOrganizationDialog } from "./create-organization-dialog"
 import { OrganizationRow } from "./organization-row"
 import { OrganizationViewSkeleton } from "./organization-view-skeleton"
 import { OrganizationsEmpty } from "./organizations-empty"
+
 export type OrganizationsProps = {
   className?: string
 }

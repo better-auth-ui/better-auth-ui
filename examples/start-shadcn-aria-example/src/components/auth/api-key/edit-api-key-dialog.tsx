@@ -25,6 +25,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { apiKeyPlugin } from "@better-auth-ui/core/plugins/api-key"
 import { useAuthForm } from "../auth-form"
+
 export function EditApiKeyDialog({
   apiKey,
   open,

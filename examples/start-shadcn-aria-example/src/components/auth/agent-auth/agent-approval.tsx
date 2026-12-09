@@ -32,6 +32,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { agentAuthPlugin } from "@better-auth-ui/core/plugins/agent-auth"
 import { UserAvatar } from "../user/user-avatar"
 import { cn } from "cn"
+
 type ApprovalResult = "approved" | "denied"
 export type AgentApprovalProps = {
   className?: string

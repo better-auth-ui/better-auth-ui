@@ -22,6 +22,7 @@ import { OrganizationPeople } from "./organization-people"
 import { OrganizationRoles } from "./organization-roles"
 import { OrganizationSettings } from "./organization-settings"
 import { OrganizationTeams } from "./organization-teams"
+
 export type OrganizationProps = {
   className?: string
   hideNav?: boolean

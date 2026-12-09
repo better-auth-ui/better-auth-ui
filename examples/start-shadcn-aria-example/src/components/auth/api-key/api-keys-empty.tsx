@@ -11,6 +11,7 @@ import {
   EmptyTitle
 } from "@/components/ui/empty"
 import { apiKeyPlugin } from "@better-auth-ui/core/plugins/api-key"
+
 export type ApiKeysEmptyProps = {
   onCreatePress: () => void
   hideCreate?: boolean

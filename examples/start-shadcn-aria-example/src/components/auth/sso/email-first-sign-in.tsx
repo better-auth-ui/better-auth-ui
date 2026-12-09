@@ -58,6 +58,7 @@ import { cn } from "cn"
 import { isAuthFormFieldInvalid, useAuthForm } from "../auth-form"
 import { ProviderButtons } from "../provider-buttons"
 import { ReauthenticationNotice } from "../reauthentication"
+
 export type EmailFirstSignInProps = {
   className?: string
   socialLayout?: "auto" | "horizontal" | "vertical" | "grid"

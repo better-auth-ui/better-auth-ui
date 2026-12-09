@@ -4,6 +4,7 @@ import { Link, useRouter } from "expo-router"
 import { useEffect } from "react"
 import { Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+
 export default function Dashboard() {
   const { authClient } = useAuth()
   const session = useSession(authClient)

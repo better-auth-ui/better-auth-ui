@@ -1,6 +1,6 @@
 import { cleanup, render, screen, waitFor } from "@solidjs/testing-library"
 import { createSignal } from "solid-js"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, assert, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { AdditionalField } from "../src/components/auth/additional-field"
 import {
@@ -31,9 +31,9 @@ describe("Solid/Zaidan checkbox", () => {
     const control = document.querySelector<HTMLElement>(
       '[data-slot="checkbox"] > div'
     )
-    expect(control).not.toBeNull()
+    assert.isNotNull(control)
 
-    await userEvent.click(control as HTMLElement)
+    await userEvent.click(control)
     await waitFor(() => {
       expect(checked()).toBe(true)
     })

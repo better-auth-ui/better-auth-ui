@@ -23,6 +23,7 @@ import { passkeyPlugin } from "../src/lib/auth/passkey-plugin"
 import { oauthProviderPlugin } from "../src/lib/auth/oauth-provider-plugin"
 import { ssoPlugin } from "../src/lib/auth/sso-plugin"
 import { nativeApp } from "./support/native-app"
+
 vi.mock("expo-clipboard", () => ({
   setStringAsync: vi.fn<(...args: unknown[]) => unknown>()
 }))

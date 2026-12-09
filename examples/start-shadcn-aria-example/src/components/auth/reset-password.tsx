@@ -26,6 +26,7 @@ import {
 import { cn } from "cn"
 import { isAuthFormFieldInvalid, useAuthForm } from "./auth-form"
 import { PasswordStrengthMeter } from "./password-strength-meter"
+
 export type ResetPasswordProps = {
   className?: string
 }

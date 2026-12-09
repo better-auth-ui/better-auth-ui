@@ -37,7 +37,7 @@ export type AdditionalFieldInputType =
  * }
  */
 // Augmentation target.
-// oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging needs an interface
+// oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-empty-interface, typescript/no-empty-object-type -- declaration merging needs an empty interface
 export interface AdditionalFieldRegister {}
 
 /** Resolved label type. Defaults to `string`. */

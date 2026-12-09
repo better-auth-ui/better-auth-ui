@@ -2,7 +2,7 @@ import type { SocialProvider } from "better-auth/social-providers"
 
 /** Augmentation target for framework-specific provider icon values. */
 // Augmentation target.
-// oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging needs an interface
+// oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-empty-interface, typescript/no-empty-object-type -- declaration merging needs an empty interface
 export interface SocialProviderRegister {}
 
 /** Icon value accepted by a configured provider. UI packages define this type. */

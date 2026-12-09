@@ -37,6 +37,7 @@ import { deleteUserPlugin } from "@better-auth-ui/core/plugins/delete-user"
 import { cn } from "cn"
 import { isAuthFormFieldInvalid, useAuthForm } from "../auth-form"
 import { ReauthenticationAction } from "../reauthentication"
+
 export type DeleteAccountProps = {
   className?: string
 }

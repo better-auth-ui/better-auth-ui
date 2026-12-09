@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/item"
 import { Skeleton } from "@/components/ui/skeleton"
 import { RemoveAuthorizationDialog } from "./remove-authorization-dialog"
+
 export type AuthorizedApplicationProps = {
   /** @remarks `AuthorizedOAuthApplication` */
   application: AuthorizedOAuthApplication

@@ -7,6 +7,7 @@ import { useThemeColors } from "../lib/theme-colors"
 import { tw } from "../lib/tw"
 import { Box, Btn, Txt } from "./styled"
 import { Button } from "./button"
+
 export type DatePickerMode = "date" | "time" | "datetime"
 export type DatePickerProps = {
   value?: Date
@@ -27,7 +28,7 @@ type NativeDateTimePickerProps = {
 }
 function resolveNativePicker(): ComponentType<NativeDateTimePickerProps> | null {
   try {
-    // oxlint-disable-next-line typescript/no-unsafe-member-access, typescript/no-unsafe-return -- require() of the optional native peer is untyped; the props type lists the props this file passes
+    // oxlint-disable-next-line typescript/no-var-requires, typescript/no-unsafe-member-access, typescript/no-unsafe-return -- Metro needs a sync require() in try/catch for the optional native peer, which is untyped; the props type lists the props this file passes
     return require("@react-native-community/datetimepicker").default
   } catch {
     return null

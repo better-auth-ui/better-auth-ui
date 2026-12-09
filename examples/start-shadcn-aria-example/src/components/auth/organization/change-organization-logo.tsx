@@ -21,6 +21,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 import { cn } from "cn"
 import { OrganizationLogo } from "./organization-logo"
+
 export type ChangeOrganizationLogoProps = {
   className?: string
 }

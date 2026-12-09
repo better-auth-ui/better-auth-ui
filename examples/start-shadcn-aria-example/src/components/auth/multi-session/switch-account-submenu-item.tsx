@@ -8,6 +8,7 @@ import { useSetActiveSession } from "@better-auth-ui/react/plugins/multi-session
 import { UserView } from "@/components/auth/user/user-view"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
+
 export type SwitchAccountSubmenuItemProps = {
   deviceSession: ListDeviceSession
 }

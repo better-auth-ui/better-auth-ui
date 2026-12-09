@@ -9,6 +9,7 @@ import { Item, ItemActions } from "@/components/ui/item"
 import { Spinner } from "@/components/ui/spinner"
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 import { OrganizationView } from "./organization-view"
+
 export type OrganizationRowProps = {
   organization: Organization
 }

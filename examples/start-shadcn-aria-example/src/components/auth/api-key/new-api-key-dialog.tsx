@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/input-group"
 import { Label } from "@/components/ui/label"
 import { apiKeyPlugin } from "@better-auth-ui/core/plugins/api-key"
+
 export type NewApiKeyDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void

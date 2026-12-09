@@ -18,6 +18,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 import { useAuthForm } from "../auth-form"
 import { OrganizationView } from "./organization-view"
+
 export type DeleteOrganizationDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void

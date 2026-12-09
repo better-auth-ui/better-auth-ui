@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "cn"
 import { LastUsedBadge } from "./last-login-method/last-used-badge"
+
 export type ProviderButtonProps = {
   provider: AuthSocialProvider
   display?: "full" | "name" | "icon"

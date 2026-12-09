@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input"
 import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey"
 import { useAuthForm } from "../auth-form"
 import { ReauthenticationAction } from "../reauthentication"
+
 export type AddPasskeyDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void

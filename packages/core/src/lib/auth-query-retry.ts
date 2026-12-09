@@ -56,6 +56,7 @@ class AuthQueryResponseError extends Error implements AuthQueryError {
     retryAfterMs: number
   ) {
     super(statusText || String(status), { cause: error })
+    this.name = "AuthQueryResponseError"
     this.status = status
     this.statusText = statusText
     this.error = error

@@ -39,6 +39,7 @@ import { useTwoFactorPasswordRequirement } from "@/lib/auth/use-two-factor-passw
 import { submitAuthForm, useAuthForm } from "../auth-form"
 import { OtpField } from "../otp-field"
 import { BackupCodes } from "./backup-codes"
+
 type EnrollmentStep = "password" | "verify" | "backupCodes"
 export type EnableTwoFactorDialogProps = {
   open: boolean

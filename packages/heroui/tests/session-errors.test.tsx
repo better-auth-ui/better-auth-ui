@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from "vitest"
 import { toast } from "@heroui/react"
 import { AuthProvider } from "../src/components/auth/auth-provider"
 import { ActiveSessions } from "../src/components/auth/settings/security/active-sessions"
+
 function responseError(
   status: number,
   statusText: string,

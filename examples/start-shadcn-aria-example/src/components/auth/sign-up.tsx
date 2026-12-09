@@ -43,6 +43,7 @@ import {
 } from "./auth-form"
 import { PasswordStrengthMeter } from "./password-strength-meter"
 import { ProviderButtons, type SocialLayout } from "./provider-buttons"
+
 export type SignUpProps = {
   className?: string
   socialLayout?: SocialLayout

@@ -19,6 +19,7 @@ import { cn } from "cn"
 import { submitAuthForm, useAuthForm } from "../auth-form"
 import { OpenEmailButton } from "../open-email-button"
 import { OtpField } from "../otp-field"
+
 type ChangeEmailStep = "email" | "currentCode" | "newCode"
 type ChangeEmailState = {
   step: ChangeEmailStep

@@ -1,7 +1,7 @@
 import type { TablePersistenceAdapters } from "@better-auth-ui/core"
 import { cleanup, fireEvent, render } from "@solidjs/testing-library"
 import { createSignal } from "solid-js"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, assert, describe, expect, it, vi } from "vitest"
 
 import {
   createAuthForm,
@@ -292,9 +292,9 @@ describe("Solid auth form", () => {
   })
 
   it("shares one loading indicator across form and external pending transitions", async () => {
-    let resolve!: () => void
-    const promise = new Promise<void>((finish) => {
-      resolve = finish
+    let finishTransition!: () => void
+    const promise = new Promise<void>((resolve) => {
+      finishTransition = resolve
     })
     const onSubmit = vi.fn<() => Promise<void>>(() => promise)
     const [isPending, setIsPending] = createSignal(true)
@@ -324,7 +324,7 @@ describe("Solid auth form", () => {
     expect(spinners()).toHaveLength(1)
     expect(button).toBeDisabled()
 
-    resolve()
+    finishTransition()
     await vi.waitFor(() => expect(button).toBeEnabled())
     expect(spinners()).toHaveLength(0)
   })
@@ -339,9 +339,9 @@ describe("Solid auth form", () => {
     const formElement = view.container.querySelector("form")
     const submitButton = view.getByRole("button", { name: /Submit/u })
 
-    expect(formElement).not.toBeNull()
-    fireEvent.submit(formElement as HTMLFormElement)
-    fireEvent.submit(formElement as HTMLFormElement)
+    assert.isNotNull(formElement)
+    fireEvent.submit(formElement)
+    fireEvent.submit(formElement)
 
     await vi.waitFor(() => {
       expect(onSubmit).toHaveBeenCalledOnce()

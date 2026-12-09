@@ -15,6 +15,7 @@ import {
 import { apiKeyPlugin } from "@better-auth-ui/core/plugins/api-key"
 import { DeleteApiKeyDialog } from "./delete-api-key-dialog"
 import { EditApiKeyDialog } from "./edit-api-key-dialog"
+
 export type ApiKeyProps = {
   apiKey: ListedApiKey
   /** Hide the row's delete button (e.g., when caller lacks `apiKey:delete`). */

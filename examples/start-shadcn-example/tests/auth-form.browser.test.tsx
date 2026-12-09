@@ -8,7 +8,7 @@ import {
   waitFor,
   within
 } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, assert, describe, expect, it, vi } from "vitest"
 import {
   setAuthFormServerError,
   useAuthForm
@@ -281,9 +281,9 @@ function renderEmailFirstSignIn(status: number) {
 
 describe("shadcn TanStack form integration", () => {
   it("shares one loading indicator across form and external pending transitions", async () => {
-    let resolve!: () => void
-    const promise = new Promise<void>((finish) => {
-      resolve = finish
+    let finishTransition!: () => void
+    const promise = new Promise<void>((resolve) => {
+      finishTransition = resolve
     })
     const onSubmit = vi.fn<() => Promise<void>>(() => promise)
     const view = render(<TestAuthForm onSubmit={onSubmit} isPending />)
@@ -310,7 +310,7 @@ describe("shadcn TanStack form integration", () => {
     expect(spinners()).toHaveLength(1)
     expect(button).toBeDisabled()
 
-    resolve()
+    finishTransition()
     await waitFor(() => expect(button).toBeEnabled())
     expect(spinners()).toHaveLength(0)
   })
@@ -325,9 +325,9 @@ describe("shadcn TanStack form integration", () => {
     const formElement = container.querySelector("form")
     const submit = screen.getByRole("button", { name: /Continue/u })
 
-    expect(formElement).not.toBeNull()
-    fireEvent.submit(formElement as HTMLFormElement)
-    fireEvent.submit(formElement as HTMLFormElement)
+    assert.isNotNull(formElement)
+    fireEvent.submit(formElement)
+    fireEvent.submit(formElement)
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledOnce()
@@ -427,11 +427,9 @@ describe("shadcn TanStack form integration", () => {
     fireEvent.click(screen.getByRole("button", { name: "Resend" }))
 
     const form = container.querySelector("form")
-    expect(form).not.toBeNull()
+    assert.isNotNull(form)
     expect(
-      await within(form as HTMLFormElement).findByText(
-        "Unable to resend the phone code"
-      )
+      await within(form).findByText("Unable to resend the phone code")
     ).toBeVisible()
   })
 
@@ -454,11 +452,9 @@ describe("shadcn TanStack form integration", () => {
     })
 
     const form = container.querySelector("form")
-    expect(form).not.toBeNull()
+    assert.isNotNull(form)
     expect(
-      await within(form as HTMLFormElement).findByText(
-        "Unable to verify the phone code"
-      )
+      await within(form).findByText("Unable to verify the phone code")
     ).toBeVisible()
   })
 

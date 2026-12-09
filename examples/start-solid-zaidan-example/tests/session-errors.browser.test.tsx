@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from "vitest"
 import { toast } from "solid-sonner"
 import { AuthProvider } from "../src/components/auth/auth-provider"
 import { ActiveSessionsSettings } from "../src/components/auth/settings/security/active-sessions"
+
 function responseError(
   status: number,
   statusText: string,

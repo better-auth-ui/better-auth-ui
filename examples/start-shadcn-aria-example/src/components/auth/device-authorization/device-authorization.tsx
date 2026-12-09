@@ -47,6 +47,7 @@ import { deviceAuthorizationPlugin } from "@better-auth-ui/core/plugins/device-a
 import { UserAvatar } from "../user/user-avatar"
 import { cn } from "cn"
 import { useAuthForm } from "../auth-form"
+
 type DeviceAuthorizationStep = "code" | "approval" | "approved" | "denied"
 type DeviceAuthorizationState = {
   step: DeviceAuthorizationStep

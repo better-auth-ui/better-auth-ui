@@ -25,6 +25,7 @@ import { isAuthFormFieldInvalid, useAuthForm } from "./auth-form"
 import { MAGIC_LINK_SENT_STORAGE_KEY } from "./magic-link-sent"
 import { ProviderButtons, type SocialLayout } from "./provider-buttons"
 import { ReauthenticationNotice } from "./reauthentication"
+
 export type MagicLinkProps = {
   className?: string
   socialLayout?: SocialLayout

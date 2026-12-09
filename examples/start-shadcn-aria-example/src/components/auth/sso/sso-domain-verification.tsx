@@ -37,6 +37,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { ssoPlugin } from "@better-auth-ui/core/plugins/sso"
 import { cn } from "cn"
 import { useAuthForm } from "../auth-form"
+
 export type SsoDomainVerificationProps = {
   className?: string
   defaultProviderId?: string

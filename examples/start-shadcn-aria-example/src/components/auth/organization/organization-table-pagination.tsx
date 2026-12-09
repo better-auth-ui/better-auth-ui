@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 import { ORGANIZATION_TABLE_PAGE_SIZE_OPTIONS } from "./organization-table-state"
+
 export function OrganizationTablePagination({
   disabled,
   onFirstPage,

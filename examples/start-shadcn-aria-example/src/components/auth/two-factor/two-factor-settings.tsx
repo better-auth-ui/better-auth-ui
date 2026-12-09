@@ -18,6 +18,7 @@ import { cn } from "cn"
 import { DisableTwoFactorDialog } from "./disable-two-factor-dialog"
 import { EnableTwoFactorDialog } from "./enable-two-factor-dialog"
 import { RegenerateBackupCodesDialog } from "./regenerate-backup-codes-dialog"
+
 export type TwoFactorSettingsProps = {
   className?: string
 }

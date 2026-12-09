@@ -82,6 +82,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "cn"
 import { useServerTableState } from "../server-table-state"
+
 type ActivityAccess = "admin" | "admin-user" | "organization" | "user"
 const { createAppColumnHelper, useAppTable: useActivityTable } =
   createTableHook({

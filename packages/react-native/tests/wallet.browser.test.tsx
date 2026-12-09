@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest"
 import { SignInEthereumButton } from "../src/components/auth/siwe/sign-in-ethereum-button"
 import { siwePlugin } from "../src/lib/auth/siwe-plugin"
 import { nativeApp } from "./support/native-app"
+
 vi.mock("expo-clipboard", () => ({
   setStringAsync: vi.fn<(...args: unknown[]) => unknown>()
 }))

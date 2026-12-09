@@ -27,6 +27,7 @@ import {
 } from "../auth-form"
 import { ChangeOrganizationLogo } from "./change-organization-logo"
 import { SlugField } from "./slug-field"
+
 export type OrganizationProfileProps = {
   className?: string
   hideSlug?: boolean

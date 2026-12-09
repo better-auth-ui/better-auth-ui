@@ -16,6 +16,7 @@ import {
   CardTitle
 } from "@/components/ui/card"
 import { cn } from "cn"
+
 type AuthResultProps = {
   className?: string
   fallbackIntent: "danger" | "success"

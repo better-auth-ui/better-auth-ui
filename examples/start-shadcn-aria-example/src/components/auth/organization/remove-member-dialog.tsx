@@ -20,6 +20,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 import { UserView } from "../user/user-view"
+
 export type RemoveMemberDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void

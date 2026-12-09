@@ -22,6 +22,7 @@ import { Chip } from "../../../primitives/tabs"
 import { AdditionalField } from "../additional-field"
 import { useOrganizationRoleLabels } from "./role-picker"
 import { readAdditionalFieldValue } from "../../../lib/additional-field-value"
+
 export type OrganizationInvitationRowProps = {
   invitation: Invitation
   visibleFields?: readonly string[]

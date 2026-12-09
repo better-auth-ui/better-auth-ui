@@ -6,6 +6,7 @@ import { LinkButton } from "@/components/ui/button"
 import { adminPlugin } from "@better-auth-ui/core/plugins/admin"
 import { cn } from "cn"
 import { AdminUsers } from "./admin-users"
+
 export type AdminProps = {
   className?: string
   hideNav?: boolean

@@ -3,6 +3,7 @@ import { phoneNumberPlugin } from "@better-auth-ui/core/plugins/phone-number"
 import { useAuthNavigation } from "../../../navigation/navigation-context"
 import { Button } from "../../../primitives/button"
 import type { JSX } from "react/jsx-runtime"
+
 export function PhoneNumberButton({
   view,
   className

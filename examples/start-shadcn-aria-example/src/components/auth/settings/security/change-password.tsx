@@ -38,6 +38,7 @@ import { cn } from "cn"
 import { isAuthFormFieldInvalid, useAuthForm } from "../../auth-form"
 import { OpenEmailButton } from "../../open-email-button"
 import { PasswordStrengthMeter } from "../../password-strength-meter"
+
 export type ChangePasswordProps = {
   className?: string
 }

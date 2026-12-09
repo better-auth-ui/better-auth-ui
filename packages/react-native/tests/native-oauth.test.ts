@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest"
 import { resolveOAuthRedirect } from "../src/lib/native-oauth"
+
 vi.mock("react-native", () => ({
   Linking: { openURL: vi.fn<(...args: unknown[]) => unknown>() }
 }))

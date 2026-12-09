@@ -67,6 +67,7 @@ import {
   isAuthFormFieldInvalid,
   useAuthForm
 } from "../auth-form"
+
 type Team = {
   id: string
   name: string

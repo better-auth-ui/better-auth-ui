@@ -20,6 +20,7 @@ import {
   useAuthForm
 } from "../../auth-form"
 import { ChangeAvatar } from "./change-avatar"
+
 export type UserProfileProps = {
   className?: string
 }

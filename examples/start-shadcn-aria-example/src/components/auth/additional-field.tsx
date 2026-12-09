@@ -58,6 +58,7 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "cn"
+
 export type AdditionalFieldProps = {
   name: string
   field: AdditionalFieldConfig

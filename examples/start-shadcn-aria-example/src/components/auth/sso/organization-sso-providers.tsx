@@ -66,6 +66,7 @@ import { cn } from "cn"
 import { isAuthFormFieldInvalid, useAuthForm } from "../auth-form"
 import { SsoDomainVerification } from "./sso-domain-verification"
 import { SsoProviderSetup } from "./sso-provider-setup"
+
 export type OrganizationSsoProvidersProps = {
   className?: string
   organizationId: string

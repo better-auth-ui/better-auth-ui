@@ -27,6 +27,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { agentAuthPlugin } from "@better-auth-ui/core/plugins/agent-auth"
 import { cn } from "cn"
+
 type RevokeTarget = {
   agent: AgentAuthorization
   grant: AgentCapabilityGrant

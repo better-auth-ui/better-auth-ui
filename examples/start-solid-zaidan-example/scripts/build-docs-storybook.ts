@@ -1,20 +1,20 @@
 import { spawn } from "node:child_process"
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs"
-import { resolve } from "node:path"
+import { resolve as resolvePath } from "node:path"
 
 const STORYBOOK_BASE_PATH = "/storybook/zaidan/"
 
 const scriptDir = import.meta.dirname
-const exampleRoot = resolve(scriptDir, "..")
-const repoRoot = resolve(exampleRoot, "../..")
-const storybookOutput = resolve(exampleRoot, "storybook-static")
-const docsStorybookOutput = resolve(
+const exampleRoot = resolvePath(scriptDir, "..")
+const repoRoot = resolvePath(exampleRoot, "../..")
+const storybookOutput = resolvePath(exampleRoot, "storybook-static")
+const docsStorybookOutput = resolvePath(
   repoRoot,
   "apps/docs/public/storybook/zaidan"
 )
 
 async function runStorybookBuild() {
-  const exitCode = await new Promise<number | null>((resolveExitCode) => {
+  const exitCode = await new Promise<number | null>((resolve) => {
     const proc = spawn(
       "bunx",
       [
@@ -36,7 +36,7 @@ async function runStorybookBuild() {
       }
     )
 
-    proc.on("close", resolveExitCode)
+    proc.on("close", resolve)
   })
 
   if (exitCode !== 0) {
@@ -51,7 +51,7 @@ async function main() {
   mkdirSync(docsStorybookOutput, { recursive: true })
   cpSync(storybookOutput, docsStorybookOutput, { recursive: true })
 
-  const iframePath = resolve(docsStorybookOutput, "iframe.html")
+  const iframePath = resolvePath(docsStorybookOutput, "iframe.html")
 
   if (!existsSync(iframePath)) {
     throw new Error(`Expected Storybook iframe at ${iframePath}`)

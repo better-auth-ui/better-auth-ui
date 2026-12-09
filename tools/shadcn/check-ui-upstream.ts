@@ -23,7 +23,7 @@
  */
 import { execFile } from "node:child_process"
 import { readdir, readFile, writeFile } from "node:fs/promises"
-import { join, resolve } from "node:path"
+import { join, resolve as resolvePath } from "node:path"
 
 type Example = {
   /** Example directory, relative to the repository root. */
@@ -50,12 +50,12 @@ const EXAMPLES: Example[] = [
 const UI_DIR = "src/components/ui"
 const CONCURRENCY = 4
 
-const root = resolve(import.meta.dir, "../..")
+const root = resolvePath(import.meta.dir, "../..")
 const shadcn = join(root, "node_modules/.bin/shadcn")
 
 /** Runs the shadcn CLI and resolves with its stdout. */
 function runShadcn(args: string[], cwd: string) {
-  return new Promise<string>((resolveOutput, reject) => {
+  return new Promise<string>((resolve, reject) => {
     execFile(
       process.execPath,
       [shadcn, ...args],
@@ -69,7 +69,7 @@ function runShadcn(args: string[], cwd: string) {
         if (error) {
           reject(new Error(`${stdout}${stderr}`.trim() || error.message))
         } else {
-          resolveOutput(stdout)
+          resolve(stdout)
         }
       }
     )

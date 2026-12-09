@@ -98,55 +98,63 @@ const loader = createServerFn({
     }
   })
 
-const clientLoader = browserCollections.docs.createClientLoader({
-  component: function DocsPageContent({
-    toc,
-    frontmatter,
-    lastModified,
-    default: MDX
-  }) {
-    const data = Route.useLoaderData()
+type LoadedDocsPage = Parameters<
+  Parameters<
+    typeof browserCollections.docs.createClientLoader<undefined>
+  >[0]["component"]
+>[0]
 
-    return (
-      <DocsPage
-        toc={toc}
-        breadcrumb={{ enabled: false }}
-        tableOfContent={{
-          style: "clerk"
-        }}
-      >
-        <div className="docs-page-header">
-          <div className="min-w-0">
-            <DocsTitle className="mb-0">{frontmatter.title}</DocsTitle>
-            <DocsDescription className="mt-2 mb-0">
-              {frontmatter.description}
-            </DocsDescription>
-          </div>
-          <div className="docs-page-actions">
-            <AgentPromptButton
-              key={data.url}
-              title={data.title}
-              docsPath={data.url}
-              markdownUrl={data.markdownUrl}
-            />
-            <LLMCopyButton markdownUrl={data.markdownUrl} />
-            <ViewOptions
-              markdownUrl={data.markdownUrl}
-              githubUrl={`https://github.com/${owner}/${repo}/blob/main/apps/docs/content/docs/${data.path}`}
-            />
-          </div>
+function DocsPageContent({
+  toc,
+  frontmatter,
+  lastModified,
+  default: MDX
+}: LoadedDocsPage) {
+  const data = Route.useLoaderData()
+
+  return (
+    <DocsPage
+      toc={toc}
+      breadcrumb={{ enabled: false }}
+      tableOfContent={{
+        style: "clerk"
+      }}
+    >
+      <div className="docs-page-header">
+        <div className="min-w-0">
+          <DocsTitle className="mb-0">{frontmatter.title}</DocsTitle>
+          <DocsDescription className="mt-2 mb-0">
+            {frontmatter.description}
+          </DocsDescription>
         </div>
+        <div className="docs-page-actions">
+          <AgentPromptButton
+            key={data.url}
+            title={data.title}
+            docsPath={data.url}
+            markdownUrl={data.markdownUrl}
+          />
+          <LLMCopyButton markdownUrl={data.markdownUrl} />
+          <ViewOptions
+            markdownUrl={data.markdownUrl}
+            githubUrl={`https://github.com/${owner}/${repo}/blob/main/apps/docs/content/docs/${data.path}`}
+          />
+        </div>
+      </div>
 
-        <DocsBody>
-          <MDX components={getMDXComponents()} />
-        </DocsBody>
+      <DocsBody>
+        <MDX components={getMDXComponents()} />
+      </DocsBody>
 
-        {lastModified && (
-          <PageLastUpdate className="border-t pt-4" date={lastModified} />
-        )}
-      </DocsPage>
-    )
-  }
+      {lastModified && (
+        <PageLastUpdate className="border-t pt-4" date={lastModified} />
+      )}
+    </DocsPage>
+  )
+}
+
+const clientLoader = browserCollections.docs.createClientLoader({
+  component: DocsPageContent
 })
 
 function Page() {

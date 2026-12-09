@@ -31,6 +31,7 @@ import {
   runAuthFormAction,
   useAuthForm
 } from "../auth-form"
+
 export type SignInEthereumButtonProps = {
   view?: AuthView
 }

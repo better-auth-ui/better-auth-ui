@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process"
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs"
-import { dirname, resolve } from "node:path"
+import { dirname, resolve as resolvePath } from "node:path"
 
 const STORYBOOKS = {
   heroui: "examples/start-heroui-example",
@@ -21,10 +21,10 @@ if (!isStorybookName(name)) {
   )
 }
 
-const workspaceRoot = resolve(import.meta.dirname, "../../..")
-const exampleRoot = resolve(workspaceRoot, STORYBOOKS[name])
-const storybookOutput = resolve(exampleRoot, "storybook-static")
-const docsStorybookOutput = resolve(
+const workspaceRoot = resolvePath(import.meta.dirname, "../../..")
+const exampleRoot = resolvePath(workspaceRoot, STORYBOOKS[name])
+const storybookOutput = resolvePath(exampleRoot, "storybook-static")
+const docsStorybookOutput = resolvePath(
   workspaceRoot,
   "apps/docs/public/storybook",
   name
@@ -51,10 +51,10 @@ const processHandle = spawn(
   }
 )
 
-const exitCode = await new Promise<number>((resolveExit, reject) => {
+const exitCode = await new Promise<number>((resolve, reject) => {
   processHandle.once("error", reject)
   processHandle.once("exit", (code) => {
-    resolveExit(code ?? 1)
+    resolve(code ?? 1)
   })
 })
 
@@ -66,7 +66,7 @@ rmSync(docsStorybookOutput, { force: true, recursive: true })
 mkdirSync(dirname(docsStorybookOutput), { recursive: true })
 cpSync(storybookOutput, docsStorybookOutput, { recursive: true })
 
-const iframePath = resolve(docsStorybookOutput, "iframe.html")
+const iframePath = resolvePath(docsStorybookOutput, "iframe.html")
 
 if (!existsSync(iframePath)) {
   throw new Error(`Expected Storybook iframe at ${iframePath}`)

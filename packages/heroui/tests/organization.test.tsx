@@ -42,15 +42,6 @@ function createSlugFieldAuthClient(
   }
 }
 
-function createDeferred<T>() {
-  let resolve!: (value: T | PromiseLike<T>) => void
-  const promise = new Promise<T>((resolvePromise) => {
-    resolve = resolvePromise
-  })
-
-  return { promise, resolve }
-}
-
 function createOrganizationAuthClient(
   create: () => Promise<unknown> = () =>
     Promise.resolve({ data: {}, error: null })
@@ -382,7 +373,7 @@ describe("<CreateOrganizationDialog />", () => {
 
   it("does not create an organization when validation finishes after closing", async () => {
     const user = userEvent.setup()
-    const validation = createDeferred<undefined>()
+    const validation = Promise.withResolvers<undefined>()
     const validate = vi.fn<() => Promise<void>>(() => validation.promise)
     const { authClient, rerenderDialog } = renderCreateOrganizationDialog({
       validate
@@ -408,7 +399,7 @@ describe("<CreateOrganizationDialog />", () => {
 
   it("ignores a completed mutation from a previous dialog opening", async () => {
     const user = userEvent.setup()
-    const creation = createDeferred<unknown>()
+    const creation = Promise.withResolvers<unknown>()
     const authClient = createOrganizationAuthClient(() => creation.promise)
     const onOpenChange = vi.fn<(...args: unknown[]) => void>()
     const { rerenderDialog } = renderCreateOrganizationDialog({

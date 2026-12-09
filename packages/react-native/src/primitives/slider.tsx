@@ -37,7 +37,7 @@ type NativeSliderProps = {
  */
 function resolveNativeSlider(): ComponentType<NativeSliderProps> | null {
   try {
-    // oxlint-disable-next-line typescript/no-unsafe-member-access, typescript/no-unsafe-return -- require() of the optional native peer is untyped; the props type lists the props this file passes
+    // oxlint-disable-next-line typescript/no-var-requires, typescript/no-unsafe-member-access, typescript/no-unsafe-return -- Metro needs a sync require() in try/catch for the optional native peer, which is untyped; the props type lists the props this file passes
     return require("@react-native-community/slider").default
   } catch {
     return null

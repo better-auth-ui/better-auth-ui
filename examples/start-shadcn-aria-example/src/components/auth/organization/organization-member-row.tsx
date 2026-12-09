@@ -30,6 +30,7 @@ import {
   OrganizationTableSelectRow
 } from "./organization-table-selection"
 import { RemoveMemberDialog } from "./remove-member-dialog"
+
 export type OrganizationMemberRowProps = {
   columnIds: readonly string[]
   member: Member & {

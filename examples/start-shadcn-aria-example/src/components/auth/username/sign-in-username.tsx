@@ -48,6 +48,7 @@ import { cn } from "cn"
 import { isAuthFormFieldInvalid, useAuthForm } from "../auth-form"
 import { LastUsedBadge } from "../last-login-method/last-used-badge"
 import { ReauthenticationNotice } from "../reauthentication"
+
 export type SignInUsernameProps = {
   className?: string
   socialLayout?: SocialLayout

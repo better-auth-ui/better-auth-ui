@@ -1,4 +1,5 @@
 import { defineConfig } from "cf/config"
+
 export default defineConfig({
   worker: {
     name: "start-heroui-example",

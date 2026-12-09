@@ -50,6 +50,7 @@ import {
 } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "cn"
+
 type SubscriptionAction = "cancel" | "restore"
 export type BillingSettingsProps = {
   adapter: BillingAdapter

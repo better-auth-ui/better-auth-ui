@@ -21,6 +21,7 @@ import { Item, ItemActions } from "@/components/ui/item"
 import { Spinner } from "@/components/ui/spinner"
 import { multiSessionPlugin } from "@better-auth-ui/core/plugins/multi-session"
 import { cn } from "cn"
+
 export type ManageAccountProps = {
   deviceSession?: ListDeviceSession | null
   isPending?: boolean

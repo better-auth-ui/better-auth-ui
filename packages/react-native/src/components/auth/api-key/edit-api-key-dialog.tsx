@@ -10,6 +10,7 @@ import { AlertDialog } from "../../../primitives/alert-dialog"
 import { Button } from "../../../primitives/button"
 import { useAuthForm } from "../auth-form"
 import type { JSX } from "react/jsx-runtime"
+
 export function EditApiKeyDialog({
   apiKey,
   configId,

@@ -143,9 +143,9 @@ afterEach(() => {
 describe("sign-in continuation", () => {
   it("shows one spinner while email sign-in and form submission overlap", async () => {
     const user = userEvent.setup()
-    let resolve!: (result: SignInResult) => void
-    const promise = new Promise<SignInResult>((finish) => {
-      resolve = finish
+    let finishSignIn!: (result: SignInResult) => void
+    const promise = new Promise<SignInResult>((resolve) => {
+      finishSignIn = resolve
     })
     const authClient = createMockAuthClient()
     authClient.signIn.email.mockReturnValue(promise)
@@ -162,7 +162,7 @@ describe("sign-in continuation", () => {
     expect(button.querySelectorAll('[data-slot="spinner"]')).toHaveLength(1)
     expect(button).toBeDisabled()
 
-    resolve({})
+    finishSignIn({})
     await waitFor(() => expect(button).toBeEnabled())
     expect(button.querySelectorAll('[data-slot="spinner"]')).toHaveLength(0)
   })

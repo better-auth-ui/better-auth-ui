@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input"
 import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey"
 import { useAuthForm } from "../auth-form"
 import type { ListedPasskey } from "./delete-passkey-dialog"
+
 export function RenamePasskeyDialog({
   open,
   onOpenChange,

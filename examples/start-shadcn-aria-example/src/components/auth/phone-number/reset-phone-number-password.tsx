@@ -37,6 +37,7 @@ import { OtpField } from "../otp-field"
 import { PasswordStrengthMeter } from "../password-strength-meter"
 import { useIsHydrated } from "../use-is-hydrated"
 import { PHONE_NUMBER_RESET_STORAGE_KEY } from "./forgot-phone-number-password"
+
 export type ResetPhoneNumberPasswordProps = {
   className?: string
 }

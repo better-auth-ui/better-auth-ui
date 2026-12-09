@@ -3,7 +3,7 @@ import {
   DEFAULT_ADDITIONAL_FIELD_VALIDATION_DEBOUNCE_MS
 } from "@better-auth-ui/core"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { describe, expect, it, vi } from "vitest"
+import { assert, describe, expect, it, vi } from "vitest"
 
 import {
   getAuthAdditionalFieldValidators,
@@ -156,9 +156,9 @@ function ServerTableStateFixture() {
 
 describe("AuthFormRoot", () => {
   it("shares one loading indicator across form and external pending transitions", async () => {
-    let resolve!: () => void
-    const promise = new Promise<void>((finish) => {
-      resolve = finish
+    let finishTransition!: () => void
+    const promise = new Promise<void>((resolve) => {
+      finishTransition = resolve
     })
     const onSubmit = vi.fn<() => Promise<void>>(() => promise)
     const view = render(<TestAuthForm onSubmit={onSubmit} isPending />)
@@ -185,7 +185,7 @@ describe("AuthFormRoot", () => {
     expect(spinners()).toHaveLength(1)
     expect(button).toBeDisabled()
 
-    resolve()
+    finishTransition()
     await waitFor(() => expect(button).toBeEnabled())
     expect(spinners()).toHaveLength(0)
   })
@@ -200,9 +200,9 @@ describe("AuthFormRoot", () => {
     const form = container.querySelector("form")
     const submitButton = screen.getByRole("button", { name: /Continue/u })
 
-    expect(form).not.toBeNull()
-    fireEvent.submit(form as HTMLFormElement)
-    fireEvent.submit(form as HTMLFormElement)
+    assert.isNotNull(form)
+    fireEvent.submit(form)
+    fireEvent.submit(form)
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledOnce()

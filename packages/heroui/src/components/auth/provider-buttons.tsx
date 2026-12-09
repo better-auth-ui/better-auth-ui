@@ -3,6 +3,7 @@ import { useAuth } from "@better-auth-ui/react"
 import { cn } from "@heroui/react"
 import { useMemo, type JSX } from "react"
 import { ProviderButton } from "./provider-button"
+
 export type ProviderButtonsProps = {
   socialLayout?: SocialLayout
   view?: AuthView

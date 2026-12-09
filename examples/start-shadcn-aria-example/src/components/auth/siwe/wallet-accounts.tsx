@@ -29,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { siwePlugin } from "@better-auth-ui/core/plugins/siwe"
 import { cn } from "cn"
+
 const shortAddress = (address: string) =>
   address.length > 14 ? `${address.slice(0, 8)}…${address.slice(-6)}` : address
 const requireWalletManager = (manager?: SiweWalletManager) => {

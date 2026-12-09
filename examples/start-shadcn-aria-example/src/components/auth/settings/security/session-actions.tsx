@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+
 type PendingAction = "other" | "all"
 export function SessionActions(props: { hasOtherSessions: boolean }) {
   const { authClient, basePaths, localization, navigate, viewPaths } = useAuth()

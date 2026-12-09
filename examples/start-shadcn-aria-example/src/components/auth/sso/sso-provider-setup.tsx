@@ -30,6 +30,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { ssoPlugin } from "@better-auth-ui/core/plugins/sso"
 import { cn } from "cn"
 import { isAuthFormFieldInvalid, useAuthForm } from "../auth-form"
+
 type SsoProtocol = "oidc" | "saml"
 type SsoProviderFormValues = {
   clientId: string

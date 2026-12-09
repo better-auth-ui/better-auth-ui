@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from "vitest"
 import { useNativeReauthentication } from "../src/components/auth/reauthentication"
 import { Button } from "../src/primitives/button"
 import { nativeApp } from "./support/native-app"
+
 vi.mock("expo-clipboard", () => ({
   setStringAsync: vi.fn<(...args: unknown[]) => unknown>()
 }))

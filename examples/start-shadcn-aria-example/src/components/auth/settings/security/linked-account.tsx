@@ -31,6 +31,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "cn"
 import { ReauthenticationAction } from "../../reauthentication"
+
 export type LinkedAccountProps = {
   account?: Account
   canUnlink?: boolean

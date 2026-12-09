@@ -5,6 +5,7 @@ import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 import { useAuthNavigation } from "../../../navigation/navigation-context"
 import { Select } from "../../../primitives/menu"
 import type { JSX } from "react/jsx-runtime"
+
 export type TeamSwitcherProps = {
   organizationId: string
   organizationSlug: string

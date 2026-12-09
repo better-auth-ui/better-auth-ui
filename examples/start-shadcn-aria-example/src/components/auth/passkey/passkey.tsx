@@ -17,6 +17,7 @@ import {
   type ListedPasskey
 } from "./delete-passkey-dialog"
 import { RenamePasskeyDialog } from "./rename-passkey-dialog"
+
 export type PasskeyProps = {
   passkey: ListedPasskey
 }

@@ -1,6 +1,6 @@
 import { type AuthClient, resolveAuthConfig } from "@better-auth-ui/core"
 import { cleanup, render, screen, waitFor } from "@solidjs/testing-library"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, assert, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { AdditionalField } from "../src/components/auth/additional-field"
 import { OpenEmailButton } from "../src/components/auth/open-email-button"
@@ -93,9 +93,11 @@ describe("Solid/Zaidan remove phone number dialog", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Remove" }))
     const dialog = await screen.findByRole("alertdialog")
-    await userEvent.click(
-      screen.getAllByRole("button", { name: "Remove" }).at(-1) as HTMLElement
-    )
+    const confirmButton = screen
+      .getAllByRole("button", { name: "Remove" })
+      .at(-1)
+    assert.isDefined(confirmButton)
+    await userEvent.click(confirmButton)
 
     expect(onConfirm).toHaveBeenCalledOnce()
     await waitFor(() => {

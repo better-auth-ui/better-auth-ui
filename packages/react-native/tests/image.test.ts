@@ -4,6 +4,7 @@ import {
   resizeImage,
   type NativeAvatarConfig
 } from "../src/lib/image"
+
 const native = vi.hoisted(() => {
   const saveAsync = vi.fn<(...args: unknown[]) => unknown>()
   const releaseImage = vi.fn<(...args: unknown[]) => unknown>()

@@ -13,6 +13,7 @@ import { Check, Copy, Download, Printer } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
+
 export type BackupCodesProps = {
   codes: string[]
 }

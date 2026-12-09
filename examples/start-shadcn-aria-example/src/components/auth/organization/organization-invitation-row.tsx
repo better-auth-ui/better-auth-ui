@@ -25,6 +25,7 @@ import {
   type OrganizationSelectableRow,
   OrganizationTableSelectRow
 } from "./organization-table-selection"
+
 export type OrganizationInvitationRowProps = {
   columnIds: readonly string[]
   invitation: Invitation

@@ -30,6 +30,7 @@ import {
   NativeListPagination
 } from "./list-tools"
 import { getErrorMessage } from "../../../lib/error-message"
+
 export type OrganizationInvitationsProps = SettingsViewProps
 export function OrganizationInvitations(
   props: OrganizationInvitationsProps

@@ -32,6 +32,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "cn"
 import { UserAvatar } from "../user/user-avatar"
+
 export type OAuthSelectAccountProps = {
   className?: string
 }

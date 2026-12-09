@@ -11,6 +11,7 @@ import {
   EmptyTitle
 } from "@/components/ui/empty"
 import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey"
+
 export type PasskeysEmptyProps = {
   onAddPress: () => void
 }

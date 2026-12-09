@@ -11,6 +11,7 @@ import {
   EmptyTitle
 } from "@/components/ui/empty"
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
+
 export type OrganizationsEmptyProps = {
   onCreatePress: () => void
   canCreate?: boolean

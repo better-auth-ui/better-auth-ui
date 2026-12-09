@@ -11,6 +11,7 @@ import { EmailOtp } from "../src/components/auth/email-otp/email-otp"
 import { magicLinkPlugin } from "../src/lib/auth/magic-link-plugin"
 import { emailOtpPlugin } from "../src/lib/auth/email-otp-plugin"
 import { clearPendingEmail } from "../src/lib/pending-email"
+
 vi.mock("expo-clipboard", () => ({
   setStringAsync: vi.fn<(...args: unknown[]) => unknown>()
 }))

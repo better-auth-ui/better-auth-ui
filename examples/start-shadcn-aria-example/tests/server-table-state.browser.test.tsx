@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react"
 import { afterEach, expect, it } from "vitest"
 import { useServerTableState } from "../src/components/auth/server-table-state"
+
 afterEach(cleanup)
 it("keeps page navigation independent of filter reset subscriptions", () => {
   const { result } = renderHook(() => useServerTableState({ pageSize: 10 }))

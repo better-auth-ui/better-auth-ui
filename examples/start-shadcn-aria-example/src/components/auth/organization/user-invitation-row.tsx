@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/item"
 import { Spinner } from "@/components/ui/spinner"
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
+
 export type UserInvitationRowProps = {
   invitation: Invitation & {
     organizationName?: string

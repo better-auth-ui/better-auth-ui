@@ -9,6 +9,7 @@ import type {
   OAuthClientManager,
   OAuthClientOwner
 } from "../src/plugins/oauth-provider/oauth-client-manager"
+
 it("passes explicit organization ownership and keeps client secrets out of the list cache", async () => {
   const owner: OAuthClientOwner = {
     type: "organization",
