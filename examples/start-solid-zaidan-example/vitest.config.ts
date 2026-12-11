@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { playwright } from "@vitest/browser-playwright"
 import solid from "vite-plugin-solid"
 import { defineConfig } from "vitest/config"
+import { authCommands } from "../../tools/testing/real-auth/backend"
 
 export default defineConfig({
   optimizeDeps: {
@@ -38,6 +39,7 @@ export default defineConfig({
         extends: true,
         test: {
           browser: {
+            commands: authCommands,
             enabled: true,
             headless: true,
             instances: [{ browser: "chromium" }],

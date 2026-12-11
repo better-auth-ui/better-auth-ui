@@ -1,11 +1,12 @@
-import { emailOTPClient } from "better-auth/client/plugins"
-import { createAuthClient } from "better-auth/react"
+// Browser side of the real auth test server (see ./backend.ts). Spread
+// `realAuthClientOptions` into the framework's `createAuthClient` and add
+// the client plugins the test needs.
 import { commands } from "vitest/browser"
-import { AUTH_ORIGIN } from "./auth-protocol"
+import { AUTH_ORIGIN } from "./protocol"
 
 // Sends each request to the real Better Auth server in the Vitest Node
 // process. That server keeps the cookies, so the client sends none itself.
-async function authFetch(input: RequestInfo | URL, init?: RequestInit) {
+async function realAuthFetch(input: RequestInfo | URL, init?: RequestInit) {
   const request = new Request(input, init)
   const response = await commands.authFetch({
     url: request.url,
@@ -20,10 +21,7 @@ async function authFetch(input: RequestInfo | URL, init?: RequestInit) {
   })
 }
 
-export function createRealAuthClient() {
-  return createAuthClient({
-    baseURL: AUTH_ORIGIN,
-    fetchOptions: { customFetchImpl: authFetch },
-    plugins: [emailOTPClient()]
-  })
+export const realAuthClientOptions = {
+  baseURL: AUTH_ORIGIN,
+  fetchOptions: { customFetchImpl: realAuthFetch }
 }

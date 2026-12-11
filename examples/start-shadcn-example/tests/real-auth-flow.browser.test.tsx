@@ -3,6 +3,7 @@ import { QueryClient } from "@tanstack/react-query"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { ComponentProps, ReactNode } from "react"
+import { createAuthClient } from "better-auth/react"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { commands } from "vitest/browser"
@@ -14,10 +15,11 @@ import { EmailOtp } from "../src/components/auth/email-otp/email-otp"
 import { ForgotPassword } from "../src/components/auth/forgot-password"
 import { ResetPassword } from "../src/components/auth/reset-password"
 import { emailOtpPlugin } from "../src/lib/auth/email-otp-plugin"
-import { createRealAuthClient } from "./support/real-auth-client"
+import { emailOTPClient } from "better-auth/client/plugins"
+import { realAuthClientOptions } from "../../../tools/testing/real-auth/fetch"
 
 // These tests run the components against a real Better Auth server (see
-// tests/support/auth-backend.ts), so they also catch API drift that hook
+// tools/testing/real-auth/backend.ts), so they also catch API drift that hook
 // mocks cannot see.
 
 const ada = {
@@ -39,7 +41,10 @@ function renderWithRealAuth(
   const navigate = vi.fn<(...args: unknown[]) => void>()
   const view = render(
     <AuthProvider
-      authClient={createRealAuthClient()}
+      authClient={createAuthClient({
+        ...realAuthClientOptions,
+        plugins: [emailOTPClient()]
+      })}
       navigate={navigate}
       Link={Link}
       redirectTo="/dashboard"

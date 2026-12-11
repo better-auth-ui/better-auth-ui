@@ -194,7 +194,8 @@
           "vitest"
         ]
       },
-      "{workspaceRoot}/tools/vite/**/*"
+      "{workspaceRoot}/tools/vite/**/*",
+      "{workspaceRoot}/tools/testing/**/*"
     ],
     "storybookToolchain": [
       {

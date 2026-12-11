@@ -1,6 +1,7 @@
-// Runs a real Better Auth server for browser tests. These functions run in the
-// Vitest Node process as browser commands, so the server keeps the cookies the
-// way a browser would. A Response built in page JavaScript drops Set-Cookie.
+// Runs a real Better Auth server for browser tests. Register `authCommands`
+// as Vitest browser commands. They run in the Vitest Node process, so the
+// server keeps the cookies the way a browser would. A Response built in page
+// JavaScript drops Set-Cookie.
 import { betterAuth } from "better-auth"
 import { memoryAdapter } from "better-auth/adapters/memory"
 import { emailOTP } from "better-auth/plugins"
@@ -12,7 +13,7 @@ import {
   type MailKind,
   type SentMail,
   type TestUser
-} from "./auth-protocol"
+} from "./protocol"
 
 function createTestAuth(outbox: SentMail[]) {
   return betterAuth({

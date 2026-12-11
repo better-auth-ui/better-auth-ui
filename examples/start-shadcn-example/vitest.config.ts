@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { playwright } from "@vitest/browser-playwright"
 import { defineConfig } from "vitest/config"
-import { authCommands } from "./tests/support/auth-backend"
+import { authCommands } from "../../tools/testing/real-auth/backend"
 
 export default defineConfig({
   plugins: [tailwindcss(), react()],
