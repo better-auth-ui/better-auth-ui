@@ -216,15 +216,17 @@ describe("emailed codes and links against a real Better Auth server", () => {
       `/auth/reset-password?token=${token ?? ""}`
     )
     const newPassword = "a brand new long password"
-    renderWithRealAuth(() => <ResetPassword />)
-    await fill("New password", newPassword)
-    await fill("Confirm password", newPassword)
+    const { navigate: resetNavigate } = renderWithRealAuth(() => (
+      <ResetPassword />
+    ))
+    await fill("Password", newPassword)
     await click("Reset Password")
 
-    // Unlike the React views, the Solid view stays put and confirms inline.
-    expect(
-      await screen.findByText(/Password reset successfully/u)
-    ).toBeInTheDocument()
+    await waitFor(() => {
+      expect(resetNavigate).toHaveBeenCalledWith({
+        to: "/auth/sign-in?redirectTo=%2Fdashboard"
+      })
+    })
     expect(await commands.passwordWorks(ada)).toBe(false)
     expect(
       await commands.passwordWorks({ ...ada, password: newPassword })

@@ -2038,7 +2038,7 @@ describe("Solid registry isolation", () => {
     )
     expect(resetPassword.files[0]?.content).toContain("useResetPassword")
     expect(resetPassword.files[0]?.content).toContain(
-      "auth.localization.auth.passwordResetSuccessDescription"
+      "auth.localization.auth.passwordResetSuccess"
     )
     expect(resetPassword.files[0]?.content).toContain(
       "auth.localization.auth.passwordResetErrorDescription"
