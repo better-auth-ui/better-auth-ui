@@ -1,3 +1,4 @@
+import { emailOTPClient } from "better-auth/client/plugins"
 import { createAuthClient } from "better-auth/react"
 import { commands } from "vitest/browser"
 import { AUTH_ORIGIN } from "./auth-protocol"
@@ -22,6 +23,7 @@ async function authFetch(input: RequestInfo | URL, init?: RequestInit) {
 export function createRealAuthClient() {
   return createAuthClient({
     baseURL: AUTH_ORIGIN,
-    fetchOptions: { customFetchImpl: authFetch }
+    fetchOptions: { customFetchImpl: authFetch },
+    plugins: [emailOTPClient()]
   })
 }

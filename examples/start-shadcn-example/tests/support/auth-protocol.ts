@@ -18,6 +18,16 @@ export type AuthResponse = {
 
 export type TestUser = { name: string; email: string; password: string }
 
+/** What Better Auth would email: a one-time code by type, or a reset token. */
+export type MailKind =
+  | "sign-in"
+  | "email-verification"
+  | "forget-password"
+  | "change-email"
+  | "reset-password"
+
+export type SentMail = { to: string; kind: MailKind; value: string }
+
 declare module "vitest/browser" {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- module augmentation needs an interface
   interface BrowserCommands {
@@ -26,5 +36,7 @@ declare module "vitest/browser" {
     seedUser: (user: TestUser) => Promise<void>
     signInAs: (user: TestUser) => Promise<void>
     sessionEmail: () => Promise<string | null>
+    lastMail: (to: string, kind: MailKind) => Promise<string | null>
+    passwordWorks: (user: TestUser) => Promise<boolean>
   }
 }
