@@ -1,5 +1,4 @@
 import type { JSX } from "solid-js"
-import { getClampedTablePageIndex } from "@better-auth-ui/core"
 import {
   hasMemberRole,
   mergeOrganizationRoleLabels,
@@ -57,7 +56,10 @@ import {
 import { OrganizationTableBulkAction } from "./organization-table-bulk-action"
 import { OrganizationTablePagination } from "./organization-table-pagination"
 import { OrganizationTableSelectAll } from "./organization-table-selection"
-import { createOrganizationTableState } from "./organization-table-state"
+import {
+  clampOrganizationTablePage,
+  createOrganizationTableState
+} from "./organization-table-state"
 import { OrganizationTableViewOptions } from "./organization-table-view-options"
 
 export type OrganizationMembersProps = {
@@ -371,21 +373,9 @@ export function OrganizationMembers(props: OrganizationMembersProps) {
 
   const total = () => members.data?.total ?? memberRows().length
 
-  createEffect(() => {
-    if (!paged() || !tableState.ready() || !members.data) return
-
-    const current = tableState.pagination()
-    const lastPageIndex = getClampedTablePageIndex(
-      current.pageIndex,
-      current.pageSize,
-      total()
-    )
-    if (current.pageIndex > lastPageIndex) {
-      tableState.setPagination({ ...current, pageIndex: lastPageIndex })
-    }
-  })
   const table = createOrganizationTable({
     atoms: tableState.atoms,
+    autoResetPageIndex: false,
     get columns() {
       return showTeams() ? memberColumns : memberColumnsWithoutTeams
     },
@@ -417,6 +407,11 @@ export function OrganizationMembers(props: OrganizationMembersProps) {
     },
     getRowId: (member) => member.id
   })
+  clampOrganizationTablePage(
+    tableState,
+    () => table.getRowCount(),
+    () => !!members.data && !members.isPlaceholderData
+  )
   const removeMembers = useRemoveMember(auth.authClient)
   const selectedMembers = () => table.getSelectedRowModel().rows
   const roleFacetRows = () =>

@@ -50,7 +50,10 @@ import {
 import { OrganizationTableBulkAction } from "./organization-table-bulk-action"
 import { OrganizationTablePagination } from "./organization-table-pagination"
 import { OrganizationTableSelectAll } from "./organization-table-selection"
-import { createOrganizationTableState } from "./organization-table-state"
+import {
+  clampOrganizationTablePage,
+  createOrganizationTableState
+} from "./organization-table-state"
 import { OrganizationTableViewOptions } from "./organization-table-view-options"
 
 export type OrganizationInvitationsProps = {
@@ -234,6 +237,7 @@ export function OrganizationInvitations(props: OrganizationInvitationsProps) {
     localization()[status]
   const table = createOrganizationTable({
     atoms: tableState.atoms,
+    autoResetPageIndex: false,
     columns: invitationColumns,
     get data() {
       return invitationRows()
@@ -243,6 +247,11 @@ export function OrganizationInvitations(props: OrganizationInvitationsProps) {
     globalFilterFn: "includesString",
     getRowId: (invitation) => invitation.id
   })
+  clampOrganizationTablePage(
+    tableState,
+    () => table.getRowCount(),
+    () => invitations.data !== undefined
+  )
   const canCancel = useHasPermission(auth.authClient, () => ({
     permissions: { invitation: ["cancel"] }
   }))

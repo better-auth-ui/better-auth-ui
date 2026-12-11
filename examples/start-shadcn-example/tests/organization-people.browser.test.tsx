@@ -1,6 +1,6 @@
 import { type AuthClient, resolveAuthConfig } from "@better-auth-ui/core"
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { OrganizationInvitations } from "../src/components/auth/organization/organization-invitations"
 import { OrganizationMembers } from "../src/components/auth/organization/organization-members"
@@ -25,6 +25,7 @@ const invitation = {
   createdAt: new Date("2026-01-01T00:00:00Z")
 }
 let membersPending = true
+let invitations: (typeof invitation)[] | undefined
 let createPermissionPending = false
 let canSelect = true
 const mutation = {
@@ -64,8 +65,8 @@ vi.mock("@better-auth-ui/react/plugins/organization", () => ({
     isPending: options?.query?.filterField ? false : membersPending
   }),
   useListOrganizationInvitations: () => ({
-    data: [invitation],
-    isPending: false
+    data: invitations,
+    isPending: invitations === undefined
   }),
   useListUserTeams: () => ({ data: [], isPending: false }),
   useListRoles: () => ({ data: undefined }),
@@ -79,6 +80,7 @@ vi.mock("@better-auth-ui/react/plugins/organization", () => ({
 
 beforeEach(() => {
   membersPending = true
+  invitations = [invitation]
   createPermissionPending = false
   canSelect = true
 })
@@ -160,4 +162,46 @@ describe("Radix organization people columns", () => {
       })
     }
   )
+})
+
+describe("organization invitation pagination", () => {
+  const rows = Array.from({ length: 25 }, (_, index) => ({
+    ...invitation,
+    id: String(index),
+    email: `invitee-${index}@example.com`
+  }))
+
+  it("restores URL pagination after invitations load and on popstate", async () => {
+    window.history.replaceState({}, "", "?organizationInvitations.page=2")
+    invitations = undefined
+    const view = render(<OrganizationInvitations />)
+
+    invitations = rows
+    view.rerender(<OrganizationInvitations />)
+    expect(await screen.findByText("Page 2 of 3")).toBeVisible()
+
+    act(() => {
+      window.history.replaceState({}, "", "?organizationInvitations.page=3")
+      window.dispatchEvent(new PopStateEvent("popstate"))
+    })
+    expect(await screen.findByText("Page 3 of 3")).toBeVisible()
+  })
+
+  it("keeps a valid page on refetch and clamps to the last page when rows are removed", async () => {
+    window.history.replaceState({}, "", "?organizationInvitations.page=3")
+    invitations = rows
+    const view = render(<OrganizationInvitations />)
+    expect(await screen.findByText("Page 3 of 3")).toBeVisible()
+
+    invitations = rows.map((row) => ({
+      ...row,
+      createdAt: new Date(row.createdAt)
+    }))
+    view.rerender(<OrganizationInvitations />)
+    expect(await screen.findByText("Page 3 of 3")).toBeVisible()
+
+    invitations = rows.slice(0, 15)
+    view.rerender(<OrganizationInvitations />)
+    expect(await screen.findByText("Page 2 of 2")).toBeVisible()
+  })
 })
