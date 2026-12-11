@@ -481,7 +481,7 @@ function OrganizationRoleRow({
   onEdit: () => void
   organizationId: string
   role: Role
-  selectableRow?: OrganizationSelectableRow<Role>
+  selectableRow?: OrganizationSelectableRow<Role> | undefined
   showPermissions: boolean
 }) {
   const { localization: authLocalization } = useAuth()
@@ -638,7 +638,7 @@ function RoleDialog({
   open: boolean
   organizationId: string
   registry: Record<string, { label?: string; actions: Record<string, string> }>
-  role?: Role
+  role?: Role | undefined
   roleFields: AdditionalFields
 }) {
   const { authClient, localization: authLocalization } =

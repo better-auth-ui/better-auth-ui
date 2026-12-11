@@ -23,8 +23,8 @@ import { ChangeAvatar } from "./change-avatar"
 import { readAdditionalFieldValue } from "../../../../lib/additional-field-value"
 
 export type UserProfileProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 /**
@@ -154,6 +154,15 @@ export function UserProfile({
                   )
                 }
 
+                // The session value replaces the configured default, so drop
+                // the configured one even when the session has no value.
+                const { defaultValue: _configuredDefault, ...fieldConfig } =
+                  configuredField
+                const sessionValue = readAdditionalFieldValue(
+                  session.user,
+                  configuredField.name
+                )
+
                 return (
                   <form.AppField
                     key={configuredField.name}
@@ -166,12 +175,10 @@ export function UserProfile({
                     {(field) => (
                       <field.AuthFormAdditionalField
                         field={{
-                          ...configuredField,
-                          defaultValue:
-                            readAdditionalFieldValue(
-                              session.user,
-                              configuredField.name
-                            ) ?? undefined
+                          ...fieldConfig,
+                          ...(sessionValue != null && {
+                            defaultValue: sessionValue
+                          })
                         }}
                         isPending={isPending}
                         variant={variant}

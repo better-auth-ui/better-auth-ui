@@ -27,7 +27,7 @@ export function OrganizationTableSelectAll({
       aria-label={localization.selectAllRows}
       isIndeterminate={someSelected && !allSelected}
       isSelected={allSelected}
-      isDisabled={disabled}
+      {...(disabled !== undefined && { isDisabled: disabled })}
       onChange={(checked) => {
         onCheckedChange(checked)
       }}

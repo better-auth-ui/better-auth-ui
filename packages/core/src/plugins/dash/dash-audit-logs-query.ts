@@ -12,7 +12,7 @@ import type { DashAuthClient } from "./dash-auth-client"
 import { dashQueryKeys } from "./dash-query-keys"
 
 type DashResultError = {
-  message?: string
+  message?: string | undefined
   status: number
   statusText: string
 }

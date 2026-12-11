@@ -20,7 +20,10 @@ export type HasPermissionParams<
 export type HasPermissionOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Omit<QueryOptions<HasPermissionData<TAuthClient>>, "queryKey"> &
-  HasPermissionParams<TAuthClient>
+  Pick<
+    NonNullable<HasPermissionParams<TAuthClient>>,
+    "fetchOptions" | "permissions" | "organizationId"
+  >
 
 /**
  * Query options factory for checking organization permissions.

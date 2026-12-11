@@ -11,13 +11,14 @@ import { useEffect, useState, type JSX } from "react"
 
 import { magicLinkPlugin } from "@better-auth-ui/core/plugins/magic-link"
 import { OpenEmailButton } from "../open-email-button"
+import { definedProps } from "../../../lib/defined-props"
 
 /** `sessionStorage` key the magic-link form stores the submitted email under. */
 export const MAGIC_LINK_SENT_STORAGE_KEY = "better-auth-ui.magic-link-sent"
 
 export type MagicLinkSentProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -50,7 +51,9 @@ export function MagicLinkSent({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <Card.Header>

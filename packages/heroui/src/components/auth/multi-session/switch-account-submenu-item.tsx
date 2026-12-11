@@ -13,7 +13,7 @@ type DeviceSession = {
 
 export type SwitchAccountSubmenuItemProps = {
   deviceSession: DeviceSession
-  hideSubtitle?: boolean
+  hideSubtitle?: boolean | undefined
 }
 
 /**

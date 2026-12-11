@@ -13,7 +13,7 @@ import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 import { OrganizationLogo } from "./organization-logo"
 
 export type ChangeOrganizationLogoProps = {
-  className?: string
+  className?: string | undefined
 }
 
 export function ChangeOrganizationLogo({

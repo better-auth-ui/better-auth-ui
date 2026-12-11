@@ -2,12 +2,13 @@ import { Briefcase } from "@gravity-ui/icons"
 import { Avatar, type AvatarProps, cn, Skeleton } from "@heroui/react"
 import type { Organization } from "better-auth/client"
 import type { JSX, ReactNode } from "react"
+import { definedProps } from "../../../lib/defined-props"
 
 export type OrganizationLogoProps = {
-  className?: string
+  className?: string | undefined
   fallback?: ReactNode
   isPending?: boolean
-  organization?: Partial<Organization> | null
+  organization?: Partial<Organization> | null | undefined
   size?: AvatarProps["size"]
 }
 
@@ -27,11 +28,13 @@ export function OrganizationLogo({
   if (isPending && !organization) {
     return (
       <Skeleton
-        className={cn(
-          "rounded-full",
-          size === "sm" ? "size-8" : size === "md" ? "size-10" : "size-12",
-          className
-        )}
+        {...definedProps({
+          className: cn(
+            "rounded-full",
+            size === "sm" ? "size-8" : size === "md" ? "size-10" : "size-12",
+            className
+          )
+        })}
         style={style}
       />
     )
@@ -55,7 +58,7 @@ export function OrganizationLogo({
         className={cn(
           size === "lg" ? "text-xl" : size === "md" ? "text-base" : "text-sm"
         )}
-        delayMs={organization?.logo ? 600 : undefined}
+        {...definedProps({ delayMs: organization?.logo ? 600 : undefined })}
       >
         {fallback || initials || <Briefcase className="size-4" />}
       </Avatar.Fallback>

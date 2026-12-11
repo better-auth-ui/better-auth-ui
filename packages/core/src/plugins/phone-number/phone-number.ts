@@ -18,7 +18,7 @@ export type PhoneNumberCountry = {
 export type PhoneNumberValue = {
   country: PhoneNumberCountryCode
   display: string
-  e164?: string
+  e164?: string | undefined
   isValid: boolean
 }
 

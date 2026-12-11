@@ -50,17 +50,17 @@ const EMPTY_API_KEYS: ListedApiKey[] = []
 const INITIAL_API_KEY_SORTING: SortingState = [{ id: "createdAt", desc: true }]
 
 export type ApiKeysProps = {
-  className?: string
+  className?: string | undefined
   /** Scope the list and create payload to an organization. */
-  organizationId?: string
+  organizationId?: string | undefined
   /** Force the loading skeleton and disable the list query. */
-  isPending?: boolean
+  isPending?: boolean | undefined
   /** Hide the "Create API key" button (header + empty state). */
-  hideCreate?: boolean
+  hideCreate?: boolean | undefined
   /** Hide the per-row delete button on listed keys. */
-  hideDelete?: boolean
+  hideDelete?: boolean | undefined
   /** Hide the per-row edit button on listed keys. */
-  hideUpdate?: boolean
+  hideUpdate?: boolean | undefined
 }
 
 export function ApiKeys({

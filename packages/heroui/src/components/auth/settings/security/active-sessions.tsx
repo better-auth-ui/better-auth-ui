@@ -8,10 +8,11 @@ import { ReauthenticationAction } from "../../reauthentication"
 import { ActiveSession } from "./active-session"
 import { SessionActions } from "./session-actions"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../../lib/defined-props"
 
 export type ActiveSessionsProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -47,7 +48,11 @@ export function ActiveSessions({
         {localization.settings.activeSessions}
       </h2>
 
-      <Card className={cn("gap-0", className)} variant={variant} {...props}>
+      <Card
+        {...definedProps({ className: cn("gap-0", className) })}
+        variant={variant}
+        {...props}
+      >
         <Card.Content className="gap-0 p-0">
           {isReauthenticationRequiredError(error) ? (
             <ReauthenticationAction />

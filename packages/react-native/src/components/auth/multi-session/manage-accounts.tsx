@@ -9,8 +9,8 @@ import { ManageAccount } from "./manage-account"
 import type { JSX } from "react/jsx-runtime"
 
 export type ManageAccountsProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 /**

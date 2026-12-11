@@ -14,7 +14,7 @@ import { Trash, Upload } from "../../../../primitives/ui-icons"
 import { UserAvatar } from "../../user/user-avatar"
 
 export type ChangeAvatarProps = {
-  className?: string
+  className?: string | undefined
 }
 
 /** Pick, optimize, upload, and remove the current user avatar. */

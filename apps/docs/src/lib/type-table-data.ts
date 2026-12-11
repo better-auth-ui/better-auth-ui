@@ -7,7 +7,7 @@ export type TypeTableEntry = {
   name: string
   description: string
   type: string
-  typeHref?: string
+  typeHref?: string | undefined
   simplifiedType: string
   tags: TypeTableTag[]
   required: boolean
@@ -17,7 +17,7 @@ export type TypeTableEntry = {
 export type TypeTableDocument = {
   id: string
   name: string
-  description?: string
+  description?: string | undefined
   entries: TypeTableEntry[]
 }
 

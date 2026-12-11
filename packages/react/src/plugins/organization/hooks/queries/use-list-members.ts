@@ -21,7 +21,10 @@ export type UseListOrganizationMembersOptions<
   UseQueryOptions<ListOrganizationMembersData<TAuthClient>>,
   "queryKey"
 > &
-  ListOrganizationMembersParams<TAuthClient>
+  Pick<
+    NonNullable<ListOrganizationMembersParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * React query hook for organization members.

@@ -4,6 +4,7 @@ import { Dropdown, Label, Tabs } from "@heroui/react"
 
 import { themePluginBase } from "../../../lib/auth/theme-plugin-base"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 const ACTIVE_TAB_SELECTOR = '[role="tab"][aria-selected="true"]'
 
@@ -72,7 +73,7 @@ export function ThemeToggleItem(): JSX.Element {
 
       <Tabs
         className="ml-auto"
-        selectedKey={theme}
+        {...definedProps({ selectedKey: theme })}
         onSelectionChange={(key) => {
           setTheme(String(key))
         }}

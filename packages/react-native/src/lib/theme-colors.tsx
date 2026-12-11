@@ -63,10 +63,10 @@ export const DARK_THEME: ThemeColors = {
 export type ThemeColorName = keyof ThemeColors
 
 type ThemeContextValue = {
-  light?: Partial<ThemeColors>
-  dark?: Partial<ThemeColors>
+  light?: Partial<ThemeColors> | undefined
+  dark?: Partial<ThemeColors> | undefined
   /** Force a scheme; defaults to following the OS via `useColorScheme`. */
-  scheme?: "light" | "dark"
+  scheme?: "light" | "dark" | undefined
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)

@@ -8,8 +8,8 @@
  * the same value, typed for the undefined-initial-data overload.
  */
 export function passInitialData(initialData: unknown): {
-  initialData: undefined
+  initialData?: never
 } {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- selects the useQuery overload only; the value is passed through unchanged
-  return { initialData: initialData as undefined }
+  return { initialData } as { initialData?: never }
 }

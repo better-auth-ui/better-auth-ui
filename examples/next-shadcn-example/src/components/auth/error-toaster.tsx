@@ -82,8 +82,17 @@ export function ErrorToaster() {
     }
 
     return () => {
-      queryCache.config.onError = previousQueryOnError
-      mutationCache.config.onError = previousMutationOnError
+      // Restore the previous handlers, or remove ours when there were none.
+      if (previousQueryOnError) {
+        queryCache.config.onError = previousQueryOnError
+      } else {
+        delete queryCache.config.onError
+      }
+      if (previousMutationOnError) {
+        mutationCache.config.onError = previousMutationOnError
+      } else {
+        delete mutationCache.config.onError
+      }
     }
   }, [queryClient, localization])
 

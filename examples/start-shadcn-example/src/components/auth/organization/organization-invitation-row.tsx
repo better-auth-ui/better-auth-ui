@@ -32,7 +32,7 @@ import {
 export type OrganizationInvitationRowProps = {
   columnIds: readonly string[]
   invitation: Invitation
-  selectableRow?: OrganizationSelectableRow<Invitation>
+  selectableRow?: OrganizationSelectableRow<Invitation> | undefined
 }
 
 const statusBadgeClasses: Record<string, string> = {

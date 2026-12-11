@@ -69,7 +69,11 @@ function renderUserLink(
   if (isValidElement(link)) return link
   const { label, href, icon, variant } = link
   return (
-    <DropdownMenuItem key={fallbackKey} variant={variant} href={href}>
+    <DropdownMenuItem
+      key={fallbackKey}
+      {...(variant !== undefined && { variant })}
+      href={href}
+    >
       {icon}
       {label}
     </DropdownMenuItem>
@@ -124,7 +128,7 @@ export function UserButton({
     <AuthRouterProvider>
       <DropdownMenuTrigger>
         <Button
-          aria-label={size === "icon" ? localization.auth.account : undefined}
+          {...(size === "icon" && { "aria-label": localization.auth.account })}
           className={
             size === "icon"
               ? cn("rounded-full", className)
@@ -157,7 +161,7 @@ export function UserButton({
         <DropdownMenu
           className="min-w-40 md:min-w-56 max-w-[48svw]"
           placement={getMenuPlacement(side, align)}
-          offset={sideOffset}
+          {...(sideOffset !== undefined && { offset: sideOffset })}
         >
           {session && (
             <>

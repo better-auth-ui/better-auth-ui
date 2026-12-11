@@ -33,10 +33,10 @@ export function useNativeList<T extends { id: string }>(
     isPending = false,
     accessors = {}
   }: {
-    manualPagination?: boolean
-    rowCount?: number
-    isPending?: boolean
-    accessors?: Record<string, (row: T) => unknown>
+    manualPagination?: boolean | undefined
+    rowCount?: number | undefined
+    isPending?: boolean | undefined
+    accessors?: Record<string, (row: T) => unknown> | undefined
   } = {}
 ) {
   const helper = useMemo(() => createOrganizationColumnHelper<T>(), [])
@@ -76,7 +76,7 @@ export function useNativeList<T extends { id: string }>(
     manualFiltering: true,
     manualPagination,
     manualSorting: manualPagination,
-    rowCount: manualPagination ? rowCount : undefined,
+    ...(manualPagination && rowCount !== undefined && { rowCount }),
     autoResetPageIndex: false
   })
   const hasValidSorting =
@@ -153,8 +153,8 @@ export function NativeListTools<T extends { id: string }>({
 }: {
   list: ReturnType<typeof useNativeList<T>>
   sortLabels: Record<string, string>
-  selection?: boolean
-  children?: ReactNode
+  selection?: boolean | undefined
+  children?: ReactNode | undefined
 }): JSX.Element {
   const { localization } = useAuthPlugin(organizationPlugin)
   const [columnsOpen, setColumnsOpen] = useState(false)

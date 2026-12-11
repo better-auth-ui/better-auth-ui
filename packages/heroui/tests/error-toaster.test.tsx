@@ -39,7 +39,7 @@ function setup() {
   ) => {
     const mutation = client.getMutationCache().build(client, {
       mutationKey,
-      meta,
+      ...(meta !== undefined && { meta }),
       mutationFn: () => rejectWith(error)
     })
     await expect(mutation.execute(undefined)).rejects.toBe(error)

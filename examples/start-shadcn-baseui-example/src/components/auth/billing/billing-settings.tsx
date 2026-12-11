@@ -92,7 +92,7 @@ function PlanCard({
 }: {
   plan: BillingPlan
   interval: BillingInterval
-  currentPlanId?: string
+  currentPlanId?: string | undefined
   isPending: boolean
   onChoose: (plan: BillingPlan, priceId: string) => void
 }) {
@@ -430,7 +430,7 @@ export function BillingSettings({
                     {
                       planId: selectedPlan.id,
                       priceId,
-                      seats: selectedPlan.seatBased ? 1 : undefined
+                      ...(selectedPlan.seatBased && { seats: 1 })
                     },
                     { onSuccess: followBillingAction }
                   )

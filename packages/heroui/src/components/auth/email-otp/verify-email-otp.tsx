@@ -29,13 +29,14 @@ import {
 import { setAuthFormServerError, useAuthForm } from "../auth-form"
 import { OpenEmailButton } from "../open-email-button"
 import { OtpField } from "../otp-field"
+import { definedProps } from "../../../lib/defined-props"
 
 /** `sessionStorage` key the sign-up and sign-in flows store the pending address under. */
 export const VERIFY_EMAIL_STORAGE_KEY = "better-auth-ui.verify-email"
 
 export type VerifyEmailOtpProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -135,7 +136,9 @@ export function VerifyEmailOtp({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <Card.Header>

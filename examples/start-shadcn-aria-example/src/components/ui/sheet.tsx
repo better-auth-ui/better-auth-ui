@@ -118,7 +118,8 @@ function SheetContent({
 }) {
   return (
     <Sheet
-      className={className}
+      // exactOptionalPropertyTypes: omit className when it is undefined.
+      {...(className !== undefined && { className })}
       side={side}
       showCloseButton={showCloseButton}
       {...props}

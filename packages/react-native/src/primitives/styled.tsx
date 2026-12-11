@@ -23,7 +23,7 @@ import { tw } from "../lib/tw"
  * (and wins), so consumers override with either `className` (this library's
  * utility subset) or `style` (any RN style).
  */
-type WithClass<P> = P & { className?: string }
+type WithClass<P> = P & { className?: string | undefined }
 
 export function Box({
   className,
@@ -105,7 +105,7 @@ export function ScrollBox({
   contentContainerStyle,
   ...props
 }: WithClass<ScrollViewProps> & {
-  contentContainerClassName?: string
+  contentContainerClassName?: string | undefined
 }): JSX.Element {
   const { direction } = useNativeLocale()
   const colors = useThemeColors()

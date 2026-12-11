@@ -38,8 +38,8 @@ function useTabsContext(): TabsContextValue {
 export type TabsProps = {
   selectedKey: string
   onSelectionChange: (key: string) => void
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 } & Omit<ViewProps, "style">
 
 function TabsBase({
@@ -64,9 +64,9 @@ function TabsBase({
 }
 
 export type TabsListProps = {
-  className?: string
-  children?: ReactNode
-  "aria-label"?: string
+  className?: string | undefined
+  children?: ReactNode | undefined
+  "aria-label"?: string | undefined
 }
 
 /**
@@ -88,10 +88,10 @@ function TabsList({ className, children }: TabsListProps) {
 
 export type TabsTabProps = {
   id: string
-  className?: string
-  textClassName?: string
-  isDisabled?: boolean
-  children?: ReactNode
+  className?: string | undefined
+  textClassName?: string | undefined
+  isDisabled?: boolean | undefined
+  children?: ReactNode | undefined
 }
 
 /**
@@ -131,8 +131,8 @@ function TabsTab({
 
 export type TabsPanelProps = {
   id: string
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /** Renders its children only when `id` matches the active `selectedKey`. */
@@ -161,10 +161,10 @@ export const Tabs = Object.assign(TabsBase, {
 export type ChipColor = "default" | "accent" | "success" | "warning" | "danger"
 
 export type ChipProps = {
-  color?: ChipColor
-  className?: string
-  textClassName?: string
-  children?: ReactNode
+  color?: ChipColor | undefined
+  className?: string | undefined
+  textClassName?: string | undefined
+  children?: ReactNode | undefined
 } & Omit<ViewProps, "style">
 
 const CHIP_CONTAINER: Record<ChipColor, string> = {
@@ -216,8 +216,8 @@ function ChipLabel({
   className,
   children
 }: {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }) {
   return <Txt className={cn("text-xs font-medium", className)}>{children}</Txt>
 }
@@ -238,12 +238,12 @@ export const Chip = Object.assign(ChipBase, {
 /* -------------------------------------------------------------------------- */
 
 export type EmptyStateProps = {
-  icon?: ReactNode
+  icon?: ReactNode | undefined
   title: string
-  description?: string
-  action?: ReactNode
-  className?: string
-  children?: ReactNode
+  description?: string | undefined
+  action?: ReactNode | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /**

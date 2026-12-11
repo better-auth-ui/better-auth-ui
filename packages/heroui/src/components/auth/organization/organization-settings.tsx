@@ -7,10 +7,10 @@ import { OrganizationProfile } from "./organization-profile"
 
 /** Props for the {@link OrganizationSettings} component. */
 export type OrganizationSettingsProps = {
-  className?: string
+  className?: string | undefined
   organizationId: string
   organizationSlug: string
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 /**

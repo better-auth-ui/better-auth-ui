@@ -4,6 +4,7 @@ import {
 } from "@better-auth-ui/react/email"
 import { cn } from "@heroui/react"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export type { ChangeEmailConfirmationEmailProps } from "@better-auth-ui/react/email"
 
@@ -30,8 +31,10 @@ export function ChangeEmailConfirmationEmail({
       }}
       classNames={{
         ...classNames,
-        card: cn("border-none rounded-3xl", classNames?.card),
-        button: cn("rounded-full", classNames?.button)
+        ...definedProps({
+          card: cn("border-none rounded-3xl", classNames?.card),
+          button: cn("rounded-full", classNames?.button)
+        })
       }}
       {...props}
     />

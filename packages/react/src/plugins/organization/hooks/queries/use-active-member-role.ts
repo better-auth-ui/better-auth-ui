@@ -19,7 +19,10 @@ import { useActiveOrganization } from "./use-active-organization"
 export type UseActiveMemberRoleOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Omit<UseQueryOptions<ActiveMemberRoleData<TAuthClient>>, "queryKey"> &
-  ActiveMemberRoleParams<TAuthClient>
+  Pick<
+    NonNullable<ActiveMemberRoleParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * React query hook for the signed-in user's own role in an organization.

@@ -2,6 +2,7 @@ import type { OrganizationLocalization } from "@better-auth-ui/core/plugins/orga
 import { TrashBin } from "@gravity-ui/icons"
 import { AlertDialog, Button, Spinner } from "@heroui/react"
 import { useState, type JSX } from "react"
+import { definedProps } from "../../../lib/defined-props"
 
 export function OrganizationTableBulkAction({
   cancelLabel,
@@ -38,7 +39,7 @@ export function OrganizationTableBulkAction({
       <Button
         size="sm"
         variant="danger-soft"
-        isDisabled={disabled}
+        {...definedProps({ isDisabled: disabled })}
         onPress={() => {
           setOpen(true)
         }}

@@ -14,7 +14,7 @@ import { apiKeyPlugin } from "@better-auth-ui/core/plugins/api-key"
 
 export type ApiKeysEmptyProps = {
   onCreatePress: () => void
-  hideCreate?: boolean
+  hideCreate?: boolean | undefined
 }
 export function ApiKeysEmpty({ onCreatePress, hideCreate }: ApiKeysEmptyProps) {
   const { localization: apiKeyLocalization } = useAuthPlugin(apiKeyPlugin)

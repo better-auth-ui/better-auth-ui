@@ -10,7 +10,7 @@ import type { JSX } from "react/jsx-runtime"
 
 export type MagicLinkButtonProps = {
   /** @remarks `AuthView` */
-  view?: AuthView
+  view?: AuthView | undefined
 }
 
 /**

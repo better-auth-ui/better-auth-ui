@@ -7,10 +7,11 @@ import { multiSessionPlugin } from "@better-auth-ui/core/plugins/multi-session"
 
 import { ManageAccount } from "./manage-account"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export type ManageAccountsProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -56,7 +57,11 @@ export function ManageAccounts({
         {multiSessionLocalization.manageAccounts}
       </h2>
 
-      <Card className={cn(className)} variant={variant} {...props}>
+      <Card
+        {...definedProps({ className: cn(className) })}
+        variant={variant}
+        {...props}
+      >
         <Card.Content className="gap-0">
           {allRows.map((row, index) => (
             <div key={row.key}>

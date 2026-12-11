@@ -16,7 +16,7 @@ import { useSession } from "./use-session"
 export type UseListSessionsOptions<TAuthClient extends AuthClient> = Partial<
   UseQueryOptions<ListSessionsData<TAuthClient>>
 > &
-  ListSessionsParams<TAuthClient>
+  Pick<NonNullable<ListSessionsParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * Subscribe to the current user's active sessions via TanStack Query.

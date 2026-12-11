@@ -13,8 +13,8 @@ import {
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 
 export type OrganizationInvitationsEmptyProps = {
-  isInvitePending?: boolean
-  onInvitePress?: () => void
+  isInvitePending?: boolean | undefined
+  onInvitePress?: (() => void) | undefined
 }
 /**
  * Empty state for `OrganizationInvitations`.
@@ -39,9 +39,11 @@ export function OrganizationInvitationsEmpty({
       {(isInvitePending || onInvitePress) && (
         <EmptyContent>
           <Button
-            isDisabled={isInvitePending}
+            {...(isInvitePending !== undefined && {
+              isDisabled: isInvitePending
+            })}
             size="sm"
-            onPress={onInvitePress}
+            {...(onInvitePress !== undefined && { onPress: onInvitePress })}
           >
             {organizationLocalization.inviteMember}
           </Button>

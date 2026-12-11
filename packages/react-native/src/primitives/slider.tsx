@@ -6,24 +6,24 @@ import { Box } from "./styled"
 
 export type SliderProps = {
   value: number
-  onChange?: (value: number) => void
-  minimumValue?: number
-  maximumValue?: number
-  step?: number
-  isDisabled?: boolean
-  className?: string
+  onChange?: ((value: number) => void) | undefined
+  minimumValue?: number | undefined
+  maximumValue?: number | undefined
+  step?: number | undefined
+  isDisabled?: boolean | undefined
+  className?: string | undefined
 }
 
 type NativeSliderProps = {
   value: number
-  onValueChange?: (value: number) => void
-  minimumValue?: number
-  maximumValue?: number
-  step?: number
-  disabled?: boolean
-  minimumTrackTintColor?: string
-  maximumTrackTintColor?: string
-  thumbTintColor?: string
+  onValueChange?: ((value: number) => void) | undefined
+  minimumValue?: number | undefined
+  maximumValue?: number | undefined
+  step?: number | undefined
+  disabled?: boolean | undefined
+  minimumTrackTintColor?: string | undefined
+  maximumTrackTintColor?: string | undefined
+  thumbTintColor?: string | undefined
 }
 
 /**

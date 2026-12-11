@@ -32,10 +32,10 @@ import { ProviderButtons, type SocialLayout } from "../provider-buttons"
 import type { JSX } from "react/jsx-runtime"
 
 export type SignInUsernameProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardVariant
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardVariant | undefined
 }
 
 /** Sign in with a username or email through the shared native form. */

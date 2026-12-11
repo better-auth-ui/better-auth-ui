@@ -6,19 +6,21 @@ import type { ComponentProps, JSX } from "react"
 import { UserAvatar } from "./user-avatar"
 
 export type UserViewProps = {
-  className?: string
-  isPending?: boolean
+  className?: string | undefined
+  isPending?: boolean | undefined
   size?: AvatarProps["size"]
   /**
    * When true, the subtitle line (email when name/username is shown) is hidden.
    * @default false
    */
-  hideSubtitle?: boolean
+  hideSubtitle?: boolean | undefined
   /** @remarks `User` */
-  user?: Partial<User> & {
-    username?: string | null
-    displayUsername?: string | null
-  }
+  user?:
+    | (Partial<User> & {
+        username?: string | null | undefined
+        displayUsername?: string | null | undefined
+      })
+    | undefined
 }
 
 /**

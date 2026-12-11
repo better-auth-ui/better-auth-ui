@@ -20,7 +20,10 @@ export type ListUserInvitationsParams<
 export type ListUserInvitationsOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Omit<QueryOptions<ListUserInvitationsData<TAuthClient>>, "queryKey"> &
-  ListUserInvitationsParams<TAuthClient>
+  Pick<
+    NonNullable<ListUserInvitationsParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * Query options factory for invitations addressed to the current user.

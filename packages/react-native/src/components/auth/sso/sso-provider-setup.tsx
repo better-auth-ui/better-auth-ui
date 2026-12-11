@@ -18,11 +18,11 @@ import { Select } from "../../../primitives/menu"
 import { useAuthForm } from "../auth-form"
 
 export type SsoProviderSetupProps = CardSlotProps & {
-  organizationId?: string
-  defaultOrganizationId?: string
-  provider?: SsoProvider
-  onRegistered?: (provider: RegisterSsoProviderData) => void
-  onSaved?: () => void
+  organizationId?: string | undefined
+  defaultOrganizationId?: string | undefined
+  provider?: SsoProvider | undefined
+  onRegistered?: ((provider: RegisterSsoProviderData) => void) | undefined
+  onSaved?: (() => void) | undefined
 }
 export function SsoProviderSetup({
   provider,
@@ -156,9 +156,9 @@ export function SsoProviderSetup({
                         ].includes(name))
                     return urls.has(name)
                       ? validateAbsoluteUrl(value, {
-                          requiredMessage: required
-                            ? common.auth.fieldRequired
-                            : undefined,
+                          ...(required && {
+                            requiredMessage: common.auth.fieldRequired
+                          }),
                           invalidMessage: localization.invalidUrl
                         })
                       : required

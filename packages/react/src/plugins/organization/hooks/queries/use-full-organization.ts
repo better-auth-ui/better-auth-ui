@@ -17,7 +17,10 @@ import { useSession } from "../../../../hooks/queries/use-session"
 export type UseFullOrganizationOptions<
   TAuthClient extends OrganizationAuthClient
 > = Omit<UseQueryOptions<FullOrganizationData<TAuthClient>>, "queryKey"> &
-  FullOrganizationParams<TAuthClient>
+  Pick<
+    NonNullable<FullOrganizationParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * React query hook for a full organization by query parameters.

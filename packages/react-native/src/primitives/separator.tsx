@@ -5,6 +5,10 @@ import { Box } from "./styled"
 /**
  * Hairline divider. Used inside `FieldSeparator` flanking the "or" label.
  */
-export function Separator({ className }: { className?: string }): JSX.Element {
+export function Separator({
+  className
+}: {
+  className?: string | undefined
+}): JSX.Element {
   return <Box className={cn("h-px bg-border", className)} />
 }

@@ -17,12 +17,12 @@ import { Box, Btn, Txt } from "./styled"
  * ---------------------------------------------------------------------- */
 
 export type SwitchProps = {
-  isSelected?: boolean
-  onChange?: (selected: boolean) => void
-  isDisabled?: boolean
-  name?: string
-  className?: string
-  children?: ReactNode
+  isSelected?: boolean | undefined
+  onChange?: ((selected: boolean) => void) | undefined
+  isDisabled?: boolean | undefined
+  name?: string | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /**
@@ -100,8 +100,8 @@ export function SwitchContent({
   className,
   children
 }: {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }): JSX.Element {
   return (
     <Box className={cn("flex-1", className)}>
@@ -136,11 +136,11 @@ function useRadioGroup(): RadioGroupContextValue {
 }
 
 export type RadioGroupProps = {
-  value?: string
-  onChange?: (value: string) => void
-  isDisabled?: boolean
-  className?: string
-  children?: ReactNode
+  value?: string | undefined
+  onChange?: ((value: string) => void) | undefined
+  isDisabled?: boolean | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /**
@@ -173,9 +173,9 @@ export function RadioGroup({
 
 export type RadioProps = {
   value: string
-  isDisabled?: boolean
-  className?: string
-  children?: ReactNode
+  isDisabled?: boolean | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /**
@@ -236,8 +236,8 @@ export function RadioContent({
   className,
   children
 }: {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }): JSX.Element {
   return <Box className={cn("flex-1 gap-1", className)}>{children}</Box>
 }

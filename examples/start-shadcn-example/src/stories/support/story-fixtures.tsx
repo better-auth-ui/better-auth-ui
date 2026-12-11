@@ -206,7 +206,7 @@ export function StoryShell({
   width = "max-w-2xl"
 }: {
   children: ReactNode
-  width?: "max-w-md" | "max-w-xl" | "max-w-2xl" | "max-w-4xl"
+  width?: "max-w-md" | "max-w-xl" | "max-w-2xl" | "max-w-4xl" | undefined
 }) {
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-background p-6 text-foreground">

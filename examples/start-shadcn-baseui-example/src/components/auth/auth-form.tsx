@@ -105,11 +105,15 @@ export function clearAuthFormFieldServerError(
   if (!fieldMeta?.errorMap.onServer) return
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- AnyFormApi has untyped field names
-  form.setFieldMeta(fieldName as never, (current = fieldMeta) => ({
-    ...current,
-    errorMap: { ...current.errorMap, onServer: undefined },
-    errorSourceMap: { ...current.errorSourceMap, onServer: undefined }
-  }))
+  form.setFieldMeta(fieldName as never, (current = fieldMeta) => {
+    const { onServer: _onServer, ...errorSourceMap } = current.errorSourceMap
+
+    return {
+      ...current,
+      errorMap: { ...current.errorMap, onServer: undefined },
+      errorSourceMap
+    }
+  })
 }
 
 export async function runAuthFormAction(
@@ -245,7 +249,7 @@ function AuthFormSubmitButton({
   disabled,
   isPending,
   ...props
-}: ComponentProps<typeof Button> & { isPending?: boolean }) {
+}: ComponentProps<typeof Button> & { isPending?: boolean | undefined }) {
   const form = useFormContext()
 
   return (
@@ -336,13 +340,12 @@ export function getAuthAdditionalFieldValidators(
   return {
     onChange: ({ value }: { value: AdditionalFieldFormValue }) =>
       validateAdditionalFieldRequired(field, value, requiredMessage),
-    onChangeAsync: field.validate
-      ? ({ value }: { value: AdditionalFieldFormValue }) =>
-          validateAdditionalFieldValue(field, value)
-      : undefined,
-    onChangeAsyncDebounceMs: field.validate
-      ? (field.validateDebounceMs ??
-        DEFAULT_ADDITIONAL_FIELD_VALIDATION_DEBOUNCE_MS)
-      : undefined
+    ...(field.validate && {
+      onChangeAsync: ({ value }: { value: AdditionalFieldFormValue }) =>
+        validateAdditionalFieldValue(field, value),
+      onChangeAsyncDebounceMs:
+        field.validateDebounceMs ??
+        DEFAULT_ADDITIONAL_FIELD_VALIDATION_DEBOUNCE_MS
+    })
   }
 }

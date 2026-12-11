@@ -83,7 +83,12 @@ function AlertDialogContent({
   ...props
 }: React.ComponentProps<typeof AlertDialog>) {
   return (
-    <AlertDialog className={className} size={size} {...props}>
+    <AlertDialog
+      // exactOptionalPropertyTypes: omit className when it is undefined.
+      {...(className !== undefined && { className })}
+      size={size}
+      {...props}
+    >
       {children}
     </AlertDialog>
   )

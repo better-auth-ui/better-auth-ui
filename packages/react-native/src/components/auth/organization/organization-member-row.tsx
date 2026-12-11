@@ -28,8 +28,8 @@ import { readAdditionalFieldValue } from "../../../lib/additional-field-value"
 export type OrganizationMemberRowProps = {
   member: Member & { user: Partial<User> }
   organization: Organization
-  isOwner?: boolean
-  visibleFields?: readonly string[]
+  isOwner?: boolean | undefined
+  visibleFields?: readonly string[] | undefined
 }
 export function OrganizationMemberRow({
   member,

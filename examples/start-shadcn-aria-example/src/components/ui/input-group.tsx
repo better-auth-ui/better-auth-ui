@@ -118,6 +118,8 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
 
 function InputGroupInput({
   className,
+  placeholder,
+  style,
   ...props
 }: React.ComponentProps<"input">) {
   return (
@@ -127,6 +129,9 @@ function InputGroupInput({
         "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
         className
       )}
+      // exactOptionalPropertyTypes: omit placeholder and style when undefined.
+      {...(placeholder !== undefined && { placeholder })}
+      {...(style !== undefined && { style })}
       {...props}
     />
   )
@@ -134,6 +139,7 @@ function InputGroupInput({
 
 function InputGroupTextarea({
   className,
+  style,
   ...props
 }: React.ComponentProps<"textarea">) {
   return (
@@ -143,6 +149,8 @@ function InputGroupTextarea({
         "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
         className
       )}
+      // exactOptionalPropertyTypes: omit style when it is undefined.
+      {...(style !== undefined && { style })}
       {...props}
     />
   )

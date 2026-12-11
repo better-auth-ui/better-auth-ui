@@ -17,7 +17,7 @@ import type { InferData } from "@better-auth-ui/core"
 
 export type UseRoleOptions<T extends OrganizationRolesAuthClient> = Accessor<
   Omit<QueryOptions<OrganizationRoleData<T>>, "queryKey"> &
-    OrganizationRoleParams<T>
+    Pick<NonNullable<OrganizationRoleParams<T>>, "fetchOptions" | "query">
 >
 
 export function useRole<T extends OrganizationRolesAuthClient>(

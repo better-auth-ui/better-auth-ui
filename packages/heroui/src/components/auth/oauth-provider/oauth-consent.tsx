@@ -35,12 +35,13 @@ import {
 import { useSyncExternalStore, type JSX } from "react"
 
 import { UserAvatar } from "../user/user-avatar"
+import { definedProps } from "../../../lib/defined-props"
 
 export type OAuthConsentProps = {
-  className?: string
+  className?: string | undefined
   /** The complete signed query. Pass it from your router for same-page navigation. */
   oauthQuery?: string
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 const subscribeToQuery = (onChange: () => void) => {
@@ -72,7 +73,7 @@ export function OAuthConsent({
     query === undefined ? undefined : parseOAuthAuthorizationRequest(query)
   const publicClient = usePublicOAuthClient(oauthClient, request?.clientId, {
     enabled: Boolean(session && request?.clientId),
-    oauthQuery: query,
+    ...(query !== undefined && { oauthQuery: query }),
     retry: false,
     staleTime: 0,
     gcTime: 0
@@ -105,7 +106,7 @@ export function OAuthConsent({
 
   if (invalidRequest) {
     return (
-      <Card className={cardClassName} variant={variant}>
+      <Card {...definedProps({ className: cardClassName })} variant={variant}>
         <Card.Header>
           <Card.Title className="text-xl font-semibold">
             {localization.invalidRequest}
@@ -120,10 +121,12 @@ export function OAuthConsent({
 
   return (
     <Card
-      className={cn(
-        "max-h-[calc(100dvh-2rem)] w-full max-w-lg gap-0 overflow-hidden p-0",
-        className
-      )}
+      {...definedProps({
+        className: cn(
+          "max-h-[calc(100dvh-2rem)] w-full max-w-lg gap-0 overflow-hidden p-0",
+          className
+        )
+      })}
       variant={variant}
     >
       <div
@@ -195,7 +198,9 @@ export function OAuthConsent({
                       scopeMetadata,
                       scope,
                       {
-                        clientId: request.clientId,
+                        ...(request.clientId !== undefined && {
+                          clientId: request.clientId
+                        }),
                         requestedScopes: request.scopes
                       }
                     )

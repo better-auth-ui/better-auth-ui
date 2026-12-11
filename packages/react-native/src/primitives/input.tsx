@@ -41,19 +41,19 @@ const BASE_INPUT =
   "h-11 rounded-lg border border-border px-3 text-base text-foreground"
 
 export type InputProps = {
-  multiline?: boolean
-  numberOfLines?: number
-  autoCapitalize?: TextInputProps["autoCapitalize"]
-  placeholder?: string
-  required?: boolean
-  variant?: InputVariant
-  className?: string
+  multiline?: boolean | undefined
+  numberOfLines?: number | undefined
+  autoCapitalize?: TextInputProps["autoCapitalize"] | undefined
+  placeholder?: string | undefined
+  required?: boolean | undefined
+  variant?: InputVariant | undefined
+  className?: string | undefined
   /** Override password masking (used by the show/hide toggle). */
-  secureTextEntry?: boolean
+  secureTextEntry?: boolean | undefined
   /** Forwarded autoComplete; overrides the enclosing field's. */
-  autoComplete?: string
+  autoComplete?: string | undefined
   /** Override the keyboard type (e.g. numeric for a number additional field). */
-  keyboardType?: TextInputProps["keyboardType"]
+  keyboardType?: TextInputProps["keyboardType"] | undefined
 }
 
 /**
@@ -125,9 +125,9 @@ function InputGroupBase({
   className,
   children
 }: {
-  variant?: InputVariant
-  className?: string
-  children?: ReactNode
+  variant?: InputVariant | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }) {
   return (
     <Box
@@ -150,13 +150,13 @@ function InputGroupInput({
   keyboardType,
   className
 }: {
-  name?: string
-  placeholder?: string
-  type?: "text" | "password"
-  required?: boolean
-  autoComplete?: string
-  keyboardType?: TextInputProps["keyboardType"]
-  className?: string
+  name?: string | undefined
+  placeholder?: string | undefined
+  type?: "text" | "password" | undefined
+  required?: boolean | undefined
+  autoComplete?: string | undefined
+  keyboardType?: TextInputProps["keyboardType"] | undefined
+  className?: string | undefined
 }) {
   const { direction } = useNativeLocale()
   const field = useField()
@@ -192,8 +192,8 @@ function InputGroupAdornment({
   className,
   children
 }: {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }) {
   return (
     <Box className={cn("h-full items-center justify-center px-2", className)}>

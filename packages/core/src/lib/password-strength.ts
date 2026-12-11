@@ -38,7 +38,7 @@ export type PasswordStrength = {
 
 export type EvaluatePasswordStrengthOptions = {
   /** The minimum the form itself enforces. Anything shorter can't beat `weak`. */
-  minLength?: number
+  minLength?: number | undefined
 }
 
 const SEQUENCES = ["abcdefghijklmnopqrstuvwxyz", "0123456789", "qwertyuiop"]

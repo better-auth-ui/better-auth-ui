@@ -21,7 +21,10 @@ import type { InferData } from "@better-auth-ui/core"
 export type UseListPasskeysOptions<TAuthClient extends PasskeyAuthClient> =
   Accessor<
     Omit<QueryOptions<ListPasskeysData<TAuthClient>>, "queryKey"> &
-      ListPasskeysParams<TAuthClient>
+      Pick<
+        NonNullable<ListPasskeysParams<TAuthClient>>,
+        "fetchOptions" | "query"
+      >
   >
 
 /**

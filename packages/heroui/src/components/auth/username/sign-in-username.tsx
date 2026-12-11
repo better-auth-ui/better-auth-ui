@@ -41,12 +41,13 @@ import { FieldSeparator } from "../field-separator"
 import { LastUsedBadge } from "../last-login-method/last-used-badge"
 import { ProviderButtons, type SocialLayout } from "../provider-buttons"
 import { ReauthenticationNotice } from "../reauthentication"
+import { definedProps } from "../../../lib/defined-props"
 
 export type SignInUsernameProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -158,7 +159,9 @@ export function SignInUsername({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <AuthPrompts view="signIn" />
@@ -205,9 +208,10 @@ export function SignInUsername({
               >
                 {(field) => (
                   <TextField
-                    isInvalid={
-                      isAuthFormFieldInvalid(field.state.meta) || undefined
-                    }
+                    {...definedProps({
+                      isInvalid:
+                        isAuthFormFieldInvalid(field.state.meta) || undefined
+                    })}
                     name={field.name}
                     type="text"
                     autoComplete={withPasskeyAutoFill(
@@ -258,9 +262,10 @@ export function SignInUsername({
               >
                 {(field) => (
                   <TextField
-                    isInvalid={
-                      isAuthFormFieldInvalid(field.state.meta) || undefined
-                    }
+                    {...definedProps({
+                      isInvalid:
+                        isAuthFormFieldInvalid(field.state.meta) || undefined
+                    })}
                     minLength={emailAndPassword.minPasswordLength}
                     maxLength={emailAndPassword.maxPasswordLength}
                     name={field.name}

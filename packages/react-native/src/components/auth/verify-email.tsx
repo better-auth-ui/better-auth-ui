@@ -17,8 +17,8 @@ import { toast } from "../../primitives/toast"
 import { OpenEmailButton } from "./open-email-button"
 
 export type VerifyEmailProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 /** Seconds the resend button stays disabled to prevent spamming the endpoint. */

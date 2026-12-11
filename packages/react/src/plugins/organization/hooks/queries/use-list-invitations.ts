@@ -21,7 +21,10 @@ export type UseListOrganizationInvitationsOptions<
   UseQueryOptions<ListOrganizationInvitationsData<TAuthClient>>,
   "queryKey"
 > &
-  ListOrganizationInvitationsParams<TAuthClient>
+  Pick<
+    NonNullable<ListOrganizationInvitationsParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * React query hook for organization invitations.

@@ -72,7 +72,7 @@ export function CreateOrganizationDialog({
           value.additionalFields
         ),
         name: value.name,
-        slug: hideSlug ? undefined : value.slug
+        ...(!hideSlug && { slug: value.slug })
       })
       if (generation === submissionGeneration.current) onOpenChange(false)
     }

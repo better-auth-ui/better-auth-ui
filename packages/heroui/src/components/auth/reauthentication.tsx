@@ -17,7 +17,7 @@ function useIsReauthenticationSignIn() {
 }
 
 export type ReauthenticationActionProps = {
-  className?: string
+  className?: string | undefined
   showTitle?: boolean
 }
 

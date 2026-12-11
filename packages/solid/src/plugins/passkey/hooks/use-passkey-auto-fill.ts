@@ -62,7 +62,9 @@ export function usePasskeyAutoFill<TAuthClient extends PasskeyAuthClient>(
 
       signInPasskey.mutate({
         autoFill: true,
-        fetchOptions: options?.fetchOptions
+        ...(options?.fetchOptions !== undefined && {
+          fetchOptions: options.fetchOptions
+        })
       })
     })
 

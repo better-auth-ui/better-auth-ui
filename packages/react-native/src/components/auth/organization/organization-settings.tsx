@@ -8,8 +8,8 @@ import { OrganizationProfile } from "./organization-profile"
 import type { JSX } from "react/jsx-runtime"
 
 export type OrganizationSettingsProps = SettingsViewProps & {
-  organizationId?: string
-  organizationSlug?: string
+  organizationId?: string | undefined
+  organizationSlug?: string | undefined
 }
 
 /**

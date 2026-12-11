@@ -28,7 +28,7 @@ export const organizationPluginBase = createAuthPlugin(
         enabled: nativeLogo.enabled,
         size: nativeLogo.size,
         extension: nativeLogo.extension,
-        delete: nativeLogo.delete
+        ...(nativeLogo.delete !== undefined && { delete: nativeLogo.delete })
       }
     })
 

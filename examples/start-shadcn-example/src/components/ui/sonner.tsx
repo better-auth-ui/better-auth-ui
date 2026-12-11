@@ -7,7 +7,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      // exactOptionalPropertyTypes: the upstream cast must exclude undefined.
+      theme={theme as NonNullable<ToasterProps["theme"]>}
       className="toaster group"
       icons={{
         success: (

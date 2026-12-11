@@ -25,7 +25,7 @@ import {
 export type OrganizationInvitationTableRowProps = {
   columnIds: readonly string[]
   invitation: Invitation
-  selectableRow?: OrganizationSelectableRow<Invitation>
+  selectableRow?: OrganizationSelectableRow<Invitation> | undefined
 }
 
 export function OrganizationInvitationTableRow({

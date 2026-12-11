@@ -50,14 +50,15 @@ import { OtpField } from "../otp-field"
 import { ProviderButtons, type SocialLayout } from "../provider-buttons"
 import { ReauthenticationNotice } from "../reauthentication"
 import { InternationalPhoneField } from "./international-phone-field"
+import { definedProps } from "../../../lib/defined-props"
 
 type PhoneNumberMode = "code" | "password"
 
 export type PhoneNumberProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /** Sign in with either a phone verification code or a phone and password. */
@@ -221,7 +222,9 @@ export function PhoneNumber({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <AuthPrompts view="phoneNumber" />

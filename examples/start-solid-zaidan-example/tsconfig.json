@@ -17,6 +17,10 @@
     // Zaidan's calendar.tsx reads `dataset.calendarAnimationSnapshot`. Keep
     // copied registry files byte-identical instead of patching them.
     "noPropertyAccessFromIndexSignature": false,
+    // Zaidan's registry files (calendar, tooltip, checkbox and others) pass
+    // possibly undefined values to Kobalte and DOM props. Keep them
+    // byte-identical instead of patching them.
+    "exactOptionalPropertyTypes": false,
     "skipLibCheck": true,
     "types": ["node", "vite/client"],
     "paths": {

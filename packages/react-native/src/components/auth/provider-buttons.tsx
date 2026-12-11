@@ -8,7 +8,7 @@ import { ProviderButton } from "./provider-button"
 export type SocialLayout = "auto" | "horizontal" | "vertical" | "grid"
 
 export type ProviderButtonsProps = {
-  socialLayout?: SocialLayout
+  socialLayout?: SocialLayout | undefined
 }
 
 /**

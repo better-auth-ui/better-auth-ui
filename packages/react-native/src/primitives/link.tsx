@@ -8,18 +8,18 @@ import { Txt } from "./styled"
 
 export type LinkProps = {
   /** Internal auth view to navigate to (shorthand for `{ section: "auth", view }`). */
-  view?: AuthView
+  view?: AuthView | undefined
   /** Section-qualified target (settings / organization). Takes precedence over `view`. */
-  target?: ViewTarget
+  target?: ViewTarget | undefined
   /** External URL — opened in the system browser. */
-  href?: string
-  params?: Record<string, string>
-  replace?: boolean
-  isDisabled?: boolean
-  className?: string
+  href?: string | undefined
+  params?: Record<string, string> | undefined
+  replace?: boolean | undefined
+  isDisabled?: boolean | undefined
+  className?: string | undefined
   /** Escape hatch for custom press handling. */
-  onPress?: () => void
-  children?: ReactNode
+  onPress?: (() => void) | undefined
+  children?: ReactNode | undefined
 }
 
 /**
@@ -40,6 +40,10 @@ export function Link({
   children
 }: LinkProps): JSX.Element {
   const navigation = useAuthNavigation()
+  const navigateOptions = {
+    ...(params !== undefined && { params }),
+    ...(replace !== undefined && { replace })
+  }
 
   const handlePress = () => {
     if (isDisabled) return
@@ -48,11 +52,11 @@ export function Link({
       return
     }
     if (target) {
-      navigation.push(target, { params, replace })
+      navigation.push(target, navigateOptions)
       return
     }
     if (view) {
-      navigation.push(view, { params, replace })
+      navigation.push(view, navigateOptions)
       return
     }
     if (href && /^https?:\/\//u.test(href)) {

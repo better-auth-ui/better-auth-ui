@@ -9,8 +9,8 @@ import type { JSX } from "react/jsx-runtime"
 export type TeamSwitcherProps = {
   organizationId: string
   organizationSlug: string
-  className?: string
-  onSelectionChange?: (teamId: string) => void
+  className?: string | undefined
+  onSelectionChange?: ((teamId: string) => void) | undefined
 }
 /** Team selection belongs to the route, scoped to an explicit organization. */
 export function TeamSwitcher({

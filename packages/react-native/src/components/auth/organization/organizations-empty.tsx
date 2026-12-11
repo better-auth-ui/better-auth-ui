@@ -8,7 +8,7 @@ import type { JSX } from "react/jsx-runtime"
 
 export type OrganizationsEmptyProps = {
   onCreatePress: () => void
-  isDisabled?: boolean
+  isDisabled?: boolean | undefined
 }
 
 /**

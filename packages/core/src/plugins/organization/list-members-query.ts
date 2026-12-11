@@ -20,7 +20,10 @@ export type ListOrganizationMembersParams<
 export type ListOrganizationMembersOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Omit<QueryOptions<ListOrganizationMembersData<TAuthClient>>, "queryKey"> &
-  ListOrganizationMembersParams<TAuthClient>
+  Pick<
+    NonNullable<ListOrganizationMembersParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * Query options factory for organization members visible to the current user.

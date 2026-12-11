@@ -23,7 +23,10 @@ export type ListOrganizationInvitationsOptions<
   QueryOptions<ListOrganizationInvitationsData<TAuthClient>>,
   "queryKey"
 > &
-  ListOrganizationInvitationsParams<TAuthClient>
+  Pick<
+    NonNullable<ListOrganizationInvitationsParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * Query options factory for organization invitations visible to the current user.

@@ -2,6 +2,7 @@ import type { OrganizationLocalization } from "@better-auth-ui/core/plugins/orga
 import { Button, Dropdown, Label } from "@heroui/react"
 import { ORGANIZATION_TABLE_PAGE_SIZE_OPTIONS } from "./organization-table-state"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export function OrganizationTablePagination({
   disabled,
@@ -49,7 +50,11 @@ export function OrganizationTablePagination({
       </p>
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Dropdown>
-          <Button size="sm" variant="secondary" isDisabled={disabled}>
+          <Button
+            size="sm"
+            variant="secondary"
+            {...definedProps({ isDisabled: disabled })}
+          >
             {localization.rowsPerPage}: {pageSize}
           </Button>
           <Dropdown.Popover>

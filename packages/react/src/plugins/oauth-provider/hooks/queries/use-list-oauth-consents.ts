@@ -14,7 +14,10 @@ import { useSession } from "../../../../hooks/queries/use-session"
 export type UseListOAuthConsentsOptions<
   TAuthClient extends OAuthProviderAuthClient
 > = Omit<UseQueryOptions<ListOAuthConsentsData<TAuthClient>>, "queryKey"> &
-  ListOAuthConsentsParams<TAuthClient>
+  Pick<
+    NonNullable<ListOAuthConsentsParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * Subscribe to the OAuth applications the signed-in user has authorized.

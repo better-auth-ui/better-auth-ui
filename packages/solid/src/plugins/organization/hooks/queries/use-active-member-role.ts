@@ -24,7 +24,10 @@ export type UseActiveMemberRoleOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Accessor<
   Omit<QueryOptions<ActiveMemberRoleData<TAuthClient>>, "queryKey"> &
-    ActiveMemberRoleParams<TAuthClient>
+    Pick<
+      NonNullable<ActiveMemberRoleParams<TAuthClient>>,
+      "fetchOptions" | "query"
+    >
 >
 
 /**

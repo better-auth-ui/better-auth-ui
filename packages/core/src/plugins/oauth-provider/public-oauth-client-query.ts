@@ -13,14 +13,13 @@ export type PublicOAuthClientData<
   TAuthClient extends OAuthProviderAuthClient = OAuthProviderAuthClient
 > = InferData<TAuthClient["oauth2"]["publicClient"]>
 
+type PublicOAuthClientRequest<
+  TAuthClient extends OAuthProviderAuthClient = OAuthProviderAuthClient
+> = NonNullable<Parameters<TAuthClient["oauth2"]["publicClient"]>[0]>
+
 export type PublicOAuthClientParams<
   TAuthClient extends OAuthProviderAuthClient = OAuthProviderAuthClient
-> = Partial<
-  Omit<
-    NonNullable<Parameters<TAuthClient["oauth2"]["publicClient"]>[0]>,
-    "query"
-  >
-> & {
+> = Partial<Pick<PublicOAuthClientRequest<TAuthClient>, "fetchOptions">> & {
   /**
    * The complete signed authorization query, including `sig` and `exp`.
    * Uses `publicClientPrelogin` to verify the query before returning metadata.
@@ -99,11 +98,10 @@ export const ensurePublicOAuthClient = <
 ) => {
   const { fetchOptions, oauthQuery, ...queryOptions } = options ?? {}
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- rebuilds the generic params from their own fields
-  const params = {
-    fetchOptions,
-    oauthQuery
-  } as PublicOAuthClientParams<TAuthClient>
+  const params: PublicOAuthClientParams<TAuthClient> = {
+    ...(fetchOptions !== undefined && { fetchOptions }),
+    ...(oauthQuery !== undefined && { oauthQuery })
+  }
 
   return queryClient.ensureQueryData({
     ...publicOAuthClientOptions(authClient, clientId, params),
@@ -121,11 +119,10 @@ export const prefetchPublicOAuthClient = <
 ) => {
   const { fetchOptions, oauthQuery, ...queryOptions } = options ?? {}
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- rebuilds the generic params from their own fields
-  const params = {
-    fetchOptions,
-    oauthQuery
-  } as PublicOAuthClientParams<TAuthClient>
+  const params: PublicOAuthClientParams<TAuthClient> = {
+    ...(fetchOptions !== undefined && { fetchOptions }),
+    ...(oauthQuery !== undefined && { oauthQuery })
+  }
 
   return queryClient.prefetchQuery({
     ...publicOAuthClientOptions(authClient, clientId, params),
@@ -143,11 +140,10 @@ export const fetchPublicOAuthClient = <
 ) => {
   const { fetchOptions, oauthQuery, ...queryOptions } = options ?? {}
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- rebuilds the generic params from their own fields
-  const params = {
-    fetchOptions,
-    oauthQuery
-  } as PublicOAuthClientParams<TAuthClient>
+  const params: PublicOAuthClientParams<TAuthClient> = {
+    ...(fetchOptions !== undefined && { fetchOptions }),
+    ...(oauthQuery !== undefined && { oauthQuery })
+  }
 
   return queryClient.fetchQuery({
     ...publicOAuthClientOptions(authClient, clientId, params),

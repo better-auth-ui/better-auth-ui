@@ -23,16 +23,16 @@ import { Box, Txt } from "./styled"
 export type FieldType = "text" | "email" | "password" | "url"
 
 export type FieldContextValue = {
-  accessibilityLabel?: string
+  accessibilityLabel?: string | undefined
   labelId: string
   value: string
   setValue: (value: string) => void
   error: string | undefined
   isDisabled: boolean
   type: FieldType
-  autoComplete?: string
-  name?: string
-  onBlur?: () => void
+  autoComplete?: string | undefined
+  name?: string | undefined
+  onBlur?: (() => void) | undefined
 }
 
 const FieldContext = createContext<FieldContextValue | null>(null)
@@ -49,22 +49,22 @@ export function useField(): FieldContextValue {
 }
 
 export type TextFieldProps = {
-  accessibilityLabel?: string
-  name?: string
-  type?: FieldType
-  autoComplete?: string
-  isDisabled?: boolean
+  accessibilityLabel?: string | undefined
+  name?: string | undefined
+  type?: FieldType | undefined
+  autoComplete?: string | undefined
+  isDisabled?: boolean | undefined
   /** Controlled value. Omit it to keep the value inside this field. */
-  value?: string
-  onChange?: (value: string) => void
-  onBlur?: () => void
-  error?: string
+  value?: string | undefined
+  onChange?: ((value: string) => void) | undefined
+  onBlur?: (() => void) | undefined
+  error?: string | undefined
   /** Returns a localized error string, or `undefined` when valid. */
   validate?: (value: string) => string | undefined
-  minLength?: number
-  maxLength?: number
-  className?: string
-  children?: ReactNode
+  minLength?: number | undefined
+  maxLength?: number | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /** Adapt the legacy validate prop to TanStack Form for standalone consumers. */
@@ -210,9 +210,9 @@ export function Label({
   isDisabled,
   children
 }: {
-  className?: string
-  isDisabled?: boolean
-  children?: ReactNode
+  className?: string | undefined
+  isDisabled?: boolean | undefined
+  children?: ReactNode | undefined
 }): JSX.Element {
   const field = useContext(FieldContext)
   return (
@@ -233,7 +233,7 @@ export function Label({
 export function FieldError({
   className
 }: {
-  className?: string
+  className?: string | undefined
 }): JSX.Element | null {
   const { error } = useField()
   if (!error) return null

@@ -11,11 +11,11 @@ import { EditApiKeyDialog } from "./edit-api-key-dialog"
 export type ApiKeyProps = {
   apiKey: ListedApiKey
   /** Hide the row's delete button (e.g., when caller lacks `apiKey:delete`). */
-  hideDelete?: boolean
+  hideDelete?: boolean | undefined
   /** Hide the row's edit button (e.g., when caller lacks `apiKey:update`). */
-  hideUpdate?: boolean
+  hideUpdate?: boolean | undefined
   /** Scope the delete payload to an organization (sets `configId`). */
-  organizationId?: string
+  organizationId?: string | undefined
 }
 
 export function ApiKey({

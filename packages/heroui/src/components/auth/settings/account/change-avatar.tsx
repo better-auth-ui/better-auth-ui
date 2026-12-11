@@ -7,7 +7,7 @@ import { type ChangeEvent, type JSX, useRef, useState } from "react"
 import { UserAvatar } from "../../user/user-avatar"
 
 export type ChangeAvatarProps = {
-  className?: string
+  className?: string | undefined
 }
 
 export function ChangeAvatar({ className }: ChangeAvatarProps): JSX.Element {

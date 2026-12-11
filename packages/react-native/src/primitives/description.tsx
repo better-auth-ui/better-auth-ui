@@ -10,8 +10,8 @@ export function Description({
   className,
   children
 }: {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }): JSX.Element {
   return <Txt className={cn("text-sm text-muted", className)}>{children}</Txt>
 }

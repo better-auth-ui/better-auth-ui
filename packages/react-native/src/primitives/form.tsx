@@ -44,8 +44,8 @@ export function NativeForm({
   ...value
 }: Omit<FormContextValue, "register"> & {
   validationForm: AnyFormApi
-  children?: ReactNode
-  className?: string
+  children?: ReactNode | undefined
+  className?: string | undefined
 }): JSX.Element {
   const id = useId()
   const nextValidator = useRef(0)
@@ -73,9 +73,9 @@ export function Form({
   className,
   children
 }: {
-  onSubmit?: () => void | Promise<void>
-  className?: string
-  children?: ReactNode
+  onSubmit?: (() => void | Promise<void>) | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }): JSX.Element {
   const api = useCompatibilityForm(onSubmit)
   return (

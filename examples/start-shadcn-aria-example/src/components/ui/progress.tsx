@@ -7,10 +7,11 @@ import {
   type ProgressBarProps as ProgressPrimitiveProps,
 } from "react-aria-components"
 
+// exactOptionalPropertyTypes: accept undefined from the primitive render props.
 type ProgressContextValue = {
-  percentage?: number
+  percentage?: number | undefined
   isIndeterminate: boolean
-  valueText?: string
+  valueText?: string | undefined
 }
 
 const ProgressContext = React.createContext<ProgressContextValue | null>(null)

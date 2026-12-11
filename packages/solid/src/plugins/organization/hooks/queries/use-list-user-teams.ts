@@ -18,7 +18,7 @@ import type { InferData } from "@better-auth-ui/core"
 export type UseListUserTeamsOptions<T extends OrganizationTeamsAuthClient> =
   Accessor<
     Omit<QueryOptions<ListUserTeamsData<T>>, "queryKey"> &
-      ListUserTeamsParams<T>
+      Pick<NonNullable<ListUserTeamsParams<T>>, "fetchOptions" | "query">
   >
 
 export function useListUserTeams<T extends OrganizationTeamsAuthClient>(

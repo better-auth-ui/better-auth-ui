@@ -16,7 +16,7 @@ import type { JSX } from "react/jsx-runtime"
 
 export type ListedPasskey = {
   id: string
-  name?: string | null
+  name?: string | null | undefined
   createdAt: Date
 }
 

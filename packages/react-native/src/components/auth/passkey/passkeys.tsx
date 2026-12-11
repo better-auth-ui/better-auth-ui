@@ -114,7 +114,9 @@ function PasskeyDialog({
       if (action.type === "add") {
         const result = await add.mutateAsync({
           name: value.name.trim(),
-          authenticatorAttachment
+          ...(authenticatorAttachment !== undefined && {
+            authenticatorAttachment
+          })
         })
         // oxlint-disable-next-line typescript/only-throw-error -- Better Auth error payloads are plain objects that the error toaster reads by code and status.
         if (result.error) throw result.error

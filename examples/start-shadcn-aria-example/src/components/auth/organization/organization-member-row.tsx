@@ -36,14 +36,16 @@ export type OrganizationMemberRowProps = {
   member: Member & {
     user: Partial<User>
   }
-  isOwner?: boolean
-  ownerCount?: number
+  isOwner?: boolean | undefined
+  ownerCount?: number | undefined
   organization: Organization
-  selectableRow?: OrganizationSelectableRow<
-    Member & {
-      user: Partial<User>
-    }
-  >
+  selectableRow?:
+    | OrganizationSelectableRow<
+        Member & {
+          user: Partial<User>
+        }
+      >
+    | undefined
 }
 export function OrganizationMemberRow({
   columnIds,

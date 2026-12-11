@@ -17,15 +17,15 @@ export type ComboBoxProps = {
   inputValue: string
   onInputValueChange: (value: string) => void
   /** Controlled selected option key, or `undefined` when nothing is selected. */
-  selectedKey?: string
-  onSelectionChange?: (key: string) => void
-  placeholder?: string
-  isDisabled?: boolean
-  fullWidth?: boolean
-  className?: string
+  selectedKey?: string | undefined
+  onSelectionChange?: ((key: string) => void) | undefined
+  placeholder?: string | undefined
+  isDisabled?: boolean | undefined
+  fullWidth?: boolean | undefined
+  className?: string | undefined
   /** Empty-state text shown when no option matches the current query. */
-  noResultsText?: string
-  "aria-label"?: string
+  noResultsText?: string | undefined
+  "aria-label"?: string | undefined
 }
 
 /**

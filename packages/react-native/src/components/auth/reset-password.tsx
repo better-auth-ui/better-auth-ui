@@ -14,9 +14,9 @@ import { useAuthForm } from "./auth-form"
 import { usePasswordValidation } from "./password-field"
 
 export type ResetPasswordProps = {
-  className?: string
-  token?: string
-  variant?: CardVariant
+  className?: string | undefined
+  token?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 export function ResetPassword({

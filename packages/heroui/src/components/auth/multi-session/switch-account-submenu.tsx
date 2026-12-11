@@ -6,9 +6,10 @@ import { multiSessionPlugin } from "@better-auth-ui/core/plugins/multi-session"
 
 import { SwitchAccountSubmenuContent } from "./switch-account-submenu-content"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export type SwitchAccountSubmenuProps = {
-  className?: string
+  className?: string | undefined
   hideSubtitle?: boolean
 }
 
@@ -37,7 +38,7 @@ export function SwitchAccountSubmenu({
   return (
     <Dropdown.SubmenuTrigger>
       <Dropdown.Item
-        className={className}
+        {...definedProps({ className })}
         textValue={multiSessionLocalization.switchAccount}
       >
         <ArrowRightArrowLeft className="text-muted" />

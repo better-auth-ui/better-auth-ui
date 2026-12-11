@@ -40,6 +40,7 @@ import { OrganizationTablePagination } from "./organization-table-pagination"
 import { OrganizationTableSelectAll } from "./organization-table-selection"
 import { useOrganizationTableState } from "./organization-table-state"
 import { OrganizationTableViewOptions } from "./organization-table-view-options"
+import { definedProps } from "../../../lib/defined-props"
 
 const invitationColumnHelper = createOrganizationColumnHelper<Invitation>()
 const invitationColumns = invitationColumnHelper.columns([
@@ -66,7 +67,7 @@ const EMPTY_INVITATIONS: Invitation[] = []
 
 /** Props for the {@link OrganizationInvitations} component. */
 export type OrganizationInvitationsProps = {
-  className?: string
+  className?: string | undefined
 }
 
 /**
@@ -456,7 +457,9 @@ export function OrganizationInvitations({
                   getTanStackSorting(descriptor, tableState.sorting)
                 )
               }}
-              sortDescriptor={getHeroUISortDescriptor(tableState.sorting)}
+              {...definedProps({
+                sortDescriptor: getHeroUISortDescriptor(tableState.sorting)
+              })}
             >
               <Table.Header>
                 {columnIds.map((id) => headerCells[id])}

@@ -4,16 +4,19 @@ import { Person } from "@gravity-ui/icons"
 import { Avatar, type AvatarProps, cn, Skeleton } from "@heroui/react"
 import type { User } from "better-auth"
 import type { JSX, ReactNode } from "react"
+import { definedProps } from "../../../lib/defined-props"
 
 export type UserAvatarProps = {
-  className?: string
+  className?: string | undefined
   fallback?: ReactNode
   isPending?: boolean
   /** @remarks `User` */
-  user?: Partial<User> & {
-    username?: string | null
-    displayUsername?: string | null
-  }
+  user?:
+    | (Partial<User> & {
+        username?: string | null | undefined
+        displayUsername?: string | null | undefined
+      })
+    | undefined
   size?: AvatarProps["size"]
 }
 
@@ -44,11 +47,13 @@ export function UserAvatar({
   if ((isPending || sessionPending) && !user) {
     return (
       <Skeleton
-        className={cn(
-          "rounded-full",
-          size === "sm" ? "size-8" : size === "md" ? "size-10" : "size-12",
-          className
-        )}
+        {...definedProps({
+          className: cn(
+            "rounded-full",
+            size === "sm" ? "size-8" : size === "md" ? "size-10" : "size-12",
+            className
+          )
+        })}
         style={style}
       />
     )
@@ -84,7 +89,7 @@ export function UserAvatar({
         className={cn(
           size === "lg" ? "text-xl" : size === "md" ? "text-base" : "text-sm"
         )}
-        delayMs={resolvedUser?.image ? 600 : undefined}
+        {...definedProps({ delayMs: resolvedUser?.image ? 600 : undefined })}
       >
         {fallback || initials || <Person className="size-4" />}
       </Avatar.Fallback>

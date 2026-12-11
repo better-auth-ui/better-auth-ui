@@ -17,7 +17,7 @@ export type UseListRolesOptions<T extends OrganizationRolesAuthClient> = Omit<
   UseQueryOptions<ListRolesData<T>>,
   "queryKey"
 > &
-  ListRolesParams<T>
+  Pick<NonNullable<ListRolesParams<T>>, "fetchOptions" | "query">
 
 export function useListRoles<T extends OrganizationRolesAuthClient>(
   authClient: T,

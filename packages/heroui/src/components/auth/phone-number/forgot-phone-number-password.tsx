@@ -11,13 +11,14 @@ import { Card, type CardProps, cn, Description, Link } from "@heroui/react"
 import { useAuthForm } from "../auth-form"
 import { InternationalPhoneField } from "./international-phone-field"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export const PHONE_NUMBER_RESET_STORAGE_KEY =
   "better-auth-ui.phone-number-reset"
 
 export type ForgotPhoneNumberPasswordProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /** Request the verification code used to reset a phone credential password. */
@@ -67,7 +68,9 @@ export function ForgotPhoneNumberPassword({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <Card.Header>

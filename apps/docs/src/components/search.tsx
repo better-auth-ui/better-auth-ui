@@ -15,7 +15,7 @@ import { useI18n } from "fumadocs-ui/contexts/i18n"
 
 export default function DefaultSearchDialog(props: SharedProps) {
   const { locale } = useI18n() // (optional) for i18n
-  const search = useStaticSearch({ locale })
+  const search = useStaticSearch(locale === undefined ? {} : { locale })
 
   return (
     <SearchDialog {...search} {...props}>

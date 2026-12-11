@@ -13,7 +13,7 @@ import { useSession } from "../../../../hooks/queries/use-session"
 
 export type UseListTeamMembersOptions<T extends OrganizationTeamsAuthClient> =
   Omit<UseQueryOptions<ListTeamMembersData<T>>, "queryKey"> &
-    ListTeamMembersParams<T>
+    Pick<NonNullable<ListTeamMembersParams<T>>, "fetchOptions" | "query">
 export function useListTeamMembers<T extends OrganizationTeamsAuthClient>(
   authClient: T,
   options: UseListTeamMembersOptions<T>,

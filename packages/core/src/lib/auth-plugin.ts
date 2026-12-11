@@ -23,9 +23,9 @@ export type AuthPluginLocalizationResolver = (
  */
 // oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging needs an interface
 export interface AuthPluginViewPaths {
-  admin?: Record<string, string>
-  auth?: Record<string, string>
-  settings?: Record<string, string>
+  admin?: Record<string, string> | undefined
+  auth?: Record<string, string> | undefined
+  settings?: Record<string, string> | undefined
 }
 
 /**
@@ -39,21 +39,21 @@ export type AuthPluginBase = {
   /** Unique identifier. Used as a React key and localization namespace. */
   id: string
   /** Localization defaults contributed by the plugin. */
-  localization?: Record<string, unknown>
+  localization?: Record<string, unknown> | undefined
   /** @internal Consumer overrides retained so they win over locale messages. */
-  _localizationOverrides?: Record<string, unknown>
+  _localizationOverrides?: Record<string, unknown> | undefined
   /** @internal Recomputes values derived from localization. */
-  _localizationResolver?: AuthPluginLocalizationResolver
+  _localizationResolver?: AuthPluginLocalizationResolver | undefined
   /**
    * View-path segments the plugin contributes. Read by host components
    * (e.g. `<Auth>`, `MagicLinkButton`) via `useAuthPlugin(plugin).viewPaths`.
    */
-  viewPaths?: AuthPluginViewPaths
+  viewPaths?: AuthPluginViewPaths | undefined
   /**
    * Additional user fields contributed by the plugin. These are merged with
    * user-defined additionalFields in the auth config.
    */
-  additionalFields?: AdditionalFields
+  additionalFields?: AdditionalFields | undefined
 }
 
 /**

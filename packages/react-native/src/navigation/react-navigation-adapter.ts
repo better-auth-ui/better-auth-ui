@@ -111,10 +111,9 @@ export function createReactNavigationNavigation(
           return {
             section,
             view: entry[0],
-            slug:
-              typeof route?.params?.["slug"] === "string"
-                ? route.params["slug"]
-                : undefined
+            ...(typeof route?.params?.["slug"] === "string" && {
+              slug: route.params["slug"]
+            })
           }
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the key comes from the typed view paths; Object.entries widens it to string
         if (section === "auth") return { section, view: entry[0] as AuthView }
@@ -164,7 +163,7 @@ export function createReactNavigationNavigation(
       }
       push(target, {
         params: getNavigationParams(navOptions.to, navOptions.params),
-        replace: navOptions.replace
+        ...(navOptions.replace !== undefined && { replace: navOptions.replace })
       })
     }
   }

@@ -46,7 +46,7 @@ export function SignInEthereumButton({ view }: SignInEthereumButtonProps) {
     connector: plugin.connector,
     domain: plugin.domain,
     uri: plugin.uri,
-    statement: plugin.statement
+    ...(plugin.statement !== undefined && { statement: plugin.statement })
   })
   const isPending =
     useIsMutating({ mutationKey: authMutationKeys.signIn.all }) +
@@ -111,10 +111,9 @@ export function SignInEthereumButton({ view }: SignInEthereumButtonProps) {
                 onChange: ({ value }) =>
                   validateEmailAddress(value, {
                     invalidMessage: localization.auth.invalidEmail,
-                    requiredMessage:
-                      plugin.email === "required"
-                        ? localization.auth.fieldRequired
-                        : undefined
+                    ...(plugin.email === "required" && {
+                      requiredMessage: localization.auth.fieldRequired
+                    })
                   })
               }}
             >

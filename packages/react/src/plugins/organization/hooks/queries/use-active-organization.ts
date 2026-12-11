@@ -21,7 +21,10 @@ import { useAuthPlugin } from "../../../../hooks/use-auth-plugin"
 export type UseActiveOrganizationOptions<
   TAuthClient extends OrganizationAuthClient
 > = Omit<UseQueryOptions<ActiveOrganizationData<TAuthClient>>, "queryKey"> &
-  ActiveOrganizationParams<TAuthClient>
+  Pick<
+    NonNullable<ActiveOrganizationParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * React query hook for the active organization.

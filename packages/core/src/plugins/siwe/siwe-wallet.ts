@@ -74,7 +74,7 @@ export type SiweMessageInput = SiweConnectedWallet & {
   domain: string
   uri: string
   nonce: string
-  statement?: string
+  statement?: string | undefined
   issuedAt?: Date
   expirationTime?: Date
   notBefore?: Date

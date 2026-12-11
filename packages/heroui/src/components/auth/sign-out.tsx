@@ -1,9 +1,10 @@
 import { useAuth, useSignOut } from "@better-auth-ui/react"
 import { cn, Spinner } from "@heroui/react"
 import { useEffect, useRef, type JSX } from "react"
+import { definedProps } from "../../lib/defined-props"
 
 export type SignOutProps = {
-  className?: string
+  className?: string | undefined
 }
 
 /**
@@ -39,6 +40,9 @@ export function SignOut({ className }: SignOutProps): JSX.Element {
   }, [signOut])
 
   return (
-    <Spinner className={cn("mx-auto my-auto", className)} color="current" />
+    <Spinner
+      {...definedProps({ className: cn("mx-auto my-auto", className) })}
+      color="current"
+    />
   )
 }

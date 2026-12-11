@@ -19,7 +19,7 @@ export type AccountInfoOptions<TAuthClient extends AuthClient> = Omit<
   QueryOptions<AccountInfoData<TAuthClient>>,
   "queryKey"
 > &
-  AccountInfoParams<TAuthClient>
+  Pick<NonNullable<AccountInfoParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * Query options factory for provider-specific account info.

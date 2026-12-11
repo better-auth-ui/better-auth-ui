@@ -58,11 +58,11 @@ export function PasswordField({
   label: string
   value: string
   onChange: (value: string) => void
-  onBlur?: () => void
-  error?: string
-  isPending?: boolean
-  strengthMeter?: boolean
-  autoComplete?: string
+  onBlur?: (() => void) | undefined
+  error?: string | undefined
+  isPending?: boolean | undefined
+  strengthMeter?: boolean | undefined
+  autoComplete?: string | undefined
 }): JSX.Element {
   const { localization } = useAuth()
   const [visible, setVisible] = useState(false)

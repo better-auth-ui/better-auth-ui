@@ -4,6 +4,7 @@ import {
 } from "@better-auth-ui/react/email"
 import { cn } from "@heroui/react"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export type { OtpEmailProps } from "@better-auth-ui/react/email"
 
@@ -30,7 +31,9 @@ export function OtpEmail({
       }}
       classNames={{
         ...classNames,
-        card: cn("border-none rounded-3xl", classNames?.card)
+        ...definedProps({
+          card: cn("border-none rounded-3xl", classNames?.card)
+        })
       }}
       {...props}
     />

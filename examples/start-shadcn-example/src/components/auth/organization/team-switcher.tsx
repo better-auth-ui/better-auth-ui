@@ -87,7 +87,10 @@ export function TeamSwitcher({
           <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
         </DropdownMenuTrigger>
       )}
-      <DropdownMenuContent align={align} className="min-w-56">
+      <DropdownMenuContent
+        {...(align !== undefined && { align })}
+        className="min-w-56"
+      >
         {allowClear && (
           <DropdownMenuItem
             onClick={() => {

@@ -40,7 +40,7 @@ export function useAuthenticate<TAuthClient extends AuthClient>(
     navigate({
       to: signInPath,
       view: "signIn",
-      params: currentURL ? { redirectTo: currentURL } : undefined,
+      ...(currentURL ? { params: { redirectTo: currentURL } } : {}),
       replace: true
     })
   }, [

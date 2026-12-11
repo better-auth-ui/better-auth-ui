@@ -27,9 +27,9 @@ type AvatarContextValue = {
 const AvatarContext = createContext<AvatarContextValue | null>(null)
 
 export type AvatarProps = {
-  size?: AvatarSize
-  className?: string
-  children?: ReactNode
+  size?: AvatarSize | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 function AvatarBase({ size = "sm", className, children }: AvatarProps) {
@@ -51,7 +51,13 @@ function AvatarBase({ size = "sm", className, children }: AvatarProps) {
   )
 }
 
-function AvatarImage({ src, alt }: { src?: string; alt?: string }) {
+function AvatarImage({
+  src,
+  alt
+}: {
+  src?: string | undefined
+  alt?: string | undefined
+}) {
   const context = useContext(AvatarContext)
   const colors = useThemeColors()
   if (!src) return null
@@ -74,9 +80,9 @@ function AvatarFallback({
   children
 }: {
   /** Accepted for parity; the image simply overlays the fallback when loaded. */
-  delayMs?: number
-  className?: string
-  children?: ReactNode
+  delayMs?: number | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }) {
   return (
     <Box className={cn("items-center justify-center", className)}>

@@ -17,17 +17,17 @@ import { useForm } from "./form"
 import { Btn, Txt } from "./styled"
 
 export type ButtonProps = {
-  variant?: ButtonVariant
-  size?: ButtonSize
-  isPending?: boolean
-  isDisabled?: boolean
-  isIconOnly?: boolean
+  variant?: ButtonVariant | undefined
+  size?: ButtonSize | undefined
+  isPending?: boolean | undefined
+  isDisabled?: boolean | undefined
+  isIconOnly?: boolean | undefined
   /** Accepted for parity with the web API; RN drives form submit manually. */
-  type?: "button" | "submit"
-  className?: string
-  textClassName?: string
-  "aria-label"?: string
-  children?: ReactNode
+  type?: "button" | "submit" | undefined
+  className?: string | undefined
+  textClassName?: string | undefined
+  "aria-label"?: string | undefined
+  children?: ReactNode | undefined
 } & Omit<PressableProps, "children" | "disabled" | "style">
 
 /**

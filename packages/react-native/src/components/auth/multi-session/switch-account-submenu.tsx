@@ -9,8 +9,8 @@ import { ArrowRightArrowLeft } from "../../../primitives/ui-icons"
 import { SwitchAccountSubmenuContent } from "./switch-account-submenu-content"
 
 export type SwitchAccountSubmenuProps = {
-  className?: string
-  hideSubtitle?: boolean
+  className?: string | undefined
+  hideSubtitle?: boolean | undefined
 }
 
 /**

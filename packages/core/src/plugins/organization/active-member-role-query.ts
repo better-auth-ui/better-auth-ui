@@ -20,7 +20,10 @@ export type ActiveMemberRoleParams<
 export type ActiveMemberRoleOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Omit<QueryOptions<ActiveMemberRoleData<TAuthClient>>, "queryKey"> &
-  ActiveMemberRoleParams<TAuthClient>
+  Pick<
+    NonNullable<ActiveMemberRoleParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * Query options factory for the signed-in user's own role in an organization.

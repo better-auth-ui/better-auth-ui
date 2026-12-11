@@ -18,7 +18,7 @@ export type UseOrganizationOptions<
   UseQueryOptions<OrganizationData<TAuthClient>>,
   "queryFn" | "queryKey"
 > &
-  OrganizationParams<TAuthClient>
+  Pick<NonNullable<OrganizationParams<TAuthClient>>, "fetchOptions" | "query">
 
 /**
  * React query hook for an explicitly selected organization.

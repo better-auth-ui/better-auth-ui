@@ -19,8 +19,8 @@ export type CreateApiKeyDialogProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   /** Create an organization-owned key by passing the organization id. */
-  organizationId?: string
-  configId?: string
+  organizationId?: string | undefined
+  configId?: string | undefined
 }
 
 /** Create a key in the selected configuration and display its secret once. */

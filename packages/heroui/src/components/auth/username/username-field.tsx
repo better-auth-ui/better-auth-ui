@@ -14,6 +14,7 @@ import { useDebouncer } from "@tanstack/react-pacer"
 import { usernamePlugin } from "@better-auth-ui/core/plugins/username"
 import type { AdditionalFieldProps } from "../additional-field"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 /**
  * Renderer for the `username` additional field. Owns availability checking,
@@ -92,12 +93,11 @@ export function UsernameField({
       autoComplete="username"
       minLength={minUsernameLength}
       maxLength={maxUsernameLength}
-      isDisabled={isPending}
-      isReadOnly={field.readOnly}
+      {...definedProps({ isDisabled: isPending, isReadOnly: field.readOnly })}
       value={username}
       onBlur={onBlur}
       onChange={handleChange}
-      isInvalid={isInvalid}
+      {...definedProps({ isInvalid })}
       validate={(val) => {
         if (!val) {
           if (field.required) return authLocalization.auth.fieldRequired
@@ -126,7 +126,7 @@ export function UsernameField({
         )}
 
         <InputGroup.Input
-          placeholder={field.placeholder}
+          {...definedProps({ placeholder: field.placeholder })}
           required={field.required}
         />
 

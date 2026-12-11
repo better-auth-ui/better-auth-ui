@@ -23,7 +23,7 @@ const segmentColors: Record<FilledLevel, string> = {
 export type PasswordStrengthMeterProps = {
   /** The password as typed. Renders nothing while it is empty. */
   password: string
-  className?: string
+  className?: string | undefined
 }
 
 /**

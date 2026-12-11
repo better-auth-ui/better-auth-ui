@@ -24,7 +24,10 @@ export type ListOAuthConsentsParams<
 export type ListOAuthConsentsOptions<
   TAuthClient extends OAuthProviderAuthClient = OAuthProviderAuthClient
 > = Omit<QueryOptions<ListOAuthConsentsData<TAuthClient>>, "queryKey"> &
-  ListOAuthConsentsParams<TAuthClient>
+  Pick<
+    NonNullable<ListOAuthConsentsParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * Query options factory for the OAuth applications the user has authorized.

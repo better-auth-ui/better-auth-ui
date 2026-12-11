@@ -14,11 +14,11 @@ import { SignUp } from "./sign-up"
 import { VerifyEmail } from "./verify-email"
 
 export type AuthProps = {
-  className?: string
+  className?: string | undefined
   path?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardProps["variant"]
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardProps["variant"] | undefined
   /** @remarks `AuthView` */
   view?: AuthView
 }

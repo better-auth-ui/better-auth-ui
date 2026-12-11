@@ -21,7 +21,7 @@ import type { JSX } from "react/jsx-runtime"
 export function SwitchAccountSubmenuContent({
   hideSubtitle
 }: {
-  hideSubtitle?: boolean
+  hideSubtitle?: boolean | undefined
 }): JSX.Element {
   const { authClient, basePaths, viewPaths } = useAuth<MultiSessionAuthClient>()
   const { localization: multiSessionLocalization } =

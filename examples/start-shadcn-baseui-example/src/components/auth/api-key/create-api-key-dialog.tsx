@@ -41,7 +41,7 @@ export type CreateApiKeyDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   /** Create an organization-owned key by passing the organization id. */
-  organizationId?: string
+  organizationId?: string | undefined
 }
 
 export function CreateApiKeyDialog({

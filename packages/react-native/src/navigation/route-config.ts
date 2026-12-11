@@ -7,25 +7,31 @@ import {
 import type { ViewTarget } from "./types"
 
 export type NavigationRouteConfig = {
-  basePaths?: Partial<typeof basePaths>
-  viewPaths?: {
-    auth?: Record<string, string | undefined>
-    settings?: Record<string, string | undefined>
-    admin?: Record<string, string | undefined>
-    organization?: Record<string, string | undefined>
-  }
-  slugPrefix?: string
-  baseURL?: string
-  onUnhandledNavigate?: (options: NavigateOptions) => void
+  basePaths?:
+    | { [K in keyof typeof basePaths]?: (typeof basePaths)[K] | undefined }
+    | undefined
+  viewPaths?:
+    | {
+        auth?: Record<string, string | undefined> | undefined
+        settings?: Record<string, string | undefined> | undefined
+        admin?: Record<string, string | undefined> | undefined
+        organization?: Record<string, string | undefined> | undefined
+      }
+    | undefined
+  slugPrefix?: string | undefined
+  baseURL?: string | undefined
+  onUnhandledNavigate?: ((options: NavigateOptions) => void) | undefined
 }
 
-function defined<T extends object>(value: T | undefined): Partial<T> {
+type Defined<T> = { [K in keyof T]?: Exclude<T[K], undefined> }
+
+function defined<T extends object>(value: T | undefined): Defined<T> {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- drops undefined entries, so the result keeps the input's keys
   return Object.fromEntries(
     Object.entries(value ?? {}).filter(
       ([, nextValue]) => nextValue !== undefined
     )
-  ) as Partial<T>
+  ) as Defined<T>
 }
 
 export function mergeRouteConfig(

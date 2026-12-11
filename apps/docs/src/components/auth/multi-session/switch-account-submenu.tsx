@@ -36,7 +36,7 @@ export function SwitchAccountSubmenu({ className }: SwitchAccountSubmenuProps) {
 
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger className={className}>
+      <DropdownMenuSubTrigger {...(className !== undefined && { className })}>
         <ArrowLeftRight className="text-muted-foreground" />
 
         {multiSessionLocalization.switchAccount}

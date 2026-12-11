@@ -5,12 +5,12 @@ import { Box, Btn, Txt } from "./styled"
 import { Check } from "./ui-icons"
 
 export type CheckboxProps = {
-  isSelected?: boolean
-  onChange?: (selected: boolean) => void
-  isDisabled?: boolean
-  name?: string
-  className?: string
-  children?: ReactNode
+  isSelected?: boolean | undefined
+  onChange?: ((selected: boolean) => void) | undefined
+  isDisabled?: boolean | undefined
+  name?: string | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /**

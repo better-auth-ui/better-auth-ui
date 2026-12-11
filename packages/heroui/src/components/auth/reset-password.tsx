@@ -22,10 +22,11 @@ import {
 import { useEffect, useState, type JSX } from "react"
 import { isAuthFormFieldInvalid, useAuthForm } from "./auth-form"
 import { PasswordStrengthMeter } from "./password-strength-meter"
+import { definedProps } from "../../lib/defined-props"
 
 export type ResetPasswordProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -103,7 +104,9 @@ export function ResetPassword({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <Card.Header>
@@ -150,7 +153,7 @@ export function ResetPassword({
                       field.handleChange(value)
                       setIsCompromised(false)
                     }}
-                    isInvalid={isInvalid || undefined}
+                    {...definedProps({ isInvalid: isInvalid || undefined })}
                     isDisabled={isPending}
                     validationBehavior="aria"
                   >
@@ -238,9 +241,10 @@ export function ResetPassword({
                     onBlur={field.handleBlur}
                     onChange={field.handleChange}
                     value={field.state.value}
-                    isInvalid={
-                      isAuthFormFieldInvalid(field.state.meta) || undefined
-                    }
+                    {...definedProps({
+                      isInvalid:
+                        isAuthFormFieldInvalid(field.state.meta) || undefined
+                    })}
                     validationBehavior="aria"
                   >
                     <Label>{localization.auth.confirmPassword}</Label>

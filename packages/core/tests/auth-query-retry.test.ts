@@ -88,9 +88,9 @@ describe("createAuthQueryFetchOptions", () => {
     } as ErrorContext
 
     expect(fetchOptions.onError).toBe(onError)
-    expect(fetchOptions.plugins?.[0]).toBe(existingPlugin)
+    expect(fetchOptions.plugins[0]).toBe(existingPlugin)
 
-    const retryPlugin = fetchOptions.plugins?.at(-1)
+    const retryPlugin = fetchOptions.plugins.at(-1)
 
     await expect(retryPlugin?.hooks?.onError?.(context)).rejects.toMatchObject({
       status: 429,
@@ -115,7 +115,7 @@ describe("createAuthQueryFetchOptions", () => {
       error: new Error("Unavailable")
     } as ErrorContext
 
-    const retryPlugin = fetchOptions.plugins?.at(-1)
+    const retryPlugin = fetchOptions.plugins.at(-1)
 
     await expect(retryPlugin?.hooks?.onError?.(context)).rejects.toMatchObject({
       status: 503,

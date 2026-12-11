@@ -4,7 +4,7 @@ export type AgentPromptOptions = {
   intent: AgentPromptIntent
   title?: string
   docsPath?: string
-  markdown?: string
+  markdown?: string | undefined
   version?: string
 }
 

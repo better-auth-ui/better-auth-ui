@@ -5,8 +5,8 @@ import { Organizations } from "./organizations"
 import { UserInvitations } from "./user-invitations"
 
 export type OrganizationsSettingsProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**

@@ -3,10 +3,11 @@ import { useAuth, useListAccounts } from "@better-auth-ui/react"
 import { Card, type CardProps, cn, Skeleton } from "@heroui/react"
 import { LinkedAccount } from "./linked-account"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../../lib/defined-props"
 
 export type LinkedAccountsProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -70,7 +71,11 @@ export function LinkedAccounts({
         {localization.settings.linkedAccounts}
       </h2>
 
-      <Card className={cn(className)} variant={variant} {...props}>
+      <Card
+        {...definedProps({ className: cn(className) })}
+        variant={variant}
+        {...props}
+      >
         <Card.Content className="gap-0">
           {isPending
             ? socialProviders?.map((provider, index) => (

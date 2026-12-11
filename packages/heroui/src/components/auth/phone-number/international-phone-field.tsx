@@ -14,19 +14,20 @@ import {
   TextField
 } from "@heroui/react"
 import { useMemo, type JSX } from "react"
+import { definedProps } from "../../../lib/defined-props"
 
 type InternationalPhoneFieldProps = {
   adapter: PhoneNumberAdapter
   countryLabel: string
-  countryCodes?: readonly PhoneNumberCountryCode[]
-  error?: string
-  isDisabled?: boolean
-  locale?: string
-  name?: string
+  countryCodes?: readonly PhoneNumberCountryCode[] | undefined
+  error?: string | undefined
+  isDisabled?: boolean | undefined
+  locale?: string | undefined
+  name?: string | undefined
   phoneLabel: string
   placeholder: string
   value: PhoneNumberValue
-  variant?: "primary" | "secondary"
+  variant?: "primary" | "secondary" | undefined
   onChange: (value: PhoneNumberValue) => void
 }
 
@@ -56,7 +57,7 @@ export function InternationalPhoneField({
     <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-2">
       <Select
         aria-label={countryLabel}
-        isDisabled={isDisabled}
+        {...definedProps({ isDisabled })}
         value={value.country}
         onChange={(country) => {
           if (!country) return
@@ -105,7 +106,7 @@ export function InternationalPhoneField({
         name={name}
         type="tel"
         autoComplete="tel-national"
-        isDisabled={isDisabled}
+        {...definedProps({ isDisabled })}
         isInvalid={Boolean(error)}
         value={value.display}
         onChange={(input) => {

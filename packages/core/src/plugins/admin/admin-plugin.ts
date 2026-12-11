@@ -46,7 +46,7 @@ const resolveValues = (values?: string | readonly string[]) => {
 
 /** Check whether a target requires Better Auth's `user:impersonate-admins` permission. */
 export function isAdminTarget(
-  user: { id: string; role?: string | null },
+  user: { id: string; role?: string | null | undefined },
   adminRoles: readonly string[] = ["admin"],
   adminUserIds: readonly string[] = []
 ): boolean {

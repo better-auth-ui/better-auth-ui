@@ -8,6 +8,12 @@ import type * as BetterAuthUiReactModule from "@better-auth-ui/react"
 
 const config = resolveAuthConfig({ authClient: {} as AuthClient })
 const plugin = organizationPlugin()
+
+function roleLabel(role: string): string {
+  const label = plugin.roles[role]
+  if (label === undefined) throw new Error(`Missing role label: ${role}`)
+  return label
+}
 const organization = { id: "organization-1" }
 const inviteMember = vi
   .fn<(...args: unknown[]) => unknown>()
@@ -49,9 +55,9 @@ describe("HeroUI invitation roles", () => {
       })
     )
     const member = await screen.findByRole("option", {
-      name: plugin.roles["member"]
+      name: roleLabel("member")
     })
-    const admin = screen.getByRole("option", { name: plugin.roles["admin"] })
+    const admin = screen.getByRole("option", { name: roleLabel("admin") })
     expect(member.getAttribute("aria-selected")).toBe("true")
     await user.click(admin)
     await waitFor(() => {
@@ -91,13 +97,13 @@ describe("HeroUI invitation roles", () => {
     trigger.focus()
     await user.keyboard("{ArrowDown}")
     const member = await screen.findByRole("option", {
-      name: plugin.roles["member"]
+      name: roleLabel("member")
     })
     await waitFor(() => {
       expect(document.activeElement).toBe(member)
     })
     await user.keyboard("{Home}")
-    const owner = screen.getByRole("option", { name: plugin.roles["owner"] })
+    const owner = screen.getByRole("option", { name: roleLabel("owner") })
     await waitFor(() => {
       expect(document.activeElement).toBe(owner)
     })

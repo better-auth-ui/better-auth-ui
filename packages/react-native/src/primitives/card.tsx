@@ -10,9 +10,9 @@ export type CardVariant =
   | (string & Record<never, never>)
 
 export type CardProps = {
-  variant?: CardVariant
-  className?: string
-  children?: ReactNode
+  variant?: CardVariant | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 } & Omit<ViewProps, "style">
 
 function CardBase({ variant, className, children, ...props }: CardProps) {
@@ -36,8 +36,8 @@ function CardHeader({
   className,
   children
 }: {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }) {
   return <Box className={cn(className)}>{children}</Box>
 }
@@ -46,8 +46,8 @@ function CardTitle({
   className,
   children
 }: {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }) {
   return (
     <Txt className={cn("text-xl font-semibold text-foreground", className)}>
@@ -60,8 +60,8 @@ function CardContent({
   className,
   children
 }: {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }) {
   return <Box className={cn(className)}>{children}</Box>
 }
@@ -70,8 +70,8 @@ function CardFooter({
   className,
   children
 }: {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }) {
   return <Box className={cn(className)}>{children}</Box>
 }

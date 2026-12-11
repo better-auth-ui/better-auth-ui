@@ -18,7 +18,10 @@ import { useActiveOrganization } from "./use-active-organization"
 export type UseHasPermissionOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Omit<UseQueryOptions<HasPermissionData<TAuthClient>>, "queryKey"> &
-  HasPermissionParams<TAuthClient>
+  Pick<
+    NonNullable<HasPermissionParams<TAuthClient>>,
+    "fetchOptions" | "organizationId" | "permissions"
+  >
 
 /**
  * React query hook for organization permission checks.

@@ -35,7 +35,10 @@ export type ActiveOrganizationParams<
 export type ActiveOrganizationOptions<
   TAuthClient extends OrganizationAuthClient = OrganizationAuthClient
 > = Omit<QueryOptions<ActiveOrganizationData<TAuthClient>>, "queryKey"> &
-  ActiveOrganizationParams<TAuthClient>
+  Pick<
+    NonNullable<ActiveOrganizationParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 type ActiveOrganizationQuery<TAuthClient extends OrganizationAuthClient> =
   NonNullable<ActiveOrganizationParams<TAuthClient>> extends {
@@ -101,7 +104,7 @@ export function activeOrganizationOptions<
 ) {
   type TData = ActiveOrganizationData<TAuthClient>
   const query = params?.query as
-    | { organizationSlug?: string | null }
+    | { organizationSlug?: string | null | undefined }
     | undefined
   const hasNoActiveOrganization = query?.organizationSlug === null
   const queryKey = organizationQueryKeys.activeOrganization(

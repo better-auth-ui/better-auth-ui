@@ -28,7 +28,7 @@ function EmailLinkSent({
   className,
   variant
 }: AuthViewProps & {
-  email?: string
+  email?: string | undefined
   description: string
   onResend: () => void
   isPending: boolean

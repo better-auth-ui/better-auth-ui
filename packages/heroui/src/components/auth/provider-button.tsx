@@ -18,6 +18,7 @@ import { Button, type ButtonProps, cn, Spinner } from "@heroui/react"
 import { useIsMutating } from "@tanstack/react-query"
 import { LastUsedBadge } from "./last-login-method/last-used-badge"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../lib/defined-props"
 
 export type ProviderButtonProps = {
   provider: AuthSocialProvider
@@ -94,7 +95,9 @@ export function ProviderButton({
       variant={variant}
       isPending={isPending}
       onPress={handleSignIn}
-      className={cn("relative overflow-visible", className)}
+      {...definedProps({
+        className: cn("relative overflow-visible", className)
+      })}
       {...props}
     >
       {signInSocialPending || signInPopupPending ? (

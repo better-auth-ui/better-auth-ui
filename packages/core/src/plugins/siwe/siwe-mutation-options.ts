@@ -19,7 +19,7 @@ export type SignInSiweConfig = {
   connector: SiweWalletConnector
   domain: string
   uri: string
-  statement?: string
+  statement?: string | undefined
 }
 
 export const signInSiweOptions = (

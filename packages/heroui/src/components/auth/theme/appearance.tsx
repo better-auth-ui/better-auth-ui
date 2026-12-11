@@ -17,10 +17,11 @@ import {
 
 import { themePluginBase } from "../../../lib/auth/theme-plugin-base"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export type AppearanceProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -45,13 +46,17 @@ export function Appearance({
         {localization.appearance}
       </h2>
 
-      <Card className={cn("p-4 gap-4", className)} variant={variant} {...props}>
+      <Card
+        {...definedProps({ className: cn("p-4 gap-4", className) })}
+        variant={variant}
+        {...props}
+      >
         <Card.Content>
           <Label>{localization.theme}</Label>
 
           <RadioGroup
             variant={variant === "transparent" ? "secondary" : "primary"}
-            value={hydrated ? theme : ""}
+            {...definedProps({ value: hydrated ? theme : "" })}
             onChange={setTheme}
             isDisabled={!hydrated || !theme}
           >
@@ -59,14 +64,16 @@ export function Appearance({
               {themes.includes("system") && (
                 <Radio
                   value="system"
-                  className={cn(
-                    "mt-0 px-4 pb-4 pt-3 rounded-xl",
-                    "border border-transparent data-[selected=true]:border-accent data-[selected=true]:bg-accent/10",
-                    "data-[focus-visible=true]:border-accent data-[focus-visible=true]:bg-accent/10",
-                    variant === "transparent"
-                      ? "bg-surface"
-                      : "bg-surface-secondary"
-                  )}
+                  {...definedProps({
+                    className: cn(
+                      "mt-0 px-4 pb-4 pt-3 rounded-xl",
+                      "border border-transparent data-[selected=true]:border-accent data-[selected=true]:bg-accent/10",
+                      "data-[focus-visible=true]:border-accent data-[focus-visible=true]:bg-accent/10",
+                      variant === "transparent"
+                        ? "bg-surface"
+                        : "bg-surface-secondary"
+                    )
+                  })}
                 >
                   <Radio.Content className="gap-2">
                     <div className="flex gap-2 justify-between">
@@ -88,14 +95,16 @@ export function Appearance({
               {themes.includes("light") && (
                 <Radio
                   value="light"
-                  className={cn(
-                    "mt-0 px-4 pb-4 pt-3 rounded-xl",
-                    "border border-transparent data-[selected=true]:border-accent data-[selected=true]:bg-accent/10",
-                    "data-[focus-visible=true]:border-accent data-[focus-visible=true]:bg-accent/10",
-                    variant === "transparent"
-                      ? "bg-surface"
-                      : "bg-surface-secondary"
-                  )}
+                  {...definedProps({
+                    className: cn(
+                      "mt-0 px-4 pb-4 pt-3 rounded-xl",
+                      "border border-transparent data-[selected=true]:border-accent data-[selected=true]:bg-accent/10",
+                      "data-[focus-visible=true]:border-accent data-[focus-visible=true]:bg-accent/10",
+                      variant === "transparent"
+                        ? "bg-surface"
+                        : "bg-surface-secondary"
+                    )
+                  })}
                 >
                   <Radio.Content className="gap-2">
                     <div className="flex gap-2 justify-between">
@@ -117,14 +126,16 @@ export function Appearance({
               {themes.includes("dark") && (
                 <Radio
                   value="dark"
-                  className={cn(
-                    "mt-0 px-4 pb-4 pt-3 rounded-xl",
-                    "border border-transparent data-[selected=true]:border-accent data-[selected=true]:bg-accent/10",
-                    "data-[focus-visible=true]:border-accent data-[focus-visible=true]:bg-accent/10",
-                    variant === "transparent"
-                      ? "bg-surface"
-                      : "bg-surface-secondary"
-                  )}
+                  {...definedProps({
+                    className: cn(
+                      "mt-0 px-4 pb-4 pt-3 rounded-xl",
+                      "border border-transparent data-[selected=true]:border-accent data-[selected=true]:bg-accent/10",
+                      "data-[focus-visible=true]:border-accent data-[focus-visible=true]:bg-accent/10",
+                      variant === "transparent"
+                        ? "bg-surface"
+                        : "bg-surface-secondary"
+                    )
+                  })}
                 >
                   <Radio.Content className="gap-2">
                     <div className="flex gap-2 justify-between">

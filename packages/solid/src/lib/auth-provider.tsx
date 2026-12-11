@@ -50,7 +50,7 @@ export type AuthProviderProps<TAuthClient extends AuthClient = AuthClient> =
   AuthConfigOptions<TAuthClient> & {
     children?: JSX.Element | (() => JSX.Element)
     /** TanStack QueryClient to use for your application's queries. */
-    queryClient?: QueryClient
+    queryClient?: QueryClient | undefined
   }
 
 const resolveProviderChildren = (children: AuthProviderProps["children"]) =>

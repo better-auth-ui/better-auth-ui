@@ -271,7 +271,7 @@ function RoleRow({
   variant
 }: CardSlotProps & {
   role: Role
-  visibleFields?: readonly string[]
+  visibleFields?: readonly string[] | undefined
   organizationId: string
   canUpdate: boolean
   canDelete: boolean
@@ -424,7 +424,7 @@ function RoleDialog({
   onClose
 }: {
   organizationId: string
-  role?: Role
+  role?: Role | undefined
   onClose: () => void
 }) {
   const { authClient, localization: common } =

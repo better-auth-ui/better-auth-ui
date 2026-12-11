@@ -16,14 +16,15 @@ import {
 import { emailOtpPlugin } from "@better-auth-ui/core/plugins/email-otp"
 import { isAuthFormFieldInvalid, useAuthForm } from "../auth-form"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 /** `sessionStorage` key the reset-code form reads the pending address from. */
 export const RESET_PASSWORD_OTP_STORAGE_KEY =
   "better-auth-ui.reset-password-otp"
 
 export type ForgotPasswordOtpProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -81,7 +82,9 @@ export function ForgotPasswordOtp({
 
   return (
     <Card
-      className={cn("w-full max-w-sm gap-4 md:p-6", className)}
+      {...definedProps({
+        className: cn("w-full max-w-sm gap-4 md:p-6", className)
+      })}
       variant={variant}
     >
       <Card.Header>
@@ -115,9 +118,10 @@ export function ForgotPasswordOtp({
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={field.handleChange}
-                  isInvalid={
-                    isAuthFormFieldInvalid(field.state.meta) || undefined
-                  }
+                  {...definedProps({
+                    isInvalid:
+                      isAuthFormFieldInvalid(field.state.meta) || undefined
+                  })}
                   validationBehavior="aria"
                 >
                   <Label>{localization.auth.email}</Label>

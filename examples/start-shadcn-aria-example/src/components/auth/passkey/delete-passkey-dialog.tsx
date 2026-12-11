@@ -20,7 +20,7 @@ import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey"
 
 export type ListedPasskey = {
   id: string
-  name?: string | null
+  name?: string | null | undefined
   createdAt: Date
 }
 export type DeletePasskeyDialogProps = {

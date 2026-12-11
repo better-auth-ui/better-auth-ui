@@ -28,7 +28,11 @@ export function OrganizationTableViewOptions({
 }) {
   return (
     <DropdownMenuTrigger>
-      <Button size="sm" variant="outline" isDisabled={disabled}>
+      <Button
+        size="sm"
+        variant="outline"
+        {...(disabled !== undefined && { isDisabled: disabled })}
+      >
         <Settings2 data-icon="inline-start" />
         {localization.columns}
       </Button>

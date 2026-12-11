@@ -159,7 +159,9 @@ export function EditMemberRolesDialog({
                       {allowMultipleRoles ? (
                         <Checkbox
                           isSelected={checked}
-                          isDisabled={disabled}
+                          {...(disabled !== undefined && {
+                            isDisabled: disabled
+                          })}
                           id={id}
                           onChange={(next) => {
                             if (next && !checked) {
@@ -172,7 +174,9 @@ export function EditMemberRolesDialog({
                         />
                       ) : (
                         <RadioGroupItem
-                          isDisabled={disabled}
+                          {...(disabled !== undefined && {
+                            isDisabled: disabled
+                          })}
                           id={id}
                           value={role}
                         />

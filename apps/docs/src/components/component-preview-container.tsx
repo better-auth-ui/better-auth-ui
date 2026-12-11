@@ -3,10 +3,10 @@ import { cn } from "cn"
 
 type ComponentPreviewContainerProps = {
   align?: "center" | "start" | "end"
-  minHeight?: string
-  isBgSolid?: boolean
-  description?: string
-  hideCode?: boolean
+  minHeight?: string | undefined
+  isBgSolid?: boolean | undefined
+  description?: string | undefined
+  hideCode?: boolean | undefined
   name: string
 } & React.HTMLAttributes<HTMLDivElement>
 

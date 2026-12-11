@@ -36,7 +36,7 @@ export type AuthResult = {
   flow: AuthResultFlow
   intent: "danger" | "success" | "warning"
   reason: AuthResultReason
-  redirectTo?: string
+  redirectTo?: string | undefined
 }
 
 export type AuthResultMessage = {

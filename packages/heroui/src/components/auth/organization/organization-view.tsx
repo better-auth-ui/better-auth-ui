@@ -13,7 +13,7 @@ import { OrganizationLogo } from "./organization-logo"
 import { OrganizationViewSkeleton } from "./organization-view-skeleton"
 
 export type OrganizationViewProps = {
-  className?: string
+  className?: string | undefined
   isPending?: boolean
   size?: AvatarProps["size"]
   hideRole?: boolean

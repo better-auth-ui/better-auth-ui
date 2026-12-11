@@ -6,12 +6,12 @@ import { Box, Txt } from "./styled"
 export type DatePickerMode = "date" | "time" | "datetime"
 
 export type DatePickerProps = {
-  value?: Date
-  onChange?: (date: Date) => void
-  mode?: DatePickerMode
-  placeholder?: string
-  isDisabled?: boolean
-  className?: string
+  value?: Date | undefined
+  onChange?: ((date: Date) => void) | undefined
+  mode?: DatePickerMode | undefined
+  placeholder?: string | undefined
+  isDisabled?: boolean | undefined
+  className?: string | undefined
 }
 
 /**

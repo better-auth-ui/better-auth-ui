@@ -72,6 +72,10 @@ export function setupMutationInvalidation(
   }
 
   return () => {
-    mutationCache.config.onSuccess = previousOnSuccess
+    if (previousOnSuccess) {
+      mutationCache.config.onSuccess = previousOnSuccess
+    } else {
+      delete mutationCache.config.onSuccess
+    }
   }
 }

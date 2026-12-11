@@ -27,11 +27,11 @@ import { ProviderButtons, type SocialLayout } from "./provider-buttons"
 import type { JSX } from "react/jsx-runtime"
 
 export type SignInProps = {
-  initialEmail?: string
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardVariant
+  initialEmail?: string | undefined
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardVariant | undefined
 }
 
 /** Email sign-in with shared form validation and native navigation. */

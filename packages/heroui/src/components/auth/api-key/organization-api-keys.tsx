@@ -13,10 +13,10 @@ import { ApiKeys } from "./api-keys"
 import type { JSX } from "react/jsx-runtime"
 
 export type OrganizationApiKeysProps = {
-  className?: string
+  className?: string | undefined
   organizationId: string
   organizationSlug: string
-  variant?: CardProps["variant"]
+  variant?: CardProps["variant"] | undefined
 }
 
 const permissions = (action: string) =>

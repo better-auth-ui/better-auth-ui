@@ -5,7 +5,7 @@ import { useAuthNavigation } from "../../navigation/navigation-context"
 import { Spinner } from "../../primitives/spinner"
 
 export type SignOutProps = {
-  className?: string
+  className?: string | undefined
 }
 
 /**

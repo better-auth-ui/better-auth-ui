@@ -17,8 +17,8 @@ import { toast } from "../../primitives/toast"
 import type { JSX } from "react/jsx-runtime"
 
 export type ForgotPasswordProps = {
-  className?: string
-  variant?: CardVariant
+  className?: string | undefined
+  variant?: CardVariant | undefined
 }
 
 /** Request a password-reset link and retain the email for the next screen. */

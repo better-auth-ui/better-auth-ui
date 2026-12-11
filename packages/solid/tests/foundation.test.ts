@@ -225,9 +225,9 @@ describe("@better-auth-ui/solid foundation", () => {
       { fresh: true }
     ])
     await expect(
-      (
-        options as { queryFn?: (context: { signal: AbortSignal }) => unknown }
-      ).queryFn?.({ signal })
+      (options.queryFn as (context: { signal: AbortSignal }) => unknown)({
+        signal
+      })
     ).resolves.toStrictEqual({
       data: {
         query: { fresh: true },

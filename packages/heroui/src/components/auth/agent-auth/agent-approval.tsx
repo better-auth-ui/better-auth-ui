@@ -31,12 +31,29 @@ import { useEffect, useMemo, useState, type JSX } from "react"
 
 import { UserAvatar } from "../user/user-avatar"
 import { agentAuthPlugin } from "@better-auth-ui/core/plugins/agent-auth"
+import { definedProps } from "../../../lib/defined-props"
 
 type ApprovalResult = "approved" | "denied"
 
 export type AgentApprovalProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
+}
+
+/** Read the approval request from the current URL query. */
+function readApprovalRequest(): AgentApprovalRequest | undefined {
+  if (typeof window === "undefined") return undefined
+  const query = new URLSearchParams(window.location.search)
+  const agentId = query.get("agent_id")
+  if (!agentId) return undefined
+  const approvalId = query.get("approval_id")
+  const userCode = query.get("code") ?? query.get("user_code")
+
+  return {
+    agentId,
+    ...(approvalId === null ? {} : { approvalId }),
+    ...(userCode === null ? {} : { userCode })
+  }
 }
 
 /** Render the Agent Auth device-approval page configured on the server. */
@@ -48,17 +65,7 @@ export function AgentApproval({
     useAuth<AgentAuthClient>()
   const plugin = useAuthPlugin(agentAuthPlugin)
   const session = useSession(authClient)
-  const request = useMemo<AgentApprovalRequest | undefined>(() => {
-    if (typeof window === "undefined") return undefined
-    const query = new URLSearchParams(window.location.search)
-    const agentId = query.get("agent_id")
-    if (!agentId) return undefined
-    return {
-      agentId,
-      approvalId: query.get("approval_id") ?? undefined,
-      userCode: query.get("code") ?? query.get("user_code") ?? undefined
-    }
-  }, [])
+  const request = useMemo(() => readApprovalRequest(), [])
   const approval = useAgentApproval(authClient, plugin.adapter, request)
   const approve = useApproveAgent(authClient, plugin.adapter)
   const deny = useDenyAgent(authClient, plugin.adapter)
@@ -102,7 +109,10 @@ export function AgentApproval({
 
   if (!request) {
     return (
-      <Card className={cn("w-full max-w-md", className)} variant={variant}>
+      <Card
+        {...definedProps({ className: cn("w-full max-w-md", className) })}
+        variant={variant}
+      >
         <Card.Content className="text-danger text-sm">
           {plugin.localization.invalidRequest}
         </Card.Content>
@@ -113,7 +123,10 @@ export function AgentApproval({
   if (result) {
     const approved = result === "approved"
     return (
-      <Card className={cn("w-full max-w-md", className)} variant={variant}>
+      <Card
+        {...definedProps({ className: cn("w-full max-w-md", className) })}
+        variant={variant}
+      >
         <Card.Content className="flex flex-col items-center gap-4 py-8 text-center">
           {approved ? (
             <CircleCheck className="text-success size-10" />
@@ -139,10 +152,12 @@ export function AgentApproval({
 
   return (
     <Card
-      className={cn(
-        "max-h-[calc(100dvh-2rem)] w-full max-w-lg gap-0 overflow-hidden p-0",
-        className
-      )}
+      {...definedProps({
+        className: cn(
+          "max-h-[calc(100dvh-2rem)] w-full max-w-lg gap-0 overflow-hidden p-0",
+          className
+        )
+      })}
       variant={variant}
     >
       <div

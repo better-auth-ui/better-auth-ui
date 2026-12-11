@@ -12,7 +12,11 @@ function resolveQuery(routeSlug?: string, configuredSlug?: string | null) {
   const config = resolveAuthConfig({
     authClient,
     plugins: resolveOrganizationPlugins(
-      [organizationPlugin({ slug: configuredSlug })],
+      [
+        organizationPlugin(
+          configuredSlug === undefined ? {} : { slug: configuredSlug }
+        )
+      ],
       routeSlug
     )
   })

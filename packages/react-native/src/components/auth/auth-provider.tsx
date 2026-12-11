@@ -114,7 +114,7 @@ function NativeRuntime({
   children
 }: {
   navigation: Navigation
-  onUnhandledNavigate?: NavigationRouteConfig["onUnhandledNavigate"]
+  onUnhandledNavigate?: NavigationRouteConfig["onUnhandledNavigate"] | undefined
   children: React.ReactNode
 }) {
   const { basePaths, viewPaths, baseURL, plugins, locale } = useAuth()

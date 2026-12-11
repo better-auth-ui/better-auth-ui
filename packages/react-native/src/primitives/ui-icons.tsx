@@ -15,7 +15,7 @@ import { tw } from "../lib/tw"
  * Icon props: `SvgProps` plus this library's `className` subset, resolved to a
  * plain style by {@link tw} so the icons need no styling engine in the app.
  */
-export type UiIconProps = SvgProps & { className?: string }
+export type UiIconProps = SvgProps & { className?: string | undefined }
 
 /**
  * UI glyphs used by the auth components (the heroui port uses `@gravity-ui/
@@ -38,6 +38,8 @@ function Base({ className, style, color, ...props }: UiIconProps) {
   // The glyphs stroke with `currentColor`, so a `text-*` class has to reach
   // react-native-svg as the `color` prop rather than as a style rule.
   const { color: classColor, ...layout } = resolved
+  const resolvedColor =
+    color ?? (typeof classColor === "string" ? classColor : undefined)
 
   return (
     <Svg
@@ -45,7 +47,7 @@ function Base({ className, style, color, ...props }: UiIconProps) {
       height={20}
       viewBox="0 0 24 24"
       {...STROKE}
-      color={color ?? (typeof classColor === "string" ? classColor : undefined)}
+      {...(resolvedColor !== undefined && { color: resolvedColor })}
       style={style ? [layout, style] : layout}
       {...props}
     />

@@ -31,7 +31,7 @@ export type TableStorageAdapter = {
 
 export type TablePersistenceAdapters = {
   search: TableSearchParamsAdapter
-  storage?: TableStorageAdapter
+  storage?: TableStorageAdapter | undefined
 }
 
 export const DEFAULT_TABLE_SEARCH_DEBOUNCE_MS = 300

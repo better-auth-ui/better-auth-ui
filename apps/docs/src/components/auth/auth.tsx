@@ -103,6 +103,13 @@ export function Auth({
     return null
   }
 
+  // Plugin views take optional props that reject an explicit undefined.
+  const viewProps = {
+    ...(className !== undefined && { className }),
+    ...(socialLayout !== undefined && { socialLayout }),
+    ...(socialPosition !== undefined && { socialPosition })
+  }
+
   // 1. Plugin overrides (`views.auth[currentView]`) — first plugin wins,
   //    including over built-in views. Resolves the view key from `view`,
   //    then `authView` (built-in path match), then plugin-introduced paths
@@ -122,13 +129,7 @@ export function Auth({
     const PluginView = plugin.views?.auth?.[pluginView]
     if (!PluginView) continue
 
-    return (
-      <PluginView
-        className={className}
-        socialLayout={socialLayout}
-        socialPosition={socialPosition}
-      />
-    )
+    return <PluginView {...viewProps} />
   }
 
   // 2. Plugin fallbacks — only when the built-in `signIn` isn't viable
@@ -140,13 +141,7 @@ export function Auth({
     )?.fallbackViews?.auth?.signIn
 
     if (Fallback) {
-      return (
-        <Fallback
-          className={className}
-          socialLayout={socialLayout}
-          socialPosition={socialPosition}
-        />
-      )
+      return <Fallback {...viewProps} />
     }
   }
 
@@ -158,11 +153,5 @@ export function Auth({
     )
   }
 
-  return (
-    <AuthView
-      className={className}
-      socialLayout={socialLayout}
-      socialPosition={socialPosition}
-    />
-  )
+  return <AuthView {...viewProps} />
 }

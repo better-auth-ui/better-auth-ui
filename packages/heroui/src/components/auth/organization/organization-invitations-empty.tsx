@@ -3,10 +3,11 @@ import { PaperPlane } from "@gravity-ui/icons"
 import { Button, EmptyState } from "@heroui/react"
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
 import type { JSX } from "react/jsx-runtime"
+import { definedProps } from "../../../lib/defined-props"
 
 export type OrganizationInvitationsEmptyProps = {
   isInvitePending?: boolean
-  onInvitePress?: () => void
+  onInvitePress?: (() => void) | undefined
 }
 
 /**
@@ -35,7 +36,11 @@ export function OrganizationInvitationsEmpty({
       </div>
 
       {(isInvitePending || onInvitePress) && (
-        <Button isDisabled={isInvitePending} size="sm" onPress={onInvitePress}>
+        <Button
+          {...definedProps({ isDisabled: isInvitePending })}
+          size="sm"
+          {...definedProps({ onPress: onInvitePress })}
+        >
           {organizationLocalization.inviteMember}
         </Button>
       )}

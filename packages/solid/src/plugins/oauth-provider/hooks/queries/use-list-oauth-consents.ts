@@ -19,7 +19,10 @@ export type UseListOAuthConsentsOptions<
   TAuthClient extends OAuthProviderAuthClient
 > = Accessor<
   Omit<QueryOptions<ListOAuthConsentsData<TAuthClient>>, "queryKey"> &
-    ListOAuthConsentsParams<TAuthClient>
+    Pick<
+      NonNullable<ListOAuthConsentsParams<TAuthClient>>,
+      "fetchOptions" | "query"
+    >
 >
 
 /**

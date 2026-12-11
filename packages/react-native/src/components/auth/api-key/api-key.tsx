@@ -13,11 +13,11 @@ import { DeleteApiKeyDialog } from "./delete-api-key-dialog"
 export type ApiKeyProps = {
   apiKey: ListedApiKey
   /** Hide the row's delete button (e.g., when caller lacks `apiKey:delete`). */
-  hideDelete?: boolean
-  hideUpdate?: boolean
-  configId?: string
+  hideDelete?: boolean | undefined
+  hideUpdate?: boolean | undefined
+  configId?: string | undefined
   /** Scope the delete payload to an organization (sets `configId`). */
-  organizationId?: string
+  organizationId?: string | undefined
 }
 
 /**

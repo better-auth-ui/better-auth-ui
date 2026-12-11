@@ -50,8 +50,8 @@ export function PhoneNumberFlow({
   ...props
 }: AuthViewProps & {
   flow: "signIn" | "reset" | "change"
-  initiallySent?: boolean
-  onComplete?: () => void
+  initiallySent?: boolean | undefined
+  onComplete?: (() => void) | undefined
 }): JSX.Element {
   const {
     authClient,

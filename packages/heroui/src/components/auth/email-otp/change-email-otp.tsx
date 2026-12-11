@@ -29,6 +29,7 @@ import {
 } from "../auth-form"
 import { OpenEmailButton } from "../open-email-button"
 import { OtpField } from "../otp-field"
+import { definedProps } from "../../../lib/defined-props"
 
 type ChangeEmailStep = "email" | "currentCode" | "newCode"
 
@@ -70,8 +71,8 @@ function changeEmailReducer(
 }
 
 export type ChangeEmailOtpProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -194,7 +195,11 @@ export function ChangeEmailOtp({
         {localization.settings.changeEmail}
       </h2>
 
-      <Card className={cn("p-4 gap-4", className)} variant={variant} {...props}>
+      <Card
+        {...definedProps({ className: cn("p-4 gap-4", className) })}
+        variant={variant}
+        {...props}
+      >
         <Card.Content>
           <form.AppForm>
             <form.AuthFormRoot>

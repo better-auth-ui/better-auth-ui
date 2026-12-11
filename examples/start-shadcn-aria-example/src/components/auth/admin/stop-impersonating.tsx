@@ -27,7 +27,7 @@ export function StopImpersonating({ className }: StopImpersonatingProps) {
   }
   return (
     <DropdownMenuItem
-      className={className}
+      {...(className !== undefined && { className })}
       isDisabled={stopImpersonating.isPending}
       onAction={() => {
         stopImpersonating.mutate(undefined)

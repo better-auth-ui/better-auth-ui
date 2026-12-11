@@ -12,7 +12,7 @@ export function useServerTableState({
   initialSorting = [],
   pageSize
 }: {
-  initialSorting?: SortingState
+  initialSorting?: SortingState | undefined
   pageSize: number
 }) {
   const columnFiltersAtom = useCreateAtom<ColumnFiltersState>([])

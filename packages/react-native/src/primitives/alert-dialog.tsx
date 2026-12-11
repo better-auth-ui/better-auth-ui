@@ -40,14 +40,14 @@ export type AlertDialogProps = {
    * Allow tapping the backdrop to dismiss.
    * @default false
    */
-  isDismissable?: boolean
+  isDismissable?: boolean | undefined
   /**
    * Allow the Android hardware back button (or iOS swipe) to dismiss.
    * @default false
    */
-  isKeyboardDismissDisabled?: boolean
-  className?: string
-  children?: ReactNode
+  isKeyboardDismissDisabled?: boolean | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /**
@@ -154,14 +154,14 @@ export type AlertDialogContainerProps = {
    * Where the dialog card sits within the screen.
    * @default "auto" (renders as centered)
    */
-  placement?: AlertDialogPlacement
+  placement?: AlertDialogPlacement | undefined
   /**
    * Max-width cap on the dialog card.
    * @default "sm"
    */
-  size?: AlertDialogSize
-  className?: string
-  children?: ReactNode
+  size?: AlertDialogSize | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /**
@@ -191,8 +191,8 @@ function AlertDialogContainer({
 }
 
 export type AlertDialogDialogProps = {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /**
@@ -215,8 +215,8 @@ function AlertDialogDialog({ className, children }: AlertDialogDialogProps) {
 }
 
 export type AlertDialogHeaderProps = {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /** Header row: typically an `Icon` + `Heading`. */
@@ -237,9 +237,9 @@ export type AlertDialogIconProps = {
    * Visual emphasis of the icon badge.
    * @default "danger"
    */
-  status?: AlertDialogIconStatus
-  className?: string
-  children?: ReactNode
+  status?: AlertDialogIconStatus | undefined
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /**
@@ -271,8 +271,8 @@ function AlertDialogIcon({
 }
 
 export type AlertDialogHeadingProps = {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /** Dialog title text. */
@@ -289,10 +289,10 @@ function AlertDialogHeading({ className, children }: AlertDialogHeadingProps) {
 
 export type AlertDialogBodyProps = {
   /** Applied to the scroll container (outer sizing, e.g. max height). */
-  className?: string
+  className?: string | undefined
   /** Applied to the scroll content (child spacing, e.g. `gap-4`). */
-  contentClassName?: string
-  children?: ReactNode
+  contentClassName?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /** Scrollable body area (description text, optional form fields). */
@@ -313,8 +313,8 @@ function AlertDialogBody({
 }
 
 export type AlertDialogFooterProps = {
-  className?: string
-  children?: ReactNode
+  className?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /** Button row, right-aligned by default. */
@@ -332,9 +332,9 @@ export type AlertDialogCloseTriggerProps = {
    * `AlertDialog` via context (equivalent to heroui's `slot="close"`
    * convention, which RN has no equivalent for — see primitives spec).
    */
-  onPress?: () => void
-  className?: string
-  "aria-label"?: string
+  onPress?: (() => void) | undefined
+  className?: string | undefined
+  "aria-label"?: string | undefined
 }
 
 /** Small `X` affordance, absolutely positioned in the dialog's top-right corner. */

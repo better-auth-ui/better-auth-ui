@@ -11,11 +11,11 @@ import { cn } from "cn"
 export type OrganizationLogoSize = "sm" | "md" | "lg"
 
 export type OrganizationLogoProps = {
-  className?: string
-  fallback?: ReactNode
-  isPending?: boolean
-  organization?: Partial<Organization> | null
-  size?: OrganizationLogoSize
+  className?: string | undefined
+  fallback?: ReactNode | undefined
+  isPending?: boolean | undefined
+  organization?: Partial<Organization> | null | undefined
+  size?: OrganizationLogoSize | undefined
 }
 
 const sizeClasses: Record<OrganizationLogoSize, string> = {

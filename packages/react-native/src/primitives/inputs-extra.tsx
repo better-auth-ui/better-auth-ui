@@ -15,12 +15,12 @@ import { Minus, Plus, Search, Xmark } from "./ui-icons"
 export type SearchFieldProps = {
   value: string
   onChangeText: (value: string) => void
-  placeholder?: string
-  isDisabled?: boolean
-  className?: string
+  placeholder?: string | undefined
+  isDisabled?: boolean | undefined
+  className?: string | undefined
   /** Additional className applied to the inner `TextInput`. */
-  inputClassName?: string
-  "aria-label"?: string
+  inputClassName?: string | undefined
+  "aria-label"?: string | undefined
 }
 
 /**
@@ -102,10 +102,10 @@ export function SearchField({
 export type TextAreaProps = {
   value: string
   onChangeText: (value: string) => void
-  placeholder?: string
-  isDisabled?: boolean
-  numberOfLines?: number
-  className?: string
+  placeholder?: string | undefined
+  isDisabled?: boolean | undefined
+  numberOfLines?: number | undefined
+  className?: string | undefined
 } & Omit<
   TextInputProps,
   "multiline" | "onChangeText" | "value" | "style" | "className"
@@ -167,15 +167,15 @@ export function TextArea({
 export type NumberFieldProps = {
   value: number
   onChange: (value: number) => void
-  onBlur?: () => void
-  minValue?: number
-  maxValue?: number
-  step?: number
-  isDisabled?: boolean
-  isReadOnly?: boolean
-  placeholder?: string
-  className?: string
-  "aria-label"?: string
+  onBlur?: (() => void) | undefined
+  minValue?: number | undefined
+  maxValue?: number | undefined
+  step?: number | undefined
+  isDisabled?: boolean | undefined
+  isReadOnly?: boolean | undefined
+  placeholder?: string | undefined
+  className?: string | undefined
+  "aria-label"?: string | undefined
 }
 
 function clamp(value: number, min?: number, max?: number): number {

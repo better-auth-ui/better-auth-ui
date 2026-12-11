@@ -125,32 +125,32 @@ export type UserMenuItemProps = {
 /** Framework-agnostic slot component shapes. UI packages narrow these via `TComponents`. */
 export type AuthPluginComponents = {
   /** Rendered below the submit button in auth forms. */
-  authButtons?: ComponentType<AuthButtonProps>[]
+  authButtons?: ComponentType<AuthButtonProps>[] | undefined
   /** Headless prompts mounted by authentication views. */
-  authPrompts?: AuthPrompt[]
+  authPrompts?: AuthPrompt[] | undefined
   /** Captcha widget rendered above the submit button, below additionalFields. Singular — only one captcha can be active at a time. */
-  captchaComponent?: ReactNode
+  captchaComponent?: ReactNode | undefined
   /** Rendered as cards inside security settings. */
-  securityCards?: ComponentType<SecurityCardProps>[]
+  securityCards?: ComponentType<SecurityCardProps>[] | undefined
   /** Rendered as cards inside account settings. */
-  accountCards?: ComponentType<AccountCardProps>[]
+  accountCards?: ComponentType<AccountCardProps>[] | undefined
   /** Rendered as cards inside the active organization's settings. */
-  organizationCards?: ComponentType<OrganizationCardProps>[]
+  organizationCards?: ComponentType<OrganizationCardProps>[] | undefined
   /** Rendered as items inside the `UserButton` dropdown. */
-  userMenuItems?: ComponentType<UserMenuItemProps>[]
+  userMenuItems?: ComponentType<UserMenuItemProps>[] | undefined
 }
 
 /** Plugin view overrides keyed by `AuthPluginViewPaths`. Always replaces the built-in view. */
 export type AuthPluginViews<TAuthViewProps, TSettingsViewProps> = {
-  auth?: Record<string, ComponentType<TAuthViewProps>>
-  settings?: Record<string, ComponentType<TSettingsViewProps>>
+  auth?: Record<string, ComponentType<TAuthViewProps>> | undefined
+  settings?: Record<string, ComponentType<TSettingsViewProps>> | undefined
 }
 
 /** Conditional view replacements — only used when the built-in flow isn't viable. */
 export type AuthPluginFallbackViews<TAuthViewProps> = {
   auth?: {
     /** Rendered at `/auth/sign-in` when `emailAndPassword.enabled === false`. */
-    signIn?: ComponentType<TAuthViewProps>
+    signIn?: ComponentType<TAuthViewProps> | undefined
   }
 }
 
@@ -165,7 +165,7 @@ export type AuthPluginFallbackViews<TAuthViewProps> = {
 export type AuthPluginCardOverrides<TAccountCardProps = AccountCardProps> = {
   account?: {
     /** Replaces the built-in `<ChangeEmail />` card. */
-    changeEmail?: ComponentType<TAccountCardProps>
+    changeEmail?: ComponentType<TAccountCardProps> | undefined
   }
 }
 
@@ -187,20 +187,20 @@ export type AuthPlugin<
   TAccountCardProps = AccountCardProps
 > = AuthPluginBase &
   TComponents & {
-    views?: AuthPluginViews<TAuthViewProps, TSettingsViewProps>
-    fallbackViews?: AuthPluginFallbackViews<TAuthViewProps>
+    views?: AuthPluginViews<TAuthViewProps, TSettingsViewProps> | undefined
+    fallbackViews?: AuthPluginFallbackViews<TAuthViewProps> | undefined
     /** Built-in settings cards this plugin replaces. See {@link AuthPluginCardOverrides}. */
-    cardOverrides?: AuthPluginCardOverrides<TAccountCardProps>
+    cardOverrides?: AuthPluginCardOverrides<TAccountCardProps> | undefined
     /**
      * Tabs the plugin contributes to the settings page. Each entry is a
      * {@link SettingsTab} (`view`, `label`, `component`). Read at runtime via
      * `useAuthPlugin(plugin).settingsTabs`.
      */
-    settingsTabs?: SettingsTab[]
+    settingsTabs?: SettingsTab[] | undefined
     /** First-class static views contributed to the administration shell. */
-    adminTabs?: AdminTab[]
+    adminTabs?: AdminTab[] | undefined
     /** Tabs contributed to the administration user inspector. */
-    adminUserTabs?: AdminUserTab[]
+    adminUserTabs?: AdminUserTab[] | undefined
     /** First-class organization settings tabs contributed by the plugin. */
-    organizationTabs?: OrganizationTab[]
+    organizationTabs?: OrganizationTab[] | undefined
   }

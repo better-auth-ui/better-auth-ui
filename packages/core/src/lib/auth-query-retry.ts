@@ -130,16 +130,22 @@ const authQueryRetryPlugin = {
   }
 } satisfies BetterFetchPlugin
 
-export function createAuthQueryFetchOptions(
-  fetchOptions: BetterFetchOption | undefined,
+export function createAuthQueryFetchOptions<
+  TFetchOptions extends Omit<BetterFetchOption, "body"> = BetterFetchOption
+>(
+  fetchOptions: TFetchOptions | undefined,
   signal: AbortSignal
-): BetterFetchOption & { throw: true } {
-  return {
-    ...fetchOptions,
+): Omit<TFetchOptions, "plugins" | "signal" | "throw"> & {
+  signal: AbortSignal
+  throw: true
+  plugins: (BetterFetchPlugin | typeof authQueryRetryPlugin)[]
+} {
+  // oxlint-disable-next-line eslint/prefer-object-spread -- Object.assign keeps the caller's own fetch options type, which a spread of `TFetchOptions | undefined` loses
+  return Object.assign({}, fetchOptions, {
     signal,
-    throw: true,
+    throw: true as const,
     plugins: [...(fetchOptions?.plugins ?? []), authQueryRetryPlugin]
-  }
+  })
 }
 
 export function isRetryableAuthQueryError(error: unknown): boolean {

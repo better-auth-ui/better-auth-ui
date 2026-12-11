@@ -11,8 +11,8 @@ import { PasskeySkeleton } from "./passkey-skeleton"
 import { PasskeysEmpty } from "./passkeys-empty"
 
 export type PasskeysProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 export function Passkeys({

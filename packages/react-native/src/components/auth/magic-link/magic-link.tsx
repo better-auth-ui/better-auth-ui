@@ -28,10 +28,10 @@ import { ProviderButtons, type SocialLayout } from "../provider-buttons"
 import type { JSX } from "react/jsx-runtime"
 
 export type MagicLinkProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-  variant?: CardVariant
+  className?: string | undefined
+  socialLayout?: SocialLayout | undefined
+  socialPosition?: "top" | "bottom" | undefined
+  variant?: CardVariant | undefined
 }
 
 /** Request a magic link with shared form validation and native navigation. */

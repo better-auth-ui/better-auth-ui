@@ -19,11 +19,11 @@ export type OtpFieldProps = {
   value: string
   onChange: (value: string) => void
   onComplete?: (value: string) => void
-  autoFocus?: boolean
-  className?: string
-  errorMessage?: string
-  disabled?: boolean
-  name?: string
+  autoFocus?: boolean | undefined
+  className?: string | undefined
+  errorMessage?: string | undefined
+  disabled?: boolean | undefined
+  name?: string | undefined
 }
 
 /** Strip everything the numeric slots can't hold — pasted codes often carry spaces or dashes. */

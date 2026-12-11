@@ -40,7 +40,7 @@ export function RolePicker({
   value: string[]
   onChange: (roles: string[]) => void
   multiple: boolean
-  disabled?: boolean
+  disabled?: boolean | undefined
 }): JSX.Element {
   const { localization } = useAuthPlugin(organizationPlugin)
   return (

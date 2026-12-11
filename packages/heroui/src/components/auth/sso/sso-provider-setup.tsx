@@ -24,6 +24,7 @@ import {
 import { useState, type JSX } from "react"
 import { ssoPlugin } from "@better-auth-ui/core/plugins/sso"
 import { isAuthFormFieldInvalid, useAuthForm } from "../auth-form"
+import { definedProps } from "../../../lib/defined-props"
 
 type SsoProtocol = "oidc" | "saml"
 
@@ -121,7 +122,11 @@ export function SsoProviderSetup({
   })
 
   return (
-    <Card className={cn(className)} variant={variant} {...props}>
+    <Card
+      {...definedProps({ className: cn(className) })}
+      variant={variant}
+      {...props}
+    >
       <Card.Header>
         <Card.Title>{localization.providerSetup}</Card.Title>
         <Card.Description>
@@ -144,9 +149,10 @@ export function SsoProviderSetup({
               >
                 {(field) => (
                   <TextField
-                    isInvalid={
-                      isAuthFormFieldInvalid(field.state.meta) || undefined
-                    }
+                    {...definedProps({
+                      isInvalid:
+                        isAuthFormFieldInvalid(field.state.meta) || undefined
+                    })}
                     isRequired
                     name={field.name}
                     onBlur={field.handleBlur}
@@ -172,9 +178,10 @@ export function SsoProviderSetup({
               >
                 {(field) => (
                   <TextField
-                    isInvalid={
-                      isAuthFormFieldInvalid(field.state.meta) || undefined
-                    }
+                    {...definedProps({
+                      isInvalid:
+                        isAuthFormFieldInvalid(field.state.meta) || undefined
+                    })}
                     isRequired
                     name={field.name}
                     onBlur={field.handleBlur}
@@ -202,9 +209,10 @@ export function SsoProviderSetup({
             >
               {(field) => (
                 <TextField
-                  isInvalid={
-                    isAuthFormFieldInvalid(field.state.meta) || undefined
-                  }
+                  {...definedProps({
+                    isInvalid:
+                      isAuthFormFieldInvalid(field.state.meta) || undefined
+                  })}
                   isRequired
                   name={field.name}
                   onBlur={field.handleBlur}
@@ -278,10 +286,11 @@ export function SsoProviderSetup({
                       >
                         {(field) => (
                           <TextField
-                            isInvalid={
-                              isAuthFormFieldInvalid(field.state.meta) ||
-                              undefined
-                            }
+                            {...definedProps({
+                              isInvalid:
+                                isAuthFormFieldInvalid(field.state.meta) ||
+                                undefined
+                            })}
                             isRequired
                             name={field.name}
                             onBlur={field.handleBlur}
@@ -308,10 +317,11 @@ export function SsoProviderSetup({
                       >
                         {(field) => (
                           <TextField
-                            isInvalid={
-                              isAuthFormFieldInvalid(field.state.meta) ||
-                              undefined
-                            }
+                            {...definedProps({
+                              isInvalid:
+                                isAuthFormFieldInvalid(field.state.meta) ||
+                                undefined
+                            })}
                             isRequired
                             name={field.name}
                             onBlur={field.handleBlur}
@@ -344,10 +354,11 @@ export function SsoProviderSetup({
                     >
                       {(field) => (
                         <TextField
-                          isInvalid={
-                            isAuthFormFieldInvalid(field.state.meta) ||
-                            undefined
-                          }
+                          {...definedProps({
+                            isInvalid:
+                              isAuthFormFieldInvalid(field.state.meta) ||
+                              undefined
+                          })}
                           isRequired
                           name={field.name}
                           onBlur={field.handleBlur}
@@ -374,10 +385,11 @@ export function SsoProviderSetup({
                     >
                       {(field) => (
                         <TextField
-                          isInvalid={
-                            isAuthFormFieldInvalid(field.state.meta) ||
-                            undefined
-                          }
+                          {...definedProps({
+                            isInvalid:
+                              isAuthFormFieldInvalid(field.state.meta) ||
+                              undefined
+                          })}
                           isRequired
                           name={field.name}
                           onBlur={field.handleBlur}

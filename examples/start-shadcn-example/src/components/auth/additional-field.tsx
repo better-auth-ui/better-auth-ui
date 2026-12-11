@@ -60,11 +60,11 @@ export type AdditionalFieldProps = {
   value: AdditionalFieldFormValue
   onBlur: () => void
   onChange: (value: AdditionalFieldFormValue) => void
-  isInvalid?: boolean
-  errors?: unknown[]
-  isPending?: boolean
+  isInvalid?: boolean | undefined
+  errors?: unknown[] | undefined
+  isPending?: boolean | undefined
   /** Complete suffix appended to labels for fields that are not required. */
-  optionalLabel?: string
+  optionalLabel?: string | undefined
 }
 
 function valueToString(value: AdditionalFieldFormValue) {
@@ -99,7 +99,7 @@ function CopyButton({
   isDisabled
 }: {
   getValue: () => string | undefined
-  isDisabled?: boolean
+  isDisabled?: boolean | undefined
 }) {
   const { localization } = useAuth()
   const { copied, copy } = useCopyToClipboard({
@@ -162,6 +162,8 @@ export function AdditionalField({
       : configuredField
   const inputType = resolveInputType(field)
   const fieldErrors = getFormFieldErrors(errors ?? [])
+  // Radix props reject an explicit undefined, so omit `disabled` when unset.
+  const isFieldDisabled = isPending || field.readOnly
 
   if (field.render) {
     const FieldRenderer = field.render as ComponentType<AdditionalFieldProps>
@@ -295,8 +297,8 @@ export function AdditionalField({
           onCheckedChange={(checked) => {
             onChange(checked === true)
           }}
-          required={field.required}
-          disabled={isPending || field.readOnly}
+          {...(field.required !== undefined && { required: field.required })}
+          {...(isFieldDisabled !== undefined && { disabled: isFieldDisabled })}
           aria-invalid={isInvalid}
         />
 
@@ -315,12 +317,12 @@ export function AdditionalField({
 
         <Select
           name={name}
-          value={valueToString(value) || undefined}
+          {...(valueToString(value) && { value: valueToString(value) })}
           onValueChange={(nextValue) => {
             onChange(nextValue)
           }}
-          required={field.required}
-          disabled={isPending || field.readOnly}
+          {...(field.required !== undefined && { required: field.required })}
+          {...(isFieldDisabled !== undefined && { disabled: isFieldDisabled })}
         >
           <SelectTrigger
             id={name}
@@ -361,8 +363,8 @@ export function AdditionalField({
           onValueChange={(option) => {
             onChange(option?.value ?? null)
           }}
-          required={field.required}
-          disabled={isPending || field.readOnly}
+          {...(field.required !== undefined && { required: field.required })}
+          {...(isFieldDisabled !== undefined && { disabled: isFieldDisabled })}
         >
           <ComboboxInput
             placeholder={field.placeholder}
@@ -545,6 +547,7 @@ function SliderField({
     field.step ?? (maxFractionDigits ? 1 / 10 ** maxFractionDigits : 1)
   const numericValue = typeof value === "number" ? value : min
   const fieldErrors = getFormFieldErrors(errors ?? [])
+  const isFieldDisabled = isPending || field.readOnly
 
   const formatter = new Intl.NumberFormat(undefined, field.formatOptions)
 
@@ -570,7 +573,7 @@ function SliderField({
         min={min}
         max={max}
         step={step}
-        disabled={isPending || field.readOnly}
+        {...(isFieldDisabled !== undefined && { disabled: isFieldDisabled })}
         aria-invalid={isInvalid}
       />
 
@@ -652,7 +655,7 @@ function DateInput({
             <Calendar
               mode="single"
               selected={date}
-              defaultMonth={date}
+              {...(date && { defaultMonth: date })}
               captionLayout="dropdown"
               startMonth={startMonth}
               endMonth={endMonth}

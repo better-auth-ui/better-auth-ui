@@ -173,7 +173,7 @@ function FeaturePreview({
   children: ReactNode
   plugins: AuthPlugin[]
   redirectTo?: string
-  width?: "max-w-md" | "max-w-xl" | "max-w-2xl" | "max-w-4xl"
+  width?: "max-w-md" | "max-w-xl" | "max-w-2xl" | "max-w-4xl" | undefined
 }) {
   return (
     <AuthProvider

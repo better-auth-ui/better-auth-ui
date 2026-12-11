@@ -36,7 +36,10 @@ export type ListDeviceSessionsParams<
 export type ListDeviceSessionsOptions<
   TAuthClient extends MultiSessionAuthClient = MultiSessionAuthClient
 > = Omit<QueryOptions<ListDeviceSessionsData<TAuthClient>>, "queryKey"> &
-  ListDeviceSessionsParams<TAuthClient>
+  Pick<
+    NonNullable<ListDeviceSessionsParams<TAuthClient>>,
+    "fetchOptions" | "query"
+  >
 
 /**
  * Query options factory for listing the current user's device sessions.

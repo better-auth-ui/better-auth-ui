@@ -29,7 +29,7 @@ import {
 export type CreateOrganizationDialogProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  hideSlug?: boolean
+  hideSlug?: boolean | undefined
 }
 export function CreateOrganizationDialog({
   isOpen,
@@ -49,7 +49,7 @@ function CreateOrganizationForm({
   hideSlug: hideSlugProp,
   onClose
 }: {
-  hideSlug?: boolean
+  hideSlug?: boolean | undefined
   onClose: () => void
 }) {
   const { authClient, localization: common } = useAuth<OrganizationAuthClient>()
@@ -83,7 +83,7 @@ function CreateOrganizationForm({
           value.additionalFields
         ),
         name: value.name.trim(),
-        slug: hideSlug ? undefined : value.slug
+        ...(!hideSlug && { slug: value.slug })
       })
       onClose()
     }

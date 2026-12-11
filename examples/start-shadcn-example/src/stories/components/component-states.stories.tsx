@@ -90,7 +90,7 @@ function OtpPreview({
 
 type ComponentStateArgs = {
   codeLength: number
-  errorMessage?: string
+  errorMessage?: string | undefined
   password: string
   socialLayout: SocialLayout
 }

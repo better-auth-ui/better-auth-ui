@@ -30,10 +30,11 @@ import {
   useAuthForm
 } from "../auth-form"
 import { ReauthenticationAction } from "../reauthentication"
+import { definedProps } from "../../../lib/defined-props"
 
 export type DeleteAccountProps = {
-  className?: string
-  variant?: CardProps["variant"]
+  className?: string | undefined
+  variant?: CardProps["variant"] | undefined
 }
 
 /**
@@ -108,7 +109,7 @@ export function DeleteAccount({
   })
 
   return (
-    <Card className={className} variant={variant} {...props}>
+    <Card {...definedProps({ className })} variant={variant} {...props}>
       <Card.Content className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-medium leading-tight">
