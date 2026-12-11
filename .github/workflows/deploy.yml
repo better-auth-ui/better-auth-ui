@@ -66,8 +66,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
         run: |
-          set -o pipefail
-          url="$(bunx cf previews deploy --prebuilt --preview-name "$PREVIEW_NAME" | jq -er '.preview_urls[0]')"
+          # cf prints its JSON result, including errors, to stdout. Show it when
+          # the deploy fails or returns no URL, so the job log says why.
+          if ! result="$(bunx cf previews deploy --prebuilt --preview-name "$PREVIEW_NAME")" || ! url="$(jq -er '.preview_urls[0]' <<< "$result")"; then
+            echo "$result"
+            exit 1
+          fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Comment preview URL
@@ -131,8 +135,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
         run: |
-          set -o pipefail
-          url="$(bunx cf previews deploy --prebuilt --preview-name "$PREVIEW_NAME" | jq -er '.preview_urls[0]')"
+          # cf prints its JSON result, including errors, to stdout. Show it when
+          # the deploy fails or returns no URL, so the job log says why.
+          if ! result="$(bunx cf previews deploy --prebuilt --preview-name "$PREVIEW_NAME")" || ! url="$(jq -er '.preview_urls[0]' <<< "$result")"; then
+            echo "$result"
+            exit 1
+          fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Comment preview URL
