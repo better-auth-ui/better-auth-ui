@@ -6,6 +6,9 @@ export default defineConfig({
   worker: {
     name: "better-auth-ui-docs",
     domains: ["better-auth-ui.com"],
+    // A custom domain turns preview URLs off by default. Pull requests deploy
+    // a preview, so keep them on. Production still uses only the domain.
+    previewUrls: true,
     compatibilityDate: "2026-11-16",
     assets: {
       htmlHandling: "auto-trailing-slash",
