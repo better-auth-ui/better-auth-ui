@@ -135,12 +135,25 @@ test("handles a denied sign-in", async ({ page }) => {
   await page.goto("/auth/sign-in")
   await page.getByRole("button", { name: /GitHub/ }).click()
 
-  await expect(page).toHaveURL(/error=access_denied/)
+  await expect(page).toHaveURL(/\/api\/auth\/error\?error=access_denied/)
 })
 ```
 
-Better Auth sends the browser to its error page, `/api/auth/error`, with the error code in the query string. Set `onAPIError.errorURL` in your Better Auth config to send it to your own page instead.
+Better Auth sends the browser to its error page, `/api/auth/error`, with the error code in the query string. The assertion checks that path, because the callback URL also contains `error=access_denied`. If you set `onAPIError.errorURL` to use your own error page, assert its path instead.
 
-To return a different user, change the claims in `tests/oauth-mock.ts`. For example, set `email_verified: false` to test an unverified email.
+## Test a different user
+
+The mock returns the same user ID on every sign-in. Better Auth then finds the account from earlier tests and keeps its stored values, such as a verified email. To test another kind of user, return a new `sub` and email together:
+
+```ts title="tests/oauth-mock.ts"
+Object.assign(token.payload, {
+  sub: "unverified-user",
+  email: "unverified-user@example.com",
+  email_verified: false,
+  name: "Unverified User"
+})
+```
+
+You can also start each test run with an empty database.
 
 </section>
