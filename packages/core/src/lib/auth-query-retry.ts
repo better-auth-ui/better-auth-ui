@@ -140,8 +140,7 @@ export function createAuthQueryFetchOptions<
   throw: true
   plugins: (BetterFetchPlugin | typeof authQueryRetryPlugin)[]
 } {
-  // Object.assign keeps the caller's own fetch options type, which a spread
-  // of `TFetchOptions | undefined` loses.
+  // oxlint-disable-next-line eslint/prefer-object-spread -- Object.assign keeps the caller's own fetch options type, which a spread of `TFetchOptions | undefined` loses
   return Object.assign({}, fetchOptions, {
     signal,
     throw: true as const,
