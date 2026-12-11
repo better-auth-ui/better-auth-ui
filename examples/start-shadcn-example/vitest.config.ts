@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { playwright } from "@vitest/browser-playwright"
 import { defineConfig } from "vitest/config"
+import { authCommands } from "./tests/support/auth-backend"
 
 export default defineConfig({
   plugins: [tailwindcss(), react()],
@@ -33,6 +34,7 @@ export default defineConfig({
         extends: true,
         test: {
           browser: {
+            commands: authCommands,
             enabled: true,
             headless: true,
             instances: [{ browser: "chromium" }],
