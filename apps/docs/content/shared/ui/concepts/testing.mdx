@@ -1,0 +1,146 @@
+<section id="shared-overview">
+
+Social sign-in buttons send the browser to GitHub, Google, or another provider. That page is a poor fit for end-to-end tests: providers show bot checks and multi-factor prompts to automated browsers, and every test environment needs its own OAuth app. In tests, send the same provider ID to a local mock OAuth server instead. The button, the provider ID, and the callback URL stay the same, so the test still runs the full Better Auth UI sign-in flow.
+
+</section>
+
+<section id="shared-configuration">
+
+## Start a mock OAuth server
+
+This guide uses [`oauth2-mock-server`](https://github.com/axa-group/oauth2-mock-server), an open-source OAuth 2 and OpenID Connect server for tests. Any mock with authorize, token, and userinfo endpoints works the same way.
+
+```bash
+bun add -d oauth2-mock-server
+```
+
+```ts title="tests/oauth-mock.ts"
+import { Events, OAuth2Server } from "oauth2-mock-server"
+
+const server = new OAuth2Server()
+await server.issuer.keys.generate("RS256")
+
+// Every sign-in returns this user.
+server.service.on(Events.BeforeTokenSigning, (token) => {
+  Object.assign(token.payload, {
+    email: "test-user@example.com",
+    email_verified: true,
+    name: "Test User"
+  })
+})
+
+await server.start(9876, "localhost")
+```
+
+The mock has no login page. Its authorize endpoint redirects back to your app at once.
+
+## Point the provider at the mock
+
+Better Auth 1.7 registers [Generic OAuth](https://www.better-auth.com/docs/plugins/generic-oauth) providers as normal social providers. A Generic OAuth provider with the ID `github` takes the place of the built-in GitHub provider:
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { genericOAuth } from "better-auth/plugins"
+
+// Set only when tests run. Production never sets it.
+const mockIssuer = process.env.OAUTH_MOCK_ISSUER // [!code highlight]
+
+export const auth = betterAuth({
+  // ...
+  socialProviders: mockIssuer
+    ? {}
+    : {
+        github: {
+          clientId: process.env.GITHUB_CLIENT_ID!,
+          clientSecret: process.env.GITHUB_CLIENT_SECRET!
+        }
+      },
+  plugins: mockIssuer
+    ? [
+        genericOAuth({
+          config: [
+            {
+              providerId: "github", // [!code highlight]
+              clientId: "test-client",
+              clientSecret: "test-secret",
+              authorizationUrl: `${mockIssuer}/authorize`,
+              tokenUrl: `${mockIssuer}/token`,
+              userInfoUrl: `${mockIssuer}/userinfo`
+            }
+          ]
+        })
+      ]
+    : []
+})
+```
+
+Keep `socialProviders={["github"]}` on `<AuthProvider>`. The client does not change. The endpoints are set explicitly, so Better Auth does not contact the mock when it starts, and the app and the mock can start in any order.
+
+<Callout type="warn">
+  Set `OAUTH_MOCK_ISSUER` only for test runs. While it is set, the mock decides who signs in. Use a dedicated variable like this one instead of checking `NODE_ENV`, because some hosts never set `NODE_ENV` to `production`.
+</Callout>
+
+The mock checks your app's sign-in flow, not GitHub itself. It does not run Better Auth's GitHub profile mapping, and accounts get the mock's user ID. Use a test database.
+
+## Sign in from Playwright
+
+Start the mock next to your app, and pass the issuer URL to the app only:
+
+```ts title="playwright.config.ts"
+import { defineConfig } from "@playwright/test"
+
+export default defineConfig({
+  use: { baseURL: "http://localhost:3000" },
+  webServer: [
+    {
+      command: "bun tests/oauth-mock.ts",
+      url: "http://localhost:9876/.well-known/openid-configuration"
+    },
+    {
+      command: "bun run dev",
+      url: "http://localhost:3000",
+      env: { OAUTH_MOCK_ISSUER: "http://localhost:9876" }
+    }
+  ]
+})
+```
+
+```ts title="tests/social-sign-in.spec.ts"
+import { expect, test } from "@playwright/test"
+
+test("signs in with GitHub", async ({ page }) => {
+  await page.goto("/auth/sign-in")
+  await page.getByRole("button", { name: /GitHub/ }).click()
+
+  await expect(page).toHaveURL("/")
+})
+```
+
+The `/GitHub/` pattern matches the button in every `socialLayout`. Icon-only buttons keep the provider name for screen readers. `/` is the default `redirectTo`. Use your own path if you set one.
+
+## Test a denied sign-in
+
+To test what happens when someone cancels at the provider, answer the authorize request with an error, as a real provider does:
+
+```ts title="tests/social-sign-in.spec.ts"
+test("handles a denied sign-in", async ({ page }) => {
+  await page.route("http://localhost:9876/authorize?*", (route) => {
+    const request = new URL(route.request().url())
+    const callback = new URL(request.searchParams.get("redirect_uri")!)
+    callback.searchParams.set("error", "access_denied")
+    callback.searchParams.set("state", request.searchParams.get("state")!)
+    return route.fulfill({ status: 302, headers: { location: callback.href } })
+  })
+
+  await page.goto("/auth/sign-in")
+  await page.getByRole("button", { name: /GitHub/ }).click()
+
+  await expect(page).toHaveURL(/error=access_denied/)
+})
+```
+
+Better Auth sends the browser to its error page, `/api/auth/error`, with the error code in the query string. Set `onAPIError.errorURL` in your Better Auth config to send it to your own page instead.
+
+To return a different user, change the claims in `tests/oauth-mock.ts`. For example, set `email_verified: false` to test an unverified email.
+
+</section>
