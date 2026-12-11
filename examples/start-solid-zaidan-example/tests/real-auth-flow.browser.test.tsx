@@ -232,4 +232,15 @@ describe("emailed codes and links against a real Better Auth server", () => {
       await commands.passwordWorks({ ...ada, password: newPassword })
     ).toBe(true)
   })
+
+  it("sends a reset link without a token back to sign-in", () => {
+    const toastError = vi.spyOn(toast, "error").mockReturnValue("test")
+    window.history.replaceState({}, "", "/auth/reset-password")
+    const { navigate } = renderWithRealAuth(() => <ResetPassword />)
+
+    expect(toastError).toHaveBeenCalledWith("Invalid reset password token")
+    expect(navigate).toHaveBeenCalledWith({
+      to: "/auth/sign-in?redirectTo=%2Fdashboard"
+    })
+  })
 })

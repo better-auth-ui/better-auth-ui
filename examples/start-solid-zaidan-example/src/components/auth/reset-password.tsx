@@ -7,7 +7,7 @@ import {
 } from "@better-auth-ui/core"
 import { AuthLink, useAuth, useResetPassword } from "@better-auth-ui/solid"
 import { Eye, EyeOff } from "lucide-solid"
-import { createSignal, Show } from "solid-js"
+import { createSignal, onMount, Show } from "solid-js"
 import { toast } from "solid-sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -37,7 +37,6 @@ export function ResetPassword(props: ResetPasswordProps) {
       auth.redirectTo
     )
   const [isCompromised, setIsCompromised] = createSignal(false)
-  const [tokenError, setTokenError] = createSignal<string>()
   const [isPasswordVisible, setIsPasswordVisible] = createSignal(false)
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
     createSignal(false)
@@ -54,15 +53,24 @@ export function ResetPassword(props: ResetPasswordProps) {
       auth.navigate({ to: signInURL() })
     }
   }))
+  const rejectMissingToken = () => {
+    toast.error(auth.localization.auth.invalidResetPasswordToken)
+    auth.navigate({ to: signInURL() })
+  }
+
+  onMount(() => {
+    if (!(props.token ?? tokenFromLocation())) rejectMissingToken()
+  })
+
   const form = createAuthForm(() => ({
     defaultValues: { confirmPassword: "", password: "" },
     onSubmit: async ({ value }) => {
       const token = props.token ?? tokenFromLocation()
 
-      setTokenError(
-        token ? undefined : auth.localization.auth.invalidResetPasswordToken
-      )
-      if (!token) return
+      if (!token) {
+        rejectMissingToken()
+        return
+      }
       try {
         await resetPassword.mutateAsync({ token, newPassword: value.password })
       } catch {
@@ -281,13 +289,6 @@ export function ResetPassword(props: ResetPasswordProps) {
               <form.AuthFormSubmitButton disabled={resetPassword.isPending}>
                 {auth.localization.auth.resetPassword}
               </form.AuthFormSubmitButton>
-              <Show when={tokenError()}>
-                {(message) => (
-                  <Alert variant="destructive">
-                    <AlertDescription>{message()}</AlertDescription>
-                  </Alert>
-                )}
-              </Show>
               <Show
                 when={
                   resetPassword.isError &&
