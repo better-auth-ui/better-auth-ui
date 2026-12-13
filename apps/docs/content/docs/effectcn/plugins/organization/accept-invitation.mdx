@@ -1,0 +1,58 @@
+---
+title: AcceptInvitation
+description: Show a single pending organization invitation to its verified recipient.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--accept-invitation" basePath="/storybook/effect-ui-kit" title="AcceptInvitation" height={560} />
+
+Open an invitation without changing its state. The server checks that the current verified user owns the pending invitation before rendering; only an explicit accept or reject resolves it. The preview uses an in-memory invitation, not a live account.
+
+```ts
+import { BrowserHost } from "effect/ui/html"
+import {
+  AcceptInvitation,
+  AcceptInvitationEvent
+} from "@/components/auth/organization/accept-invitation"
+
+export function invitationView(
+  container: HTMLElement,
+  invitationId: string,
+  returnToOrganizations: () => void
+) {
+  return BrowserHost.mount(AcceptInvitation, { invitationId }, container, {
+    onEmit: AcceptInvitationEvent.match({
+      Accepted: returnToOrganizations,
+      Rejected: returnToOrganizations,
+      Returned: returnToOrganizations
+    })
+  })
+}
+```
+
+Use the ID from the admitted [invitation auth route](/docs/effectcn/plugins/organization#allow-the-invitation-auth-path). The card shows placeholders while the invitation loads. While a response is pending, both actions are disabled and the selected action shows a spinner.
+
+`Accepted` and `Rejected` are emitted only after a matching server receipt. If the mounted invitation is unavailable, **Return** emits `Returned` without changing the invitation. Handle the event at the mount and navigate to your application's organizations page. This does not replace server-side route denial.
+
+For the entire inbox, use [UserInvitations](/docs/effectcn/plugins/organization/user-invitations).
+
+## Installation
+
+With the [registry configured](/docs/effectcn#configure-the-registry):
+
+```npm
+npx shadcn@latest add @better-auth-ui/accept-invitation
+```
+
+The Organization plugin already includes this view. The standalone install includes its recipient commands, not your server adapter or a route handler.
+
+## Props
+
+<TypeTable type={{
+  invitationId: { type: "string", description: "ID of the single invitation to display. It does not identify or authorize the recipient." },
+  viewer: { type: "UserIdentity", description: "Optional display details for the signed-in viewer. These never determine invitation ownership." },
+  localization: { type: "object", description: "Optional invitation copy. acceptInvitationDescription may reorder {{organization}} and {{role}}; inserted names are displayed literally. Omitted labels retain their English defaults." },
+  roles: { type: "Readonly<Record<string, string>>", description: "Optional role labels, such as the resolved Organization plugin's roles map. Replaces the English Member, Admin, and Owner defaults; an omitted role shows its original key." },
+  className: { type: "string", description: "Additional classes for the invitation card." }
+}} />
