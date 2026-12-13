@@ -1,0 +1,287 @@
+---
+icon: ScanFace
+title: Two Factor
+description: Add a second step after the password with authenticator codes, emailed codes, or backup codes.
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+When an enrolled user signs in with a password, Better Auth returns `{ twoFactorRedirect: true, twoFactorMethods }` instead of a session. The user is not signed in until verification succeeds.
+
+It contributes:
+
+- [TwoFactorChallenge](/docs/effectcn/components/auth/two-factor-challenge) at `/auth/two-factor` for authenticator codes, emailed codes when configured, backup codes, and the option to trust this device.
+- [TwoFactorSettings](/docs/effectcn/components/settings/security/two-factor-settings) in Security settings for authenticator enrollment, showing the QR code, and managing backup codes.
+- **Commands:** the challenge calls `twoFactor.sendOtp`, `twoFactor.verifyTotp`, `twoFactor.verifyOtp`, and `twoFactor.verifyBackupCode` on the Better Auth client. Settings uses `SubmitTwoFactorChange` with the host’s management adapter to start and confirm enrollment, regenerate backup codes, or disable two-factor authentication.
+- **Reads:** Settings runs `ReadTwoFactorSettingsStatus` to read `TwoFactorStatus`. After verification, the challenge calls `getSession` without the cookie cache and checks that the session belongs to the verified user. These operations ship inside the installed components; they are not standalone exports of `two-factor-plugin`.
+
+If password sign-in requires a second factor, open the challenge instead of redirecting the user. Continue to the requested page only after `TwoFactorChallenge` emits `Confirmed`.
+
+<Callout type="warn">
+  Two-factor authentication guards **password sign-in**, including username and password. Magic links, email OTP sign-in, passkeys, and OAuth do not trigger this challenge. An emailed code used **after a password** is a second factor; signing in with an emailed code alone is not.
+</Callout>
+
+## Setup
+
+<Steps>
+
+<Step>
+
+### Install the Better Auth plugin
+
+Add the [Two Factor plugin](https://www.better-auth.com/docs/plugins/2fa) to your server configuration. Configure `otpOptions.sendOTP` if you offer emailed codes as a second factor:
+
+```ts title="auth.ts"
+import { betterAuth } from "better-auth"
+import { twoFactor } from "better-auth/plugins" // [!code highlight]
+
+export const auth = betterAuth({
+  plugins: [
+    twoFactor({ // [!code highlight]
+      issuer: "My App",
+      otpOptions: { // [!code highlight]
+        async sendOTP({ user, otp }) { // [!code highlight]
+          // Send otp to user.email with your mail transport.
+        }
+      }
+    })
+  ]
+})
+```
+
+</Step>
+
+<Step>
+
+### Migrate your database
+
+The plugin adds a `twoFactor` table and a `twoFactorEnabled` field on `user`:
+
+```bash
+npx @better-auth/cli generate
+npx @better-auth/cli migrate
+```
+
+</Step>
+
+<Step>
+
+### Install the matching client plugin
+
+```ts title="auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { twoFactorClient } from "better-auth/client/plugins" // [!code highlight]
+
+export const authClient = createAuthClient({
+  plugins: [twoFactorClient()] // [!code highlight]
+})
+```
+
+Leave `twoFactorPage` and `onTwoFactorRedirect` unset when your sign-in view handles the continuation.
+
+</Step>
+
+<Step>
+
+### Install the UI plugin
+
+With the [EffectCN registry configured](/docs/effectcn#configure-the-registry), install the bundle from an origin serving this version of the registry:
+
+```npm
+npx shadcn@latest add @better-auth-ui/two-factor-plugin
+```
+
+With the standard registry layout, the plugin installs these files alongside shared UI dependencies:
+
+- `src/components/auth/two-factor-plugin.ts`: Exports the registration factory, registration check and both views.
+- `src/components/auth/security-two-factor-challenge/two-factor-challenge.ts`: Runs the sign-in challenge and checks the verified session.
+- `src/components/auth/security-two-factor-challenge/challenge-card.ts`: Renders the method selector, code entry and device-trust control.
+- `src/components/auth/security-two-factor/two-factor-settings.ts`: Manages enrollment and backup codes from Security settings.
+- `src/components/auth/security-two-factor/dialog.ts`: Renders the settings dialogs.
+- `src/components/auth/security-two-factor/contract.ts`: Defines the settings status and management command contract.
+- `src/lib/auth/two-factor-methods.ts`: Detects the pending challenge and stores only the offered method names.
+
+Installation does not add routes, install a server adapter or enroll users.
+
+</Step>
+
+<Step>
+
+### Register the plugin
+
+Use the same settings layer for your sign-in view and for deciding which routes and settings cards to render.
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { twoFactorPlugin } from "@/components/auth/two-factor-plugin" // [!code highlight]
+import { authClient } from "./auth-client"
+
+export const twoFactor = twoFactorPlugin()
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [twoFactor] // [!code highlight]
+})
+```
+
+</Step>
+
+<Step>
+
+### Allow the new view path
+
+In `/auth/$path`, add the installed challenge segment to the auth paths your app serves when the plugin is registered.
+
+```ts title="two-factor-route.ts"
+import { AuthSettings, baseAuthViewPaths } from "@better-auth-ui/effect-ui"
+import { hasTwoFactorPlugin } from "@/components/auth/two-factor-plugin"
+import { Effect } from "effect"
+import { authSettings, twoFactor } from "./app-layers"
+
+export const challengePath = twoFactor.viewPaths.auth.twoFactor
+
+export const twoFactorEnabled = AuthSettings.pipe(
+  Effect.map(hasTwoFactorPlugin), // [!code highlight]
+  Effect.provide(authSettings),
+  Effect.runSync
+)
+
+const authPaths: readonly string[] = [
+  baseAuthViewPaths.signIn,
+  baseAuthViewPaths.signUp,
+  ...(twoFactorEnabled ? [challengePath] : []) // [!code highlight]
+]
+
+export function isValidAuthPath(path: string) {
+  return authPaths.includes(path)
+}
+```
+
+Render [TwoFactorChallenge](/docs/effectcn/components/auth/two-factor-challenge) at the configured segment (default: `/auth/two-factor`). Reject unknown segments as not found.
+
+</Step>
+
+</Steps>
+
+## The sign-in flow
+
+```text
+email/password or username/password
+    ↓
+{ twoFactorRedirect: true, twoFactorMethods: ["totp", "otp"] }
+    ↓
+/auth/two-factor
+    ↓ authenticator code, emailed code, or backup code
+authenticated session
+```
+
+Only the offered method names go in session storage, never codes or tokens. Better Auth keeps the challenge cookie HTTP-only.
+
+In a custom sign-in form, check the response before navigating:
+
+```ts title="password-sign-in.ts"
+import { isTwoFactorRedirect, storeTwoFactorMethods } from "@/lib/auth/two-factor-methods"
+import { authClient } from "./auth-client"
+import { challengePath, twoFactorEnabled } from "./two-factor-route"
+
+export async function signInWithPassword(email: string, password: string) {
+  const { data, error } = await authClient.signIn.email({ email, password })
+  if (error || !data) throw new Error("Could not sign in.")
+  if (isTwoFactorRedirect(data)) {
+    if (!twoFactorEnabled) throw new Error("Second-factor verification is unavailable.")
+    storeTwoFactorMethods(data.twoFactorMethods)
+    window.location.assign(`/auth/${challengePath}`)
+    return
+  }
+  window.location.replace("/settings/account")
+}
+```
+
+## Components
+
+### TwoFactorChallenge
+
+Offers the methods reported at sign-in, plus optional backup-code recovery and a trust-device checkbox. Emailed codes are sent only on request. See [TwoFactorChallenge](/docs/effectcn/components/auth/two-factor-challenge).
+
+<ZaidanStory storyId="security-two-factor--challenge" basePath="/storybook/effect-ui-kit" title="TwoFactorChallenge" height={460} />
+
+<TypeTable type={{
+  methods: { type: 'readonly ("totp" | "otp" | "backup-code")[]', required: true, description: "Methods offered by the host." },
+  signInPath: { type: "string", required: true, description: "Where to return when the challenge is abandoned." },
+  codeLength: { type: "number", default: "6", description: "Expected number of digits for authenticator and emailed codes." },
+  trustDevice: { type: "boolean", default: "true", description: "Show the trust-device checkbox." },
+  localization: { type: "Partial<TwoFactorLocalization>", description: "Override challenge labels." }
+}} />
+
+### TwoFactorSettings
+
+[TwoFactorSettings](/docs/effectcn/components/settings/security/two-factor-settings) lets signed-in users enroll with an authenticator or a delivered code, regenerate backup codes, or turn two-factor authentication off.
+
+<ZaidanStory storyId="security-two-factor--settings" basePath="/storybook/effect-ui-kit" title="TwoFactorSettings" height={540} />
+
+<TypeTable type={{
+  backupCodes: { type: "boolean", default: "true", description: "Show backup-code regeneration." },
+  enrollmentMethods: { type: 'readonly ("totp" | "otp")[]', default: '["totp"]', description: "Enrollment methods to offer. Delivered codes also require server-side delivery." },
+  allowPasswordless: { type: "boolean", default: "false", description: "Permit passwordless management only when the server confirms the account has no password." },
+  localization: { type: "Partial<TwoFactorLocalization>", description: "Override labels on the settings card and its dialogs." }
+}} />
+
+Backup codes are displayed in the enrollment dialog and are not saved in browser storage. Closing the dialog clears them.
+
+## Delivered-code enrollment
+
+The enrollment dialog offers an authenticator app by default. Configure OTP delivery on the server before offering enrollment by emailed code:
+
+```ts
+// Server
+twoFactor({
+  otpOptions: { sendOTP }
+})
+```
+
+```ts
+// UI
+twoFactorPlugin({
+  enrollmentMethods: ["totp", "otp"]
+})
+```
+
+Better Auth enables the delivered-code method immediately. After successful enrollment, the dialog closes without showing an authenticator setup key. The user can request an emailed code at the next password sign-in.
+
+## Passwordless accounts
+
+Enable `allowPasswordless` on both sides so an account without a password can manage two-factor authentication:
+
+```ts
+// Server
+twoFactor({ allowPasswordless: true })
+```
+
+```ts
+// UI
+twoFactorPlugin({ allowPasswordless: true })
+```
+
+The server checks the signed-in user’s linked accounts. If the account has a password, the card still asks for it and Better Auth still verifies it.
+
+## Options
+
+`backupCodes` controls recovery at sign-in and regeneration in Settings. It does not disable backup codes on the server or suppress codes returned during enrollment.
+
+<TypeTable type={{
+  localization: { type: "Partial<TwoFactorLocalization>", description: "Override the plugin’s labels." },
+  path: { type: "string", default: '"two-factor"', description: "URL segment of the challenge under /auth." },
+  codeLength: { type: "number", default: "6", description: "Match the number of digits configured on the server." },
+  backupCodes: { type: "boolean", default: "true", description: "Offer backup-code recovery and management controls." },
+  trustDevice: { type: "boolean", default: "true", description: "Show the initially unchecked trust-device checkbox." },
+  allowPasswordless: { type: "boolean", default: "false", description: "Permit passwordless management only when the server confirms the account has no password." },
+  enrollmentMethods: { type: '("totp" | "otp")[]', default: '["totp"]', description: "Enrollment methods to offer. Delivered codes also require server-side delivery." }
+}} />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/two-factor/two-factor-localization.ts" name="TwoFactorLocalization" />
+
+## Email template
+
+Pair `otpOptions.sendOTP` with [OtpEmail](/docs/effectcn/components/email/otp-email) to render the code email.
