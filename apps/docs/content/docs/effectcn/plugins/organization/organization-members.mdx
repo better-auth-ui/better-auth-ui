@@ -1,0 +1,110 @@
+---
+title: OrganizationMembers
+description: List, edit, and remove existing memberships in the opened organization.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-members" basePath="/storybook/effect-ui-kit" title="OrganizationMembers" height={540} data-organization-layout="host" />
+
+Use the ID from the opened organization’s route. The roster belongs to that organization even if another one is active in the header.
+
+Choose **Change role** on an eligible member. The editor reads the server’s current role and available choices again when it opens. The server enables either a single choice or multiple static roles, and the last owner must retain the Owner role. Configured `roles` supply display labels; the request sends only the canonical role IDs. Press Escape or choose **Cancel** to return to the opener without saving. A confirmed update refreshes Members using the current page and filters.
+
+Choose **Remove member** to revoke another member’s access to the opened organization. The server rechecks permission when you open the confirmation and again when you submit. The confirmation identifies the member and initially focuses **Cancel**. Cancel or Escape leaves the membership unchanged. Removal does not delete the person’s account or switch the active organization. Members refreshes only after a matching confirmation, keeping the filter and page where possible.
+
+Use **Remove selected members** to remove several eligible members. Select rows individually, use Shift-click within the displayed rows, or use **Select all rows on this page** to select the eligible rows in the current view. In a paged roster, the action applies only to the current page; selections on other pages are kept. Each membership is rechecked and removed separately. The result reports confirmed, denied, and unconfirmed removals without retrying an uncertain write.
+
+If you have invitation permission and the private People response says `capacity.membershipFull: true`, this roster disables **Invite member**. That does not block sending from Invitations if invitation capacity remains. See [People capacity](/docs/effectcn/plugins/organization#reflect-people-capacity).
+
+Set `pageSize` to opt into server-side member pagination. For example, `pageSize: 25` starts with 25 rows per page and makes 10, 20, 25, and 50 available in **Rows per page**. Changing the size goes back to the first page. Use **First page** and **Last page** to jump to either end of the matching roster.
+
+Once the first page loads, open **Columns** to hide or show **Role**. With the keyboard, focus **Columns**, press Down Arrow to open it, then press Enter on **Role** to toggle it. Enter and Escape both return focus to **Columns**. This changes only the display: **User** stays visible, and your current page and role filter are kept without another read. The choice lasts for this roster mount.
+
+Without `pageSize`, the component reads the full roster and keeps the local search and sorting controls. See [Member pagination](/docs/effectcn/plugins/organization#member-pagination) for the server contract.
+
+```ts
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { memberRemovalLiveLayer } from "@/components/auth/organization/member-removal-live"
+import { memberRoleLiveLayer } from "@/components/auth/organization/member-role-live"
+import { OrganizationMembers } from "@/components/auth/organization/organization-members"
+import { organizationPeopleLayer } from "@/components/auth/organization/people-live"
+
+const commands = Layer.mergeAll(organizationPeopleLayer(), memberRoleLiveLayer(), memberRemovalLiveLayer())
+
+export const organizationMembersDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mountEffect(OrganizationMembers, { organizationId }, root).pipe(Effect.provide(commands))
+
+export const pagedOrganizationMembersDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mountEffect(OrganizationMembers, { organizationId, pageSize: 25 }, root).pipe(Effect.provide(commands))
+```
+
+If the [grouped organization commands](/docs/effectcn/plugins/organization#register-the-organization-commands-once) are already installed, render `OrganizationMembers` inside that root instead. The root owns teardown.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/organization-members
+```
+
+The registry installs the UI and its live command layers, not the server. The People roster reads `/api/auth/organization-settings/people/<id>`. The editor uses an authenticated, same-origin adapter at `/api/auth/organization-settings/people/<organizationId>/member-roles/<memberId>`:
+
+| Method | Contract |
+| --- | --- |
+| `GET` | Return the scoped IDs, current `roles`, `assignableRoles`, `ownerRequired`, and `allowMultipleRoles`, or deny the read. |
+| `POST` | Accept `{ roles }` and return the matching `{ organizationId, memberId, roles }` receipt. |
+
+The adapter must recheck the live actor’s permission, target membership, and owner protection on every write. A failed or unmatched receipt does not trigger a roster refresh. This editor supports only `owner`, `admin`, and `member`; it does not manage dynamic role definitions.
+
+## Standalone role editor
+
+Install the editor by itself when a custom view already identifies the member:
+
+```npm
+npx shadcn@latest add @better-auth-ui/edit-member-roles-dialog
+```
+
+```ts
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { EditMemberRolesDialog } from "@/components/auth/organization/edit-member-roles-dialog"
+import { memberRoleLiveLayer } from "@/components/auth/organization/member-role-live"
+
+export const editMemberRolesDialogDemo = (root: HTMLElement, organizationId: string, memberId: string) =>
+  BrowserHost.mountEffect(EditMemberRolesDialog, { organizationId, memberId }, root).pipe(
+    Effect.provide(memberRoleLiveLayer())
+  )
+```
+
+In a custom roster, handle `UpdatedMemberRole` to refresh that roster after a confirmed edit. The grouped root already provides the command layer, so it does not need another mount.
+
+## Standalone member removal
+
+```npm
+npx shadcn@latest add @better-auth-ui/remove-member-dialog
+```
+
+```ts
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { memberRemovalLiveLayer } from "@/components/auth/organization/member-removal-live"
+import { RemoveMemberDialog, type RemoveMemberDialogProps } from "@/components/auth/organization/remove-member-dialog"
+
+export const removeMemberDialogDemo = (root: HTMLElement, member: RemoveMemberDialogProps) =>
+  BrowserHost.mountEffect(RemoveMemberDialog, member, root).pipe(
+    Effect.provide(memberRemovalLiveLayer())
+  )
+```
+
+The removal layer uses `/api/auth/organization-settings/people/<organizationId>/remove-member/<memberId>`. Its scoped `GET` returns `{ organizationId, memberId, canRemove }`. Its `POST` accepts `{}` and reports success only with `{ organizationId, memberId, action: "remove" }`. The server must verify the target belongs to the opened organization, require live `member:delete` permission, and protect self-removal and the last owner. If removal cannot be confirmed, the dialog does not retry or report success. In a custom roster, handle `RemovedMember` to refresh Members only. The grouped root already supplies this layer.
+
+## Props
+
+<TypeTable type={{
+  organizationId: { type: "string", required: true, description: "ID of the organization opened with Manage." },
+  pageSize: { type: "number", description: "Opt in to server-side member pagination with an integer from 1 to 100. Omit to read the full roster." },
+  className: { type: "string", description: "Additional classes for the component." }
+}} />
