@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "radix-nova",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/effectcn.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "aliases": {
+    "components": "#ui",
+    "ui": "#ui",
+    "utils": "#lib/cn",
+    "lib": "#lib",
+    "hooks": "@/hooks"
+  },
+  "registries": {
+    "@effectcn": "https://www.effectcn.com/r/{name}.json",
+    "@better-auth-ui": "https://better-auth-ui.com/r/effectcn/namespace/{name}.json"
+  }
+}

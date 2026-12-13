@@ -1,0 +1,50 @@
+import { defineConfig } from "vitest/config"
+
+export default defineConfig({
+  envDir: false,
+  test: {
+    include: [
+      "tests/neon.test.ts",
+      "tests/launcher-auth.test.ts",
+      "tests/launcher-{account,security,teams,organizations,private,delete}*.test.ts",
+      "src/**/*.test.ts",
+      "tests/localhost-launcher.test.ts",
+      "tests/account-switch-launcher.test.ts",
+      "tests/admin-users-route.test.ts",
+      "tests/anonymous-api.test.ts",
+      "tests/magic-link-api.test.ts",
+      "tests/email-otp-entry-api.test.ts",
+      "tests/email-otp-change-address-api.test.ts",
+      "tests/phone-number-api.test.ts",
+      "tests/phone-number-account-api.test.ts",
+      "tests/phone-number-password-api.test.ts",
+      "tests/username-availability-api.test.ts",
+      "tests/security-passkeys-api.test.ts",
+      "tests/security-two-factor-api.test.ts",
+      "tests/security-two-factor-enrollment.test.ts",
+      "tests/organization-settings-api.test.ts",
+      "tests/organization-api-key-settings.test.ts",
+      "tests/organization-user-teams-api.test.ts",
+      "tests/organization-teams-api.test.ts",
+      "tests/organization-team-roster-api.test.ts",
+      "tests/organization-team-member-add-api.test.ts",
+      "tests/organization-team-member-remove-api.test.ts",
+      "tests/organization-team-create-api.test.ts",
+      "tests/organization-team-rename-api.test.ts",
+      "tests/organization-team-removal-api.test.ts",
+      "tests/organization-dynamic-roles-api.test.ts",
+      "tests/organization-dynamic-role-create-api.test.ts",
+      "tests/organization-dynamic-role-edit-api.test.ts",
+      "tests/organization-dynamic-role-delete-api.test.ts",
+      "tests/organization-people-api.test.ts",
+      "tests/organization-member-role-update-api.test.ts",
+      "tests/organization-member-removal-api.test.ts",
+      "tests/organization-cancel-invitation-api.test.ts",
+      "tests/organization-resend-invitation-api.test.ts",
+      "tests/organization-recipient-invitations-api.test.ts",
+      "tests/organization-lifecycle-api.test.ts",
+      "tests/organization-profile-api.test.ts",
+      "tests/organization-billing-code-api.test.ts"
+    ]
+  }
+})
