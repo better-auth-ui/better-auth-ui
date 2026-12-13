@@ -1,0 +1,17 @@
+---
+title: VerifyEmailOtp
+description: Confirm ownership of the current account's email without replacing its session.
+---
+
+## Layer
+
+Use the same Better Auth client as [SendVerificationOtp](/docs/effect-ui/commands/auth/send-verification-otp), and provide `verifyEmailOtpLayer(client)` to your component Layer. On submission, read the code from the input and pass it to `VerifyEmailOtp.make({ code: Redacted.make(value) })` (`Redacted` comes from `effect`). Keep the plain text out of Model, messages, and logs. The Command takes only the redacted code and verifies the current account, not an anonymous or caller-specified address.
+
+Keep Better Auth's `autoSignInAfterVerification` off. The server must independently enforce the signed-in account and manage code expiration, attempts, and consumption.
+
+## Result
+
+- `verified`: Better Auth gave a positive acknowledgement, and a fresh read confirmed that the same session still belongs to the same account and its email is verified. Both session reads bypass caches and disable refresh.
+- `unconfirmed`: The Command could not confirm verification. Stay on the page; the code may have been consumed, so do not automatically submit it again.
+
+The Command does not retry, navigate, or expose provider responses. Canceling it does not undo work the server may have completed. Protected routes still require independent server authorization.

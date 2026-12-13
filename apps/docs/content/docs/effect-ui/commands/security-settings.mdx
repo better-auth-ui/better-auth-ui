@@ -1,0 +1,66 @@
+---
+title: Security settings
+description: Read linked accounts and sessions independently and handle reauthentication during security changes.
+---
+
+## Choose a read
+
+Provide `securitySettingsLayer()` for all security Commands. It calls your own same-origin routes under `securitySettingsApiPath` (`/api/auth/security-settings`), not the vanilla client. Authorize every route on the server.
+
+| Command | GET path | Result |
+| --- | --- | --- |
+| `ReadSecuritySettings` | Base path | `SecuritySettingsState`: combined snapshot or `null` if unavailable |
+| `ReadSecurityAccountsDetailed` | `/accounts` | `SecurityAccountsReadOutcome`: password capability, linked accounts, linkable providers and a nullable redacted email on success |
+| `ReadSecuritySessionsDetailed` | `/sessions` | `SecuritySessionsReadOutcome`: session rows on success |
+
+Use the detailed reads to keep one panel usable while the other loads. Each returns `Loaded`, `ReauthenticationRequired` or `Unavailable`. A valid session list has unique IDs and exactly one `current` session.
+
+```ts
+import {
+  MutateSecuritySettings,
+  ReadSecuritySessionsDetailed,
+  securitySettingsLayer
+} from "@better-auth-ui/effect-ui"
+import { Effect } from "effect"
+
+const security = securitySettingsLayer()
+
+export const loadSessions = ReadSecuritySessionsDetailed.make().effect.pipe(
+  Effect.provide(security)
+)
+
+export const revokeSession = (sessionId: string) =>
+  MutateSecuritySettings.make({
+    operation: { _tag: "Revoke", sessionId }
+  }).effect.pipe(Effect.provide(security))
+```
+
+Run `revokeSession` only after the user chooses a row. Use its `sessionId`, not a session token. Refresh the list after confirmation.
+
+## Choose a mutation
+
+Pass a tagged `operation` to `MutateSecuritySettings.make` for a detailed result. If you only need a Boolean, use the shortcut with the same fields directly, without `operation` or `_tag`.
+
+| Operation tag | Fields | Boolean shortcut | POST path |
+| --- | --- | --- | --- |
+| `Password` | Redacted `currentPassword` and `newPassword` | `ChangeSecurityPassword` | `/password` |
+| `Recovery` | `method`: `"link"` or `"otp"` | None | `/password/recovery` |
+| `Revoke` | `sessionId` | `RevokeSecuritySession` | `/sessions/revoke` |
+| `RevokeOthers` | None | `RevokeOtherSecuritySessions` | `/sessions/revoke-others` |
+| `RevokeAll` | None | None | `/sessions/revoke-all` |
+| `Link` | `providerId` from `linkableProviders` | `LinkSecurityAccount` | `/accounts/link` |
+| `Unlink` | `accountId` from a linked account with `canUnlink` | `UnlinkSecurityAccount` | `/accounts/unlink` |
+
+## Handle the outcome
+
+The transport expects JSON, not a redirect. Return only the expected fields. `SecuritySettingsMutationOutcome` distinguishes these responses:
+
+| Status and body | Outcome |
+| --- | --- |
+| 200 with `{ confirmed: true }` | `"confirmed"` |
+| 403 with `{ confirmed: false, reason: "reauthentication-required" }` | `"reauthentication-required"` |
+| 400 with `{ confirmed: false, reason: "compromised" }` | `"compromised"` |
+| 409 or 503 with `{ confirmed: false, reason: "unavailable" }` | `"unavailable"` |
+| Other or unreadable response, network failure | `"unconfirmed"` |
+
+Only `"confirmed"` maps to `true` in a shortcut. If a fresh login is required, ask the user to authenticate again before retrying. Never retain passwords to replay the request.

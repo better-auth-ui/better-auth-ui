@@ -1,0 +1,36 @@
+---
+title: SignInAnonymous
+description: Start a guest session and confirm that it belongs to the new anonymous user.
+---
+
+## Contract
+
+Use `SignInAnonymous` for a “Continue as guest” button. After `signIn.anonymous` succeeds, the command calls `getSession` with the cookie cache disabled.
+
+| Outcome | Meaning |
+| --- | --- |
+| `Confirmed` | Both responses identify the same anonymous user, and the session belongs to that user. |
+| `Unavailable` | Sign-in failed or the fresh session did not confirm the guest. Keep the sign-in options available. |
+
+## Usage
+
+Enable [Anonymous](/docs/effectcn/plugins/anonymous#setup) on the server.
+
+```ts
+import {
+  SignInAnonymous,
+  signInAnonymousLayer
+} from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { anonymousClient } from "better-auth/client/plugins"
+
+const client = createAuthClient({ plugins: [anonymousClient()] })
+
+export const guestLayer = signInAnonymousLayer(client)
+
+export function onContinueAsGuest() {
+  return SignInAnonymous.make({})
+}
+```
+
+Provide `guestLayer` where the command runs. Pass an empty object to `make`; the command needs no credentials. It returns an outcome, not a user or session token.

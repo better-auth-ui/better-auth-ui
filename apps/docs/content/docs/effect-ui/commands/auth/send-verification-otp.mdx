@@ -1,0 +1,27 @@
+---
+title: SendVerificationOtp
+description: Request an email ownership code for the currently signed-in account.
+---
+
+## Layer
+
+Use Better Auth's `emailOTPClient()` with a same-origin handler that enables the server `emailOTP()` plugin. The server must independently enforce that the request is authenticated, targets the current account, and uses only the email verification purpose.
+
+```ts
+import { sendVerificationOtpLayer } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { emailOTPClient } from "better-auth/client/plugins"
+
+const sendOtp = sendVerificationOtpLayer(
+  createAuthClient({ plugins: [emailOTPClient()] })
+)
+```
+
+Provide `sendOtp` to your component Layer and call `SendVerificationOtp.make()` on an explicit send or resend action. The Command takes no arguments. It uses a fresh session read to find the current account and does not request a code if that account cannot be confirmed.
+
+## Result
+
+- `acknowledged`: Better Auth acknowledged the request. This does not prove delivery or email ownership.
+- `unconfirmed`: The Command could not confirm the current account or get a positive acknowledgement. Do not automatically resend; the server may already have handled the request.
+
+The Command does not retry, navigate, or expose provider responses. Canceling it does not undo work the server may have completed. Use [VerifyEmailOtp](/docs/effect-ui/commands/auth/verify-email-otp) to confirm ownership.

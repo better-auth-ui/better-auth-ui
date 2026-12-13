@@ -1,0 +1,39 @@
+---
+title: SessionStatus
+description: Check the current Better Auth session without exposing identity.
+---
+
+## Usage
+
+```ts
+import { AuthSettings, SessionStatus } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { Effect, Layer } from "effect"
+
+const authClient = createAuthClient()
+const authSettings = AuthSettings.layer({ authClient })
+const layer = SessionStatus.layer.pipe(
+  Layer.provideMerge(authSettings)
+)
+export const status = await Effect.runPromise(
+  SessionStatus.make().effect.pipe(Effect.provide(layer))
+)
+```
+
+In a component, provide the Layer to the app and map `SessionStatus.make()` to a result message with `Command.map` before calling `$.run` in `update`.
+
+Use `SessionStatus.layer` with shared [Auth Settings](/docs/effect-ui/reference/auth-layer), or `sessionStatusLayer(client)` to inject a client directly.
+
+## Result
+
+The Command takes no arguments. Its `SessionState` schema has three values:
+
+| Value | Meaning |
+| --- | --- |
+| `signedIn` | Better Auth returned a session and its matching user. |
+| `anonymous` | The session check succeeded and explicitly returned JSON `null`. |
+| `unavailable` | The check failed, returned an empty body, or returned a session that did not match its user. |
+
+Use a same-origin Better Auth handler with server-backed sessions. The check bypasses the cookie cache and disables session refresh; it does not sign the user out. The result contains no user, session ID, cookies, tokens, or provider errors. Cancellation interrupts the Command rather than emitting a status. Authorize protected requests independently on the server.
+
+The React counterpart, [`useSession`](/docs/react/queries/session), exposes session data and integrates with React Query. This Command reports only status.
