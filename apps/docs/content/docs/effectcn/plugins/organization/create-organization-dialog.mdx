@@ -1,0 +1,59 @@
+---
+title: CreateOrganizationDialog
+description: Create an organization from its name and slug.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--create-organization-dialog" basePath="/storybook/effect-ui-kit" title="CreateOrganizationDialog" height={530} />
+
+Open the dialog and enter a name. The slug follows the name until you edit it yourself. Cancel dismisses the draft; a successful creation emits `OrganizationCreated` with the updated membership snapshot. Preview changes are local to the story and reset on reload.
+
+```ts
+import { CreateOrganizationDialog } from "@/components/auth/organization/create-organization-dialog"
+import { BrowserHost } from "effect/ui/html"
+
+export const createOrganizationDialogDemo = (root: HTMLElement) =>
+  BrowserHost.mount(CreateOrganizationDialog, {}, root)
+```
+
+Compose the returned mount with the [organization commands at the application root](/docs/effectcn/plugins/organization#register-the-organization-commands-once). The root owns teardown.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/create-organization-dialog
+```
+
+The registry installs editable UI source. The live layer expects the same-origin `/api/auth/organization-settings` adapter; it does not install a backend. Enable the Organization plugin on your server and authorize each request against the signed-in user’s memberships.
+
+## Creation policy
+
+Pass the `creationEligibility` value from the current authenticated organization snapshot, if present. A denied value disables the trigger and explains why; `disabled` can still restrict creation when the server allows it. With no eligibility value, the dialog keeps its existing behavior.
+
+The server still authorizes each create request. If a previously eligible user is denied, an [explicit creation-policy `403`](/docs/effectcn/plugins/organization#reflect-server-creation-policy) keeps the draft visible and disables submit until the dialog is dismissed. No retry or `OrganizationCreated` event follows the denial.
+
+## Slug availability
+
+When the slug field is visible, the dialog checks a valid, manually edited slug after 500 ms without input. Name-derived and hidden slugs are not checked. Availability is advisory: it does not reserve a slug, grant permission, or replace the create request. A conflict returned by create is shown even if a previous check said the slug was available.
+
+To turn off preflight for all create entry points, set `checkSlug: false` on your existing `organizationPlugin(...)` and pass its resolved `organizationOptions` to custom mounts. `hideSlug` still controls field visibility independently.
+
+The optional fixture adapter accepts `POST /api/auth/organization-settings/check-slug` with exactly `{ slug: string }`. It requires a same-origin request, a live cookie session, and fresh server authorization to create an organization before looking up the exact slug. It bounds requests, rate-limits checks, and returns only `{ available: boolean }` on success with `Cache-Control: no-store`. Never expose Better Auth’s global slug-check endpoint directly, and do not return organization names, IDs, or search results. If no adapter is installed, creation still works through the existing create adapter; a missing or denied check is not shown as available.
+
+## Billing code
+
+With the [matching server and UI declarations](/docs/effectcn/plugins/organization#organization-billing-code), the dialog displays the configured label and optional default. Read-only fields are not submitted. Generated-slug retries keep the entered code; the membership snapshot emitted on success does not contain it.
+
+## Props
+
+<TypeTable type={{
+  hideSlug: { type: "boolean", description: "Override the shared setting. When hidden, the command generates a slug from the name. Set false to show the editable field." },
+  organizationOptions: { type: "{ hideSlug?: boolean; checkSlug?: boolean; modelFields?: OrganizationModelFields }", description: "Shared creation options, including the optional billing code descriptor. The standalone dialog shows the slug by default; set checkSlug to false to disable preflight." },
+  disabled: { type: "boolean", description: "Disable the trigger regardless of server eligibility." },
+  creationEligibility: { type: '{ allowed: true } | { allowed: false; code: "ORGANIZATION_CREATION_DISABLED" | "ORGANIZATION_LIMIT_REACHED" }', description: "Optional eligibility from the current authenticated snapshot." },
+  triggerStyle: { type: '"button" | "menu-item"', description: "Render a standalone trigger or a menu action." },
+  className: { type: "string", description: "Additional classes for the component." }
+}} />
