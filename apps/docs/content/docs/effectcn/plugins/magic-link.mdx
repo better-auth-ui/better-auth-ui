@@ -1,0 +1,224 @@
+---
+icon: Mailbox
+title: Magic Link
+description: Add passwordless email sign-in to your authentication flow.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+The Magic Link plugin lets users enter their email and sign in by opening a one-time link. Requesting the link does not sign them in.
+
+It contributes:
+
+- A `MagicLink` form at `/auth/magic-link`.
+- A `MagicLinkSent` confirmation view at `/auth/magic-link-sent`.
+- A “Continue with Magic Link” alternative to password sign-in.
+- A `RequestMagicLink` command backed by your Better Auth client.
+
+When you disable email and password authentication, use `MagicLink` as the primary view at `/auth/sign-in`.
+
+## Setup
+
+<Steps>
+<Step>
+
+### Install the Better Auth plugin
+
+Add the [Magic Link plugin](https://www.better-auth.com/docs/plugins/magic-link) to Better Auth. Connect `sendMagicLink` to your email provider:
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { magicLink } from "better-auth/plugins" // [!code highlight]
+
+export const auth = betterAuth({
+  plugins: [
+    magicLink({ // [!code highlight]
+      async sendMagicLink({ email, url }) { // [!code highlight]
+        // Send url to email using your mail transport. // [!code highlight]
+      } // [!code highlight]
+    }) // [!code highlight]
+  ]
+})
+```
+
+</Step>
+<Step>
+
+### Install the matching client plugin
+
+Add `magicLinkClient()` to enable `authClient.signIn.magicLink`:
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { magicLinkClient } from "better-auth/client/plugins" // [!code highlight]
+
+export const authClient = createAuthClient({
+  plugins: [magicLinkClient()] // [!code highlight]
+})
+```
+
+</Step>
+<Step>
+
+### Install the UI plugin
+
+Install the form, confirmation view, toggle button, and plugin factory with the shadcn CLI:
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/magic-link.json
+```
+
+With the [EffectCN registry configured](/docs/effectcn#configure-the-registry), use `@better-auth-ui/magic-link` for the same item. It copies these editable files alongside their UI dependencies:
+
+- `src/components/auth/magic-link-plugin.ts`: registers paths and labels.
+- `src/components/auth/magic-link/magic-link.ts`: renders the email form and optional social providers.
+- `src/components/auth/magic-link/magic-link-sent.ts`: renders the confirmation and email-provider shortcut.
+- `src/components/auth/magic-link/magic-link-button.ts`: switches between password and magic-link sign-in.
+
+</Step>
+<Step>
+
+### Register the plugin
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { magicLinkPlugin } from "@/components/auth/magic-link-plugin" // [!code highlight]
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [magicLinkPlugin()] // [!code highlight]
+})
+```
+
+</Step>
+<Step>
+
+### Allow the new view path
+
+In your `/auth/$path` route, allow both segments from the registered plugin alongside your existing auth paths. Read them from the same settings layer so custom paths work for both validation and navigation:
+
+```ts title="magic-link-paths.ts"
+import { AuthSettings, baseAuthViewPaths } from "@better-auth-ui/effect-ui"
+import { readMagicLinkOptions } from "@/components/auth/magic-link-plugin" // [!code highlight]
+import { Effect, Option } from "effect"
+import { authSettings } from "./app-layers"
+
+export const magicPaths = AuthSettings.pipe(
+  Effect.map(readMagicLinkOptions),
+  Effect.map(Option.map(options => options.viewPaths.auth)),
+  Effect.provide(authSettings),
+  Effect.runSync
+)
+
+export const allowedPaths = new Set<string>([
+  ...Object.values(baseAuthViewPaths),
+  ...(Option.isSome(magicPaths) ? Object.values(magicPaths.value) : []) // [!code highlight]
+])
+```
+
+</Step>
+</Steps>
+
+## Components
+
+<span id="magiclink-" />
+
+### MagicLink
+
+<ZaidanStory storyId="effect-ui-magic-link--preview" basePath="/storybook/effect-ui-kit" title="Magic Link sign-in preview" height={432} className="sm:h-[480px]" containerClassName="rounded-[2px]" />
+
+Mount the form at the registered `magicLink` segment (default: `/auth/magic-link`).
+
+**Usage**
+
+Run the mount effect in your route’s scope using the settings and client from Setup.
+
+```ts title="magic-link-view.ts"
+import { mountMagicLinkForm } from "@/components/auth/magic-link-plugin"
+import { authSettings } from "./app-layers"
+import { authClient } from "./lib/auth-client"
+
+export const mountMagicLink = (host: HTMLElement) =>
+  mountMagicLinkForm(host, { authSettings, authClient })
+```
+
+**Props**
+
+<TypeTable type={{
+  className: { type: "string", description: "Additional classes for the card." },
+  socialLayout: { type: '"auto" | "vertical" | "horizontal" | "grid"', default: '"auto"', description: "Layout of the social provider links." },
+  socialPosition: { type: '"top" | "bottom"', default: '"bottom"', description: "Show providers above or below the email form." }
+}} />
+
+At mount time, pass provider names and links in `socialProviders`. Use `callbackURL` for the same-origin destination after sign-in, and `signInHref` or `signUpHref` for custom password sign-in and sign-up routes.
+
+<span id="magiclinksent-" />
+
+### MagicLinkSent
+
+After acknowledgement, the form host stores the submitted address in session storage and opens the confirmation view. When the address has a known provider, the card includes an inbox shortcut. Hover or focus it to see a QR code for the same inbox URL.
+
+```ts title="magic-link-sent-view.ts"
+import { magicLinkSentFromSettings, MAGIC_LINK_SENT_STORAGE_KEY } from "@/components/auth/magic-link/magic-link-sent"
+import { Effect, Option, Redacted } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { authSettings } from "./app-layers"
+
+export const mountConfirmation = (host: HTMLElement) => Effect.gen(function* () {
+  const sent = yield* magicLinkSentFromSettings
+  if (Option.isNone(sent)) return
+  const address = sessionStorage.getItem(MAGIC_LINK_SENT_STORAGE_KEY)
+  yield* BrowserHost.mountEffect(sent.value, address ? { email: Redacted.make(address) } : {}, host)
+}).pipe(Effect.provide(authSettings))
+```
+
+<TypeTable type={{
+  className: { type: "string", description: "Additional classes for the card." }
+}} />
+
+Omit `email` for a generic confirmation. Pass `signUpHref` if your app uses a custom sign-up route.
+
+## Options
+
+```ts title="magic-link-options.ts"
+import { magicLinkPlugin } from "@/components/auth/magic-link-plugin"
+
+magicLinkPlugin({
+  path: "email-link",
+  sentPath: "email-link-sent",
+  localization: {
+    sendMagicLink: "Email me a link"
+  }
+})
+```
+
+<type-table path="packages/core/src/plugins/magic-link/magic-link-plugin.ts" name="MagicLinkPluginOptions" />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/magic-link/magic-link-localization.ts" name="MagicLinkLocalization" />
+
+For custom components, read `localization` from the options returned by `readMagicLinkOptions(settings)` when the plugin is registered.
+
+## Email template
+
+Use [MagicLinkEmail](/docs/effectcn/components/email/magic-link-email) to render a styled email in your `sendMagicLink` callback.
+
+## Passwordless-only flows
+
+If you disable email and password authentication, use the magic-link form as your primary sign-in view:
+
+```ts title="passwordless-app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { magicLinkPlugin } from "@/components/auth/magic-link-plugin"
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  emailAndPassword: { enabled: false },
+  plugins: [magicLinkPlugin()]
+})
+```
+
+Mount `MagicLink` at `/auth/sign-in` and redirect password-only sign-up and recovery routes there. The form hides the password and sign-up links; the host router owns the redirects.
