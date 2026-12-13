@@ -31,6 +31,10 @@ import {
 import { cn } from "cn"
 import { baseOptions, brand } from "@/lib/layout.shared"
 import {
+  organizationGuideUrl,
+  OrganizationRolesPageLink as OrganizationLink
+} from "../lib/organization-guide-links"
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -354,7 +358,7 @@ function SidebarContents() {
   )
 }
 
-function NavigationNodes({ nodes }: { nodes: PageTree.Node[] }) {
+export function NavigationNodes({ nodes }: { nodes: PageTree.Node[] }) {
   return nodes.map((node) => (
     <NavigationNode
       key={
@@ -387,6 +391,23 @@ function NavigationNode({ node }: { node: PageTree.Node }) {
   }
 
   if (node.type === "folder") {
+    if (node.index?.url === organizationGuideUrl) {
+      const exact = pathname === organizationGuideUrl
+      const descendant = pathname.startsWith(`${organizationGuideUrl}/`)
+      return (
+        <OrganizationLink
+          href={organizationGuideUrl}
+          data-active={exact || descendant}
+          aria-current={exact ? "page" : descendant ? "location" : false}
+          className="docs-nav-item"
+          style={depthStyle}
+        >
+          {node.index.icon}
+          {node.index.name}
+        </OrganizationLink>
+      )
+    }
+
     const children =
       node.index &&
       !node.children.some(

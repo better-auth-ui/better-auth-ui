@@ -1,0 +1,94 @@
+---
+title: Auth
+description: An authentication view that composes SignIn.
+---
+
+## Usage
+
+<ZaidanStory
+  storyId="effect-ui-kit-authentication--auth"
+  basePath="/storybook/effect-ui-kit"
+  title="EffectCN Auth Storybook"
+  height={544}
+/>
+
+```ts
+import { Auth } from "@/components/auth/auth"
+
+// In the parent component’s .make(...) options:
+view: (h) => Auth(h, { onEmit: { SignedIn: () => undefined } })
+```
+
+At the app root, compose the installed `authViewLayer` with `AuthSettings.layer({ authClient })` as shown in [Mount Auth](/docs/effectcn#mount-auth). The view Layer supplies only the [email sign-in command](/docs/effect-ui/commands/auth/sign-in-email); do not add a second adapter for it.
+
+## Installation
+
+Generate the [standard local registry](/docs/effectcn#install-auth) from your checkout, then add its Auth item:
+
+```npm
+npx shadcn@latest add /absolute/path/to/registry/auth-view.json
+```
+
+For direct EffectCN primitives, follow the [local opt-in Quick Start](/docs/effectcn#local-opt-in-with-effectcn) and add its generated `auth-view.json`. Both variants install Auth with Sign In only and export `authViewLayer` from the installed `auth.ts`.
+
+## Opt in to email registration
+
+The default `auth-view` item stays Sign In only. Install the separate `auth-with-sign-up` item from either generated local registry to include email registration:
+
+```npm
+npx shadcn@latest add /absolute/path/to/registry/auth-with-sign-up.json
+```
+
+For the direct EffectCN variant, use the pinned command and primitive import updates in the [local opt-in Quick Start](/docs/effectcn#local-opt-in-with-effectcn), substituting `auth-with-sign-up.json` for `auth-view.json`.
+
+Enable email/password registration on your Better Auth server. By default the installed form asks for name, email, and password, not a username. The app chooses `view: "sign-up"` to render registration and owns navigation after `SignedIn`.
+
+```ts
+import {
+  AuthSettings,
+  signUpWithEmailDetailedLayer,
+  signUpWithEmailLayer
+} from "@better-auth-ui/effect-ui"
+import { BrowserHost } from "effect/ui/html"
+import { Effect, Layer } from "effect"
+import { authViewLayer } from "@/components/auth/auth"
+import { authWithSignUpFromSettings } from "@/components/auth/auth-with-sign-up"
+import { authClient } from "@/lib/auth-client"
+
+const authSettings = AuthSettings.layer({ authClient })
+const layers = Layer.mergeAll(
+  authViewLayer,
+  signUpWithEmailLayer(authClient),
+  signUpWithEmailDetailedLayer(authClient)
+).pipe(Layer.provideMerge(authSettings))
+
+const container = document.getElementById("app")
+if (!container) throw new Error("Missing Auth mount element")
+
+Effect.runFork(Effect.gen(function* () {
+  const AuthWithSignUp = yield* authWithSignUpFromSettings
+  yield* Layer.launch(BrowserHost.mount(AuthWithSignUp, {
+    view: "sign-up",
+    signInHref: "/auth/sign-in"
+  }, container))
+}).pipe(Effect.provide(layers)))
+```
+
+Omit `signUpWithEmailDetailedLayer` for generic rejection feedback. With it provided, an exact breach result shows localized password-field copy. The advisory [strength meter](/docs/effectcn/concepts/passwords) is enabled by default and respects the root opt-out. Neither feature changes the server's password policy.
+
+To render and submit extra text inputs or checkboxes, use the settings and `layerWithAdditionalFields` shown in [Additional Fields](/docs/effectcn/concepts/additional-fields). If you also want detailed breach feedback, add `SignUpWithEmailDetailed.layerWithAdditionalFields` to that root instead of the client-only detailed layer above.
+
+## Props
+
+<TypeTable type={{
+  rememberMe: { type: "boolean", default: "false", description: "Show the Remember me checkbox." },
+  previewLayout: { type: "boolean", default: "false", description: "Show inactive provider and account links for layout previews." },
+  exampleLayout: { type: "boolean", default: "false", description: "Use the live example layout. Provider buttons stay inactive, and account links without destinations are inactive. Takes precedence over previewLayout." },
+  signUpHref: { type: "string", default: "undefined", description: "Destination for the Sign Up link in the example or preview layout. The link is inactive without a destination or while sign-in is in progress." }
+}} />
+
+## Events
+
+<TypeTable type={{
+  SignedIn: { type: '{ _tag: "SignedIn" }', description: "Emitted when the supplied SignInEmail Layer returns Accepted. No credential or session data is included." }
+}} />

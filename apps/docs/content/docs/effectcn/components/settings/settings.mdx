@@ -1,0 +1,50 @@
+---
+title: Settings
+description: Show the Account view with settings navigation.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-settings--settings" basePath="/storybook/effect-ui-kit" title="Settings" height={680} />
+
+Call `settingsDemo(root)` with your container to mount the component. Interrupt the returned fiber when the container is removed.
+
+```ts
+import { Settings } from "@/components/auth/settings/settings"
+import { accountSettingsLayer } from "@better-auth-ui/effect-ui"
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+
+export const settingsDemo = (root: HTMLElement) =>
+  BrowserHost.mount(
+    Settings,
+    {
+      theme: "system",
+      accountHref: "/settings/account",
+      profile: { username: false },
+      showAppearance: false,
+      showManageAccounts: false
+    },
+    root
+  ).pipe(Layer.provide(accountSettingsLayer()), Layer.launch, Effect.runFork)
+```
+
+## Installation
+
+Use this item in an app with `@better-auth-ui/core`, the private `@better-auth-ui/effect-ui` SDK, and an authenticated `/api/auth/account-settings` adapter. The registry installs UI source, not the backend. Mounting Settings does not protect a route: check the session on the server before serving account data.
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/settings.json
+```
+
+## Props
+
+<TypeTable type={{
+  className: { type: "string", description: "Additional classes for the component container." },
+  showAppearance: { type: "boolean", default: "true", description: "Show the appearance selector in the Account view." },
+  showManageAccounts: { type: "boolean", default: "true", description: "Show the accounts available in this browser." },
+  accountHref: { type: "string", description: "Destination for the Account navigation link." },
+  hideNav: { type: "boolean", default: "false", description: "Hide settings navigation." },
+  profile: { type: "ProfileOptions", description: "Configure the profile fields and avatar." },
+  theme: { type: '"system" | "light" | "dark"', description: "Current browser theme preference." }
+}} />

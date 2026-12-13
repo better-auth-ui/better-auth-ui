@@ -44,6 +44,12 @@ export function baseOptions(): BaseLayoutProps {
             external: true
           },
           {
+            text: "EffectCN",
+            description: "Browse the EffectCN component stories.",
+            url: "/storybook/effect-ui-kit/index.html",
+            external: true
+          },
+          {
             text: "Zaidan",
             description: "Browse the Solid and Zaidan component stories.",
             url: "/storybook/zaidan/",

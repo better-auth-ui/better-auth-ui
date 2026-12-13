@@ -1,0 +1,204 @@
+---
+title: Quick Start
+description: Install editable authentication components for EffectCN.
+icon: Rocket
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+## Prerequisites
+
+- `effect@4.2.0` and the [Better Auth Effect UI SDK](/docs/effect-ui) in your application. Effect includes UI, HTML, and Kit; no separate UI or Kit package is needed.
+- [Better Auth](https://www.better-auth.com/docs/installation) with email and password sign-in enabled.
+- [shadcn/ui and Tailwind CSS](https://ui.shadcn.com/docs/installation) configured in your project.
+
+## Component base
+
+The standard registry uses [Radix Nova styling](/docs/effectcn/concepts/styling) with Effect UI Kit primitives. If your app has not initialized shadcn, run the CLI with the Radix base and choose Nova:
+
+```npm
+npx shadcn@latest init --base radix
+```
+
+This configures an existing app. It does not create an Effect UI app or a Better Auth server.
+
+## Configure the registry
+
+Add `@better-auth-ui` to `registries` in your app’s `components.json` once. Keep your other registry entries. The CLI replaces `{name}` with the item name when you run `shadcn add @better-auth-ui/<name>`.
+
+```json
+{
+  "registries": {
+    "@better-auth-ui": "https://better-auth-ui.com/r/effectcn/namespace/{name}.json"
+  }
+}
+```
+
+This namespace selects the standard Better Auth UI registry. `@effectcn` is a different registry for upstream primitives; do not replace it if your app uses it. For a private or preview build, replace `https://better-auth-ui.com` with the origin serving these Docs. Use a registry that serves `/r/effectcn/namespace/auth-view.json` as JSON; the public hostname will not serve new items until that version is deployed.
+
+## Installation
+
+<Steps>
+<Step>
+
+### Install Auth
+
+Install the editable Auth component from the configured registry:
+
+```npm
+npx shadcn@latest add @better-auth-ui/auth-view
+```
+
+[Auth](/docs/effectcn/components/auth/auth) installs and renders [SignIn](/docs/effectcn/components/auth/sign-in). It does not install Sign Up or configure your Better Auth handler. You can also install Sign In on its own or [opt in to email registration](/docs/effectcn/components/auth/auth#opt-in-to-email-registration).
+
+</Step>
+<Step>
+
+### Install User Button (optional)
+
+Install [UserButton](/docs/effectcn/components/user/user-button) from the configured registry to add an account menu. The menu does not create a route. To add its protected destination, see [Settings](/docs/effectcn/components/settings/settings).
+
+```npm
+npx shadcn@latest add @better-auth-ui/user-button
+```
+
+</Step>
+<Step>
+
+### Mount Auth
+
+[Import the installed Nova styles](/docs/effectcn/concepts/styling) in `src/styles.css`. In a Vite app, load your browser entry from the page that hosts Auth:
+
+```html
+<main id="app"></main>
+<script type="module" src="/src/main.ts"></script>
+```
+
+In `src/main.ts`, use your Better Auth client to provide settings to the installed view. The example assumes the default `/api/auth` path on the same origin.
+
+```ts
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { BrowserHost } from "effect/ui/html"
+import { createAuthClient } from "better-auth/client"
+import { Effect, Layer } from "effect"
+import { Auth, authViewLayer } from "./components/auth/auth"
+import "./styles.css"
+import "./components/auth/sign-in.css"
+
+const authClient = createAuthClient({
+  // baseURL: "https://auth.example.com", // Omit for the same origin.
+  basePath: "/api/auth",
+  plugins: []
+})
+
+const authSettings = AuthSettings.layer({ authClient })
+const layers = Layer.mergeAll(
+  authViewLayer,
+  // Add command layers for installed plugins or optional features here.
+).pipe(Layer.provideMerge(authSettings))
+
+const container = document.getElementById("app")
+if (!container) throw new Error("Missing Auth mount element")
+
+BrowserHost.mount(Auth, {}, container).pipe(
+  Layer.provide(layers),
+  Layer.launch,
+  Effect.runFork
+)
+```
+
+Open the page to sign in with an existing account. Your app owns navigation after `SignedIn` and checks the session on the server before serving private pages.
+
+</Step>
+</Steps>
+
+### Local opt-in with EffectCN
+
+Use this workflow to try direct EffectCN primitives from a local Better Auth UI checkout. This is an alternative to the standard local registry. Do not combine the two consumers or output directories. Use a separate consumer with access to the Effect UI SDK and a Tailwind CSS 4 entry at `src/styles/tailwind.css` that imports `tailwindcss`.
+
+In the consumer, configure `components.json` so shadcn installs the official primitives into `src/ui` and their class helper into `src/lib`:
+
+```json
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/tailwind.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "aliases": {
+    "components": "#ui",
+    "ui": "#ui",
+    "lib": "#lib",
+    "utils": "#lib/cn",
+    "hooks": "#lib"
+  },
+  "registries": {
+    "@effectcn": "https://www.effectcn.com/r/{name}.json"
+  }
+}
+```
+
+Merge these package imports into the consumer's `package.json`:
+
+```json
+{
+  "imports": {
+    "#ui/*": "./src/ui/*.ts",
+    "#lib/*": "./src/lib/*.ts"
+  }
+}
+```
+
+In the checkout's `examples/effectcn-example` directory, generate the opt-in items into a fresh absolute directory. Don't reuse a directory populated by plain `--local`.
+
+```bash
+node scripts/build-registry.ts --local /absolute/path/to/registry --effectcn
+```
+
+In the consumer, add Auth with the pinned CLI. The local Auth item also installs Sign In, Nova, and Card; shadcn resolves the primitives from `@effectcn`. This opt-in uses local Better Auth UI registry files, not a hosted EffectCN install URL.
+
+```bash
+bun --no-env-file x shadcn@4.23.1 add /absolute/path/to/registry/auth-view.json --yes
+```
+
+#### Update imports in the installed primitives
+
+The upstream EffectCN registry may still write the former standalone UI imports in `src/ui`. In the primitives you just installed, replace these specifiers if present, including after reinstalls:
+
+| Old import | Effect 4.2.0 import |
+| --- | --- |
+| `@effect/ui` | `effect/ui` |
+| `@effect/ui/html` | `effect/ui/html` |
+| `@effect/ui-kit` | `effect/ui/kit` |
+
+This applies to Button, Field, Input, Checkbox, Separator, and Toast if you install it. Keep the same Effect runtime for the SDK and the primitives. The standard registry already uses the updated imports and needs no manual changes.
+
+[Import the Tailwind entry and Nova overlay for the local install](/docs/effectcn/concepts/styling#local-effectcn-install), then use the [same Auth mount](#mount-auth).
+
+## Prompt for coding agents
+
+Copy this prompt to integrate the installed Auth view into an existing app:
+
+```text
+Follow the EffectCN Quick Start to install auth-view from the registry
+built from this checkout. Reuse my app's router and Better Auth setup,
+or tell me which prerequisites are missing. Configure one auth client,
+mount Auth on the sign-in page, and handle SignedIn in the app. If a
+page is private, check the session on the server before rendering it.
+Do not assume that installing Auth adds Sign Up, recovery, or email
+verification. Verify the mounted Sign In form against this app's setup.
+```
+
+## Next steps
+
+- See [Auth](/docs/effectcn/components/auth/auth) for props and events.
+- See [Styling](/docs/effectcn/concepts/styling) for the Tailwind entry and Nova overlay.
+
+## Effect UI Reference
+
+See the [Effect UI SDK](/docs/effect-ui) for commands and the [Auth Layer API](/docs/effect-ui/reference/auth-layer) for client settings.
