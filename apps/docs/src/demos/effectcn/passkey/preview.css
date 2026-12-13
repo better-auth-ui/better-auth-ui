@@ -1,0 +1,29 @@
+@import "tailwindcss" source(none);
+@import "../../../../../../examples/effectcn-example/src/styles/registry/tokens.css";
+@import "../../../../../../examples/effectcn-example/src/styles/registry/nova.css";
+
+@source "../../../../../../examples/effectcn-example/src/components/auth/sign-in";
+@source "../../../../../../examples/effectcn-example/src/components/auth/passkey";
+@source "../../../../../../examples/effectcn-example/src/components/auth/security-passkeys";
+@source "../../../../../../examples/effectcn-example/src/components/auth/settings/security/presentation.ts";
+@source "../../../../../../examples/effectcn-example/src/components/ui";
+@source "../../../../../../examples/effectcn-example/src/ui";
+@source "../../../../../../examples/effectcn-example/src/stories/passkey/inline-preview.ts";
+@source "./mount.ts";
+
+.preview-root {
+  --passkey-dialog-font: "Geist Variable", sans-serif;
+  color-scheme: light;
+  font:
+    1rem/1.5 "Inter Variable",
+    sans-serif;
+}
+
+.preview-root [data-slot="field-separator"] > [data-orientation="horizontal"] {
+  height: 1px;
+}
+
+.preview-root[data-mode="dark"] {
+  color-scheme: dark;
+  background-color: black;
+}
