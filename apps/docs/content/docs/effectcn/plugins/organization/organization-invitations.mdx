@@ -1,0 +1,57 @@
+---
+title: OrganizationInvitations
+description: View and cancel invitations for the opened organization.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-invitations" basePath="/storybook/effect-ui-kit" title="OrganizationInvitations" height={540} data-organization-layout="host" />
+
+Use this list to check whether an invitation exists and see its status. A pending invitation is not proof of email delivery.
+
+When the opened organization grants `invitation:cancel`, each pending row offers **Cancel invitation**. The action stays unavailable while the request is pending. A confirmed cancellation updates the row, refreshes the invitations for that organization, and announces the result; the recipient can no longer accept it. A failed or unmatched response does not confirm cancellation or change the active organization.
+
+To cancel multiple invitations, select pending rows individually, use Shift-click to select a range, or choose **Select all rows on this page** to select the pending rows in the current filtered view. Filtering does not clear earlier selections. Select **Cancel selected invitations** and confirm. Each invitation is canceled separately; if some cancellations are not confirmed, the result reports both counts. The operation is not atomic and does not retry or resend invitations.
+
+If you have invitation permission and the opened organization’s People response says `capacity.invitationLimitReached: true`, this roster disables **Invite member**. A full membership roster alone does not disable this action. See [People capacity](/docs/effectcn/plugins/organization#reflect-people-capacity).
+
+```ts
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { invitationCancellationLive } from "@/components/auth/organization/cancel-invitation-live"
+import { OrganizationInvitations } from "@/components/auth/organization/organization-invitations"
+import { organizationPeopleLayer } from "@/components/auth/organization/people-live"
+
+const commands = Layer.merge(organizationPeopleLayer(), invitationCancellationLive())
+
+export const organizationInvitationsDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mountEffect(OrganizationInvitations, { organizationId }, root).pipe(
+    Effect.provide(commands)
+  )
+```
+
+Run the standalone mount in your application's scope. If you already use the [grouped organization commands](/docs/effectcn/plugins/organization#register-the-organization-commands-once), render `OrganizationInvitations` inside that root instead of mounting it again.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/organization-invitations
+```
+
+The registry installs the UI and its live command layers, not the server. The People layer reads `/api/auth/organization-settings/people/<id>`. The optional cancellation layer uses an authenticated, same-origin adapter at `/api/auth/organization-settings/people/<id>/cancel-invitation`:
+
+| Method | Contract |
+| --- | --- |
+| `GET` | Return `{ organizationId, canCancel }` for the opened organization. |
+| `POST` | Accept `{ invitationId }` and confirm only with a matching `{ action: "cancel", organizationId, invitationId }` receipt. |
+
+The adapter must check the live session, organization membership, permission, and pending invitation on the write. If you supply custom commands and omit the cancellation layer, the list remains read-only for cancellation. Never treat the browser’s permission state as authorization to write.
+
+## Props
+
+<TypeTable type={{
+  organizationId: { type: "string", required: true, description: "ID of the organization opened with Manage." },
+  className: { type: "string", description: "Additional classes for the component." }
+}} />
