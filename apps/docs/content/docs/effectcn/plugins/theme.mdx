@@ -1,0 +1,111 @@
+---
+icon: Palette
+title: Theme
+description: Share a System, Light, or Dark preference between the account menu and Appearance settings.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+Users can choose System, Light, or Dark from the user button menu or the Appearance card in account settings. Both controls use the same preference; your application applies it.
+
+## Setup
+
+<Steps>
+
+<Step>
+
+### Install the UI plugin
+
+Run the shadcn CLI to install the Theme plugin and its components:
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/theme.json
+```
+
+</Step>
+
+<Step>
+
+### Register the UI plugin
+
+Register `themePlugin` in your root `AuthSettings.layer`. Pass a getter that reads the current preference and a setter that applies the user's choice. Return `"system"` from the getter when the user follows the OS, even if the resolved color is dark.
+
+```ts title="app-layers.ts"
+import { AuthSettings, type ThemeMode } from "@better-auth-ui/effect-ui"
+import { themePlugin } from "@/components/auth/theme-plugin"
+import { authClient } from "@/lib/auth-client"
+
+export function authSettings(getTheme: () => ThemeMode, setTheme: (theme: ThemeMode) => void) {
+  return AuthSettings.layer({
+    authClient,
+    plugins: [themePlugin({ getTheme, setTheme })] // [!code highlight]
+  })
+}
+```
+
+For directly mounted `UserButton` and `AccountSettings` controls, `readThemeOptions(settings)` returns the optional registered binding. Include `binding.props()` in each mount's props, forward `ThemeChanged` to `binding.setTheme(event.theme)`, and refresh both mounts with the updated props.
+
+</Step>
+
+<Step>
+
+### Or pass static theme state
+
+If your application supplies a snapshot instead of a getter, pass `theme` and `setTheme`. Use this registration in place of the live one, and supply a new snapshot when the preference changes.
+
+```ts title="app-layers.ts"
+import { AuthSettings, type ThemeMode } from "@better-auth-ui/effect-ui"
+import { themePlugin } from "@/components/auth/theme-plugin"
+import { authClient } from "@/lib/auth-client"
+
+export function authSettings(theme: ThemeMode, setTheme: (theme: ThemeMode) => void) {
+  return AuthSettings.layer({
+    authClient,
+    plugins: [themePlugin({ theme, setTheme, themes: ["system", "light", "dark"] })] // [!code highlight]
+  })
+}
+```
+
+Pass either `getTheme` or `theme`, never both. Both forms require `setTheme`.
+
+</Step>
+
+</Steps>
+
+## Components
+
+### UserButton
+
+<ZaidanStory storyId="effect-ui-theme--user-button" basePath="/storybook/effect-ui-kit" title="UserButton theme menu" height={320} />
+
+### Appearance
+
+<ZaidanStory storyId="effect-ui-theme--appearance" basePath="/storybook/effect-ui-kit" title="Appearance theme choices" height={320} />
+
+`AccountSettings` shows the Appearance card when you supply the registered theme props. To mount the card on its own, run `Appearance(host)` in the scope that provides your auth settings. Call the returned mount's `refresh()` when the live preference changes outside the card.
+
+**Usage**
+
+```ts
+import { Appearance } from "@/components/auth/theme/appearance"
+
+export const mountAppearance = (host: HTMLElement) => Appearance(host)
+```
+
+**Props**
+
+<type-table path="examples/effectcn-example/src/components/auth/theme/appearance.ts" name="AppearanceProps" />
+
+## Options
+
+<TypeTable type={{
+  localization: { type: "Partial<ThemeLocalization>", description: "Override individual Theme labels." },
+  themes: { type: "readonly ThemeMode[]", description: "Limit the available choices. By default the controls show System, Light, and Dark." },
+  getTheme: { type: "() => ThemeMode", description: "Read the current preference from a live source. Use instead of theme." },
+  theme: { type: '"system" | "light" | "dark"', description: "A snapshot of the current preference. Use instead of getTheme." },
+  setTheme: { type: "(theme: ThemeMode) => void", required: true, description: "Apply the selected preference to its source." }
+}} />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/theme/theme-localization.ts" name="ThemeLocalization" />
