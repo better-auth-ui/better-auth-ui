@@ -1,0 +1,46 @@
+---
+title: LinkedAccounts
+description: List linked providers and offer linking or unlinking according to your app’s policy.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-security-settings--linked-accounts" basePath="/storybook/effect-ui-kit" title="LinkedAccounts" height={330} />
+
+Call `linkedAccountsDemo(root)` with your container. Interrupt the returned fiber when you remove the container.
+
+```ts
+import { LinkedAccounts } from "@/components/auth/settings/security/linked-accounts"
+import { securityViewLayer } from "@/components/auth/settings/security-live-layer"
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+
+export const linkedAccountsDemo = (root: HTMLElement) =>
+  BrowserHost.mount(
+    LinkedAccounts,
+    {
+      socialProviders: [{ id: "github" }]
+    },
+    root
+  ).pipe(Layer.provide(securityViewLayer()), Layer.launch, Effect.runFork)
+```
+
+Only list providers that your server actually supports. The preview contains a synthetic GitHub account and offers Google, but clicking Link shows that linking is unavailable. Unlinking only changes the local fixture.
+
+## Installation
+
+Use this item in an app with `@better-auth-ui/core` and the private `@better-auth-ui/effect-ui` SDK. The installed `securityViewLayer()` connects the UI commands to the SDK and expects an authenticated `/api/auth/security-settings` adapter. The registry installs UI source, not the backend. Authenticate the request and authorize reads and mutations on the server; never trust browser-supplied session IDs, account IDs, or provider settings.
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/linked-accounts.json
+```
+
+## Props
+
+<TypeTable type={{
+  socialProviders: { type: 'ReadonlyArray<{ id: string; name?: string }>', description: "Providers the app allows the user to link. Configure these on the server as well." },
+  multipleAccountsPerProvider: { type: "boolean", description: "Allow offering another account from an already linked provider if the server permits it." },
+  allowUnlinkingAllAccounts: { type: "boolean", description: "Allow offering to unlink the last sign-in method if the server explicitly permits it." },
+  reauthenticateHref: { type: "string", description: "Host route for signing in again when the server requires a fresh session." },
+  className: { type: "string", description: "Additional CSS classes for the container." }
+}} />

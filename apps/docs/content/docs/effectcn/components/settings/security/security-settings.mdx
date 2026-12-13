@@ -1,0 +1,57 @@
+---
+title: SecuritySettings
+description: Show the password, linked accounts, and active sessions cards for the signed-in user.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-security-settings--security-settings" basePath="/storybook/effect-ui-kit" title="SecuritySettings" height={1160} className="min-[960px]:h-[1040px]" />
+
+Call `securitySettingsDemo(root)` with your container. Interrupt the returned fiber when you remove the container.
+
+```ts
+import { SecuritySettings } from "@/components/auth/settings/security/security-settings"
+import { securityViewLayer } from "@/components/auth/settings/security-live-layer"
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+
+export const securitySettingsDemo = (root: HTMLElement) =>
+  BrowserHost.mount(
+    SecuritySettings,
+    {
+      emailAndPassword: { enabled: true, confirmPassword: true },
+      socialProviders: [{ id: "github" }],
+      signOutHref: "/auth/sign-out"
+    },
+    root
+  ).pipe(Layer.provide(securityViewLayer()), Layer.launch, Effect.runFork)
+```
+
+The password card appears when password authentication is enabled. The linked accounts card appears when providers are configured. Active sessions are always shown. This mounts the base cards, not optional security plugins.
+
+Handle `SignedOut` in your host’s `onEmit` callback to return to sign-in. If you enable OTP password reset, handle `PasswordResetCodeSent` to open your reset form.
+
+Storybook uses a synthetic GitHub account and offers Google to show the unavailable state. It never authorizes either provider.
+
+## Installation
+
+Use this item in an app with `@better-auth-ui/core` and the private `@better-auth-ui/effect-ui` SDK. The installed `securityViewLayer()` connects the UI commands to the SDK and expects an authenticated `/api/auth/security-settings` adapter. The registry installs UI source, not the backend. Authenticate the request and authorize reads and mutations on the server; never trust browser-supplied session IDs, account IDs, or provider settings.
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/security-settings.json
+```
+
+## Props
+
+<TypeTable type={{
+  emailAndPassword: { type: '{ enabled: boolean; confirmPassword?: boolean; strengthMeter?: boolean; minPasswordLength?: number; maxPasswordLength?: number; passwordReset?: "link" | "otp" }', required: true, description: "Control whether the password card appears and configure its form and password reset flow. The advisory strength meter is shown by default; set strengthMeter to false to hide it without changing password validation." },
+  socialProviders: { type: 'ReadonlyArray<{ id: string; name?: string }>', description: "Providers the app allows the user to link. Configure these on the server as well." },
+  multipleAccountsPerProvider: { type: "boolean", description: "Allow offering another account from an already linked provider if the server permits it." },
+  allowUnlinkingAllAccounts: { type: "boolean", description: "Allow offering to unlink the last sign-in method if the server explicitly permits it." },
+  organizationsHref: { type: "string", description: "Optional destination for Organizations in Settings navigation. Omit it when membership management is not enabled." },
+  accountHref: { type: "string", description: "Destination for the Account settings navigation link." },
+  securityHref: { type: "string", description: "Destination for the current Security settings navigation link." },
+  signOutHref: { type: "string", description: "Host route that signs out the current session." },
+  reauthenticateHref: { type: "string", description: "Host route for signing in again when the server requires a fresh session." },
+  className: { type: "string", description: "Additional CSS classes for the container." }
+}} />
