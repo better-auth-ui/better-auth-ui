@@ -1,0 +1,57 @@
+---
+title: SignUp
+description: Register with name, email, username, and password, then confirm the new account's session.
+---
+
+## Usage
+
+<ZaidanStory
+  storyId="effect-ui-kit-sign-up--ready"
+  basePath="/storybook/effect-ui-kit"
+  title="Sign Up ready"
+  height={520}
+/>
+
+```ts
+import { SignUp } from "@/components/auth/sign-up"
+
+// In the parent component’s .make(...) options:
+view: (h) =>
+  SignUp(h, {
+    props: { signInHref: "/auth/sign-in" },
+    onEmit: { Accepted: () => undefined }
+  })
+```
+
+Provide `signUpEmailLayer` with your Better Auth client and its username plugin in the app Layer. Sign Up shows an advisory [password strength meter](/docs/effectcn/concepts/passwords). To hide it, set `emailAndPassword.strengthMeter: false` in `AuthSettings.layer` and resolve `signUpFromSettings` before mounting.
+
+To show a localized error on the password field, resolve `signUpFromSettings` with `AuthSettings.layer({ authClient })` and provide both `signUpEmailDetailedLayer(authClient)` and the legacy `signUpEmailLayer(authClient)` in the same environment. Narrow the result by `mode` (`detailed` or `legacy`) before mounting its `component`. The direct Username example opts in; plain `SignUp` still uses the legacy layer. An exact `PASSWORD_COMPROMISED` result selects localized field copy; the view does not display the provider's message. It does not add a password lookup or retry.
+
+Plain `SignUp` keeps the default fields. To add text inputs or checkboxes to a Username-enabled form, resolve `signUpFromSettings` with the field descriptors in `AuthSettings.layer` and provide `SignUpEmail.layerWithAdditionalFields`. If you enable detailed feedback, also provide `SignUpEmailDetailed.layerWithAdditionalFields` instead of the client-only detailed layer. See [Additional Fields](/docs/effectcn/concepts/additional-fields) for the server schema and the email-only `auth-with-sign-up` example.
+
+## Installation
+
+Supply the private `@better-auth-ui/effect-ui` SDK in your app before installing the component.
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/sign-up.json
+```
+
+## Props
+
+<TypeTable type={{
+  signInHref: {
+    type: "string | null",
+    default: "undefined",
+    description: "Trusted Sign In destination. Omit it to hide the footer, or pass null for text only. The footer is also text-only while sign-up is pending."
+  }
+}} />
+
+## Events
+
+<TypeTable type={{
+  Accepted: {
+    type: '{ _tag: "Accepted" }',
+    description: "Emitted only after the command confirms the new account's matching session. Carries no account or session data. The app owns navigation."
+  }
+}} />
