@@ -1,0 +1,39 @@
+---
+title: VerifyEmailLink
+description: Request an email verification link for the current signed-in account and show its independently checked status.
+---
+
+## Usage
+
+<ZaidanStory
+  storyId="effect-ui-kit-verify-email-link--ready"
+  basePath="/storybook/effect-ui-kit"
+  title="Verify Email Link ready"
+  height={290}
+/>
+
+```ts
+import { VerifyEmailLink } from "@/components/auth/verify-email-link"
+
+// In the parent component’s .make(...) options:
+view: (h) => VerifyEmailLink(h, { props: { status: h.props.status } })
+```
+
+The host resolves the verification status and provides `sendVerificationEmailLayer`. See [VerifyEmail](./verify-email) for the shared component reference.
+
+## Installation
+
+Supply the private `@better-auth-ui/effect-ui` SDK in your app before installing the component.
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/verify-email-link.json
+```
+
+## Props
+
+<TypeTable type={{
+  status: {
+    type: '"unverified" | "verified" | "unavailable"',
+    description: "Required status from a fresh, authenticated read for the current account. Use unavailable if the read did not establish a status."
+  }
+}} />

@@ -1,0 +1,90 @@
+---
+title: VerifyEmailOtp
+description: Verify the email address on a signed-in account with a six-digit code, without starting a new session.
+---
+
+Use `VerifyEmailOtp` when a signed-in user wants to verify their **current account address**. They choose **Send Code**, enter six digits, and choose **Verify Code**. The component doesn't ask for an address, send on mount, or sign anyone in.
+
+## Usage
+
+Choose **Send Code**, enter `000000`, and choose **Verify Code**. This story uses synthetic command results: it emits `Verified` without making an Auth request or changing an account. The sample code is for the story only.
+
+<ZaidanStory
+  storyId="effect-ui-kit-verify-email-otp--ready"
+  basePath="/storybook/effect-ui-kit"
+  title="Verify Email OTP ready"
+  height={370}
+/>
+
+## Installation
+
+Supply the private `@better-auth-ui/effect-ui` SDK and configure Better Auth's email OTP plugin on your server. The registry installs the view and its UI dependencies, not the server plugin or a mail transport.
+
+Use the standard registry in a shadcn consumer:
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/verify-email-otp.json
+```
+
+If your app already uses the direct `@effectcn` registry and its aliases, use the `verify-email-otp.json` item from `/r/styles/effectcn/` instead. Install one version, not both.
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/styles/effectcn/verify-email-otp.json
+```
+
+## Mount the view
+
+Give your page a `<div id="app"></div>` and mount this entry there. Use the same Better Auth origin as the signed-in session. Change the Account destination to match your router.
+
+```ts
+import { sendVerificationOtpLayer, verifyEmailOtpLayer } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { emailOTPClient } from "better-auth/client/plugins"
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { VerifyEmailOtp } from "@/components/auth/verify-email-otp"
+
+const root = document.getElementById("app")
+if (!root) throw new Error("Missing app mount")
+
+const client = createAuthClient({ plugins: [emailOTPClient()] })
+const commands = Layer.merge(sendVerificationOtpLayer(client), verifyEmailOtpLayer(client))
+const page = BrowserHost.mount(VerifyEmailOtp, {}, root, {
+  onEmit: () => window.location.replace("/settings/account")
+}).pipe(Layer.provide(commands))
+
+Effect.runFork(Layer.launch(page))
+```
+
+## Props
+
+The view takes no props: the SDK reads the address from the current session, not from a field or URL parameter.
+
+## Events
+
+[`SendVerificationOtp`](/docs/effect-ui/commands/auth/send-verification-otp) requests a code for the current account. An acknowledgement means the request was accepted, **not** that an email arrived. [`VerifyEmailOtp`](/docs/effect-ui/commands/auth/verify-email-otp) checks the provider result and reads the session again. Only confirmation for the same session, user, and address emits the payload-free `Verified` event. The host decides where to navigate.
+
+## Follow the SQLite example
+
+1. From the workspace root, run `bun --no-env-file nx run effectcn-example:dev`. Open [Sign Up on localhost](http://127.0.0.1:3100/auth/sign-up) and register a synthetic account. Sign Up opens Account without sending a code or requiring verification.
+2. In Account choose **Verify email**, then **Send Code**. The ordinary disposable example accepts the request but has no inbox, capture URL, or mail transport. It stops at code entry.
+3. To check the complete round trip without an inbox, run the commands below from the workspace root. The browser test starts its own disposable SQLite server and receives the generated code in process. It verifies the same user and session after reloading Account, where the verification link is now gone. Run without a debugger, tracing, or request recording.
+
+```bash
+bun --no-env-file nx run effectcn-example:build
+cd examples/effectcn-example
+bun --no-env-file run test:browser tests/verify-email-otp.browser.test.ts --maxWorkers=1
+```
+
+## When verification is not confirmed
+
+No `Verified` event is emitted. The view stays on code entry and offers **Resend Code**. This second story simulates an unconfirmed result; it doesn't invalidate a real code or session.
+
+<ZaidanStory
+  storyId="effect-ui-kit-verify-email-otp--unconfirmed"
+  basePath="/storybook/effect-ui-kit"
+  title="Verify Email OTP unconfirmed"
+  height={370}
+/>
+
+For a verification **link** instead of a six-digit code, see [VerifyEmail](/docs/effectcn/components/auth/verify-email).

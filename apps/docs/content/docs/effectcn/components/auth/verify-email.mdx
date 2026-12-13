@@ -1,0 +1,53 @@
+---
+title: VerifyEmail
+description: Prompt the user to check their inbox for a verification link and offer to resend it after a cooldown.
+---
+
+When an inbox provider is available, hover or focus its button to see a QR code for opening the same inbox on another device.
+
+## Usage
+
+<ZaidanStory
+  storyId="effect-ui-kit-verify-email--default"
+  basePath="/storybook/effect-ui-kit"
+  title="VerifyEmail preview"
+  height={290}
+/>
+
+```ts
+import { VerifyEmail } from "@/components/auth/verify-email"
+import { BrowserHost } from "effect/ui/html"
+
+export const verifyEmailPage = (root: HTMLElement) =>
+  BrowserHost.mount(VerifyEmail, {}, root)
+```
+
+By default the card shows the check-email prompt and a **Sign in** link. If your app already requested verification for the signed-in account, pass `pending: true` to show **Resend** after 60 seconds. Provide the [`sendVerificationEmailLayer`](/docs/effect-ui/commands/auth/send-verification-email) for that action. The layer uses the current session's address; mounting the card does not send mail.
+
+## Installation
+
+Supply `@better-auth-ui/core` and the private `@better-auth-ui/effect-ui` SDK in your app, then add the component:
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/verify-email.json
+```
+
+## Props
+
+<TypeTable type={{
+  className: {
+    type: "string",
+    default: "undefined",
+    description: "Additional CSS classes for the card."
+  },
+  pending: {
+    type: "boolean",
+    default: "false",
+    description: "A verification request has already been made for the current account. Enables the resend countdown."
+  },
+  inboxDomain: {
+    type: "string",
+    default: "undefined",
+    description: "Optional provider domain for the Open Email shortcut when pending. Unknown providers show no shortcut. This never selects the verification recipient."
+  }
+}} />
