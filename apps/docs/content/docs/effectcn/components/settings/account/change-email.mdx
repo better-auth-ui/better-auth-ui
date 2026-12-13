@@ -1,0 +1,40 @@
+---
+title: ChangeEmail
+description: Change the signed-in user’s email address with verification.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-settings--change-email" basePath="/storybook/effect-ui-kit" title="ChangeEmail" height={280} />
+
+Call `changeEmailDemo(root)` with your container to mount the component. Interrupt the returned fiber when the container is removed.
+
+```ts
+import { ChangeEmail } from "@/components/auth/settings/change-email-component"
+import { accountSettingsLayer } from "@better-auth-ui/effect-ui"
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+
+export const changeEmailDemo = (root: HTMLElement) =>
+  BrowserHost.mount(ChangeEmail, {}, root).pipe(
+    Layer.provide(accountSettingsLayer()),
+    Layer.launch,
+    Effect.runFork
+  )
+```
+
+In this Storybook preview only, enter `123456` to confirm the change. In your app, use the code sent to the new email address.
+
+## Installation
+
+Use this item in an app with `@better-auth-ui/core`, the private `@better-auth-ui/effect-ui` SDK, and an authenticated `/api/auth/account-settings` adapter. The registry installs UI source, not the backend.
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/change-email.json
+```
+
+## Props
+
+<TypeTable type={{
+  className: { type: "string", description: "Additional CSS classes for the form container." }
+}} />
