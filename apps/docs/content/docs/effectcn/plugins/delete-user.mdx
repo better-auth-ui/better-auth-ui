@@ -1,0 +1,138 @@
+---
+icon: UserMinus
+title: Delete User
+description: Let signed-in users confirm permanent account deletion in Security settings.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+import { EffectDeleteUserPreview } from "../../../../src/demos/effectcn/delete-user/delete-user-preview"
+
+The delete-user plugin provides a confirmation dialog for Better Auth’s built-in [account deletion](https://www.better-auth.com/docs/concepts/users-accounts#delete-user) feature. In Security settings, `DangerZone` wraps the `DeleteAccount` card.
+
+## Setup
+
+<Steps>
+<Step>
+
+### Enable account deletion in Better Auth
+
+[Better Auth includes account deletion](https://www.better-auth.com/docs/concepts/users-accounts#delete-user). You don’t need another server plugin.
+
+Set `user.deleteUser.enabled` to `true`:
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+
+export const auth = betterAuth({
+  user: {
+    deleteUser: { // [!code highlight]
+      enabled: true // [!code highlight]
+    } // [!code highlight]
+  }
+})
+```
+
+The client provides `authClient.deleteUser()` without a client plugin.
+
+For OAuth users without a password, configure `user.deleteUser.sendDeleteAccountVerification` to send Better Auth’s confirmation link. Match it with `deleteUserPlugin({ sendDeleteAccountVerification: true })` below. The account stays active until the signed-in user follows the link.
+
+</Step>
+<Step>
+
+### Install the UI plugin
+
+Install the danger zone card and the `deleteUserPlugin()` factory:
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/delete-user.json
+```
+
+With the [registry configured](/docs/effectcn#configure-the-registry), use `@better-auth-ui/delete-user` for the same editable files:
+
+- `src/components/auth/delete-user-plugin.ts`: plugin registration, localization and Better Auth client binding.
+- `src/components/auth/security-delete-account/danger-zone.ts`: the Security settings section.
+- `src/components/auth/security-delete-account/delete-account.ts`: the card and confirmation dialog.
+- `src/components/auth/security-delete-account/delete-form.ts`: password visibility and submission.
+
+</Step>
+<Step>
+
+### Register the plugin
+
+Add `deleteUserPlugin()` to the settings layer used by your auth views:
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { deleteUserPlugin } from "@/components/auth/delete-user-plugin" // [!code highlight]
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [deleteUserPlugin()] // [!code highlight]
+})
+```
+
+</Step>
+</Steps>
+
+## Components
+
+<span id="dangerzone-" className="block scroll-mt-[100px]" />
+
+### `DangerZone`
+
+<EffectDeleteUserPreview />
+
+`SecuritySettings` automatically renders `DangerZone` when the plugin is registered. It places the danger zone heading above `DeleteAccount`.
+
+**Usage**
+
+```ts title="danger-zone-view.ts"
+import { DangerZone } from "@/components/auth/security-delete-account/danger-zone"
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { authSettings } from "./app-layers"
+
+export const mountDangerZone = (host: HTMLElement) =>
+  BrowserHost.mountEffect(DangerZone, {}, host).pipe(Effect.provide(authSettings))
+```
+
+**Props**
+
+<TypeTable type={{
+  className: { type: "string", required: false, description: "Additional classes for the section." }
+}} />
+
+<span id="deleteaccount-" className="block scroll-mt-[100px]" />
+
+### `DeleteAccount`
+
+Use the card and confirmation dialog directly for a custom layout.
+
+Without email verification, credential accounts must enter their password. The field starts masked and has a localized show/hide control. For passwordless accounts, Better Auth checks session freshness. Handle `ReauthenticationRequested` to restart sign-in and `AccountDeleted` to leave the signed-in view.
+
+**Usage**
+
+```ts title="delete-account-view.ts"
+import { DeleteAccount } from "@/components/auth/security-delete-account/delete-account"
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { authSettings } from "./app-layers"
+
+export const mountDeleteAccount = (host: HTMLElement) =>
+  BrowserHost.mountEffect(DeleteAccount, {}, host).pipe(Effect.provide(authSettings))
+```
+
+**Props**
+
+<TypeTable type={{
+  className: { type: "string", required: false, description: "Additional classes for the card." }
+}} />
+
+## Options
+
+<type-table path="packages/core/src/plugins/delete-user/delete-user-plugin.ts" name="DeleteUserPluginOptions" />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/delete-user/delete-user-localization.ts" name="DeleteUserLocalization" />
