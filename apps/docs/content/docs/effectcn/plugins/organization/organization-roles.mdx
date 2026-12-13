@@ -1,0 +1,68 @@
+---
+title: OrganizationRoles
+description: View, create, and update permissions for dynamic roles in the opened organization.
+---
+
+See the [Organization guide](/docs/effectcn/plugins/organization#dynamic-organization-roles) for setup and related role controls.
+
+## Preview
+
+<ZaidanStory storyId="effect-ui-kit-organization-roles--catalogue" basePath="/storybook/effect-ui-kit" title="Organization roles and permissions" height={360} />
+
+The catalogue shows the names and permission counts of stored dynamic roles. Static member roles such as `owner`, `admin`, and `member`, and their display labels, are not catalogue records.
+
+**Refresh roles** checks the opened organization again without switching the session's active organization. Previous rows are removed while the request is pending. An empty catalogue, denied access, and an unavailable catalogue are shown separately.
+
+## Create a role
+
+Choose **Create role**, enter a name, and select the permissions to delegate. The server decides which actions you can delegate in this organization. The UI plugin’s resource and action labels do not add choices. **Cancel** or Escape returns focus without sending a write. A confirmed result shows the name saved by the server.
+
+The form preserves the name on denial and clears the selected grants before checking options again. An uncertain response does not reopen submission or retry the write. Check whether the role exists before trying again; if you cannot read the catalogue, ask someone with read access. The view refreshes a readable catalogue without adding the receipt as a row. The preview uses simulated state only.
+
+## Edit role permissions
+
+Select a role name in the catalogue to load its permissions for the opened organization. The role name is read-only. Readers without update access can view the saved grants but cannot submit changes.
+
+The editor preselects only saved grants that you can still delegate. If a saved grant is no longer offered, the form lists it separately and requires **Remove unavailable grants on save** before **Save changes**. **Clear grants** stages an empty set; it does not send a request until you save. **Cancel** or Escape closes the dialog without a write and returns focus to the row when it is still available.
+
+If access is denied, the editor discards the old detail before checking access again. If a save cannot be confirmed, it reloads the readable data without retrying the write, and the dialog cannot submit again. In the simulated preview, open **billing** to see a saved grant that cannot be retained.
+
+## Delete a role
+
+Confirm deletion for a role you may remove. The server checks `ac:delete` and refuses to delete a role held by a member. An unconfirmed deletion is not retried automatically.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry):
+
+```npm
+npx shadcn@latest add @better-auth-ui/organization-roles
+```
+
+For a routed app, follow the [plugin layer setup](/docs/effectcn/plugins/organization#dynamic-organization-roles). The grouped layer already supplies the role commands. Use the following separate mount only when installing the standalone view.
+
+```ts
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { dynamicRoleLiveLayer } from "@/components/auth/organization/dynamic-role-live"
+import { OrganizationRoles } from "@/components/auth/organization/organization-roles"
+
+export const organizationRolesDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mountEffect(OrganizationRoles, { organizationId }, root).pipe(
+    Effect.provide(dynamicRoleLiveLayer())
+  )
+```
+
+Mount the view in your application’s scope.
+
+## Live adapter
+
+Pass the **opened organization's ID**, not the active organization from the session. The live layer makes an authenticated same-origin `GET /api/auth/organization-settings/dynamic-roles/<organizationId>` request. The backing adapter must check current membership and `ac:read` in that organization and return only `{ organizationId, roles: [{ id, role, permissionCount }] }`. Do not return permission statements or use counts to authorize an operation.
+
+Creation uses a separate scoped `GET /api/auth/organization-settings/dynamic-role-create/<organizationId>` for `{ organizationId, permissions }`. The server requires `ac:create` and returns only delegable actions, independently of `ac:read`. On confirmation the adapter sends one `POST` to the same path with only `{ role, permission }`. The fixture rechecks each grant and confirms persistence before returning `201 { organizationId, role: { id, role, permissionCount } }`. The adapter verifies the scope, normalized name, and submitted grant count. Neither create options nor the receipt grants catalogue access.
+
+Role detail uses `GET /api/auth/organization-settings/dynamic-role-edit/<organizationId>/<roleId>`. The server returns `{ organizationId, role: { id, role, permission }, canUpdate }` only after checking `ac:read`. It adds `editablePermissions` for eligible updaters, including an empty object when no grants are offered. This is separate from `ac:create` and from the permissions already saved on the role.
+
+**Save changes** sends one `POST` to that same scoped path with `{ permission }` only. The fixture checks `ac:update` and every submitted action again, preserves the role ID and name, and confirms persistence before returning `{ organizationId, roleId, action: "update" }`. The adapter validates the receipt against the opened organization and selected role ID. The update does not assign a role or rewrite invitations.
+
+For a custom resource such as `project`, compute create and edit options from your server statements and the member’s effective permissions in the requested organization. Never use the browser’s label map as the source of grants.
