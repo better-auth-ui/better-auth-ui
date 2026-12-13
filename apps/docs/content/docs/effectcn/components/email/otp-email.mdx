@@ -1,0 +1,49 @@
+---
+title: OtpEmail
+description: Render a one-time code as an HTML email on the server.
+---
+
+import { OtpEmailPreview } from "../../../../../src/demos/effectcn/email/otp-email"
+
+## Usage
+
+<OtpEmailPreview />
+
+```ts
+import { Effect } from "effect"
+import { renderOtpEmail } from "@/components/auth/email/otp"
+
+const html = await Effect.runPromise(
+  renderOtpEmail({
+    verificationCode: "123456",
+    appName: "Better Auth UI",
+    logoURL: {
+      light: "https://better-auth-ui.com/favicon-96x96.png",
+      dark: "https://better-auth-ui.com/favicon-96x96-inverted.png"
+    },
+    email: "user@example.com",
+    expirationMinutes: 10,
+    darkMode: true,
+    poweredBy: true
+  })
+)
+```
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/otp-email.json
+```
+
+## Props
+
+<type-table path="examples/effectcn-example/src/components/auth/email/otp.ts" name="OtpEmailProps" />
+
+## Features
+
+- Large, prominently displayed verification code
+- Expiration time information
+- Security notice for unauthorized requests
+- Customizable branding and styling
+- Support for light/dark mode themes
+- Localization support

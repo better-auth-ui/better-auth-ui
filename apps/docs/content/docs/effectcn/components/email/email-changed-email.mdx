@@ -1,0 +1,51 @@
+---
+title: EmailChangedEmail
+description: Email template component that notifies users when their email address has been changed.
+---
+
+import { EmailChangedEmailPreview } from "../../../../../src/demos/effectcn/email/email-changed-email"
+
+## Usage
+
+<EmailChangedEmailPreview />
+
+```ts
+import { Effect } from "effect"
+import { renderEmailChangedEmail } from "@/components/auth/email/email-changed"
+
+const html = await Effect.runPromise(
+  renderEmailChangedEmail({
+    oldEmail: "old@example.com",
+    newEmail: "new@example.com",
+    appName: "Better Auth UI",
+    logoURL: {
+      light: "https://better-auth-ui.com/favicon-96x96.png",
+      dark: "https://better-auth-ui.com/favicon-96x96-inverted.png"
+    },
+    supportEmail: "support@example.com",
+    revertURL: "https://better-auth-ui.com/revert-email",
+    darkMode: true,
+    poweredBy: true
+  })
+)
+```
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/email-changed-email.json
+```
+
+## Props
+
+<type-table path="examples/effectcn-example/src/components/auth/email/email-changed.ts" name="EmailChangedEmailProps" />
+
+## Features
+
+- Email change notification
+- Shows previous and new email addresses
+- Revert action button if unauthorized
+- Support contact information
+- Customizable branding and styling
+- Support for light/dark mode themes
+- Localization support
