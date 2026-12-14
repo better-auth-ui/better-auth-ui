@@ -657,9 +657,13 @@
     },
     "packages/effect-ui": {
       "name": "@better-auth-ui/effect-ui",
-      "version": "0.0.0",
-      "dependencies": {
+      "version": "1.7.35",
+      "devDependencies": {
         "@better-auth-ui/core": "workspace:*",
+        "effect": "4.2.0",
+      },
+      "peerDependencies": {
+        "@better-auth-ui/core": "^1.7.35",
         "effect": "4.2.0",
       },
     },
