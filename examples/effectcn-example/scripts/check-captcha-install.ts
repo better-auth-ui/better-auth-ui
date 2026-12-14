@@ -268,7 +268,7 @@ try {
   await writeFile(
     join(bin, "npm"),
     `#!/usr/bin/env node
-const assert=require("node:assert/strict");const [action,separator,...specs]=process.argv.slice(2);assert.equal(action,"install");assert.equal(separator,"--");assert.ok(specs.length);const allowed=new Set(${JSON.stringify(Object.entries(locals).map(([name, version]) => `${name}@${version}`))});for(const spec of specs)assert.ok(allowed.has(spec),spec);
+const assert=require("node:assert/strict");const [action,separator,...specs]=process.argv.slice(2);assert.equal(action,"install");assert.equal(separator,"--");assert.ok(specs.length);const allowed=new Set(["@better-auth-ui/core@1.7.35","@better-auth-ui/effect-ui@^1.7.35",...${JSON.stringify(Object.entries(locals).map(([name, version]) => `${name}@${version}`))}]);for(const spec of specs)assert.ok(allowed.has(spec),spec);
 `,
     { mode: 0o755 }
   )

@@ -350,12 +350,13 @@ async function assertMeter({
   ])
 }
 
+const sdkDependencies = [
+  "@better-auth-ui/core@1.7.35",
+  "@better-auth-ui/effect-ui@^1.7.35"
+]
+
 function assertVerifyEmailPrerequisites(item: Item) {
-  assert.match(
-    item.description ?? "",
-    /Requires @better-auth-ui\/effect-ui and @better-auth-ui\/core to be installed by the consumer\./u
-  )
-  assert.equal(item.dependencies, undefined)
+  assert.deepEqual(item.dependencies, [...sdkDependencies, "effect@4.2.0"])
 }
 
 async function withRegistryFixture(
@@ -1477,21 +1478,23 @@ async function assertDirectRegistry({
         "@better-auth/sso@1.7.30",
         "@tanstack/query-core@5.101.4",
         "better-auth@1.7.30",
-        "effect@4.2.0"
+        "effect@4.2.0",
+        ...sdkDependencies
       ])
     if (name === "siwe") assert.deepEqual(item.dependencies, ["viem@2.38.6"])
     if (name === "api-key")
       assert.deepEqual(item.dependencies, [
-        "@better-auth-ui/core@1.7.34",
         "@better-auth/api-key@1.7.30",
         "better-auth@1.7.30",
-        "effect@4.2.0"
+        "effect@4.2.0",
+        "@better-auth-ui/core@1.7.35"
       ])
     if (name === "passkey")
       assert.deepEqual(item.dependencies, [
         "@better-auth/passkey@1.7.30",
         "better-auth@1.7.30",
-        "effect@4.2.0"
+        "effect@4.2.0",
+        ...sdkDependencies
       ])
     if (name === "two-factor-settings")
       assert.ok(item.dependencies?.includes("uqr@0.1.3"))
@@ -1571,7 +1574,11 @@ await test("the hosted EffectCN graph is additive and uses unprojected app sourc
         item.files.map((file) => [file.path, file.target]),
         magicLinkFiles.map(([path, target]) => [path, `~/${target}`])
       )
-      assert.deepEqual(item.dependencies, ["uqr@0.1.3", "effect@4.2.0"])
+      assert.deepEqual(item.dependencies, [
+        "uqr@0.1.3",
+        "effect@4.2.0",
+        ...sdkDependencies
+      ])
       assert.deepEqual(
         item.registryDependencies,
         [
@@ -2482,7 +2489,7 @@ await test("the canonical registry contains the complete, acyclic install graph 
     }
     for (const file of names) await visit(file.slice(0, -5))
     const shared = await readItem({ directory, name: "one-tap-shared" })
-    assert.deepEqual(shared.dependencies, ["effect@4.2.0"])
+    assert.deepEqual(shared.dependencies, ["effect@4.2.0", ...sdkDependencies])
     assert.deepEqual(
       shared.files.map(({ target }) => target),
       ["~/src/components/auth/one-tap.ts"]
@@ -2529,6 +2536,41 @@ await test("the canonical registry contains the complete, acyclic install graph 
         "~/src/components/auth/theme/appearance.ts"
       ]
     )
+  })
+})
+
+await test("EffectCN declares the SDK and peers only where required", async () => {
+  await withRegistryFixture(async ({ scratch, run }) => {
+    run()
+    for (const projection of [
+      "effectcn",
+      "effectcn/namespace",
+      "styles/effectcn"
+    ]) {
+      const directory = join(scratch, "apps/docs/public/r", projection)
+      for (const file of await readdir(directory)) {
+        if (!file.endsWith(".json")) continue
+        const name = file.slice(0, -5)
+        const { files, dependencies = [] } = await readItem({ directory, name })
+        const usesSdk = files.some((f) =>
+          f.content.includes("@better-auth-ui/effect-ui")
+        )
+        const usesCore = files.some((f) =>
+          f.content.includes("@better-auth-ui/core")
+        )
+        assert.deepEqual(
+          dependencies.filter((dep) => dep.startsWith("@better-auth-ui/")),
+          usesSdk
+            ? sdkDependencies
+            : usesCore
+              ? ["@better-auth-ui/core@1.7.35"]
+              : [],
+          name
+        )
+        if (usesSdk) assert.ok(dependencies.includes("effect@4.2.0"), name)
+        assert.equal(new Set(dependencies).size, dependencies.length, name)
+      }
+    }
   })
 })
 

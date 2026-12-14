@@ -23,9 +23,19 @@ Provide `credentials` to the component Layer before mounting it. The Command ret
 
 For several Commands, combine their static layers with `Layer.mergeAll` before providing the [Auth Layer](/docs/effect-ui/reference/auth-layer) once. It supplies the shared client, locale, and UI plugin settings; it never selects Commands for you.
 
+## Installation
+
+Once the SDK is published, install it with its peer dependencies:
+
+```npm
+npm install @better-auth-ui/effect-ui @better-auth-ui/core@1.7.35 effect@4.2.0
+```
+
+Before the first release, run `bun nx run @better-auth-ui/effect-ui:build` from the repository root. In `packages/effect-ui`, run `bun pm pack` and use the resulting tarball path instead of the SDK package name. The package provides ESM and TypeScript declarations.
+
 ## Authentication
 
-The SDK preview covers [email and password sign-in](/docs/effect-ui/commands/auth/sign-in-email), [email registration with a required username](/docs/effect-ui/commands/auth/sign-up-email), signed-in email ownership (either [request a link](/docs/effect-ui/commands/auth/send-verification-email) or [request a code](/docs/effect-ui/commands/auth/send-verification-otp) and [verify it](/docs/effect-ui/commands/auth/verify-email-otp)), [session status](/docs/effect-ui/commands/auth/session), and [sign-out](/docs/effect-ui/commands/auth/sign-out). The SDK is available in the workspace; a public package is not part of this preview. For editable sign-in UI, see [EffectCN](/docs/effectcn).
+The SDK preview covers [email and password sign-in](/docs/effect-ui/commands/auth/sign-in-email), [email registration with a required username](/docs/effect-ui/commands/auth/sign-up-email), signed-in email ownership (either [request a link](/docs/effect-ui/commands/auth/send-verification-email) or [request a code](/docs/effect-ui/commands/auth/send-verification-otp) and [verify it](/docs/effect-ui/commands/auth/verify-email-otp)), [session status](/docs/effect-ui/commands/auth/session), and [sign-out](/docs/effect-ui/commands/auth/sign-out). For editable sign-in UI, see [EffectCN](/docs/effectcn).
 
 ## Settings and organization
 

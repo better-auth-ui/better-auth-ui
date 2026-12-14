@@ -48,9 +48,9 @@ synthetic values. Restarting discards these fixture accounts. Neon signups persi
 
 Sign Up is a standalone registry item that installs the Nova theme, Card,
 Field, Input (including InputGroup), Button, and their shared class helper.
-It also requires the private `@better-auth-ui/effect-ui` SDK. The example
-uses the workspace package; a separate consumer must supply the SDK locally
-before using Sign Up.
+The registry declares `@better-auth-ui/effect-ui`, Core and Effect as npm
+dependencies. Until the first SDK release, use the workspace example or
+override the SDK dependency with a locally built tarball.
 
 Generate the local registry from this directory, then run shadcn in a disposable
 consumer, pointing it at the generated `sign-up.json` by absolute path. The
@@ -70,8 +70,7 @@ code was delivered: the fixture has no mail transport.
 
 The standalone `verify-email-otp.json` registry item installs the view, Nova
 theme, Card, Input, Button, and shared class helper. Generate the local registry
-as above and add the item through shadcn in a consumer that already supplies the
-private `@better-auth-ui/effect-ui` SDK. The view emits `Verified` without a
+as above and add the item through shadcn. The view emits `Verified` without a
 payload; the consuming application owns navigation.
 
 The disposable SQLite fixture exposes `POST /api/auth/email-otp/send-verification-otp`
@@ -326,7 +325,7 @@ bun nx run effectcn-example:storybook
 The normal `test` target checks that registry JSON can be built from `src/`
 alone and that its contents and install graph match the sources. For that
 check alone, use `bun nx run effectcn-example:test:registry`. To verify a
-real pinned shadcn install in a temporary consumer, build the SDK and Core,
+real pinned shadcn install in a temporary consumer, run `bun nx run @better-auth-ui/effect-ui:build` from the repository root,
 then run `bash examples/effectcn-example/scripts/check-registry.sh` from
 the repository root. Pass `--auth` to test Auth instead of standalone Sign In.
 The check confirms the installed copies match `src/` and remain editable

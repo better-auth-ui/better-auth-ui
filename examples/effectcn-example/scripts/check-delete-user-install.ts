@@ -150,7 +150,7 @@ try {
     // CLI writes actual item files. Only permit requests for already-linked, version-checked dependencies.
     await writeFile(
       join(bin, "npm"),
-      `#!/usr/bin/env node\nconst assert = require('node:assert/strict'); const [action, separator, ...args] = process.argv.slice(2); assert.equal(action, 'install'); assert.equal(separator, '--'); const allowed = new Set(${JSON.stringify(Object.entries(locals).map(([k, v]) => `${k}@${v}`))}); for (const arg of args) assert.ok(allowed.has(arg), arg);\n`,
+      `#!/usr/bin/env node\nconst assert = require('node:assert/strict'); const [action, separator, ...args] = process.argv.slice(2); assert.equal(action, 'install'); assert.equal(separator, '--'); const allowed = new Set(["@better-auth-ui/core@1.7.35","@better-auth-ui/effect-ui@^1.7.35",...${JSON.stringify(Object.entries(locals).map(([k, v]) => `${k}@${v}`))}]); for (const arg of args) assert.ok(allowed.has(arg), arg);\n`,
       { mode: 0o755 }
     )
     for (const scope of ["effectcn", "effect-cn", "effect-ui-kit"]) {

@@ -260,7 +260,7 @@ async function prepareConsumer(root: string, namespace?: string) {
       "better-auth": "1.7.30",
       tailwindcss: "4.3.2"
     },
-    overrides: { "@better-auth-ui/core": packagePacks["@better-auth-ui/core"] }
+    overrides: packagePacks
   })
   await writeJson(join(root, "tsconfig.json"), {
     compilerOptions: {
@@ -381,7 +381,7 @@ async function checkInstallation(
   )
   for (const [name, pack, index] of [
     ["@better-auth-ui/core", "core.tgz", "dist/index.js"],
-    ["@better-auth-ui/effect-ui", "sdk.tgz", "src/index.ts"]
+    ["@better-auth-ui/effect-ui", "sdk.tgz", "dist/index.js"]
   ] as const) {
     const installed = await realpath(join(root, "node_modules", name))
     assert.ok(

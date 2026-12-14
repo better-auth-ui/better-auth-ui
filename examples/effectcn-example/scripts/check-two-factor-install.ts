@@ -91,7 +91,7 @@ for (const spec of specs) {
   const split = spec.lastIndexOf('@'); assert.ok(split > 0)
   const name = spec.slice(0, split), version = spec.slice(split + 1)
   assert.equal(require(join(process.cwd(), 'package.json')).dependencies[name], version)
-  assert.equal(require(join(process.cwd(), 'node_modules', name, 'package.json')).version, version)
+  assert.equal(require(join(process.cwd(), 'node_modules', name, 'package.json')).version, name === '@better-auth-ui/effect-ui' ? '1.7.35' : version)
   require('node:fs').appendFileSync(join(process.cwd(), 'requested.txt'), spec + '\\n')
 }
 `,
@@ -143,8 +143,8 @@ for (const spec of specs) {
         join(sdk, "package.json")
       )
       await cp(
-        join(modules, "@better-auth-ui/effect-ui/src"),
-        join(sdk, "src"),
+        join(modules, "@better-auth-ui/effect-ui/dist"),
+        join(sdk, "dist"),
         { recursive: true }
       )
       await symlink(
@@ -170,7 +170,11 @@ for (const spec of specs) {
         private: true,
         type: "module",
         packageManager: "npm@11.0.0",
-        dependencies: deps
+        dependencies: {
+          ...deps,
+          "@better-auth-ui/core": "1.7.35",
+          "@better-auth-ui/effect-ui": "^1.7.35"
+        }
       })
       await json(join(cwd, "tsconfig.json"), {
         compilerOptions: {
@@ -210,7 +214,11 @@ for (const spec of specs) {
       const requested = (await readFile(join(cwd, "requested.txt"), "utf8"))
         .trim()
         .split("\n")
-      const expectedDependencies = ["effect@4.2.0"]
+      const expectedDependencies = [
+        "effect@4.2.0",
+        "@better-auth-ui/core@1.7.35",
+        "@better-auth-ui/effect-ui@^1.7.35"
+      ]
       if (item !== "two-factor-settings")
         expectedDependencies.push("better-auth@1.7.30")
       if (item !== "two-factor-challenge")

@@ -85,19 +85,13 @@ export async function checkInstall(spec: InstallSpec) {
   const bin = join(scratch, "bin")
   const locals = {
     ...(spec.name === "oauth-provider" && {
-      "@better-auth/oauth-provider": "1.7.30",
-      "@better-auth-ui/core": "1.7.34"
+      "@better-auth/oauth-provider": "1.7.30"
     }),
     ...(spec.name === "agent-auth" && {
-      "@better-auth/agent-auth": "0.6.2",
-      "@better-auth-ui/core": "1.7.34"
-    }),
-    ...((spec.name === "admin" || spec.name === "multi-session") && {
-      "@better-auth-ui/core": "1.7.34"
+      "@better-auth/agent-auth": "0.6.2"
     }),
     ...(spec.name === "api-key" && {
-      "@better-auth/api-key": "1.7.30",
-      "@better-auth-ui/core": "1.7.34"
+      "@better-auth/api-key": "1.7.30"
     }),
     effect: "4.2.0",
     "@better-auth/passkey": "1.7.30",
@@ -215,13 +209,7 @@ export async function checkInstall(spec: InstallSpec) {
       })
       await symlink(source, join(cwd, "node_modules", packageName), "junction")
     }
-    for (const packageName of name === "api-key" ||
-    name === "admin" ||
-    name === "multi-session" ||
-    name === "agent-auth" ||
-    name === "oauth-provider"
-      ? ["effect-ui"]
-      : ["core", "effect-ui"])
+    for (const packageName of ["core", "effect-ui"])
       await symlink(
         join(modules, "@better-auth-ui", packageName),
         join(cwd, "node_modules/@better-auth-ui", packageName),
@@ -433,7 +421,7 @@ export async function checkInstall(spec: InstallSpec) {
     await writeFile(
       join(bin, "npm"),
       `#!/usr/bin/env node
-const assert=require("node:assert/strict");const [action,separator,...specs]=process.argv.slice(2);assert.equal(action,"install");assert.equal(separator,"--");assert.ok(specs.length);const allowed=new Set(${JSON.stringify(Object.entries(locals).map(([name, version]) => `${name}@${version}`))});${installServerDependency};for(const spec of specs)assert.ok(allowed.has(spec),spec);
+const assert=require("node:assert/strict");const [action,separator,...specs]=process.argv.slice(2);assert.equal(action,"install");assert.equal(separator,"--");assert.ok(specs.length);const allowed=new Set(["@better-auth-ui/core@1.7.35","@better-auth-ui/effect-ui@^1.7.35",...${JSON.stringify(Object.entries(locals).map(([name, version]) => `${name}@${version}`))}]);${installServerDependency};for(const spec of specs)assert.ok(allowed.has(spec),spec);
 `,
       { mode: 0o755 }
     )

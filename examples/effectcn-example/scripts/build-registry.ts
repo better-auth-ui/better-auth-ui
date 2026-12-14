@@ -143,7 +143,7 @@ const twoFactorItems = [
     name: "two-factor-challenge",
     title: "TwoFactorChallenge",
     description:
-      "Requires @better-auth-ui/effect-ui, @better-auth-ui/core and a Better Auth server with two-factor verification enabled.",
+      "Requires a Better Auth server with two-factor verification enabled.",
     dependencies: ["better-auth@1.7.30", ...kit],
     items: ["nova"],
     files: installedAuthFiles(
@@ -519,7 +519,7 @@ const emailItems = [
 ] satisfies readonly Item[]
 
 const accountPrerequisites =
-  "Requires @better-auth-ui/effect-ui and @better-auth-ui/core to be installed by the consumer."
+  "Configure the Better Auth client and server in your app."
 
 const items: readonly Item[] = [
   ...emailItems,
@@ -778,8 +778,7 @@ const items: readonly Item[] = [
   {
     name: "verify-email",
     title: "Verify Email",
-    description:
-      "Requires @better-auth-ui/effect-ui and @better-auth-ui/core to be installed by the consumer.",
+    description: "Configure the Better Auth client and server in your app.",
     items: ["nova", "card", "button"],
     files: [["auth/verify-email.ts", "src/components/auth/verify-email.ts"]]
   },
@@ -937,7 +936,6 @@ const items: readonly Item[] = [
       "OAuth consent, account selection, sign-up and client management.",
     dependencies: [
       "@better-auth/oauth-provider@1.7.30",
-      "@better-auth-ui/core@1.7.34",
       "better-auth@1.7.30",
       ...kit
     ],
@@ -963,7 +961,7 @@ const items: readonly Item[] = [
     title: "Agent Auth",
     description:
       "Capability approval and grant revocation UI for Better Auth Agent Auth.",
-    dependencies: ["@better-auth-ui/core@1.7.34", "better-auth@1.7.30", ...kit],
+    dependencies: ["better-auth@1.7.30", ...kit],
     items: ["card", "button"],
     files: installedAuthFiles(
       "agent-auth-plugin",
@@ -980,7 +978,7 @@ const items: readonly Item[] = [
     title: "Admin",
     description:
       "Admin users view and stop-impersonating menu action for a configured Better Auth client.",
-    dependencies: ["@better-auth-ui/core@1.7.34", "better-auth@1.7.30", ...kit],
+    dependencies: ["better-auth@1.7.30", ...kit],
     items: ["user-button", "button"],
     files: installedAuthFiles(
       "admin-plugin",
@@ -1003,12 +1001,7 @@ const items: readonly Item[] = [
     title: "API Key",
     description:
       "Editable personal and organization API key management for a configured Better Auth client.",
-    dependencies: [
-      "@better-auth-ui/core@1.7.34",
-      "@better-auth/api-key@1.7.30",
-      "better-auth@1.7.30",
-      ...kit
-    ],
+    dependencies: ["@better-auth/api-key@1.7.30", "better-auth@1.7.30", ...kit],
     items: ["card", "button"],
     files: installedAuthFiles(
       "api-key-plugin",
@@ -1228,6 +1221,22 @@ async function writeRegistry(
         }
       })
     )
+    const dependencies = new Set<string>(item.dependencies)
+    const usesSdk = files.some(({ content }) =>
+      /["']@better-auth-ui\/effect-ui["']/u.test(content)
+    )
+    if (
+      usesSdk ||
+      files.some(({ content }) =>
+        /["']@better-auth-ui\/core(?:\/|["'])/u.test(content)
+      )
+    ) {
+      dependencies.add("@better-auth-ui/core@1.7.35")
+    }
+    if (usesSdk) {
+      dependencies.add("@better-auth-ui/effect-ui@^1.7.35")
+      dependencies.add("effect@4.2.0")
+    }
     const content = `${JSON.stringify(
       {
         $schema: "https://ui.shadcn.com/schema/registry-item.json",
@@ -1235,7 +1244,7 @@ async function writeRegistry(
         type: item.type ?? "registry:component",
         title: item.title,
         description: item.description,
-        dependencies: item.dependencies,
+        dependencies: dependencies.size > 0 ? [...dependencies] : undefined,
         registryDependencies: item.items && Array.map(item.items, address),
         files
       },

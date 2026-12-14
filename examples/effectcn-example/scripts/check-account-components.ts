@@ -176,7 +176,7 @@ try {
         JSON.stringify({
           ...item,
           dependencies: dependencies?.map((name) =>
-            name.replace(/@\d.*$/u, "")
+            name.replace(/@\^?\d.*$/u, "")
           ),
           registryDependencies: registryDependencies?.map((name) =>
             name.startsWith("@effectcn/")
@@ -224,7 +224,12 @@ try {
         JSON.stringify({
           name: "account-component-consumer",
           type: "module",
-          dependencies: { effect: "4.2.0", "tailwind-merge": "3.4.0" },
+          dependencies: {
+            effect: "4.2.0",
+            "tailwind-merge": "3.4.0",
+            "@better-auth-ui/core": "1.7.35",
+            "@better-auth-ui/effect-ui": "1.7.35"
+          },
           imports: { "#ui/*": "./src/ui/*.ts", "#lib/*": "./src/lib/*.ts" }
         })
       )
