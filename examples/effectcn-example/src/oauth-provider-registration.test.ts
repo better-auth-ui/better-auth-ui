@@ -1,7 +1,7 @@
 import { AuthSettings } from "@better-auth-ui/effect-ui"
 import type { OAuthClientManager } from "@better-auth-ui/core/plugins/oauth-provider"
 import { Effect } from "effect"
-import { chromium } from "playwright"
+import { launchChromium } from "../tests/launch-chromium"
 import { createAuthClient } from "better-auth/client"
 import { oauthProviderClient } from "@better-auth/oauth-provider/client"
 import { multiSessionClient } from "better-auth/client/plugins"
@@ -167,9 +167,7 @@ it("mounts with the registered session, scoped route owner and verified provider
   })
   if (!Array.isArray(bundle) || !bundle[0]?.output[0])
     throw new Error("Missing fixture")
-  const browser = await chromium.launch({
-    executablePath: process.env["CHROMIUM_PATH"] ?? "/usr/bin/chromium"
-  })
+  const browser = await launchChromium()
   try {
     const page = await browser.newPage()
     page.setDefaultTimeout(4000)

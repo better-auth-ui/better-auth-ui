@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url"
-import { chromium } from "playwright"
+import { launchChromium } from "../tests/launch-chromium"
 import { build } from "vite"
 import { expect, it } from "vitest"
 
@@ -24,7 +24,7 @@ it("mounts only on registration and sends each fresh response on its email reque
   if (!globalThis.Array.isArray(result) || !result[0])
     throw new Error("Missing browser bundle")
   const script = result[0].output[0].code
-  const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" })
+  const browser = await launchChromium()
   try {
     const page = await browser.newPage()
     page.setDefaultTimeout(3000)

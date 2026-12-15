@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { chromium } from "playwright"
+import { launchChromium } from "../tests/launch-chromium"
 import { createServer } from "vite"
 import { expect, it } from "vitest"
 
@@ -22,9 +22,7 @@ it("mounts registered actions before sign-out and notifies only after the provid
       const address = server.httpServer?.address()
       if (!address || typeof address === "string") throw new Error("No port")
       const origin = `http://127.0.0.1:${address.port}`
-      const browser = await chromium.launch({
-        executablePath: process.env["CHROMIUM_PATH"] ?? "/usr/bin/chromium"
-      })
+      const browser = await launchChromium()
       try {
         const page = await browser.newPage()
         const diagnostics: string[] = []

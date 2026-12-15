@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url"
-import { chromium } from "playwright"
+import { launchChromium } from "../tests/launch-chromium"
 import { build } from "vite"
 import { expect, it } from "vitest"
 
@@ -23,7 +23,7 @@ it("interrupts scoped reads on a keyed switch and ignores late reads and checkou
   })
   if (!globalThis.Array.isArray(result) || !result[0])
     throw new Error("Missing browser bundle")
-  const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" })
+  const browser = await launchChromium()
   try {
     const page = await browser.newPage()
     page.setDefaultTimeout(3000)

@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url"
-import { chromium } from "playwright"
+import { launchChromium } from "../tests/launch-chromium"
 import { build } from "vite"
 import { expect, test } from "vitest"
 
@@ -72,9 +72,7 @@ test("mounted authorization views verify requests, preserve decisions, and only 
   if (!Array.isArray(bundle) || !bundle[0]?.output[0])
     throw new Error("Missing fixture")
   const script = bundle[0].output[0].code
-  const browser = await chromium.launch({
-    executablePath: process.env["CHROMIUM_PATH"] ?? "/usr/bin/chromium"
-  })
+  const browser = await launchChromium()
   try {
     const page = await browser.newPage()
     page.setDefaultTimeout(3500)

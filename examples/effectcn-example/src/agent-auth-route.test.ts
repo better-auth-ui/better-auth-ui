@@ -1,4 +1,4 @@
-import { chromium } from "playwright"
+import { launchChromium } from "../tests/launch-chromium"
 import { build } from "vite"
 import { expect, it } from "vitest"
 import { bindAgentApprovalRoute } from "./components/auth/agent-auth/approval-route"
@@ -97,9 +97,7 @@ it("consumes a browser sign-in return only on SignedIn or confirmed 2FA, without
   })
   if (!Array.isArray(result) || !result[0]?.output[0])
     throw new Error("Missing browser bundle")
-  const browser = await chromium.launch({
-    executablePath: process.env["CHROMIUM_PATH"] ?? "/usr/bin/chromium"
-  })
+  const browser = await launchChromium()
   try {
     const page = await browser.newPage()
     await page.route("**/*", (route) =>
