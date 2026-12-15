@@ -425,7 +425,11 @@ export function signInEmailLayer(
           fetchOptions: { signal }
         })
 
-        return data?.session.userId === data?.user.id && data
+        const signedInUserId = signedIn.user.id
+        return typeof signedInUserId === "string" &&
+          signedInUserId.length > 0 &&
+          data?.session.userId === signedInUserId &&
+          data.user.id === signedInUserId
           ? SignInOutcome.cases.Accepted.make({})
           : SignInOutcome.cases.Rejected.make({ reason: "unavailable" })
       },

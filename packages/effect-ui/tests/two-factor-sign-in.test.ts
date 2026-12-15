@@ -101,6 +101,18 @@ test.each([
     { _tag: "Accepted" }
   ],
   [
+    "rejects a session belonging to another account",
+    { user: { id: "another-user" } },
+    200,
+    { _tag: "Rejected", reason: "unavailable" }
+  ],
+  [
+    "rejects an empty sign-in identity",
+    { user: { id: "" } },
+    200,
+    { _tag: "Rejected", reason: "unavailable" }
+  ],
+  [
     "bad credentials",
     { code: "INVALID_EMAIL_OR_PASSWORD" },
     401,

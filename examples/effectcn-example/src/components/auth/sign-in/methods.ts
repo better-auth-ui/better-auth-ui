@@ -1,7 +1,7 @@
 import { LastUsedBadge } from "../last-used-badge"
 import { Array } from "effect"
 import { Separator } from "#ui/separator"
-import { copy, SignInDefinition } from "./definition"
+import { type SignInCopy, SignInDefinition } from "./definition"
 import { nova } from "./styles"
 
 const githubGlyph = SignInDefinition.fragment((h) =>
@@ -80,6 +80,7 @@ export const phoneEntry = SignInDefinition.fragment(
 const methodButton = SignInDefinition.fragment(
   (
     h,
+    copy: SignInCopy,
     provider: string,
     icon: ReturnType<typeof githubGlyph>,
     providerId?: string
@@ -209,12 +210,14 @@ export const exampleMethodButtons = SignInDefinition.fragment(
   (
     h,
     {
+      copy,
       emailEntry,
       magicEntry,
       disabled,
       exampleLayout,
       hasPasskey
     }: {
+      readonly copy: SignInCopy
       readonly emailEntry: Entry | undefined
       readonly magicEntry: Entry | undefined
       readonly disabled: boolean
@@ -242,7 +245,7 @@ export const exampleMethodButtons = SignInDefinition.fragment(
       ),
       ([method, icon]) => {
         const entry = entries[method]
-        if (!entry) return methodButton(h, method, icon)
+        if (!entry) return methodButton(h, copy, method, icon)
         return h.a
           .attrs({
             href: disabled ? undefined : entry.href,
@@ -259,30 +262,32 @@ export const exampleMethodButtons = SignInDefinition.fragment(
   }
 )
 
-export const providerSection = SignInDefinition.fragment((h) => [
-  h.div
-    .attr("data-slot", "field-separator")
-    .class(nova.separator)
-    .children(
-      Separator(h)
-        .attrs({
-          "data-slot": "separator",
-          "data-orientation": "horizontal",
-          role: "none"
-        })
-        .attr("class", nova.separatorLine),
-      h.span
-        .attr("data-slot", "field-separator-content")
-        .class(nova.separatorText)
-        .children(copy.or)
-    ),
-  h.div
-    .class("gap-3 flex flex-col")
-    .children(
-      ...(h.props.exampleLayout
-        ? [methodButton(h, "GitHub", githubGlyph(h), "github")]
-        : Array.map(socialProviders(h), ([provider, icon]) =>
-            methodButton(h, provider, icon, provider.toLowerCase())
-          ))
-    )
-])
+export const providerSection = SignInDefinition.fragment(
+  (h, copy: SignInCopy) => [
+    h.div
+      .attr("data-slot", "field-separator")
+      .class(nova.separator)
+      .children(
+        Separator(h)
+          .attrs({
+            "data-slot": "separator",
+            "data-orientation": "horizontal",
+            role: "none"
+          })
+          .attr("class", nova.separatorLine),
+        h.span
+          .attr("data-slot", "field-separator-content")
+          .class(nova.separatorText)
+          .children(copy.or)
+      ),
+    h.div
+      .class("gap-3 flex flex-col")
+      .children(
+        ...(h.props.exampleLayout
+          ? [methodButton(h, copy, "GitHub", githubGlyph(h), "github")]
+          : Array.map(socialProviders(h), ([provider, icon]) =>
+              methodButton(h, copy, provider, icon, provider.toLowerCase())
+            ))
+      )
+  ]
+)

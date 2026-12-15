@@ -179,6 +179,7 @@ const organizationItems = [
   {
     name: "organization-presentation",
     title: "Shared organization presentation",
+    dependencies: kit,
     items: [],
     files: installedOrganizationFiles(["presentation", "logo-image"])
   },

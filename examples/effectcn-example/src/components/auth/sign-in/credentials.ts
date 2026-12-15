@@ -14,10 +14,8 @@ import { InputGroup } from "#ui/input"
 import {
   checkIdentifier,
   checkPassword,
-  copy,
+  type SignInCopy,
   type Failure,
-  maxLength,
-  minLength,
   passwordInput,
   Phase,
   SignInDefinition,
@@ -28,13 +26,6 @@ import {
 } from "./definition"
 import { exampleMethodButtons, phoneEntry } from "./methods"
 import { checkboxClass, errorClass, nova } from "./styles"
-
-const errors = {
-  credentials: "Invalid email or password",
-  usernameCredentials: "Invalid username or password",
-  rateLimited: localization.errors.rateLimited,
-  unavailable: localization.errors.generic
-} satisfies globalThis.Record<Failure, string>
 
 const passwordEye = SignInDefinition.fragment((h, visible: boolean) =>
   visible
@@ -85,6 +76,7 @@ const passwordEye = SignInDefinition.fragment((h, visible: boolean) =>
 const identifierField = SignInDefinition.fragment(
   (
     h,
+    copy: SignInCopy,
     {
       disabled,
       emailError,
@@ -137,7 +129,11 @@ const identifierField = SignInDefinition.fragment(
                 .class(nova.email)
                 .on("input", ({ value }) =>
                   SignInMessage.EditedEmail({
-                    issue: checkIdentifier(value, usernameCopy !== undefined)
+                    issue: checkIdentifier(
+                      value,
+                      usernameCopy !== undefined,
+                      copy
+                    )
                   })
                 ),
               LastUsedBadge(h, {
@@ -163,6 +159,7 @@ const identifierField = SignInDefinition.fragment(
 const passwordField = SignInDefinition.fragment(
   (
     h,
+    copy: SignInCopy,
     {
       disabled,
       passwordError,
@@ -217,14 +214,12 @@ const passwordField = SignInDefinition.fragment(
                       autoFill
                     ),
                     placeholder: copy.passwordPlaceholder,
-                    required: "",
-                    minlength: globalThis.String(minLength),
-                    maxlength: globalThis.String(maxLength)
+                    required: ""
                   })
                   .class(nova.password)
                   .on("input", ({ value }) =>
                     SignInMessage.EditedPassword({
-                      issue: checkPassword(value)
+                      issue: checkPassword(value, copy)
                     })
                   ),
                 h.div
@@ -267,6 +262,7 @@ const passwordField = SignInDefinition.fragment(
 const rememberMeField = SignInDefinition.fragment(
   (
     h,
+    copy: SignInCopy,
     {
       remembered,
       disabled
@@ -332,8 +328,10 @@ const rememberMeField = SignInDefinition.fragment(
 const submitActions = SignInDefinition.fragment(
   (
     h,
+    copy: SignInCopy,
     {
       error,
+      passwordEnabled,
       disabled,
       pending,
       ethereum,
@@ -351,6 +349,7 @@ const submitActions = SignInDefinition.fragment(
       readonly emailEntry?: SignInPresentation["emailEntry"]
       readonly phoneLabel?: string | undefined
       readonly guestLabel?: string | undefined
+      readonly passwordEnabled: boolean
       readonly error: string | undefined
       readonly disabled: boolean
       readonly pending: boolean
@@ -358,31 +357,32 @@ const submitActions = SignInDefinition.fragment(
   ) =>
     h.div.class("flex flex-col gap-3").children(
       error && h.div.attr("role", "alert").class(errorClass).children(error),
-      Button(h, { props: { type: "submit", disabled } })
-        .attrs({
-          "data-slot": "button",
-          "data-variant": "default",
-          "data-size": "default",
-          "aria-busy": pending ? "true" : undefined
-        })
-        .attr("class", nova.submit)
-        .children(
-          pending &&
-            h.svg
-              .attrs({
-                viewBox: "0 0 24 24",
-                fill: "none",
-                stroke: "currentColor",
-                "stroke-width": "2",
-                "stroke-linecap": "round",
-                "stroke-linejoin": "round",
-                "aria-hidden": "true",
-                "data-icon": "inline-start"
-              })
-              .class("size-4 animate-spin")
-              .children(h.path.attr("d", "M21 12a9 9 0 1 1-6.219-8.56")),
-          copy.signIn
-        ),
+      passwordEnabled &&
+        Button(h, { props: { type: "submit", disabled } })
+          .attrs({
+            "data-slot": "button",
+            "data-variant": "default",
+            "data-size": "default",
+            "aria-busy": pending ? "true" : undefined
+          })
+          .attr("class", nova.submit)
+          .children(
+            pending &&
+              h.svg
+                .attrs({
+                  viewBox: "0 0 24 24",
+                  fill: "none",
+                  stroke: "currentColor",
+                  "stroke-width": "2",
+                  "stroke-linecap": "round",
+                  "stroke-linejoin": "round",
+                  "aria-hidden": "true",
+                  "data-icon": "inline-start"
+                })
+                .class("size-4 animate-spin")
+                .children(h.path.attr("d", "M21 12a9 9 0 1 1-6.219-8.56")),
+            copy.signIn
+          ),
       guestLabel !== undefined &&
         AnonymousButton(h, {
           label: guestLabel,
@@ -400,6 +400,7 @@ const submitActions = SignInDefinition.fragment(
         }),
       ...(h.props.exampleLayout || magicEntry || emailEntry
         ? exampleMethodButtons(h, {
+            copy,
             emailEntry,
             magicEntry,
             disabled,
@@ -431,6 +432,8 @@ export const credentials = SignInDefinition.fragment(
     h,
     model: SignInModel,
     {
+      localization: messages = localization,
+      passwordEnabled = true,
       usernameCopy,
       captcha,
       ethereum,
@@ -448,6 +451,14 @@ export const credentials = SignInDefinition.fragment(
     }
 
     const identifierName = usernameCopy ? "identifier" : "email"
+    const copy = messages.auth
+    const errors = {
+      credentials: "Invalid email or password",
+      usernameCredentials: "Invalid username or password",
+      rateLimited: messages.errors.rateLimited,
+      unavailable: messages.errors.generic
+    } satisfies globalThis.Record<Failure, string>
+
     const editing = Phase.is("Editing")(model.phase)
     const disabled =
       !editing || model.guest === "pending" || model.guest === "confirmed"
@@ -461,6 +472,24 @@ export const credentials = SignInDefinition.fragment(
     const error = editing
       ? Option.getOrUndefined(model.phase.maybeError)
       : undefined
+
+    const actions = submitActions(h, copy, {
+      passwordEnabled,
+      error:
+        editing && model.phase.promptError
+          ? Redacted.value(model.phase.promptError)
+          : error && errors[error],
+      disabled,
+      pending,
+      ethereum,
+      passkey,
+      guestLabel,
+      phoneLabel,
+      emailEntry,
+      magicEntry,
+      guest: model.guest
+    })
+    if (!passwordEnabled) return actions
 
     return h.form
       .attrs({ "aria-label": copy.signIn, method: "post" })
@@ -479,36 +508,25 @@ export const credentials = SignInDefinition.fragment(
           .attr("data-slot", "field-group")
           .class(nova.group)
           .children(
-            identifierField(h, {
+            identifierField(h, copy, {
               disabled,
               emailError,
               usernameCopy,
               autoFill: passkey?.autoFill ?? false
             }),
-            passwordField(h, {
+            passwordField(h, copy, {
               disabled,
               passwordError,
               autoFill: passkey?.autoFill ?? false,
               visible: model.visible
             }),
             h.props.rememberMe &&
-              rememberMeField(h, { remembered: model.remembered, disabled }),
+              rememberMeField(h, copy, {
+                remembered: model.remembered,
+                disabled
+              }),
             captcha && h.div.attr("data-slot", "captcha").onMount(captcha),
-            submitActions(h, {
-              error:
-                editing && model.phase.promptError
-                  ? Redacted.value(model.phase.promptError)
-                  : error && errors[error],
-              disabled,
-              pending,
-              ethereum,
-              passkey,
-              guestLabel,
-              phoneLabel,
-              emailEntry,
-              magicEntry,
-              guest: model.guest
-            })
+            actions
           )
       )
   }

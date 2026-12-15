@@ -1,3 +1,4 @@
+import { localization } from "@better-auth-ui/effect-ui"
 import { requestGuestEntry } from "../anonymous/anonymous-button"
 import { Option, Redacted, Struct } from "effect"
 import type { Component } from "effect/ui"
@@ -9,6 +10,7 @@ import {
   editing,
   Phase,
   SignInMessage,
+  type SignInCopy,
   type SignInModel,
   type SignInProps
 } from "./definition"
@@ -28,8 +30,12 @@ export const signInUpdate =
     usernameEnabled,
     signedIn,
     challengeRequired,
+    copy = localization.auth,
+    passwordEnabled = true,
     guestEnabled = false
   }: {
+    readonly copy?: SignInCopy | undefined
+    readonly passwordEnabled?: boolean
     readonly guestEnabled?: boolean
     readonly submit: SubmitSignIn<R>
     readonly usernameEnabled: boolean
@@ -75,6 +81,7 @@ export const signInUpdate =
 
       Submitted: ({ email, password, rememberMe }) => {
         if (
+          !passwordEnabled ||
           !Phase.is("Editing")($.model.phase) ||
           $.model.guest === "pending" ||
           $.model.guest === "confirmed"
@@ -84,10 +91,10 @@ export const signInUpdate =
 
         const address = Redacted.value(email).trim()
         const maybeNextEmailError = Option.fromUndefinedOr(
-          checkIdentifier(address, usernameEnabled)
+          checkIdentifier(address, usernameEnabled, copy)
         )
         const maybeNextPasswordError = Option.fromUndefinedOr(
-          checkPassword(Redacted.value(password))
+          checkPassword(Redacted.value(password), copy)
         )
 
         if (

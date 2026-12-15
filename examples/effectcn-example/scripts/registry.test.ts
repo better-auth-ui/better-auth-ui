@@ -1000,7 +1000,8 @@ await test("Auth and standalone items build from src alone with exact dependenci
       )
       assert.deepEqual(
         item.dependencies,
-        name === "organization-shared" ||
+        name === "organization-presentation" ||
+          name === "organization-shared" ||
           name === "team-switcher" ||
           name === "organization-roles" ||
           name === "organization-teams" ||

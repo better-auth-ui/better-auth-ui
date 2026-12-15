@@ -1,10 +1,9 @@
 import {
-  localization,
+  type localization,
   SignInFailure,
   TwoFactorMethods,
   type usernameLocalization,
-  validateEmailAddress,
-  validateStringLength
+  validateEmailAddress
 } from "@better-auth-ui/effect-ui"
 import type { EthereumAction } from "../sign-in-ethereum"
 import type { PasskeyAction } from "../passkey-plugin"
@@ -67,7 +66,11 @@ export type UsernameCopy = Pick<
   "username" | "usernameOrEmailPlaceholder"
 >
 
+export type SignInCopy = typeof localization.auth
+
 export type SignInPresentation = {
+  readonly localization?: typeof localization
+  readonly passwordEnabled?: boolean
   readonly captcha?:
     | Mount.Issued<Component.Noop, never, HTMLDivElement>
     | undefined
@@ -133,39 +136,22 @@ export const ChallengeSignInDefinition = Html.component({
   events: ChallengeSignInEvent
 })
 
-export const copy = localization.auth
-
 export const passwordInput = Html.ref("SignInPassword", "input")
 
-export const minLength = 8
-export const maxLength = 128
+export const checkPassword = (value: string, copy: SignInCopy) =>
+  value.length > 0 ? undefined : copy.fieldRequired
 
-const checkEmail = (value: string) =>
-  validateEmailAddress(value, {
+export function checkIdentifier(
+  value: string,
+  usernameEnabled: boolean,
+  copy: SignInCopy
+) {
+  const identifier = value.trim()
+  if (usernameEnabled && !identifier.includes("@")) {
+    return identifier ? undefined : copy.fieldRequired
+  }
+  return validateEmailAddress(identifier, {
     requiredMessage: copy.fieldRequired,
     invalidMessage: copy.invalidEmail
   })?.message
-
-export const checkPassword = (value: string) =>
-  validateStringLength(value, {
-    requiredMessage: copy.fieldRequired,
-    minLength,
-    maxLength,
-    minLengthMessage: copy.tooShort.replace(
-      "{{min}}",
-      globalThis.String(minLength)
-    ),
-    maxLengthMessage: copy.tooLong.replace(
-      "{{max}}",
-      globalThis.String(maxLength)
-    )
-  })?.message
-
-export function checkIdentifier(value: string, usernameEnabled: boolean) {
-  const identifier = value.trim()
-  const usesEmail = !usernameEnabled || identifier.includes("@")
-  const email = usernameEnabled ? identifier : value
-  const usernameIssue = identifier ? undefined : copy.fieldRequired
-
-  return usesEmail ? checkEmail(email) : usernameIssue
 }

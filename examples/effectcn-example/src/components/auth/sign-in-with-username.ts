@@ -32,6 +32,7 @@ export function challengeSignIn(
   settings?: AuthSettings["Service"]
 ) {
   const { usernameCopy: copy, guestLabel } = presentation
+  const passwordEnabled = settings?.emailAndPassword?.enabled !== false
   return ChallengeSignInDefinition.make({
     init: signInInit,
     subscriptions: () => [
@@ -49,13 +50,19 @@ export function challengeSignIn(
       typeof ChallengeSignInEvent.Type
     >({
       submit: copy ? submitUsernameOrEmail : submitEmail,
+      passwordEnabled,
+      copy: settings?.localization.auth,
       guestEnabled: guestLabel !== undefined,
       usernameEnabled: copy !== undefined,
       signedIn: ChallengeSignInEvent.SignedIn(),
       challengeRequired: (methods) =>
         ChallengeSignInEvent.ChallengeRequired({ methods })
     }),
-    view: signInView(presentation)
+    view: signInView({
+      ...presentation,
+      passwordEnabled,
+      ...(settings && { localization: settings.localization })
+    })
   })
 }
 
