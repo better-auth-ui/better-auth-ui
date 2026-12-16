@@ -4,7 +4,7 @@ import {
   type OrganizationLocalization,
   organizationPlugin
 } from "@better-auth-ui/core/plugins/organization"
-import { useAuth, useSession } from "@better-auth-ui/solid"
+import { useAuth, useAuthPlugin, useSession } from "@better-auth-ui/solid"
 import {
   useActiveOrganization,
   useListOrganizations,
@@ -93,6 +93,7 @@ function MountedOrganizationSwitcher(rawProps: OrganizationSwitcherProps = {}) {
   const activeOrganization = useActiveOrganization(client)
   const organizations = useListOrganizations(client)
   const setActiveOrganization = useSetActiveOrganization(client)
+  const organizationPluginOptions = useAuthPlugin(organizationPlugin)
   const [createOpen, setCreateOpen] = createSignal(false)
   const [isOpen, setIsOpen] = createSignal(false)
   const organizationPluginConfig = () =>
@@ -102,6 +103,8 @@ function MountedOrganizationSwitcher(rawProps: OrganizationSwitcherProps = {}) {
       | undefined
   const localization = () =>
     organizationPluginConfig()?.localization ?? defaultOrganizationLocalization
+  const hideCreate = () =>
+    props.hideCreate ?? !organizationPluginOptions.allowOrganizationCreation
   const isSlugMode = () => {
     const plugin = organizationPluginConfig()
 
@@ -334,7 +337,7 @@ function MountedOrganizationSwitcher(rawProps: OrganizationSwitcherProps = {}) {
             )}
           </For>
 
-          <Show when={!props.hideCreate}>
+          <Show when={!hideCreate()}>
             <Show when={hasOtherEntries()}>
               <DropdownMenuSeparator />
             </Show>

@@ -13,7 +13,7 @@ export function OrganizationsEmpty({
   onCreatePress,
   canCreate = true
 }: OrganizationsEmptyProps): JSX.Element {
-  const { localization: organizationLocalization } =
+  const { allowOrganizationCreation, localization: organizationLocalization } =
     useAuthPlugin(organizationPlugin)
 
   return (
@@ -32,9 +32,11 @@ export function OrganizationsEmpty({
         </span>
       </div>
 
-      <Button size="sm" isDisabled={!canCreate} onPress={onCreatePress}>
-        {organizationLocalization.createOrganization}
-      </Button>
+      {allowOrganizationCreation && (
+        <Button size="sm" isDisabled={!canCreate} onPress={onCreatePress}>
+          {organizationLocalization.createOrganization}
+        </Button>
+      )}
     </EmptyState>
   )
 }
