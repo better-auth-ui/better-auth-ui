@@ -9,6 +9,7 @@ import { CreateOrganizationDialog } from "../src/components/auth/organization/cr
 import { InviteMemberDialog } from "../src/components/auth/organization/invite-member-dialog"
 import { OrganizationProfile } from "../src/components/auth/organization/organization-profile"
 import { OrganizationSwitcher } from "../src/components/auth/organization/organization-switcher"
+import { OrganizationsEmpty } from "../src/components/auth/organization/organizations-empty"
 import { SlugField } from "../src/components/auth/organization/slug-field"
 import { organizationPlugin } from "../src/lib/auth/organization-plugin"
 
@@ -527,6 +528,81 @@ describe("<OrganizationSwitcher />", () => {
       await screen.findByLabelText("Name")
 
       expect(screen.queryByLabelText("Slug") === null).toBe(expectedHidden)
+    }
+  )
+})
+
+describe("organization creation controls", () => {
+  it.each([
+    {
+      allowOrganizationCreation: undefined,
+      hideCreate: undefined,
+      shown: true
+    },
+    { allowOrganizationCreation: false, hideCreate: undefined, shown: false },
+    { allowOrganizationCreation: true, hideCreate: true, shown: false },
+    { allowOrganizationCreation: false, hideCreate: false, shown: true }
+  ])(
+    "shows the switcher's create item only when allowed: %j",
+    async ({ allowOrganizationCreation, hideCreate, shown }) => {
+      const user = userEvent.setup()
+      render(
+        <AuthProvider
+          authClient={createOrganizationScopeAuthClient()}
+          navigate={() => {}}
+          queryClient={createTestQueryClient()}
+          plugins={[
+            organizationPlugin({
+              ...(allowOrganizationCreation !== undefined && {
+                allowOrganizationCreation
+              })
+            })
+          ]}
+        >
+          <OrganizationSwitcher
+            {...(hideCreate !== undefined && { hideCreate })}
+          />
+        </AuthProvider>
+      )
+
+      const trigger = screen.getByRole("button", { name: "Organization" })
+      await waitFor(() => expect(trigger).toBeEnabled())
+      await user.click(trigger)
+      await screen.findByRole("menu")
+
+      expect(
+        screen.queryByRole("menuitem", { name: "Create organization" }) !== null
+      ).toBe(shown)
+    }
+  )
+
+  it.each([
+    { allowOrganizationCreation: undefined, shown: true },
+    { allowOrganizationCreation: false, shown: false }
+  ])(
+    "shows the empty state's create button only when allowed: %j",
+    ({ allowOrganizationCreation, shown }) => {
+      render(
+        <AuthProvider
+          authClient={createOrganizationScopeAuthClient()}
+          navigate={() => {}}
+          queryClient={createTestQueryClient()}
+          plugins={[
+            organizationPlugin({
+              ...(allowOrganizationCreation !== undefined && {
+                allowOrganizationCreation
+              })
+            })
+          ]}
+        >
+          <OrganizationsEmpty onCreatePress={() => {}} />
+        </AuthProvider>
+      )
+
+      expect(screen.getByText("No organizations")).toBeInTheDocument()
+      expect(
+        screen.queryByRole("button", { name: "Create organization" }) !== null
+      ).toBe(shown)
     }
   )
 })
