@@ -1,6 +1,6 @@
 {
   "name": "@better-auth-ui/solid",
-  "version": "1.7.35",
+  "version": "1.7.36",
   "type": "module",
   "scripts": {
     "build": "vite build && vite build --config vite.email.config.ts && tsrs -p tsconfig.json --emitDeclarationOnly && bun ../../tools/vite/rewrite-declarations.ts dist",
