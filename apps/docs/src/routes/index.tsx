@@ -10,6 +10,7 @@ import { buttonVariants } from "fumadocs-ui/components/ui/button"
 import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { ArrowRight, ArrowUpRight, Check, Copy } from "lucide-react"
 import { toast } from "sonner"
+import { EffectCN, EffectUI } from "@/components/icons/effect-ui"
 import { HeroUI } from "@/components/icons/heroui"
 import { HomeHeader } from "@/components/DocsShell"
 import { AgentPromptButton } from "@/components/agent-prompt"
@@ -19,6 +20,16 @@ import { Solid } from "@/components/icons/solid"
 import { Zaidan } from "@/components/icons/zaidan"
 import { baseOptions } from "@/lib/layout.shared"
 import { pageHead, siteDescription } from "@/lib/seo"
+
+function LibraryName({ name }: { name: string }) {
+  return name === "EffectCN" ? (
+    <span data-effectcn-wordmark="">
+      effect<span>cn</span>
+    </span>
+  ) : (
+    name
+  )
+}
 
 const libraries = [
   {
@@ -55,12 +66,26 @@ const libraries = [
     command:
       "bun add @better-auth-ui/solid@latest @better-auth-ui/core@latest @tanstack/solid-query",
     description: "Install the Solid hooks, then add the Zaidan components."
+  },
+  {
+    id: "effectcn",
+    name: "EffectCN",
+    framework: "Effect UI",
+    icon: EffectCN,
+    frameworkIcon: EffectUI,
+    imageWidth: 768,
+    imageHeight: 928,
+    command:
+      "bun x shadcn@latest add https://better-auth-ui.com/r/effectcn/auth-view.json",
+    description:
+      "Install editable auth views and the Effect UI SDK with the shadcn CLI."
   }
 ] as const
 
 const signInPaths = {
   React: "components/auth/sign-in",
-  SolidJS: "components/sign-in"
+  SolidJS: "components/sign-in",
+  "Effect UI": "components/auth/sign-in"
 }
 
 const componentGroups = [
@@ -74,18 +99,27 @@ const componentGroups = [
     description: "Profiles, linked accounts, and session management.",
     paths: {
       React: "components/settings/settings",
-      SolidJS: "components/settings"
+      SolidJS: "components/settings",
+      "Effect UI": "components/settings/settings"
     }
   },
   {
     title: "Security",
     description: "Passkeys, two-factor authentication, and email verification.",
-    paths: { React: "plugins/two-factor", SolidJS: "plugins/two-factor" }
+    paths: {
+      React: "plugins/two-factor",
+      SolidJS: "plugins/two-factor",
+      "Effect UI": "plugins/two-factor"
+    }
   },
   {
     title: "Organizations",
     description: "Members, invitations, teams, and roles.",
-    paths: { React: "plugins/organization", SolidJS: "plugins/organization" }
+    paths: {
+      React: "plugins/organization",
+      SolidJS: "plugins/organization",
+      "Effect UI": "plugins/organization"
+    }
   }
 ]
 
@@ -111,8 +145,8 @@ function Home() {
             </h1>
             <p className="home-description">
               Sign-in, account settings, and organizations for{" "}
-              <a href="https://better-auth.com">Better Auth</a>. Built for React
-              and SolidJS.
+              <a href="https://better-auth.com">Better Auth</a>. Built for
+              React, SolidJS, and Effect UI.
             </p>
             <div className="home-actions">
               <Link
@@ -143,7 +177,8 @@ function Home() {
               <TabsList aria-label="Installation library">
                 {libraries.map((library) => (
                   <TabsTrigger key={library.id} value={library.id}>
-                    <library.icon aria-hidden="true" /> {library.name}
+                    <library.icon aria-hidden="true" />{" "}
+                    <LibraryName name={library.name} />
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -188,7 +223,7 @@ function Home() {
                 <div className="home-library-heading">
                   <h3>
                     <library.icon aria-hidden="true" className="size-5" />{" "}
-                    {library.name}
+                    <LibraryName name={library.name} />
                   </h3>
                   <span>
                     <library.frameworkIcon

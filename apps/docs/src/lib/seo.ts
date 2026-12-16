@@ -1,6 +1,6 @@
 export const siteUrl = "https://better-auth-ui.com"
 export const siteDescription =
-  "Authentication, account settings, and organization components for Better Auth. Built for React and SolidJS with shadcn/ui, HeroUI, and Zaidan."
+  "Authentication, account settings, and organization components for Better Auth. Built for React, SolidJS, and Effect UI with shadcn/ui, HeroUI, Zaidan, and EffectCN."
 export const socialImage = `${siteUrl}/better-auth-ui-promo-dark.png`
 
 export function pageHead(

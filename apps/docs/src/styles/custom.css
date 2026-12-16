@@ -111,8 +111,10 @@ a {
 }
 
 .home-install-tabs [role="tablist"] {
-  gap: 24px;
+  gap: 16px;
   padding-inline: 16px;
+  flex-wrap: wrap;
+  height: auto;
 }
 
 .home-install-tabs [role="tabpanel"] {
@@ -169,7 +171,7 @@ a {
 
 .home-preview-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
 }
 
@@ -209,8 +211,8 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 440px;
-  padding: 24px;
+  height: 352px;
+  padding: 16px;
   background: var(--color-fd-muted);
 }
 
@@ -295,6 +297,68 @@ a {
   outline-offset: 4px;
 }
 
+.home-library-heading > span:has([data-effect-ts-mark]) {
+  color: var(--color-fd-foreground);
+}
+
+[data-effect-ts-mark] {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: inherit;
+  background-color: currentColor;
+  mask: url("/effect-ts.png") center / 200% no-repeat luminance;
+}
+
+[data-effectcn-mark] {
+  --effectcn-brand-soft: #dedee2;
+  width: 20px;
+  height: 20px;
+  color: #18181a;
+}
+
+.dark [data-effectcn-mark] {
+  --effectcn-brand-soft: #3a3a40;
+  color: #f4f4f5;
+}
+
+.home-library-heading [data-effect-ts-mark] {
+  color: inherit;
+}
+
+.home-library-heading [data-effect-ts-mark],
+.home-page [data-effectcn-mark] {
+  width: 24px;
+  height: 24px;
+}
+
+.home-page [data-effectcn-wordmark],
+.home-page [data-effectcn-wordmark] span {
+  display: inline;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.home-page [data-effectcn-wordmark] span {
+  color: var(--color-fd-muted-foreground);
+}
+
+@media (max-width: 1119px) {
+  .home-preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px), (max-width: 479px) {
+  .home-install-tabs [role="tablist"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 0;
+  }
+}
+
 @media (max-width: 1023px) {
   .home-intro {
     gap: 32px;
@@ -314,7 +378,8 @@ a {
     padding: 14px;
   }
 
-  .home-library-heading span svg {
+  .home-library-heading span svg,
+  .home-library-heading [data-effect-ts-mark] {
     display: none;
   }
 

@@ -48,9 +48,8 @@ synthetic values. Restarting discards these fixture accounts. Neon signups persi
 
 Sign Up is a standalone registry item that installs the Nova theme, Card,
 Field, Input (including InputGroup), Button, and their shared class helper.
-The registry declares `@better-auth-ui/effect-ui`, Core and Effect as npm
-dependencies. Until the first SDK release, use the workspace example or
-override the SDK dependency with a locally built tarball.
+The shadcn CLI also installs `@better-auth-ui/effect-ui`, Core and Effect
+from npm.
 
 Generate the local registry from this directory, then run shadcn in a disposable
 consumer, pointing it at the generated `sign-up.json` by absolute path. The
