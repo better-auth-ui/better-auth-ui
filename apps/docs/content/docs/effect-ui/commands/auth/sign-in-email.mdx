@@ -1,0 +1,59 @@
+---
+title: SignInEmail
+description: Email/password sign-in Command.
+---
+
+## Usage
+
+```ts
+import { Command, UiSchema } from "effect/ui"
+import { SignInEmail, SignInOutcome } from "@better-auth-ui/effect-ui"
+import { Redacted } from "effect"
+
+const Message = UiSchema.TaggedEnum({
+  ResolvedSignIn: { outcome: SignInOutcome }
+})
+
+const submit = ({ email, password, rememberMe }: {
+  readonly email: string
+  readonly password: string
+  readonly rememberMe: boolean
+}) =>
+  SignInEmail.make({
+    email: Redacted.make(email),
+    password: Redacted.make(password),
+    rememberMe
+  }).pipe(
+    Command.map((outcome) => Message.ResolvedSignIn({ outcome }))
+  )
+```
+
+Run `submit(...)` from `update` with `$.run`. Send a result message instead of placing credential values in the Model.
+
+## Layer
+
+```ts
+import { AuthSettings, SignInEmail } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { Layer } from "effect"
+
+const authClient = createAuthClient()
+const authSettings = AuthSettings.layer({ authClient })
+export const credentials = SignInEmail.layer.pipe(
+  Layer.provideMerge(authSettings)
+)
+```
+
+`SignInEmail.layer` reuses the client from [Auth Settings](/docs/effect-ui/reference/auth-layer). For isolated injection, `signInEmailLayer(client)` remains available.
+
+## Params
+
+<TypeTable type={{
+  email: { type: "Redacted<string>", description: "Account email." },
+  password: { type: "Redacted<string>", description: "Submitted password." },
+  rememberMe: { type: "boolean", description: "Request a persistent rather than browser-session cookie." }
+}} />
+
+## Result
+
+`Accepted` means Better Auth confirmed a session. `ChallengeRequired` carries `methods` for the next two-factor step and does not establish a session. `Rejected` carries `credentials`, `rateLimited` or `unavailable` as its reason. No outcome exposes identity or tokens; protected routes still need server authorization.

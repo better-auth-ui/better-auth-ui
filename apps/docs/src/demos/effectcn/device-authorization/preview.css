@@ -1,0 +1,47 @@
+@import "tailwindcss" source(none);
+@import "../../../../../../examples/effectcn-example/src/styles/registry/tokens.css";
+@import "../../../../../../examples/effectcn-example/src/styles/registry/nova.css";
+
+@source "../../../../../../examples/effectcn-example/src/components/auth/device-authorization";
+@source "../../../../../../examples/effectcn-example/src/components/ui";
+@source "../../../../../../examples/effectcn-example/src/ui";
+@source "../../../../../../examples/effectcn-example/src/stories/device-authorization/inline-preview.ts";
+@source "./mount.ts";
+
+.preview-root {
+  color-scheme: light;
+  font:
+    1rem/1.5 "Inter Variable",
+    sans-serif;
+}
+
+.preview-root[data-mode="dark"] {
+  color-scheme: dark;
+  background-color: black;
+}
+
+.preview-root [data-slot="card-title"] {
+  font-weight: 500;
+}
+
+.preview-root input[name="userCode"] + [aria-hidden] {
+  gap: 0.125rem;
+}
+
+.preview-root input[name="userCode"] + [aria-hidden] span {
+  width: 2rem;
+  height: 2rem;
+  background: transparent;
+}
+
+.preview-root form label {
+  line-height: 1.375;
+}
+
+.preview-root form button {
+  height: 2rem;
+  padding-inline: 0.625rem;
+  border-radius: var(--radius-lg);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}

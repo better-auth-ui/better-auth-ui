@@ -1,0 +1,37 @@
+---
+title: SignInPasskey
+description: Sign in with an existing passkey and confirm the resulting session.
+---
+
+## Contract
+
+Use `SignInPasskey` for a passkey button or browser autofill. After a successful passkey assertion, the command calls `getSession` with the cookie cache and session refresh disabled.
+
+| Outcome | Meaning |
+| --- | --- |
+| `SignedIn` | The fresh session matches the session ID and user ID returned by passkey sign-in. |
+| `Cancelled` | The client reported a recognized cancellation. Keep other sign-in options available. |
+| `Unavailable` | Sign-in failed for another reason or the session could not be confirmed. |
+
+## Usage
+
+Enable [Passkey](/docs/effectcn/plugins/passkey#setup) on the server.
+
+```ts
+import { passkeyClient } from "@better-auth/passkey/client"
+import {
+  SignInPasskey,
+  signInPasskeyLayer
+} from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+
+const client = createAuthClient({ plugins: [passkeyClient()] })
+
+export const passkeyLayer = signInPasskeyLayer(client)
+
+export function onPasskeyClick() {
+  return SignInPasskey.make({ autoFill: false })
+}
+```
+
+Provide `passkeyLayer` where the command runs. The `autoFill` boolean is required. Use `false` for an explicit button click and `true` for [passkey autofill](/docs/effectcn/plugins/passkey#passkey-autofill) in a browser that supports conditional mediation. The command does not register a new passkey.

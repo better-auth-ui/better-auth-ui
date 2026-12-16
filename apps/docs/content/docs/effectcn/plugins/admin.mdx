@@ -1,0 +1,155 @@
+---
+icon: Shield
+title: Admin
+description: Install the admin users view and stop-impersonating action for EffectCN.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+## Setup
+
+<Steps>
+
+<Step>
+
+### Enable the Better Auth admin plugin
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { admin } from "better-auth/plugins" // [!code highlight]
+
+export const auth = betterAuth({
+  // ...
+  plugins: [
+    admin() // [!code highlight]
+  ]
+})
+```
+
+Update your database schema after enabling the plugin. Better Auth adds admin fields to users and an `impersonatedBy` field to sessions.
+
+</Step>
+
+<Step>
+
+### Add the matching client plugin
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { adminClient } from "better-auth/client/plugins" // [!code highlight]
+
+export const authClient = createAuthClient({
+  plugins: [
+    adminClient() // [!code highlight]
+  ]
+})
+```
+
+</Step>
+
+<Step>
+
+### Install the UI integration
+
+```bash
+bunx --bun shadcn@latest add https://better-auth-ui.com/r/effectcn/admin.json
+```
+
+</Step>
+
+<Step>
+
+### Register the UI plugin
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { adminPlugin } from "@/components/auth/admin-plugin" // [!code highlight]
+import { authClient } from "@/lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [
+    adminPlugin() // [!code highlight]
+  ]
+})
+```
+
+</Step>
+
+</Steps>
+
+## Add the users route
+
+Protect `/admin/users` with a server-side session check. Mount the users view after that check:
+
+```ts title="admin-users-route.ts"
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { adminPlugin } from "@/components/auth/admin-plugin"
+import { makeAdmin } from "@/components/auth/admin/admin"
+import { adminUsersLayer } from "@/components/auth/admin/commands"
+import { authClient } from "@/lib/auth-client"
+
+export function mountAdminUsers(host: HTMLElement) {
+  const config = adminPlugin()
+  const Admin = makeAdmin(config)
+  return BrowserHost.mountEffect(Admin, { view: "users" }, host).pipe(
+    Effect.provide(adminUsersLayer(config, () => authClient))
+  )
+}
+```
+
+## Permissions
+
+The users view checks `user:list` before requesting the list. A session or a role label alone does not grant access. Better Auth checks each administrative operation on the server.
+
+Choose Email or Name to search one field at a time.
+
+## User inspector
+
+Select a user to open Overview and Sessions. Session IP addresses are hidden unless `showIpAddress` is enabled.
+
+## Custom roles and options
+
+```ts title="admin-options.ts"
+import { adminPlugin } from "@/components/auth/admin-plugin"
+
+export const adminOptions = adminPlugin({
+  allowMultipleRoles: false,
+  defaultRole: "member",
+  impersonationRedirectTo: "/",
+  pageSize: 25,
+  roles: ["member", "support", "admin"],
+  showIpAddress: false
+})
+```
+
+Use the same roles in `admin()` and `adminClient()`. The UI options control the choices shown, not the permissions granted.
+
+## Scope
+
+This integration uses the public Better Auth Admin client. It does not provide global organization management, account disconnection, analytics, or a Sentinel dashboard.
+
+## User button behavior
+
+The installed `adminPlugin()` contributes `StopImpersonating` through `userMenuItems`. Bind the action with `adminUserMenu(settings, { session, client, onRestored })`. It appears above Sign out only for an impersonated session. Use `onRestored` to refresh the host after the provider confirms restoration.
+
+## Options
+
+<type-table path="packages/core/src/plugins/admin/admin-plugin.ts" name="AdminPluginOptions" />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/admin/admin-localization.ts" name="AdminLocalization" />
+
+## Mutation API
+
+```ts title="stop-impersonating.ts"
+import { Effect } from "effect"
+import { RestoreAdminSession, stopImpersonatingLayer } from "@/components/auth/stop-impersonating"
+import { authClient } from "@/lib/auth-client"
+
+export const restoreSession = RestoreAdminSession.make().effect.pipe(
+  Effect.provide(stopImpersonatingLayer(authClient))
+)
+```

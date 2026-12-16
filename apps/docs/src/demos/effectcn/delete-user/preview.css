@@ -1,0 +1,39 @@
+@import "tailwindcss" source(none);
+@import "../../../../../../examples/effectcn-example/src/styles/registry/tokens.css";
+@import "../../../../../../examples/effectcn-example/src/styles/registry/nova.css";
+
+@source "../../../../../../examples/effectcn-example/src/components/auth/security-delete-account";
+@source "../../../../../../examples/effectcn-example/src/components/auth/settings/security/presentation.ts";
+@source "../../../../../../examples/effectcn-example/src/components/ui";
+@source "../../../../../../examples/effectcn-example/src/ui";
+@source "../../../../../../examples/effectcn-example/src/stories/delete-user/inline-preview.ts";
+@source "./mount.ts";
+
+.preview-root {
+  color-scheme: light;
+  font:
+    1rem/1.5 "Inter Variable",
+    sans-serif;
+}
+
+.preview-root[data-mode="dark"] {
+  color-scheme: dark;
+  background-color: black;
+}
+
+.preview-root [data-slot="card"] p {
+  line-height: 1.75;
+}
+
+.preview-root [data-slot="card"] button:not(dialog *) {
+  font-size: 0.8rem;
+  line-height: 1.42857;
+  border-radius: var(--radius-md);
+  color: var(--destructive);
+  background-color: color-mix(in oklab, var(--destructive) 10%, transparent);
+}
+
+.preview-root[data-mode="dark"] [data-slot="card"] button:not(dialog *),
+.preview-root [data-slot="card"] button:not(dialog *):hover {
+  background-color: color-mix(in oklab, var(--destructive) 20%, transparent);
+}

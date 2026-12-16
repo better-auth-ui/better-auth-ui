@@ -1,0 +1,27 @@
+---
+title: SendVerificationEmail
+description: Request an email ownership link for the currently signed-in, unverified account.
+---
+
+## Layer
+
+Use the vanilla Better Auth client with a same-origin handler. The server must independently authenticate the request and authorize it for the current account.
+
+```ts
+import {
+  SendVerificationEmail,
+  sendVerificationEmailLayer
+} from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+
+const sendLink = sendVerificationEmailLayer(createAuthClient())
+```
+
+Provide `sendLink` to your component Layer and call `SendVerificationEmail.make()` on an explicit send or resend action. The Command takes no arguments. It reads the current session without using the session cookie cache or refreshing the session. It requests a link only when that read identifies the current account and explicitly reports its email as unverified. The caller cannot supply an email address or callback URL.
+
+## Result
+
+- `acknowledged`: Better Auth acknowledged the request. This does not prove that a message was sent, that it arrived, or that the user verified ownership.
+- `unconfirmed`: The Command could not confirm an eligible account or get a positive acknowledgement. Do not automatically resend; the server may already have handled the request.
+
+The Command does not retry, follow redirects, expose account or provider data, or complete verification. Canceling it does not undo work the server may have completed. Link completion is separate and must be authorized by the server in the same initiating session.

@@ -1,0 +1,81 @@
+---
+title: Auth Layer
+description: Provide shared Better Auth settings to an Effect UI root.
+---
+
+## Signature
+
+```ts
+import { AuthSettings, type AuthLayerOptions } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+
+const options = {
+  authClient: createAuthClient(),
+  emailAndPassword: { strengthMeter: false }
+} satisfies AuthLayerOptions
+
+export const settings = AuthSettings.layer(options)
+```
+
+Import `AuthSettings` and the `AuthLayerOptions` type from `@better-auth-ui/effect-ui`. Call `AuthSettings.layer(options)` to construct the settings Layer. The legacy `authLayer(options)` export still works but is deprecated.
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `authClient` | Required | The app's existing vanilla Better Auth client. |
+| `locale` | `en-US` | An imported locale bundle for this root. |
+| `localization` | No overrides | Partial message overrides applied after the selected locale. |
+| `emailAndPassword.enabled` | Omitted | Optional UI flag. It does not enable or disable server endpoints. |
+| `emailAndPassword.strengthMeter` | `true` | Show the advisory strength hint in settings-bound Sign Up. Does not change password policy. |
+| `plugins` | `[]` | Better Auth UI plugin descriptors. They contribute metadata, messages, and fields, not server routes. |
+| `additionalFields` | `[]` | App field descriptors. They override plugin descriptors with the same name. The layer does not grant permission to submit a field. |
+
+## Read the settings
+
+Inside an Effect with the layer provided, `yield* AuthSettings` reads these values:
+
+| Value | Contents |
+| --- | --- |
+| `authClient` | The same client instance the app passed in. |
+| `locale` | The resolved locale bundle, including language tag and direction. |
+| `localization` | The resolved UI messages after app overrides. |
+| `emailAndPassword.enabled` | Present only if explicitly configured, including `false`. |
+| `emailAndPassword.strengthMeter` | The factory resolves this Boolean. Settings-bound Sign Up enables the meter when a direct service provider omits the setting. |
+| `plugins` | The localized plugin descriptors. |
+| `additionalFields` | The resolved app and plugin field descriptors in display order. |
+
+Treat the settings as read-only. Pass only the data a view needs, such as `localization.auth`, not the client or the entire service.
+
+## AuthProvider or AuthSettings.layer?
+
+In React or Solid, `AuthProvider` wraps descendants and supplies auth configuration through component context. Effect UI does not export that component. `AuthSettings.layer` provides a service to Effects instead. It resolves a subset of Core's configuration; do not pass provider props such as `children` or `navigate`. Keep navigation in the app.
+
+For example, merge a settings-dependent sign-in Layer with two standalone transports. Only `SignInEmail.layer` needs the shared client here.
+
+```ts
+import {
+  accountSettingsLayer,
+  AuthSettings,
+  securitySettingsLayer,
+  SignInEmail
+} from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { Layer } from "effect"
+
+const settings = AuthSettings.layer({ authClient: createAuthClient() })
+
+export const appAuth = Layer.mergeAll(
+  SignInEmail.layer,
+  accountSettingsLayer(),
+  securitySettingsLayer()
+).pipe(Layer.provideMerge(settings))
+```
+
+The [account](/docs/effect-ui/commands/account-settings) and [security](/docs/effect-ui/commands/security-settings) transports require app-owned endpoints. Neither reads `settings.authClient`.
+
+## Scope
+
+The layer resolves settings when it is built. Two separately provided roots can use different clients, locales, and plugins. The layer does not observe language or session changes, perform authentication requests, or provide any Command implementation. Create `const authSettings = AuthSettings.layer({ authClient })` at the root. Combine the [Command layers](/docs/effect-ui/commands/auth/sign-in-email) you use with `Layer.mergeAll`, then pass `authSettings` once to `Layer.provideMerge`. This keeps `AuthSettings` available alongside the Commands.
+
+To admit configured text inputs or checkboxes on signup, explicitly choose a [registration Command's `layerWithAdditionalFields`](/docs/effect-ui/commands/auth/sign-up-email#additional-fields). The Command reads the resolved descriptors and client from `AuthSettings`. Providing `AuthSettings.layer` alone does not enable additional-field submission or grant server-side permission.
+
+For a view integration, start with the [EffectCN Quick Start](/docs/effectcn).

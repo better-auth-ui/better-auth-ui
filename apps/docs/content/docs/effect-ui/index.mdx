@@ -1,0 +1,45 @@
+---
+title: Effect UI
+description: Connect Better Auth to Effect UI with typed Commands, reads and Layers.
+---
+
+## Connect the SDK
+
+`@better-auth-ui/effect-ui` is the CSS-free integration for Effect UI. It exposes typed Commands and Layers for the vanilla Better Auth client. Use a same-origin Better Auth handler.
+
+```ts
+import { AuthSettings, SignInEmail } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { Layer } from "effect"
+
+const authClient = createAuthClient()
+const authSettings = AuthSettings.layer({ authClient })
+export const credentials = SignInEmail.layer.pipe(
+  Layer.provideMerge(authSettings)
+)
+```
+
+Provide `credentials` to the component Layer before mounting it. The Command returns acceptance, a two-factor challenge or a typed rejection, not a user, token, cookie, or server error body. Verify authorization on the server using the incoming request's session; a successful client event is not authorization.
+
+For several Commands, combine their static layers with `Layer.mergeAll` before providing the [Auth Layer](/docs/effect-ui/reference/auth-layer) once. It supplies the shared client, locale, and UI plugin settings; it never selects Commands for you.
+
+## Installation
+
+Once the SDK is published, install it with its peer dependencies:
+
+```npm
+npm install @better-auth-ui/effect-ui @better-auth-ui/core@1.7.35 effect@4.2.0
+```
+
+Before the first release, run `bun nx run @better-auth-ui/effect-ui:build` from the repository root. In `packages/effect-ui`, run `bun pm pack` and use the resulting tarball path instead of the SDK package name. The package provides ESM and TypeScript declarations.
+
+## Authentication
+
+The SDK preview covers [email and password sign-in](/docs/effect-ui/commands/auth/sign-in-email), [email registration with a required username](/docs/effect-ui/commands/auth/sign-up-email), signed-in email ownership (either [request a link](/docs/effect-ui/commands/auth/send-verification-email) or [request a code](/docs/effect-ui/commands/auth/send-verification-otp) and [verify it](/docs/effect-ui/commands/auth/verify-email-otp)), [session status](/docs/effect-ui/commands/auth/session), and [sign-out](/docs/effect-ui/commands/auth/sign-out). For editable sign-in UI, see [EffectCN](/docs/effectcn).
+
+## Settings and organization
+
+- [Account settings](/docs/effect-ui/commands/account-settings): read the current profile, change an email address or switch accounts.
+- [Security settings](/docs/effect-ui/commands/security-settings): manage sessions, passwords and linked accounts.
+- [Organization](/docs/effect-ui/reference/organization): resolve routes and role labels, list memberships and change the active organization.
+- [Core operations](/docs/effect-ui/reference/core): use Better Auth directly with TanStack Query instead of a Command transport.

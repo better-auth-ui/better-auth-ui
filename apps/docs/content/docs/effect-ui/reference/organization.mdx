@@ -1,0 +1,88 @@
+---
+title: Organization
+description: Resolve organization settings in Effect UI and use Core to read or change organization data.
+---
+
+## Read the UI settings
+
+`organizationPlugin` from `@better-auth-ui/effect-ui` configures presentation. Add it to your existing [Auth Settings](/docs/effect-ui/reference/auth-layer). The Better Auth client plugin and matching server plugin are separate requirements for data access.
+
+```ts
+import {
+  AuthSettings,
+  organizationPlugin,
+  readOrganizationOptions,
+  readOrganizationPresentation,
+  resolveOrganizationAuthViewPaths
+} from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { organizationClient } from "better-auth/client/plugins"
+import { Effect } from "effect"
+
+const authClient = createAuthClient({ plugins: [organizationClient()] })
+
+const settings = AuthSettings.layer({
+  authClient,
+  plugins: [
+    organizationPlugin({
+      additionalRoles: { reviewer: "Reviewer" },
+      viewPaths: { auth: { acceptInvitation: "join" } }
+    })
+  ]
+})
+
+export const invitationView = Effect.gen(function* () {
+  const root = yield* AuthSettings
+  const { viewPaths } = readOrganizationOptions(root)
+  const { acceptInvitation } = resolveOrganizationAuthViewPaths(viewPaths)
+  const { localization, roles } = readOrganizationPresentation(root)
+
+  return { acceptInvitation, localization, roles }
+}).pipe(Effect.provide(settings))
+```
+
+Use the same resolved segment for route matching and links. The default is `organizationAuthViewPaths.acceptInvitation` (`"accept-invitation"`). A custom segment must be at most 64 characters, use lowercase letters or digits separated by single hyphens, and not collide with `baseAuthViewPaths`.
+
+`readOrganizationOptions` also resolves slug display (`slugPrefix` defaults to `"@"`), logo options, model fields and dynamic permission labels. `readOrganizationPresentation` resolves localized messages and role labels. Neither reader fetches memberships. A role label does not define a server role or grant permission.
+
+## Read organizations and change the active one
+
+The SDK does not export organization data Commands. For editable views, see [EffectCN Organization](/docs/effectcn/plugins/organization). If your app uses TanStack Query, import the data helpers from `@better-auth-ui/core/plugins/organization`. They are not Effect Layers.
+
+```ts
+import {
+  fetchListOrganizations,
+  setActiveOrganizationOptions
+} from "@better-auth-ui/core/plugins/organization"
+import { MutationObserver, type QueryClient } from "@tanstack/query-core"
+import { createAuthClient } from "better-auth/client"
+import { organizationClient } from "better-auth/client/plugins"
+
+const authClient = createAuthClient({ plugins: [organizationClient()] })
+
+export function organizationSwitcher(queryClient: QueryClient, userId: string) {
+  const selection = new MutationObserver(
+    queryClient,
+    setActiveOrganizationOptions(authClient, userId)
+  )
+
+  return {
+    list: () => fetchListOrganizations(queryClient, authClient, userId),
+    select: (organizationId: string) => selection.mutate({ organizationId })
+  }
+}
+```
+
+Use the signed-in user's ID to partition the cache. Call `list()` to populate the switcher, then await `select(id)` on explicit selection. Handle rejected promises. Opening an organization's page does not make it active. See [Core cache setup](/docs/effect-ui/reference/core#cache-invalidation) for refresh behavior.
+
+## Core operations
+
+These factories return query or mutation options. Enable the matching Better Auth features before using teams or dynamic roles.
+
+| Scope | Reads | Mutations |
+| --- | --- | --- |
+| Organization | `listOrganizationsOptions`, `organizationOptions`, `fullOrganizationOptions`, `activeOrganizationOptions` | `checkSlugOptions`, `createOrganizationOptions`, `updateOrganizationOptions`, `setActiveOrganizationOptions`, `leaveOrganizationOptions`, `deleteOrganizationOptions` |
+| People | `listOrganizationMembersOptions`, `activeMemberRoleOptions`, `hasPermissionOptions` | `updateMemberRoleOptions`, `removeMemberOptions` |
+| Invitations | `invitationOptions`, `listOrganizationInvitationsOptions`, `listUserInvitationsOptions` | `inviteMemberOptions`, `cancelInvitationOptions`, `acceptInvitationOptions`, `rejectInvitationOptions` |
+| Teams | `listTeamsOptions`, `listUserTeamsOptions`, `listTeamMembersOptions` | `createTeamOptions`, `updateTeamOptions`, `removeTeamOptions`, `setActiveTeamOptions`, `addTeamMemberOptions`, `removeTeamMemberOptions` |
+| Roles | `listRolesOptions`, `roleOptions` | `createRoleOptions`, `updateRoleOptions`, `deleteRoleOptions` |

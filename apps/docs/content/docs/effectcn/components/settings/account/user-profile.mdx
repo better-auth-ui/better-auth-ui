@@ -1,0 +1,41 @@
+---
+title: UserProfile
+description: Update the signed-in user’s profile name and avatar.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-settings--user-profile" basePath="/storybook/effect-ui-kit" title="UserProfile" height={340} />
+
+Call `userProfileDemo(root)` with your container to mount the component. Interrupt the returned fiber when the container is removed.
+
+```ts
+import { UserProfile } from "@/components/auth/settings/user-profile"
+import { accountSettingsLayer } from "@better-auth-ui/effect-ui"
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+
+export const userProfileDemo = (root: HTMLElement) =>
+  BrowserHost.mount(UserProfile, { profile: { username: false } }, root).pipe(
+    Layer.provide(accountSettingsLayer()),
+    Layer.launch,
+    Effect.runFork
+  )
+```
+
+Pass `profile: { name: false }` to hide the name field without changing the stored name. An avatar-only profile keeps its avatar actions without a separate save button.
+
+## Installation
+
+Use this item in an app with `@better-auth-ui/core`, the `@better-auth-ui/effect-ui` SDK, and an authenticated `/api/auth/account-settings` adapter. The registry installs UI source, not the backend.
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/user-profile.json
+```
+
+## Props
+
+<TypeTable type={{
+  className: { type: "string", description: "Additional classes for the component container." },
+  profile: { type: "ProfileOptions", description: "Choose which profile fields and avatar controls to show." }
+}} />

@@ -1,0 +1,80 @@
+import { Effect, Layer, Redacted } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import "@fontsource-variable/geist"
+import "./index.css"
+
+const organization = {
+  id: "north-studio",
+  name: "North Studio",
+  slug: "north-studio",
+  logo: null,
+  canUpdate: true
+}
+const rejectWrite = () => Effect.die("Fixture must never write")
+const target = (id: string) => {
+  if (id !== organization.id) throw new Error(`Unexpected organization: ${id}`)
+}
+const root = (id: string) => {
+  const element = document.getElementById(id)
+  if (!element) throw new Error(`Missing ${id} host`)
+  return element
+}
+
+// PROFILE
+import { OrganizationProfile } from "./components/auth/organization/organization-profile"
+import {
+  organizationProfileCommandsLayer,
+  ProfileResult
+} from "./components/auth/organization/profile-commands"
+
+const profile = organizationProfileCommandsLayer({
+  read: ({ organizationId }) =>
+    Effect.sync(() => {
+      target(organizationId)
+      return ProfileResult.Confirmed({ profile: Redacted.make(organization) })
+    }),
+  update: rejectWrite,
+  setLogo: rejectWrite
+})
+Effect.runFork(
+  Layer.launch(
+    BrowserHost.mount(
+      OrganizationProfile,
+      { organizationId: organization.id },
+      root("profile")
+    ).pipe(Layer.provide(profile))
+  )
+)
+// END PROFILE
+
+// DANGER
+import { OrganizationDangerZone } from "./components/auth/organization/organization-danger-zone"
+import {
+  LifecycleCapabilityResult,
+  organizationLifecycleCommandsLayer
+} from "./components/auth/organization/lifecycle-commands"
+
+const lifecycle = organizationLifecycleCommandsLayer({
+  read: ({ organizationId }) =>
+    Effect.sync(() => {
+      target(organizationId)
+      return LifecycleCapabilityResult.Loaded({
+        capability: { organizationId, canDelete: true }
+      })
+    }),
+  runAction: rejectWrite
+})
+Effect.runFork(
+  Layer.launch(
+    BrowserHost.mount(
+      OrganizationDangerZone,
+      {
+        organizationId: organization.id,
+        name: organization.name,
+        slug: organization.slug
+      },
+      root("danger")
+    ).pipe(Layer.provide(lifecycle))
+  )
+)
+// END DANGER

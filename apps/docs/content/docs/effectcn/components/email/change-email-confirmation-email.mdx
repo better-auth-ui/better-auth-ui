@@ -1,0 +1,90 @@
+---
+title: ChangeEmailConfirmationEmail
+description: Email template for approving an email address change from the current address.
+---
+
+import { ChangeEmailConfirmationEmailPreview } from "../../../../../src/demos/effectcn/email/change-email-confirmation-email"
+
+## Usage
+
+<ChangeEmailConfirmationEmailPreview />
+
+```ts
+import { Effect } from "effect"
+import { renderChangeEmailConfirmationEmail } from "@/components/auth/email/change-email-confirmation"
+
+const html = await Effect.runPromise(
+  renderChangeEmailConfirmationEmail({
+    url: "https://better-auth-ui.com/api/auth/change-email/verify?token=example-token",
+    appName: "Better Auth UI",
+    logoURL: {
+      light: "https://better-auth-ui.com/favicon-96x96.png",
+      dark: "https://better-auth-ui.com/favicon-96x96-inverted.png"
+    },
+    currentEmail: "current@example.com",
+    newEmail: "new@example.com",
+    expirationMinutes: 60,
+    darkMode: true,
+    poweredBy: true
+  })
+)
+```
+
+## Better Auth setup
+
+Render this template from `user.changeEmail.sendChangeEmailConfirmation` and send it to `user.email`. Better Auth supplies the approval URL and requested address.
+
+```ts title="auth.ts"
+import { betterAuth } from "better-auth"
+import { Effect } from "effect"
+import { renderChangeEmailConfirmationEmail } from "@/components/auth/email/change-email-confirmation"
+
+declare function sendEmail(message: {
+  to: string
+  subject: string
+  html: string
+}): Promise<void>
+
+export const auth = betterAuth({
+  user: {
+    changeEmail: {
+      enabled: true,
+      async sendChangeEmailConfirmation({ user, newEmail, url }) {
+        const html = await Effect.runPromise(
+          renderChangeEmailConfirmationEmail({
+            url,
+            currentEmail: user.email,
+            newEmail,
+            appName: "My App"
+          })
+        )
+
+        await sendEmail({
+          to: user.email,
+          subject: "Approve your email change",
+          html
+        })
+      }
+    }
+  }
+})
+```
+
+Use [EmailChangedEmail](/docs/effectcn/components/email/email-changed-email) separately if you also send a notification after the address has changed.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/change-email-confirmation-email.json
+```
+
+## Props
+
+<type-table path="examples/effectcn-example/src/components/auth/email/change-email-confirmation.ts" name="ChangeEmailConfirmationEmailProps" />
+
+## Features
+
+- Shows the current and requested email addresses
+- Includes an approval button and fallback URL
+- Explains that ignoring the message leaves the address unchanged
+- Supports expiration details, theming, branding, and localization

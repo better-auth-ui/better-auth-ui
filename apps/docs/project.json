@@ -15,7 +15,15 @@
         "email",
         "type-tables",
         {
-          "projects": ["start-shadcn-example", "start-solid-zaidan-example"],
+          "projects": ["effectcn-example"],
+          "target": "storybook:docs:build"
+        },
+        {
+          "projects": [
+            "start-shadcn-example",
+            "start-solid-zaidan-example",
+            "effectcn-example"
+          ],
           "target": "registry:build"
         }
       ],
@@ -34,7 +42,15 @@
         "build-storybook-shadcn",
         "build-storybook-zaidan",
         {
-          "projects": ["start-shadcn-example", "start-solid-zaidan-example"],
+          "projects": ["effectcn-example"],
+          "target": "storybook:docs:build"
+        },
+        {
+          "projects": [
+            "start-shadcn-example",
+            "start-solid-zaidan-example",
+            "effectcn-example"
+          ],
           "target": "registry:build"
         }
       ],

@@ -1,0 +1,145 @@
+---
+title: Optional plugins
+description: Configure SSO, Dash and Billing, protect email sign-in with CAPTCHA, and load data without installing views.
+---
+
+## Choose what you need
+
+| Goal | What to use | What it does |
+| --- | --- | --- |
+| Configure one part of your app | `AuthSettings.layer` from the Effect UI SDK | Makes the selected plugins available to components under that root. |
+| Protect a custom email form | `captchaSignInEmailLayer` from the SDK | Supplies the implementation of [SignInEmail](/docs/effect-ui/commands/auth/sign-in-email). |
+| Load data for your own UI | [Core operations](/docs/effect-ui/reference/core) and a TanStack `QueryClient` | Runs a query when you call `fetchQuery`. |
+| Use a ready-made view | [SSO](/docs/effectcn/plugins/sso), [Dash](/docs/effectcn/plugins/dash), [Billing](/docs/effectcn/plugins/billing) or [Captcha](/docs/effectcn/plugins/captcha) | Installs editable EffectCN files in your app. |
+
+The five TypeScript examples use package exports only. The form bindings listed under CAPTCHA are for installed EffectCN views.
+
+## Configure a root
+
+Pass only the plugins you use to [AuthSettings.layer](/docs/effect-ui/reference/auth-layer). The Effect UI exports reuse the Core factories. They configure the UI, not the Better Auth server, browser client or permissions.
+
+```ts
+import {
+  AuthSettings,
+  billingPlugin,
+  dashPlugin,
+  ssoPlugin,
+  type AuthLayerOptions,
+  type BillingAdapter
+} from "@better-auth-ui/effect-ui"
+
+export function settings(
+  authClient: AuthLayerOptions["authClient"],
+  adapter: BillingAdapter
+) {
+  return AuthSettings.layer({
+    authClient,
+    plugins: [
+      ssoPlugin({ organization: false }),
+      dashPlugin({ admin: false, organization: false }),
+      billingPlugin({ adapter })
+    ]
+  })
+}
+```
+
+Call `settings(authClient, adapter)` with your configured client and billing adapter. Provide the returned layer to your component tree. This enables email-first discovery, personal activity and personal billing in settings. It does not mount a view or make a request.
+
+## CAPTCHA
+
+Provide the layer returned by `protectedSignIn` **instead of** the usual email sign-in layer. Submit the same [SignInEmail command](/docs/effect-ui/commands/auth/sign-in-email) as before.
+
+```ts
+import { captchaSignInEmailLayer, type AuthLayerOptions } from "@better-auth-ui/effect-ui"
+import { Redacted } from "effect"
+
+export function protectedSignIn(
+  client: AuthLayerOptions["authClient"],
+  takeResponse: () => string | undefined,
+  reset: () => void
+) {
+  return captchaSignInEmailLayer(client, () => {
+    const response = takeResponse()
+    if (!response) return undefined
+    return { response: Redacted.make(response), reset }
+  })
+}
+```
+
+Your widget supplies `takeResponse` and `reset`. Take the current response once, returning `undefined` if it expired or was already used. Only the sign-in request gets the header. The widget resets when that request settles. For an installed form, use [Captcha](/docs/effectcn/plugins/captcha) instead.
+
+### Installed form bindings
+
+For other installed forms, resolve `const binding = yield* captchaBindingFromSettings` once per mount from `@/components/auth/captcha-plugin`. Pass that binding to the view and its `take` callback to the matching commands.
+
+| Form | View | Command layer |
+| --- | --- | --- |
+| Sign-up | `signUpWithCaptcha(binding).signUpWithEmailFromSettings` | `signUpWithEmailLayer(client, binding?.take)` for the standard form; `SignUpWithEmailDetailed.layerWithCaptcha(binding.take)` for configured fields |
+| Forgot password | `makeForgotPassword(binding)` | `requestPasswordResetLayer(client, { redirectTo: "/reset" }, binding?.take)` |
+| Username or email | `configuredSignIn(binding)` | `signInUsernameLayer(client, binding?.take)` and `signInEmailLayer(client, binding?.take)` |
+| Email OTP | `emailOtpWithCaptcha(binding)` | `requestEntryEmailOtpLayer(client, binding?.take)` and `signInEmailOtpLayer(client, binding?.take)` |
+| Password reset OTP | `forgotPasswordOtpWithCaptcha(binding)`, `resetPasswordOtpWithCaptcha(binding)` | `requestPasswordResetOtpLayer(client, binding?.take)` and `resetPasswordOtpLayer(client, binding?.take)` |
+| SSO | `ssoSignInFromSettings(client, navigation, binding)` | Discovery uses the binding directly. Use the username or email layers above for the fallback. |
+
+## SSO
+
+To list providers, call `loadProviders` with the signed-in viewer's ID. The query is keyed by viewer, not organization. Authorize access on the server and filter the result to the current organization before displaying it.
+
+```ts
+import { ssoProvidersOptions } from "@better-auth-ui/core/plugins/sso"
+import type { SsoAuthClient } from "@better-auth-ui/effect-ui"
+import type { QueryClient } from "@tanstack/query-core"
+
+export function loadProviders(cache: QueryClient, client: SsoAuthClient, viewerId: string) {
+  return cache.fetchQuery(ssoProvidersOptions(client, viewerId))
+}
+```
+
+For one provider, use `ssoProviderOptions`. To start sign-in rather than list providers, use the `signInSsoOptions` mutation or the installed [email-first SSO view](/docs/effectcn/plugins/sso).
+
+## Dash
+
+[Dash](/docs/effectcn/plugins/dash) distinguishes the signed-in user's activity from administrator reads. Do not pass the inspected user's ID as the actor. The server must authorize both `getAllAuditLogs` cases. IP display is off by default.
+
+```ts
+import {
+  dashAuditLogsOptions,
+  dashAllAuditLogsOptions,
+  dashUserAuditLogsOptions
+} from "@better-auth-ui/core/plugins/dash"
+import type { DashAuthClient } from "@better-auth-ui/effect-ui"
+import type { QueryClient } from "@tanstack/query-core"
+
+export function activity(cache: QueryClient, client: DashAuthClient, actorId: string) {
+  return {
+    mine: () => cache.fetchQuery(dashAuditLogsOptions(client, actorId)),
+    all: () => cache.fetchQuery(dashAllAuditLogsOptions(client, actorId)),
+    inspected: (targetId: string) =>
+      cache.fetchQuery(dashUserAuditLogsOptions(client, actorId, targetId))
+  }
+}
+```
+
+Call `activity(cache, client, actorId).mine()` for personal activity. Only call `all()` or `inspected(targetId)` for an authorized viewer. Creating the object does not run all three queries.
+
+## Billing
+
+[Billing](/docs/effectcn/plugins/billing) uses a provider adapter. A user scope requires `userId`. An organization scope requires `organizationId` and `organizationSlug`. Enable `organization` only when the adapter supports it. When the active scope changes, stop displaying the previous scope's data.
+
+```ts
+import {
+  billingPlansOptions,
+  billingStateOptions
+} from "@better-auth-ui/core/plugins/billing"
+import type { BillingAdapter, BillingScope } from "@better-auth-ui/effect-ui"
+import type { QueryClient } from "@tanstack/query-core"
+
+export function loadBilling(cache: QueryClient, adapter: BillingAdapter, scope: BillingScope) {
+  return Promise.all([
+    cache.fetchQuery(billingPlansOptions(adapter, scope)),
+    cache.fetchQuery(billingStateOptions(adapter, scope))
+  ])
+}
+```
+
+Await `loadBilling(cache, adapter, { type: "user", userId })` to get `[plans, state]`. Neither query starts checkout. For changes to a subscription, see the [installed Billing commands](/docs/effectcn/plugins/billing).

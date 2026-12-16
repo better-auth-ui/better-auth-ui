@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": true,
+    "noEmit": true,
+    "paths": { "@/*": ["./src/*"] },
+    "allowImportingTsExtensions": true,
+    "customConditions": [],
+    "types": ["vite/client", "node"]
+  },
+  "include": ["src", "server", "scripts", "tests", "*.config.ts", ".storybook"]
+}

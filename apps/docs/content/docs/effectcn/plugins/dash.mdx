@@ -1,0 +1,179 @@
+---
+icon: Activity
+title: Dash
+description: Review personal, organization and administrative audit logs with Effect UI.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+Dash adds Activity views to personal settings, organization settings and the Admin user inspector. The views read audit logs through the public `dashClient()` API from `@better-auth/infra`.
+
+Owners and admins see organization-wide activity. Other members see only their own events in the organization identified by the route.
+
+## Setup
+
+<Steps>
+
+<Step>
+
+### Configure Dash on the server
+
+Install `@better-auth/infra`, then add `dash()` to Better Auth. Dash records supported authentication and organization events automatically.
+
+```ts title="lib/auth.ts"
+import { dash } from "@better-auth/infra"
+import { betterAuth } from "better-auth"
+
+if (!process.env.BETTER_AUTH_API_URL || !process.env.BETTER_AUTH_KV_URL || !process.env.BETTER_AUTH_API_KEY) {
+  throw new Error("Missing Dash configuration")
+}
+
+export const auth = betterAuth({
+  plugins: [
+    dash({
+      apiUrl: process.env.BETTER_AUTH_API_URL,
+      kvUrl: process.env.BETTER_AUTH_KV_URL,
+      apiKey: process.env.BETTER_AUTH_API_KEY
+    })
+  ]
+})
+```
+
+See the [Dash plugin guide](https://better-auth.com/docs/infrastructure/plugins/dash) for infrastructure setup and available events.
+
+</Step>
+
+<Step>
+
+### Add the client plugin
+
+```ts title="lib/auth-client.ts"
+import { dashClient } from "@better-auth/infra/client"
+import { createAuthClient } from "better-auth/client"
+import { organizationClient } from "better-auth/client/plugins"
+
+export const authClient = createAuthClient({
+  plugins: [organizationClient(), dashClient()]
+})
+```
+
+</Step>
+
+<Step>
+
+### Install the registry item
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/dash.json
+```
+
+With the [EffectCN registry configured](/docs/effectcn#configure-the-registry), use `@better-auth-ui/dash` to install the same editable view, plugin and UI components.
+
+</Step>
+
+<Step>
+
+### Register the UI plugin
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
+import { dashPlugin } from "@/components/auth/dash-plugin"
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [organizationPlugin(), dashPlugin()]
+})
+```
+
+Registration enables both personal and organization activity. Without organizations, omit `organizationPlugin()` and use `dashPlugin({ organization: false })`.
+
+</Step>
+
+</Steps>
+
+## Static routes
+
+Add the same static segment to your settings and organization path lists. The default is `activity`, as in `/settings/activity` and `/organization/north/activity`. Dash does not require query parameters or a catch-all route.
+
+```ts title="route-paths.ts"
+import { viewPaths } from "@better-auth-ui/core"
+import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { Effect, Option } from "effect"
+import { makeActivity } from "@/components/auth/dash/activity"
+import { readDashOptions, type DashContext } from "@/components/auth/dash-plugin"
+import { authSettings } from "./app-layers"
+import { authClient } from "./lib/auth-client"
+
+const registration = AuthSettings.pipe(
+  Effect.map(readDashOptions),
+  Effect.provide(authSettings),
+  Effect.runSync
+)
+const activityPath = Option.getOrThrow(registration).viewPaths.settings.activity
+
+export const validSettingsPaths = [
+  ...Object.values(viewPaths.settings),
+  ...Object.values(organizationPlugin().viewPaths.settings ?? {}),
+  activityPath
+]
+export const validOrganizationPaths = [
+  ...Object.values(organizationPlugin().viewPaths.organization ?? {}),
+  activityPath
+]
+
+export const activityView = (context: DashContext) =>
+  Option.flatMap(registration, options =>
+    makeActivity(options, { ...context, client: authClient })
+  )
+```
+
+Change `path` in the registration to customize the segment. Pass the current URL and a server-confirmed `viewer` to `activityView`. Mount the returned component with optional `className` only for `Some`. Treat `None` as unavailable for both navigation and direct loads. Unmount on route, session or permission changes before resolving the next view.
+
+## Admin user activity
+
+Use `/admin/activity` for all managed organizations and `/admin/users/sam/activity` for the selected user. The inspector calls `getAllAuditLogs({ userId })`. Set `admin: false` to disable both administrative views.
+
+A Better Auth application-admin role alone does not grant Dash access. Supply `viewer.canAudit` from the server's authorization decision and list authorized inspector IDs in `viewer.auditUsers`. The viewer must also own or administer an organization.
+
+## Access and privacy
+
+- Personal settings call `getAuditLogs` with the signed-in user's `viewer.id`.
+- Supply verified roles keyed by organization ID in `viewer.organizations`. The route must identify a membership.
+- Owners and admins call `getAllAuditLogs` for that organization. Other members call `getAuditLogs` with the organization filter.
+- Enforce the same boundaries on the server for every request. Never trust a viewer, role or target ID supplied by the browser.
+- IP addresses are hidden unless you set `showIpAddress: true`. Enable this only if your privacy policy permits it.
+
+<Callout type="info" title="Retention comes from Dash">
+An empty view means no retained activity matches the filters, not that an event never occurred.
+</Callout>
+
+## Headless hooks
+
+Effect UI uses commands rather than React hooks. The installed `dashCommand` uses these Core query factories for personal, managed and selected-user reads:
+
+```ts title="dash-queries.ts"
+export {
+  dashAuditLogsOptions,
+  dashAllAuditLogsOptions,
+  dashUserAuditLogsOptions
+} from "@better-auth-ui/core/plugins/dash"
+```
+
+Core also exports `ensure`, `prefetch` and `fetch` helpers from the same entry point.
+
+## Copied files
+
+- `src/components/auth/dash-plugin.ts`
+- `src/components/auth/dash/activity.ts`
+- `src/components/auth/dash/commands.ts`
+
+## Options
+
+<type-table path="packages/core/src/plugins/dash/dash-plugin.ts" name="DashPluginOptions" />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/dash/dash-localization.ts" name="DashLocalization" />

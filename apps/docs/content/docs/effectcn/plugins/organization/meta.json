@@ -1,0 +1,24 @@
+{
+  "title": "Organization",
+  "defaultOpen": true,
+  "pages": [
+    "accept-invitation",
+    "organizations",
+    "create-organization-dialog",
+    "organization-switcher",
+    "team-switcher",
+    "organization-teams",
+    "organization-roles",
+    "organization-profile",
+    "change-organization-logo",
+    "organization-danger-zone",
+    "organization-people",
+    "organization-members",
+    "organization-invitations",
+    "invite-member-dialog",
+    "adapter-reference",
+    "delete-organization-dialog",
+    "leave-organization-dialog",
+    "user-invitations"
+  ]
+}

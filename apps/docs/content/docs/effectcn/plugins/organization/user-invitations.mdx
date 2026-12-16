@@ -1,0 +1,38 @@
+---
+title: UserInvitations
+description: Accept or reject invitations addressed to the signed-in user.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--user-invitations" basePath="/storybook/effect-ui-kit" title="UserInvitations" height={360} />
+
+Mount this card beneath the membership list in Settings → Organizations. It uses the signed-in user's verified email; do not pass an organization ID or an email address. Accepting adds the membership and selects the organization in the answering session. Rejecting creates no membership and leaves the selection unchanged.
+
+```ts
+import { UserInvitations } from "@/components/auth/organization/user-invitations"
+import { BrowserHost } from "effect/ui/html"
+
+export const userInvitationsDemo = (root: HTMLElement) =>
+  BrowserHost.mount(UserInvitations, {}, root)
+```
+
+Compose the returned mount with the [organization commands at the application root](/docs/effectcn/plugins/organization#register-the-organization-commands-once). The root owns teardown. If your host displays memberships elsewhere, refresh those views after the component emits `Accepted`.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/user-invitations
+```
+
+The live layer expects a same-origin adapter at `/api/auth/organization-settings/user-invitations`. The server derives the recipient from the verified session and checks ownership on each decision. This card does not send email or require an invitation-link route.
+
+## Props
+
+<TypeTable type={{
+  localization: { type: "object", description: "Optional labels for accept, reject, inbox title, empty and verification states, and built-in roles. Does not change which invitations are visible." },
+  roles: { type: "Readonly<Record<string, string>>", description: "Replaces the built-in role labels. Unmapped roles display their raw key; labels do not grant permissions." },
+  className: { type: "string", description: "Additional classes for the component." }
+}} />

@@ -1,0 +1,43 @@
+{
+  "name": "@better-auth-ui/effect-ui",
+  "version": "1.7.35",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && tsrs -p tsconfig.json --emitDeclarationOnly && bun ../../tools/vite/rewrite-declarations.ts dist",
+    "test": "vitest run"
+  },
+  "files": [
+    "src",
+    "dist",
+    "skills"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "src": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "devDependencies": {
+    "@better-auth-ui/core": "workspace:*",
+    "effect": "4.2.0"
+  },
+  "peerDependencies": {
+    "@better-auth-ui/core": "^1.7.35",
+    "effect": "4.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/better-auth-ui/better-auth-ui",
+    "directory": "packages/effect-ui"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "tanstack-intent"
+  ]
+}

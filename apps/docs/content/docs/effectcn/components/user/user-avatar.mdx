@@ -1,0 +1,37 @@
+---
+title: UserAvatar
+description: Show a circular user image with an initials fallback and loading state.
+---
+
+## Usage
+
+<UserAvatarPreview />
+
+```ts
+import { UserAvatar } from "@/components/user/user-avatar"
+
+// In the parent component’s .make(...) options:
+view: (h) =>
+  UserAvatar(h, {
+    props: {
+      user: { name: "Ada Lovelace", image: "/avatars/daveycodez.png" }
+    }
+  })
+```
+
+Pass an image URL only if your app trusts its source. The avatar shows its fallback while the image loads or if loading fails.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/user-avatar.json
+```
+
+## Props
+
+<TypeTable type={{
+  user: { type: "UserIdentity", description: "Optional profile fields. The host supplies them; the component never looks up a session." },
+  isPending: { type: "boolean", description: "Show a skeleton if you have not supplied a user yet." },
+  fallback: { type: "string", description: "Custom fallback. Otherwise the first two characters of username, name, or email are used." },
+  className: { type: "string", description: "Additional classes on the avatar root." }
+}} />

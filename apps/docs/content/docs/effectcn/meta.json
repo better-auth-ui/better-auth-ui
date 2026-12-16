@@ -1,0 +1,7 @@
+{
+  "title": "EffectCN",
+  "description": "Editable components for Effect UI",
+  "icon": "EffectUI",
+  "root": true,
+  "pages": ["index", "concepts", "components", "plugins"]
+}

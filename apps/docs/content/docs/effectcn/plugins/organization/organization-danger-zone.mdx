@@ -1,0 +1,57 @@
+---
+title: OrganizationDangerZone
+description: Confirm leave and delete actions for the opened organization.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-danger-zone" basePath="/storybook/effect-ui-kit" title="OrganizationDangerZone" height={400} />
+
+Mount the card with the ID and display details of the organization opened with **Manage**. The active organization on the signed-in session may be different; it does not select the target for either action. Pass the slug only when it should be visible.
+
+The card reads whether the signed-in member can delete this organization. The server checks again at submission: the only owner cannot leave, and a member without delete permission cannot delete. If a write is denied or fails, the dialog stays open with an error and does not emit completion. The preview uses synthetic data and does not change any memberships.
+
+```ts
+import { BrowserHost } from "effect/ui/html"
+import {
+  OrganizationDangerZone,
+  OrganizationLifecycleEvent,
+  type OrganizationDangerZoneProps
+} from "@/components/auth/organization/organization-danger-zone"
+
+export function organizationDangerZoneDemo(
+  root: HTMLElement,
+  opened: OrganizationDangerZoneProps,
+  returnToOrganizations: () => void
+) {
+  return BrowserHost.mount(OrganizationDangerZone, opened, root, {
+    onEmit: OrganizationLifecycleEvent.match({
+      Completed: returnToOrganizations
+    })
+  })
+}
+```
+
+`Completed` carries `{ organizationId, action }` and is emitted only for a matching server receipt. The host owns navigation and refreshing affected membership views. Resolve the return path using your configured [organization routes](/docs/effectcn/plugins/organization#slug-based-routes).
+
+For a custom confirmation flow, use [LeaveOrganizationDialog](/docs/effectcn/plugins/organization/leave-organization-dialog) or [DeleteOrganizationDialog](/docs/effectcn/plugins/organization/delete-organization-dialog).
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/organization-danger-zone
+```
+
+The grouped Organization plugin already includes the card and its live commands. With the standalone install, provide `organizationLifecycleLayer()` from `@/components/auth/organization/lifecycle-live` at your application root. In both cases, implement the [lifecycle adapter contract](/docs/effectcn/plugins/organization#organization-lifecycle-adapter) on your server; no server handler is installed.
+
+## Props
+
+<TypeTable type={{
+  organizationId: { type: "string", required: true, description: "ID of the opened organization, not the session’s active organization." },
+  name: { type: "string", required: true, description: "Display name shown in the confirmation dialog." },
+  slug: { type: "string", description: "Optional slug shown in the confirmation dialog." },
+  logo: { type: "string | null", description: "Optional logo shown next to the organization name." },
+  className: { type: "string", description: "Additional classes for the card’s outer container." }
+}} />

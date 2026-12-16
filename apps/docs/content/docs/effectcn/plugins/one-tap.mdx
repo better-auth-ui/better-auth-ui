@@ -1,0 +1,140 @@
+---
+icon: MousePointerClick
+title: One Tap
+description: Open Google’s One Tap prompt from your EffectCN authentication views.
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+One Tap asks Google to show a sign-in prompt when the sign-in view mounts. It doesn't add a button. Keep a visible sign-in option, such as your Google sign-in button: the browser can skip the prompt. On success, the view continues through the app’s sign-in flow. If the callback returns a two-factor challenge and the app has a challenge route configured, the flow continues there instead.
+
+## Setup
+
+<Steps>
+<Step>
+
+### Configure the Better Auth server plugin
+
+Add Better Auth’s [One Tap plugin](https://www.better-auth.com/docs/plugins/one-tap) with the OAuth client ID from your Google Cloud project:
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { oneTap } from "better-auth/plugins" // [!code highlight]
+
+export const auth = betterAuth({
+  plugins: [oneTap({ clientId: process.env.GOOGLE_CLIENT_ID as string })] // [!code highlight]
+})
+```
+
+</Step>
+<Step>
+
+### Configure the Better Auth client plugin
+
+Pass the same public client ID to the browser client. The client ID is not a client secret.
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { oneTapClient } from "better-auth/client/plugins" // [!code highlight]
+
+export const authClient = createAuthClient({
+  plugins: [oneTapClient({ // [!code highlight]
+    clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+    promptOptions: { baseDelay: 1_000, maxAttempts: 3 }
+  })]
+})
+```
+
+</Step>
+<Step>
+
+### Update the copied authentication views
+
+Install the registry item to bring in the sign-in and sign-up views that support the prompt. With the [EffectCN registry configured](/docs/effectcn#configure-the-registry), you can use `@better-auth-ui/one-tap` instead of the URL.
+
+```bash
+bunx --bun shadcn@latest add https://better-auth-ui.com/r/effectcn/one-tap.json
+```
+
+</Step>
+<Step>
+
+### Register the Better Auth UI plugin
+
+Add `oneTapPlugin()` to the settings layer used by your copied views. Use the client you configured above. By default, only sign-in opens the prompt.
+
+```ts title="app-layers.ts"
+import { AuthSettings, oneTapPlugin } from "@better-auth-ui/effect-ui" // [!code highlight]
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [oneTapPlugin()] // [!code highlight]
+})
+```
+
+</Step>
+<Step>
+
+### Add your authorized origins
+
+In Google Cloud, add each origin that renders the prompt to the OAuth client’s **Authorized JavaScript origins**. Match the protocol, host, and port exactly, including the development port (for example, `http://localhost:3000`).
+
+</Step>
+</Steps>
+
+## Show One Tap on sign-up
+
+Replace the default plugin in your settings with this configuration to enable both views:
+
+```ts title="one-tap-views.ts"
+import { oneTapPlugin } from "@better-auth-ui/effect-ui"
+
+export const oneTapForBothViews = oneTapPlugin({ views: ["signIn", "signUp"] })
+```
+
+The views send `signin` and `signup` respectively. Better Auth still controls whether a user can create an account.
+
+## Prompt options
+
+This example requests automatic selection and listens for prompt notifications. For the outside-click setting to take effect, set `promptOptions.fedCM` to `false` on `oneTapClient()`.
+
+```ts title="one-tap-options.ts"
+import { oneTapPlugin } from "@better-auth-ui/effect-ui"
+
+export const oneTapWithOptions = oneTapPlugin({
+  autoSelect: true,
+  cancelOnTapOutside: false,
+  onPromptNotification: (_notification) => {
+    // Track skipped or dismissed prompts here.
+  }
+})
+```
+
+| Option | What it controls |
+| --- | --- |
+| `autoSelect` | Request automatic selection of an eligible Google account. |
+| `cancelOnTapOutside` | Allow a click outside the prompt to dismiss it. |
+| `uxMode` | Select `"popup"` (default) or `"redirect"` for the Google flow. |
+| `additionalOptions` | Extra Google initialization settings. Set these on `oneTapClient()` in your client configuration; passing them only to the UI plugin does not configure Google. |
+| `onPromptNotification` | Receive prompt notifications, such as a skipped or dismissed prompt. |
+| `nonce` | Supply a nonce for the Google ID token. |
+| `views` | Choose the eligible auth views. Defaults to `["signIn"]`. |
+
+<Callout title="Better Auth 1.7">
+`EMAIL_NOT_VERIFIED` means the provider did not confirm the email address. One Tap does not sign the user in. Verify the address with the provider or use another sign-in method.
+</Callout>
+
+## Last login method
+
+If you use Better Auth’s last-login-method server plugin, map the One Tap callback to Google. The plugin does not classify this callback as Google by default. Add the configured plugin to your existing server plugins:
+
+```ts title="lib/auth.ts"
+import { lastLoginMethod } from "better-auth/plugins"
+
+export const lastLogin = lastLoginMethod({
+  customResolveMethod: (context) =>
+    context.path === "/one-tap/callback" ? "google" : null
+})
+```

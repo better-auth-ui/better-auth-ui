@@ -1,0 +1,55 @@
+---
+title: TwoFactorSettings
+description: Enroll an authenticator, replace backup codes or turn off two-factor authentication from Security settings.
+---
+
+Show `TwoFactorSettings` to the signed-in user on `/settings/security`. Open the management dialog in the preview to see where the user confirms their current password. Use only sample input in the preview.
+
+<ZaidanStory storyId="security-two-factor--settings" basePath="/storybook/effect-ui-kit" title="TwoFactorSettings" height={540} />
+
+## Installation
+
+Use the [Two Factor plugin bundle](/docs/effectcn/plugins/two-factor#install-the-ui-plugin), or install just the card from the configured EffectCN registry:
+
+```npm
+npx shadcn@latest add @better-auth-ui/two-factor-settings
+```
+
+## Usage
+
+Mount the card in a protected outlet when the UI plugin is configured. Pass `{}` for the default behavior, or `{ backupCodes: false }` to hide regeneration. Pass the optional [`localization` prop](/docs/effectcn/plugins/two-factor#localization) to override labels on the card and its dialogs, such as `enableTwoFactor` and `passwordConfirmation`. Installing the base [SecuritySettings](/docs/effectcn/components/settings/security/security-settings) does not automatically add this card.
+
+```ts
+import { TwoFactorSettings } from "@/components/auth/security-two-factor/two-factor-settings"
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+
+export const mountTwoFactorSettings = (root: HTMLElement) =>
+  BrowserHost.mount(TwoFactorSettings, {}, root).pipe(Layer.launch, Effect.runFork)
+```
+
+Interrupt the returned fiber when leaving the page. If status cannot be read, the user can retry; the card does not assume two-factor is disabled.
+
+## Backup codes and management dialogs
+
+- **Enable:** confirm the current password, scan the QR code or enter the setup key in an authenticator, then verify a six-digit code. Save the backup codes before closing the dialog.
+- **Regenerate backup codes:** confirm the current password to replace the old set. Copy or download the new codes while they are visible. A saved code can be used once at the [sign-in challenge](/docs/effectcn/components/auth/two-factor-challenge).
+- **Disable:** confirm the current password to turn off the second factor.
+
+Pass `backupCodes: false` to the card to hide regeneration. To hide backup-code recovery at sign-in as well, omit that method when mounting the challenge. It does not suppress codes returned during enrollment or prevent the user from disabling two-factor authentication. See [Delivered-code enrollment](/docs/effectcn/plugins/two-factor#delivered-code-enrollment) for enrollment without a QR code, and [Passwordless accounts](/docs/effectcn/plugins/two-factor#passwordless-accounts) for accounts without a credential password.
+
+[`BackupCodes` in the shadcn Storybook](/storybook/shadcn/?path=/story/shadcn-ui-plugins-advanced-flows--backup-codes-preview) previews the code list on its own. In EffectCN the code list and the enable, regenerate and disable dialogs belong to this card. There are no separate dialog imports, registry items or `codes` props. Closing a dialog clears its sensitive fields and refreshes status.
+
+## Management adapter
+
+Provide these **same-origin endpoints** under `/api/auth/security-settings/two-factor`. They are not built-in Better Auth routes, and installing the card does not create them:
+
+| Request under that prefix | Purpose |
+| --- | --- |
+| `GET /status` | Return `enabled` and, when configured, `passwordRequired` and `deliveredCodeEnrollment`. Without those fields, the card requires a password and offers only authenticator enrollment. |
+| `POST /enable` | Start authenticator enrollment (default), or activate `method: "otp"` when delivery is configured. Successful OTP enrollment returns `{ enabled: true }`. |
+| `POST /verify-totp` | Finish that pending setup using its setup ID and authenticator code. |
+| `POST /generate-backup-codes` | Replace the current user's recovery codes. |
+| `POST /disable` | Disable the current user's enrollment. |
+
+To use the copied card elsewhere, supply an authenticated adapter matching its contract or adapt the copied transport to your server. Authorize each action for the current session, enforce origin checks on writes and keep responses private and uncached. Better Auth, not the adapter or the UI, generates secrets, validates codes and issues session cookies. These management requests are separate from the Better Auth client verification calls used during sign-in.

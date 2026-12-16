@@ -1,0 +1,53 @@
+---
+title: SignIn
+description: An editable email and password form.
+---
+
+## Usage
+
+<ZaidanStory
+  storyId="effect-ui-kit-authentication--sign-in"
+  basePath="/storybook/effect-ui-kit"
+  title="EffectCN Sign In Storybook"
+  height={544}
+/>
+
+```ts
+import { SignIn } from "@/components/auth/sign-in"
+
+// In the parent component’s .make(...) options:
+view: (h) => SignIn(h, { onEmit: { SignedIn: () => undefined } })
+```
+
+Provide the [SignInEmail Layer](/docs/effect-ui/commands/auth/sign-in-email) when launching the app. The provider, recovery, and registration controls in the preview are inactive.
+
+Installed `SignIn` and `Auth` still use the email-only view above. The live EffectCN example uses `SignInWithUsername` only in its disposable fixture: enter either a username or an email in the **Username** field. This variant requires both `signInEmailLayer` and `signInUsernameLayer`, plus Better Auth's Username plugin on the client and server.
+
+## Installation
+
+Use the existing hosted registry:
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/sign-in.json
+```
+
+For direct EffectCN primitives, [configure the consumer and build the local registry](/docs/effectcn#local-opt-in-with-effectcn), then install Sign In on its own from the consumer:
+
+```bash
+bun --no-env-file x shadcn@4.23.1 add /absolute/path/to/registry/sign-in.json --yes
+```
+
+## Props
+
+<TypeTable type={{
+  rememberMe: { type: "boolean", default: "false", description: "Show the Remember me checkbox." },
+  previewLayout: { type: "boolean", default: "false", description: "Show inactive provider and account links for layout previews." },
+  exampleLayout: { type: "boolean", default: "false", description: "Use the live example layout. Provider buttons stay inactive, and account links without destinations are inactive. Takes precedence over previewLayout." },
+  signUpHref: { type: "string", default: "undefined", description: "Destination for the Sign Up link in the example or preview layout. The link is inactive without a destination or while sign-in is in progress." }
+}} />
+
+## Events
+
+<TypeTable type={{
+  SignedIn: { type: '{ _tag: "SignedIn" }', description: "Emitted when the supplied SignInEmail Layer returns Accepted. No credential or session data is included." }
+}} />

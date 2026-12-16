@@ -1,0 +1,249 @@
+---
+icon: Mail
+title: Email OTP
+description: Use emailed codes for passwordless sign-in, email verification, password recovery, and address changes.
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+The Email OTP plugin lets you choose which auth views accept a code instead of an emailed link. It provides:
+
+- An `EmailOtp` sign-in form at `/auth/email-otp` by default, with a **Continue with Email Code** button on Sign In. The button combines the localized `continueWith` label with the plugin’s `emailOtp` label.
+- Code-based forms for verification, password recovery, and address changes.
+- Editable Effect components that read their options from the same `AuthSettings` layer.
+
+When email-code sign-in is enabled and `emailAndPassword.enabled` is `false`, use `EmailOtp` as the primary form at `/auth/sign-in` in place of the password form.
+
+<Callout type="warn">
+Email-code sign-in replaces the password. For **password, then an emailed code**, use [Two Factor](/docs/effectcn/plugins/two-factor) instead.
+</Callout>
+
+## Setup
+
+<Steps>
+
+<Step>
+
+### Install the Better Auth plugin
+
+Add [Email OTP](https://www.better-auth.com/docs/plugins/email-otp) to your server config. Connect `sendVerificationOTP` to your mail provider. The callback receives the destination, code, and purpose; accepting the request does not confirm delivery.
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { emailOTP } from "better-auth/plugins" // [!code highlight]
+
+export const auth = betterAuth({
+  plugins: [
+    emailOTP({ // [!code highlight]
+      disableSignUp: true, // [!code highlight]
+      async sendVerificationOTP({ email, otp, type }) { // [!code highlight]
+        // Send otp to email using your mail provider. Choose the message // [!code highlight]
+        // for "sign-in", "email-verification", "forget-password", or "change-email". // [!code highlight]
+      } // [!code highlight]
+    }) // [!code highlight]
+  ]
+})
+```
+
+</Step>
+
+<Step>
+
+### Install the matching client plugin
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { emailOTPClient } from "better-auth/client/plugins" // [!code highlight]
+
+export const authClient = createAuthClient({ plugins: [emailOTPClient()] }) // [!code highlight]
+```
+
+</Step>
+
+<Step>
+
+### Install the UI plugin
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/email-otp.json
+```
+
+If `@better-auth-ui` in your `components.json` points to `https://better-auth-ui.com/r/effectcn/namespace/{name}.json`, use `npx shadcn@latest add @better-auth-ui/email-otp` instead.
+
+With `@better-auth-ui/core` and `@better-auth-ui/effect-ui` available in your app, the installed files include:
+
+- `src/components/auth/email-otp-plugin.ts`: the editable plugin factory and settings reader.
+- `src/components/auth/email-otp/email-otp.ts`: the passwordless sign-in form.
+- `src/components/auth/email-otp/signup-otp-offer.ts`: optional sign-up forms that offer manual verification.
+- `src/components/auth/email-otp/verify-email-otp.ts`: email verification before sign-in. The separate `src/components/auth/verify-email-otp.ts` verifies the signed-in owner’s address.
+- `src/components/auth/email-otp/forgot-password-otp.ts` and `reset-password-otp.ts`: the recovery request and new-password forms.
+- `src/components/auth/email-otp/set-password-otp.ts`: first-password setup in security settings for a signed-in account without a password.
+- `src/components/auth/email-otp/change-email-otp.ts`: the account settings card for changing addresses.
+- `src/components/auth/email-otp/verify-email-otp-continuation.ts` and `email-recovery-continuation.ts`: helpers for carrying the pending address between views.
+
+The item also installs the account-settings and password-strength-meter dependencies. It does not install your server or mail transport.
+
+</Step>
+
+<Step>
+
+### Register the plugin
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { emailOtpPlugin } from "@/components/auth/email-otp-plugin" // [!code highlight]
+import { authClient } from "@/lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [emailOtpPlugin()] // [!code highlight]
+})
+```
+
+</Step>
+
+<Step>
+
+### Allow the new view path
+
+Use the registered segment in your auth route’s allow-list. Match it to the installed sign-in form only when `signIn` is enabled. Run the check with the same `authSettings` layer as the form:
+
+```ts title="auth-route.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { Effect, Option } from "effect"
+import { readEmailOtpOptions } from "@/components/auth/email-otp-plugin" // [!code highlight]
+
+export const isEmailOtpPath = (segment: string) =>
+  Effect.map(AuthSettings, (settings) =>
+    Option.exists(readEmailOtpOptions(settings),
+      (options) => options.enabledViewPaths.emailOtp === segment) // [!code highlight]
+  )
+```
+
+Mount the email-code form there with `requestEntryEmailOtpLayer(authClient)` and `signInEmailOtpLayer(authClient)` from `@better-auth-ui/effect-ui`.
+
+</Step>
+
+</Steps>
+
+## Choosing which flows use codes
+
+Enable each flow in the UI only when its server counterpart is ready.
+
+| Option | Surface | Server requirement |
+| --- | --- | --- |
+| `signIn` (default `true`) | Email-code sign-in at the registered path | Better Auth Email OTP plugin |
+| `emailVerification` | Code entry at `/auth/verify-email` | Set `overrideDefaultEmailVerification: true` to replace the default verification sender. This does not itself request a code at sign-up. |
+| `passwordReset` | Signed-out recovery at `/auth/forgot-password` and `/auth/reset-password`; first-password setup in security settings for signed-in users without a password | Enable OTP recovery. For first-password setup, the authenticated security adapter must bind the request to the signed-in account. |
+| `changeEmail` | Code confirmation in account settings | Enable `changeEmail: { enabled: true }` on the Email OTP server plugin and provide the authenticated account adapter. |
+| `verifyCurrentEmail` | Current-address challenge before the new-address code | Also set `verifyCurrentEmail: true` inside the server plugin’s `changeEmail` option. |
+
+```ts
+import { emailOtpPlugin } from "@/components/auth/email-otp-plugin"
+
+emailOtpPlugin({
+  signIn: false,
+  emailVerification: true,
+  passwordReset: true,
+  changeEmail: true
+})
+```
+
+### Confirming the current address
+
+Set `verifyCurrentEmail` on both sides when an address change must prove access to the current verified address. The current address receives an `email-verification` code. The replacement receives a separate `change-email` code. Confirming the first code alone does not change the account address.
+
+## Sign-up and account creation
+
+Better Auth can create an account when a new address completes email-code sign-in. Keep `disableSignUp: true` on the server to restrict this flow to existing accounts, and match it in the UI (the plugin default). The UI option is not a server access control.
+
+Keep registration on your existing sign-up route, or ask every user for the same fields. Asking for a name only when the address is unregistered reveals which addresses already have accounts.
+
+Installing the plugin does not automatically continue sign-up to verification. To offer that step, import `signupEmailOtpOffer` from `@/components/auth/email-otp/signup-otp-offer` and call `signupEmailOtpOffer(settings, { requireEmailVerification })` with your server’s policy. It returns `undefined` unless the policy requires verification and the registered plugin enables `emailVerification`. Otherwise, use its `document` or `routed` sign-up component for your host. Handle `ManualVerificationOffered` to open the pre-session form; the offer itself neither sends a code nor starts a session.
+
+## Components
+
+### EmailOtp
+
+Enter an email, then the code. The installed settings reader returns the form only when code sign-in is enabled:
+
+```ts
+import { emailOtpFromSettings, EmailOtpEvent } from "@/components/auth/email-otp/email-otp"
+import { Effect, Layer, Option } from "effect"
+import { BrowserHost } from "effect/ui/html"
+
+export const signInPage = (host: HTMLElement, onSignedIn: () => void) =>
+  emailOtpFromSettings.pipe(
+    Effect.map(Option.match({
+      onNone: () => Layer.empty,
+      onSome: (form) => BrowserHost.mount(form, {}, host, {
+        onEmit: EmailOtpEvent.match({ SignedIn: onSignedIn })
+      })
+    })),
+    Layer.unwrap
+  )
+```
+
+<TypeTable type={{
+  className: { type: "string", description: "Additional classes for the form." },
+  socialLayout: { type: '"auto" | "vertical" | "horizontal" | "grid"', description: "Layout for provider links." },
+  socialPosition: { type: '"top" | "bottom"', description: "Place provider links above or below the form." },
+  socialProviders: { type: "readonly { name: string; href: string }[]", description: "Provider links supplied by your application." },
+  signUpHref: { type: "string", description: "Destination for the sign-up link." }
+}} />
+
+### VerifyEmailOtp
+
+Before sign-in, use `verifyEmailOtpFromSettings` at `/auth/verify-email`. The user can enter an address or you can prefill `pendingEmail` with `verifyEmailContinuation(verifyPathname).read()`. Use the same pathname when remembering and reading the address. The helper stores only the address, unencrypted, under a path-specific key in the tab’s `sessionStorage`. It does not store an OTP or password. Prefilling the address does not send a code or create a session.
+
+For a signed-in owner, use `accountVerifyEmailOtpFromSettings` from `@/components/auth/verify-email-otp` instead. It checks the session address rather than accepting a pending address. With `emailVerification` enabled, both forms use the registered `otpLength` and localization. The props below belong to the pre-session form.
+
+<TypeTable type={{
+  className: { type: "string", description: "Additional classes for the form." },
+  pendingEmail: { type: "Redacted<string>", description: "Address carried forward to code entry." }
+}} />
+
+### ForgotPasswordOtp and ResetPasswordOtp
+
+For signed-out recovery, use `forgotPasswordOtpFromSettings` to request the code. After acknowledgement, carry the address to `resetPasswordOtpFromSettings`, where the user enters the code and new password. A reset does not start a session.
+
+For a signed-in account without a password credential, use `setPasswordOtpFromSettings` in security settings instead. The user requests a code for their own account and submits it with their first password. They can then sign in with that password.
+
+<TypeTable type={{
+  className: { type: "string", description: "Additional classes for either form." },
+  signInHref: { type: "string", description: "Sign In destination for either form." },
+  email: { type: "Redacted<string>", description: "Reset form only: the address from the request step." }
+}} />
+
+### ChangeEmailOtp
+
+Use `changeEmailOtpFromSettings` for the change-email card in signed-in account settings. The authenticated account adapter must confirm the new address before the card reports a change.
+
+<TypeTable type={{
+  className: { type: "string", description: "Additional classes for the card." }
+}} />
+
+## Options
+
+<TypeTable type={{
+  localization: { type: "Partial<EmailOtpLocalization>", description: "Override individual plugin strings." },
+  path: { type: "string", default: '"email-otp"', description: "URL segment for email-code sign-in." },
+  otpLength: { type: "number", default: "6", description: "Code input length. Match the server’s otpLength." },
+  signIn: { type: "boolean", default: "true", description: "Enable the email-code sign-in form and its view path." },
+  emailVerification: { type: "boolean", default: "false", description: "Enable the code-based verification form." },
+  passwordReset: { type: "boolean", default: "false", description: "Enable signed-out recovery and first-password setup in security settings for a signed-in account without a password." },
+  changeEmail: { type: "boolean", default: "false", description: "Enable the OTP change-email card." },
+  verifyCurrentEmail: { type: "boolean", default: "false", description: "Require the current-address challenge before changing addresses. Match the server policy." },
+  disableSignUp: { type: "boolean", default: "true", description: "Mirror the server’s OTP sign-up policy in the UI." }
+}} />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/email-otp/email-otp-localization.ts" name="EmailOtpLocalization" />
+
+Read the resolved strings from `readEmailOtpOptions(settings)` in a custom component. When the plugin is registered, the returned `Option` contains its `localization` object.
+
+## Email template
+
+Render [OtpEmail](/docs/effectcn/components/email/otp-email) in your server’s `sendVerificationOTP` callback and pass the HTML to your mail provider.

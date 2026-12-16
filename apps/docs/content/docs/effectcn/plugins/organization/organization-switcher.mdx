@@ -1,0 +1,48 @@
+---
+title: OrganizationSwitcher
+description: Navigate between organization pages or switch the active organization for the current session.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-switcher" basePath="/storybook/effect-ui-kit" title="OrganizationSwitcher" height={440} />
+
+The preview starts in Acme Labs. Open the switcher and choose Design Studio to change the active organization. The server, not the menu, decides whether that switch is allowed. Preview changes are local to the story and reset on reload.
+
+```ts
+import { OrganizationSwitcher } from "@/components/auth/organization/organization-switcher"
+import { BrowserHost } from "effect/ui/html"
+
+export const organizationSwitcherDemo = (root: HTMLElement) =>
+  BrowserHost.mount(OrganizationSwitcher, {}, root)
+```
+
+Compose the returned mount with the [organization commands at the application root](/docs/effectcn/plugins/organization#register-the-organization-commands-once). The root owns teardown.
+
+To let your router own organization selection, pass `routeSlug` and update it when the route changes. Pass the opened organization's raw slug (without a route prefix), or `null` for Personal. The trigger follows this prop instead of the session's active organization. When a choice is made, the switcher emits `NavigateToOrganization` with `{ slug }` without changing the active organization in the session. Handle that event in your host: open the chosen organization's settings for a string slug, or account settings for `null`. Omit `routeSlug` to keep session-based switching.
+
+## Slug visibility
+
+By default the switcher hides slugs in its trigger, menu, and create dialog. Pass resolved `organizationOptions` from your existing Organization UI plugin to share its setting. A local `hideSlug` takes precedence: pass `hideSlug: false` to show the slugs and the create dialog’s slug field even when the plugin hides them. Pass `slugPrefix` to match your router’s display prefix (default `@`); `routeSlug` and emitted slugs remain raw, without the prefix. The trigger and menu choices keep their existing accessible names.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/organization-switcher
+```
+
+The registry installs editable UI source. The live layer expects the same-origin `/api/auth/organization-settings` adapter; it does not install a backend. Enable the Organization plugin on your server and authorize each request against the signed-in user’s memberships.
+
+## Props
+
+<TypeTable type={{
+  hideCreate: { type: "boolean", description: "Hide the create action in the menu." },
+  hideSlug: { type: "boolean", description: "Override shared slug visibility in the trigger, menu, and create dialog. Defaults to true when no shared setting is supplied." },
+  organizationOptions: { type: "{ hideSlug?: boolean; checkSlug?: boolean }", description: "Shared visibility and creation preflight settings from the Organization UI plugin." },
+  slugPrefix: { type: "string", description: "Presentation prefix for visible slugs. Defaults to @. Does not change routeSlug or emitted slugs." },
+  snapshot: { type: "OrganizationSnapshot", description: "Supply membership rows and the active organization ID from the host instead of the initial read." },
+  routeSlug: { type: "string | null", description: "Enable router-owned switching. Supply the raw slug of the opened organization or null for Personal." },
+  className: { type: "string", description: "Additional classes for the component." }
+}} />

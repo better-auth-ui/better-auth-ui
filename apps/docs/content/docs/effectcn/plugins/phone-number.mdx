@@ -1,0 +1,200 @@
+---
+icon: Phone
+title: Phone Number
+description: Add phone verification-code and password sign-in, password recovery, and verified phone updates.
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+The phone-number plugin adds a dedicated `/auth/phone-number` view for verification-code or password sign-in, separate views for password recovery, and a verified phone-number card in account settings. The country selector formats national input as the user types, validates it, and passes an E.164 number to Better Auth.
+
+<Callout type="warn">
+  Keep server-side phone validation as a trust boundary. The UI sends E.164 numbers, but clients can bypass UI validation.
+</Callout>
+
+## Setup
+
+<Steps>
+
+<Step>
+
+### Configure Better Auth
+
+Pass your application's verification and password-reset callbacks to the server plugin:
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { phoneNumber, type PhoneNumberOptions } from "better-auth/plugins" // [!code highlight]
+
+export function createAuth(delivery: Required<Pick<PhoneNumberOptions, "sendOTP" | "sendPasswordResetOTP">>) {
+  return betterAuth({
+    plugins: [
+      phoneNumber({ // [!code highlight]
+        otpLength: 6,
+        requireVerification: true,
+        phoneNumberValidator: (number) => /^\+[1-9]\d{1,14}$/.test(number),
+        sendOTP: delivery.sendOTP,
+        sendPasswordResetOTP: delivery.sendPasswordResetOTP
+      })
+    ]
+  })
+}
+```
+
+An acknowledgment means Better Auth accepted the request, not that the user received a code. Do not log codes in production. Use your runtime's background-task primitive when delivery must outlive the request.
+
+</Step>
+
+<Step>
+
+### Update the database
+
+Generate or migrate the Better Auth schema using your existing database workflow. The plugin adds nullable `phoneNumber` and `phoneNumberVerified` fields to the user model. Keep `phoneNumber` unique.
+
+For Drizzle projects, regenerate the Better Auth schema first, then generate the Drizzle migration from that schema. Do not hand-edit generated migration metadata.
+
+</Step>
+
+<Step>
+
+### Add the client plugin
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { phoneNumberClient } from "better-auth/client/plugins" // [!code highlight]
+
+export const authClient = createAuthClient({
+  plugins: [phoneNumberClient()] // [!code highlight]
+})
+```
+
+</Step>
+
+<Step>
+
+### Install and register the UI plugin
+
+With the [EffectCN registry configured](/docs/effectcn#configure-the-registry), install the editable wrapper:
+
+```bash
+bunx --bun shadcn@latest add @better-auth-ui/phone-number
+```
+
+The registry installs `components/auth/phone-number-plugin.ts` and the editable components under `components/auth/phone-number/`. The account card lives in `change-phone-number.ts`, with its definition in `change-phone-number-definition.ts` and its view in `change-phone-number-view.ts`.
+
+Register the wrapper in your existing `AuthSettings.layer`. Provide the settings and command layers together at the application root, including `phoneNumberAccountLayer` when you mount the account card:
+
+```ts title="app-layers.ts"
+import {
+  AuthSettings,
+  phoneNumberAccountLayer,
+  requestPhoneNumberPasswordResetLayer,
+  resetPhoneNumberPasswordLayer,
+  sendPhoneNumberOtpLayer,
+  signInPhoneNumberLayer,
+  verifyPhoneNumberOtpLayer
+} from "@better-auth-ui/effect-ui"
+import { phoneNumberPlugin } from "@/components/auth/phone-number-plugin" // [!code highlight]
+import { Layer } from "effect"
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [
+    phoneNumberPlugin({ // [!code highlight]
+      signIn: true,
+      passwordSignIn: true,
+      passwordReset: true,
+      changePhoneNumber: true
+    })
+  ]
+})
+
+export const appLayer = Layer.mergeAll(
+  authSettings,
+  sendPhoneNumberOtpLayer(authClient),
+  verifyPhoneNumberOtpLayer(authClient),
+  signInPhoneNumberLayer(authClient),
+  requestPhoneNumberPasswordResetLayer(authClient),
+  resetPhoneNumberPasswordLayer(authClient),
+  phoneNumberAccountLayer(authClient)
+)
+```
+
+</Step>
+
+<Step>
+
+### Allow the plugin routes
+
+```ts title="phone-number-route.ts"
+import { AuthSettings, baseAuthViewPaths } from "@better-auth-ui/effect-ui"
+import { readPhoneNumberOptions } from "@/components/auth/phone-number-plugin"
+import { Effect, Option } from "effect"
+import { authSettings } from "./app-layers"
+
+export const validAuthPaths = AuthSettings.pipe(
+  Effect.map((settings) => {
+    const phone = Option.getOrUndefined(readPhoneNumberOptions(settings))
+    return new Set<string>([
+      ...Object.values(baseAuthViewPaths),
+      ...Object.values(phone?.enabledViewPaths ?? {}) // [!code highlight]
+    ])
+  }),
+  Effect.provide(authSettings),
+  Effect.runSync
+)
+```
+
+Use `validAuthPaths.has(path)` in the guard for `/auth/$path`. Mount the corresponding view at its enabled segment; reject unknown segments rather than falling back to sign-in.
+
+</Step>
+
+</Steps>
+
+## Match UI options to server options
+
+| UI option | Default | Server requirement |
+|---|---:|---|
+| `signIn` | `true` | `sendOTP` |
+| `passwordSignIn` | `false` | A password credential. Use `requireVerification` when appropriate |
+| `passwordReset` | `false` | `sendPasswordResetOTP` |
+| `changePhoneNumber` | `true` | `sendOTP`. Verification uses `updatePhoneNumber: true` |
+| `otpLength` | `6` | Must match Better Auth `otpLength` |
+
+Use `defaultCountry`, `countries`, and `locale` to control the selector. Supply an `adapter` when your application needs different formatting or validation rules.
+
+When both sign-in modes are enabled, users can switch between a code and a password. If password sign-in returns `PHONE_NUMBER_NOT_VERIFIED`, the form moves directly to the code step because Better Auth has already started verification.
+
+<Callout type="warn">
+  Passwordless verification is not a second factor. Better Auth applies 2FA to phone number and password sign-in, but not to passwordless phone verification. Handle `ChallengeRequired` by opening the configured second-factor challenge, not by treating it as `SignedIn`.
+</Callout>
+
+## Account creation
+
+Set Better Auth `signUpOnVerification` to create a user after it verifies an unknown number. Supply `getTempEmail` to generate a temporary email address.
+
+The Better Auth user model still requires an email address.
+
+If your user schema requires more fields, replace the phone sign-in view with a custom component. Pass the collected values to `authClient.phoneNumber.verify`.
+
+## Components
+
+- `phoneNumberSignInFromSettings` in `phone-number/phone-number-sign-in.ts` handles code and password sign-in using `international-phone-field.ts`.
+- `forgotPhoneNumberPasswordFromSettings` and `resetPhoneNumberPasswordFromSettings` in `phone-number/forgot-phone-number-password.ts` and `phone-number/reset-phone-number-password.ts` handle password recovery. Use `phone-password-continuation.ts` to carry the number to the reset view. Resetting a password does not sign the user in.
+- `changePhoneNumberFromSettings` from the editable wrapper returns the account card when phone management is enabled, or `Option.none()` when the plugin is absent or `changePhoneNumber` is false. Mount the card after Change Email in `/settings/account`. Signed-in users can add or replace a number by verifying it, or remove their current number.
+
+## Options
+
+<type-table path="packages/core/src/plugins/phone-number/phone-number-plugin.ts" name="PhoneNumberPluginOptions" />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/phone-number/phone-number-localization.ts" name="PhoneNumberLocalization" />
+
+## Headless mutations
+
+The sign-in and recovery views use `SendPhoneNumberOtp`, `VerifyPhoneNumberOtp`, `SignInPhoneNumber`, `RequestPhoneNumberPasswordReset`, and `ResetPhoneNumberPassword` from `@better-auth-ui/effect-ui`. For account settings, use `ReadAccountPhone`, `SendAccountPhoneOtp`, `VerifyAccountPhone`, and `RemoveAccountPhone` instead of the sign-in commands.
+
+See the [Better Auth phone-number plugin](https://better-auth.com/docs/plugins/phone-number) for server options, external OTP verification, attempt limits, and endpoint behavior.

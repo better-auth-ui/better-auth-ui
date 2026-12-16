@@ -1,0 +1,49 @@
+---
+title: ChangeOrganizationLogo
+description: Display, replace, or remove the logo of a specific organization.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--change-organization-logo" basePath="/storybook/effect-ui-kit" title="ChangeOrganizationLogo" height={300} />
+
+Open **Change logo** to choose or remove an image. The upload control prepares a square PNG by default. You can opt in to WebP, JPEG, or the input's verified raster format. The result is at most 256 pixels wide. Smaller images are not enlarged. Removing a logo restores the fallback mark without deleting the organization. The preview is local to this page; it does not upload your image to an external storage service.
+
+```ts
+import { ChangeOrganizationLogo } from "@/components/auth/organization/change-organization-logo"
+import { BrowserHost } from "effect/ui/html"
+
+export const changeOrganizationLogoDemo = (
+  root: HTMLElement,
+  organizationId: string,
+  resize?: (file: File, size: number, extension: "webp") => Promise<File>
+) =>
+  BrowserHost.mount(ChangeOrganizationLogo, {
+    organizationId,
+    organizationOptions: {
+      logo: { extension: "webp", size: 128, ...(resize ? { resize } : {}) }
+    }
+  }, root)
+```
+
+Compose the returned mount with the [organization commands at the application root](/docs/effectcn/plugins/organization#register-the-organization-commands-once). The root owns teardown. At a custom mount, pass `readOrganizationOptions(settings)` as `organizationOptions` to inherit the plugin’s [logo setting](/docs/effectcn/plugins/organization#options). Without the grouped plugin, pass the logo options directly, including an optional [custom client resize](/docs/effectcn/plugins/organization#custom-logo-resize). This example caps new uploads at 128 pixels and opts in to [WebP](/docs/effectcn/plugins/organization#logo-format); configure the profile adapter to match. To use PNG instead, omit the extension and use `"png"` for the callback’s third parameter. For JPEG, set the extension and callback parameter to `"jpg"`, and return a file typed as `image/jpeg`. The built-in JPEG crop uses a black background for transparency. Use `"inherit"` to keep valid static PNG, JPEG, and WebP formats or convert a supported single-image GIF to PNG. An inherit callback receives `"inherit"` and must return the expected format. To hide the component instead, pass `organizationOptions: { logo: { enabled: false } }`.
+
+Optional [upload and delete callbacks](/docs/effectcn/plugins/organization#logo-upload-and-delete-callbacks) may also be passed directly in `organizationOptions.logo`. Upload receives the validated, resized file. Delete receives the previous stored value only after a confirmed clear. A cleanup error does not restore the logo. The adapter still accepts embedded raster data only.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/change-organization-logo
+```
+
+The registry installs the UI and its live command layer, not the server. The layer expects an authenticated, same-origin `/api/auth/organization-settings/profile/<id>` adapter. Never treat the browser’s permission state as authorization to write.
+
+## Props
+
+<TypeTable type={{
+  organizationId: { type: "string", required: true, description: "ID of the organization whose profile is being displayed." },
+  organizationOptions: { type: '{ logo?: OrganizationLogoOptions }', description: 'Set enabled to false to render nothing, including while loading. Size caps new square logos (integer 1–256; default 256). Extension selects "png" (default), "webp", "jpg", or "inherit" for new logos. Resize, upload, and delete are optional client-only callbacks. Resize receives the selected extension. Small images are not enlarged and existing logos are unchanged.' },
+  className: { type: "string", description: "Additional classes for the component." }
+}} />

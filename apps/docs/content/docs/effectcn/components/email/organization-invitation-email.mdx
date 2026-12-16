@@ -1,0 +1,112 @@
+---
+title: OrganizationInvitationEmail
+description: Email template component that invites a user to join an organization.
+---
+
+import { OrganizationInvitationEmailPreview } from "../../../../../src/demos/effectcn/email/organization-invitation-email"
+
+## Usage
+
+<OrganizationInvitationEmailPreview />
+
+```ts
+import { Effect } from "effect"
+import { renderOrganizationInvitationEmail } from "@/components/auth/email/organization-invitation"
+
+const html = await Effect.runPromise(
+  renderOrganizationInvitationEmail({
+    url: "https://better-auth-ui.com/auth/accept-invitation?invitationId=example",
+    email: "invitee@example.com",
+    inviterName: "Jane Doe",
+    inviterEmail: "jane@example.com",
+    organizationName: "Acme Inc.",
+    role: "member",
+    appName: "Better Auth UI",
+    logoURL: {
+      light: "https://better-auth-ui.com/favicon-96x96.png",
+      dark: "https://better-auth-ui.com/favicon-96x96-inverted.png"
+    },
+    expirationHours: 48,
+    darkMode: true,
+    poweredBy: true
+  })
+)
+```
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/organization-invitation-email.json
+```
+
+## Server setup
+
+Wire the email into the Better Auth `organization` plugin via `sendInvitationEmail`. Point `url` at the direct invitation view registered by `organizationPlugin()`.
+
+```ts title="auth.ts"
+import { betterAuth } from "better-auth"
+import { organization } from "better-auth/plugins"
+import { Effect } from "effect"
+import { renderOrganizationInvitationEmail } from "@/components/auth/email/organization-invitation"
+
+declare function sendEmail(message: {
+  to: string
+  subject: string
+  html: string
+}): Promise<void>
+
+const baseUrl = "https://example.com"
+
+export const auth = betterAuth({
+  plugins: [
+    organization({
+      async sendInvitationEmail(data) {
+        const html = await Effect.runPromise(
+          renderOrganizationInvitationEmail({
+            url: `${baseUrl}/auth/accept-invitation?invitationId=${data.id}`,
+            email: data.email,
+            inviterName: data.inviter.user.name,
+            inviterEmail: data.inviter.user.email,
+            organizationName: data.organization.name,
+            ...(data.organization.logo && {
+              organizationLogoURL: data.organization.logo
+            }),
+            role: data.role,
+            appName: "My App",
+            poweredBy: true
+          })
+        )
+
+        await sendEmail({
+          to: data.email,
+          subject: `You're invited to ${data.organization.name}`,
+          html
+        })
+      }
+    })
+  ]
+})
+```
+
+<Callout>
+
+Add `organizationAuthViewPaths.acceptInvitation` to your [auth route allow-list](/docs/effectcn/plugins/organization#allow-the-invitation-auth-path). Use `{baseUrl}/settings/organizations` only when you want the invitation email to open the full pending-invitations list instead.
+
+</Callout>
+
+## Props
+
+<type-table path="examples/effectcn-example/src/components/auth/email/organization-invitation.ts" name="OrganizationInvitationEmailProps" />
+
+## Features
+
+- Inviter name and email display
+- Organization name and optional organization logo
+- Role being offered (for example member, admin, owner)
+- Accept invitation button linking to the direct invitation view
+- Fallback URL for manual copy/paste
+- Optional expiration time
+- Security notice for unexpected invitations
+- Customizable branding and styling
+- Support for light/dark mode themes
+- Localization support
