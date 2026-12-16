@@ -22,7 +22,7 @@
     }
   },
   "devDependencies": {
-    "@better-auth-ui/core": "workspace:*",
+    "@better-auth-ui/core": "*",
     "effect": "4.2.0"
   },
   "peerDependencies": {

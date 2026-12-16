@@ -659,7 +659,7 @@
       "name": "@better-auth-ui/effect-ui",
       "version": "1.7.36",
       "devDependencies": {
-        "@better-auth-ui/core": "workspace:*",
+        "@better-auth-ui/core": "*",
         "effect": "4.2.0",
       },
       "peerDependencies": {
