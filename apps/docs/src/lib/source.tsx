@@ -4,7 +4,7 @@ import type { DocMethods } from "fumadocs-mdx/runtime/types"
 import * as icons from "lucide-static"
 import { createElement } from "react"
 import ReactDOMServer from "react-dom/server"
-import { EffectUI } from "@/components/icons/effect-ui"
+import { EffectCN, EffectUI } from "@/components/icons/effect-ui"
 import { HeroUI } from "@/components/icons/heroui"
 import { NextJS } from "@/components/icons/nextjs"
 import { React } from "@/components/icons/react"
@@ -16,6 +16,7 @@ import { Zaidan } from "@/components/icons/zaidan"
 const docsBaseUrl = "/docs"
 
 const customIcons = {
+  EffectCN,
   EffectUI,
   HeroUI,
   NextJS,
