@@ -1,5 +1,42 @@
 pre-commit:
+  piped: true
   commands:
     oxc:
       run: bunx oxlint --fix --no-error-on-unmatched-pattern {staged_files} && bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
+    whitespace:
+      run: git diff --cached --check
+    secrets:
+      run: bun scripts/check-staged-secrets.ts
+
+pre-push:
+  commands:
+    verify-push:
+      use_stdin: true
+      run: sh .lefthook/push.sh
+
+push-checks:
+  # The pre-push wrapper overrides this default with the actual updated paths.
+  files: git ls-files
+  commands:
+    validation:
+      glob:
+        [
+          "*.ts",
+          "*.tsx",
+          "*.js",
+          "*.jsx",
+          "*.mjs",
+          "*.cjs",
+          "*.mts",
+          "*.cts",
+          "*.css",
+          "*.json",
+          "*.jsonc",
+          "bun.lock",
+          "package-lock.json",
+          "*.astro",
+          "*.vue",
+          "*.svelte"
+        ]
+      run: bun run test
