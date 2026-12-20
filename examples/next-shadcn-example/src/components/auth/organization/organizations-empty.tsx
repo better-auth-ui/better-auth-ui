@@ -23,7 +23,7 @@ export function OrganizationsEmpty({
   onCreatePress,
   canCreate = true
 }: OrganizationsEmptyProps) {
-  const { localization: organizationLocalization } =
+  const { allowOrganizationCreation, localization: organizationLocalization } =
     useAuthPlugin(organizationPlugin)
 
   return (
@@ -37,11 +37,13 @@ export function OrganizationsEmpty({
           {organizationLocalization.organizationsDescription}
         </EmptyDescription>
       </EmptyHeader>
-      <EmptyContent>
-        <Button size="sm" disabled={!canCreate} onClick={onCreatePress}>
-          {organizationLocalization.createOrganization}
-        </Button>
-      </EmptyContent>
+      {allowOrganizationCreation && (
+        <EmptyContent>
+          <Button size="sm" disabled={!canCreate} onClick={onCreatePress}>
+            {organizationLocalization.createOrganization}
+          </Button>
+        </EmptyContent>
+      )}
     </Empty>
   )
 }
