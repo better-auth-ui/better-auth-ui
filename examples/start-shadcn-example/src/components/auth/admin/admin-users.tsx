@@ -150,14 +150,13 @@ const asAdminRoles = (roles: string[]) =>
 
 const parseAdminRoles = (
   role: string | undefined,
-  fallback: string,
   allowMultipleRoles: boolean
 ) => {
   const roles = role
     ?.split(",")
     .map((value) => value.trim())
     .filter(Boolean)
-  const resolved = roles?.length ? roles : [fallback]
+  const resolved = roles ?? []
   return allowMultipleRoles ? resolved : resolved.slice(0, 1)
 }
 
@@ -1133,7 +1132,7 @@ function UserInspector({
           })
         )
       }
-      if (canSetRole.data?.success && !isSelf) {
+      if (canSetRole.data?.success && !isSelf && value.roles.length > 0) {
         mutations.push(
           setRoleMutation.mutateAsync({
             userId: user.id,
@@ -1164,11 +1163,7 @@ function UserInspector({
         email: user?.email ?? "",
         emailVerified: user?.emailVerified ?? false,
         name: user?.name ?? "",
-        roles: parseAdminRoles(
-          user?.role,
-          config.defaultRole,
-          config.allowMultipleRoles
-        )
+        roles: parseAdminRoles(user?.role, config.allowMultipleRoles)
       },
       { keepDefaultValues: true }
     )
