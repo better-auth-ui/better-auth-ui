@@ -362,10 +362,10 @@ function demoResponse(input: Parameters<typeof fetch>[0]): Response {
   })
 }
 
-const customFetchImpl: typeof fetch = (input) =>
-  new Promise((resolve) => {
-    resolve(demoResponse(input))
-  })
+const customFetchImpl: typeof fetch = Object.assign(
+  (input: Parameters<typeof fetch>[0]) => Promise.resolve(demoResponse(input)),
+  { preconnect: fetch.preconnect }
+)
 
 const NOW = new Date().toISOString()
 
