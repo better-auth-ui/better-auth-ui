@@ -12,6 +12,8 @@ import { adminPlugin } from "../src/lib/auth/admin-plugin"
 
 afterEach(cleanup)
 
+const ok = (data: unknown) => Promise.resolve({ data, error: null })
+
 it("preserves the loaded admin profile through rerenders and tab switches", async () => {
   const user = userEvent.setup()
   const target: AdminUser = {
@@ -159,7 +161,6 @@ it("leaves the role of a user without one unchanged when the profile is saved", 
     }
   })
   queryClient.setQueryData(authQueryKeys.session, session)
-  const ok = (data: unknown) => Promise.resolve({ data, error: null })
   const setRole = vi.fn<() => Promise<unknown>>(() => ok({ user: target }))
   const updateUser = vi.fn<() => Promise<unknown>>(() => ok(target))
   const authClient = {
