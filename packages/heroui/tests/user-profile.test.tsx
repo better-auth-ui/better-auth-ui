@@ -48,6 +48,20 @@ describe("profile name configuration", () => {
     )
   })
 
+  it("keeps the loaded name when the card renders again", () => {
+    const { rerender } = render(<UserProfile />)
+    expect(screen.getByRole("textbox")).toHaveProperty(
+      "value",
+      session.user.name
+    )
+
+    rerender(<UserProfile />)
+    expect(screen.getByRole("textbox")).toHaveProperty(
+      "value",
+      session.user.name
+    )
+  })
+
   it("omits the disabled name when saving additional fields", async () => {
     config = resolveAuthConfig({
       authClient,

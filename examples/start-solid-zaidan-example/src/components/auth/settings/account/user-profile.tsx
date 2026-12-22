@@ -56,12 +56,17 @@ export function UserProfile(props: UserProfileProps = {}) {
     const currentSession = session.data
     if (!currentSession) return
 
-    form.reset({
-      additionalFields: getAdditionalFieldDefaultValues(
-        fieldsWithModelValues(profileFields(), currentSession.user)
-      ),
-      name: currentSession.user.name
-    })
+    // Without keepDefaultValues, the next form update() would replace the
+    // loaded values with the empty defaultValues above.
+    form.reset(
+      {
+        additionalFields: getAdditionalFieldDefaultValues(
+          fieldsWithModelValues(profileFields(), currentSession.user)
+        ),
+        name: currentSession.user.name
+      },
+      { keepDefaultValues: true }
+    )
   })
 
   return (
