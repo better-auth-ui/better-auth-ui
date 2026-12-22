@@ -364,7 +364,13 @@ function demoResponse(input: Parameters<typeof fetch>[0]): Response {
 
 const customFetchImpl: typeof fetch = Object.assign(
   (input: Parameters<typeof fetch>[0]) =>
-    Promise.resolve().then(() => demoResponse(input)),
+    new Promise<Response>((resolve, reject) => {
+      try {
+        resolve(demoResponse(input))
+      } catch (error) {
+        reject(error instanceof Error ? error : new Error(String(error)))
+      }
+    }),
   { preconnect: fetch.preconnect }
 )
 
