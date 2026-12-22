@@ -84,13 +84,18 @@ export function OrganizationProfile({
 
   useEffect(() => {
     if (!activeOrganization) return
-    form.reset({
-      additionalFields: getAdditionalFieldDefaultValues(
-        fieldsWithModelValues(additionalFields, activeOrganization)
-      ),
-      name: activeOrganization.name,
-      slug: activeOrganization.slug
-    })
+    // Without keepDefaultValues, the next form update() would replace the
+    // loaded values with the empty defaultValues above.
+    form.reset(
+      {
+        additionalFields: getAdditionalFieldDefaultValues(
+          fieldsWithModelValues(additionalFields, activeOrganization)
+        ),
+        name: activeOrganization.name,
+        slug: activeOrganization.slug
+      },
+      { keepDefaultValues: true }
+    )
   }, [activeOrganization, additionalFields, form])
 
   const nameInputId = `${activeOrganization?.id ?? "org"}-name`

@@ -63,12 +63,17 @@ export function UserProfile({ className }: UserProfileProps) {
 
   useEffect(() => {
     if (!session) return
-    form.reset({
-      additionalFields: getAdditionalFieldDefaultValues(
-        fieldsWithModelValues(profileFields, session.user)
-      ),
-      name: session.user.name
-    })
+    // Without keepDefaultValues, the next form update() would replace the
+    // loaded values with the empty defaultValues above.
+    form.reset(
+      {
+        additionalFields: getAdditionalFieldDefaultValues(
+          fieldsWithModelValues(profileFields, session.user)
+        ),
+        name: session.user.name
+      },
+      { keepDefaultValues: true }
+    )
   }, [form, profileFields, session])
 
   if (!avatar.enabled && !hasProfileFields) return null
