@@ -112,18 +112,15 @@ export function OrganizationInvitations({
     INVITATION_COLUMN_IDS
   )
   const { globalFilter, pagination } = tableState
-  const table = useOrganizationTable(
-    {
-      atoms: tableState.atoms,
-      columns: invitationColumns,
-      data: invitations ?? EMPTY_INVITATIONS,
-      enableRowSelection: (row) =>
-        canCancel.data?.success === true && row.original.status === "pending",
-      globalFilterFn: "includesString",
-      getRowId: (invitation) => invitation.id
-    },
-    () => null
-  )
+  const table = useOrganizationTable({
+    atoms: tableState.atoms,
+    columns: invitationColumns,
+    data: invitations ?? EMPTY_INVITATIONS,
+    enableRowSelection: (row) =>
+      canCancel.data?.success === true && row.original.status === "pending",
+    globalFilterFn: "includesString",
+    getRowId: (invitation) => invitation.id
+  })
   const cancelInvitations = useCancelInvitation(authClient)
   const roleFilter = toStringValue(
     table.getColumn("role")?.getFilterValue(),
