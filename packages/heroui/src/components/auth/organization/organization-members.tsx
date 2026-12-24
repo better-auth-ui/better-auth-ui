@@ -244,29 +244,26 @@ export function OrganizationMembers({
   const ownerCount = owners.data?.total ?? owners.data?.members.length
   const showTeams = teams && canListMemberTeams.data?.success === true
 
-  const table = useOrganizationTable<MemberRow, null>(
-    {
-      atoms: tableState.atoms,
-      columns: showTeams ? memberColumns : memberColumnsWithoutTeams,
-      data: membersData?.members ?? EMPTY_MEMBERS,
-      enableRowSelection: (row) => {
-        const targetIsOwner = hasMemberRole(row.original.role, creatorRole)
-        return (
-          canDeleteMembers.data?.success === true &&
-          row.original.userId !== session?.user.id &&
-          (isOwner || !targetIsOwner) &&
-          !(targetIsOwner && (ownerCount === undefined || ownerCount <= 1))
-        )
-      },
-      globalFilterFn: "includesString",
-      getRowId: (member) => member.id,
-      manualFiltering: paged,
-      manualPagination: paged,
-      manualSorting: paged,
-      ...(paged && { rowCount: total })
+  const table = useOrganizationTable<MemberRow>({
+    atoms: tableState.atoms,
+    columns: showTeams ? memberColumns : memberColumnsWithoutTeams,
+    data: membersData?.members ?? EMPTY_MEMBERS,
+    enableRowSelection: (row) => {
+      const targetIsOwner = hasMemberRole(row.original.role, creatorRole)
+      return (
+        canDeleteMembers.data?.success === true &&
+        row.original.userId !== session?.user.id &&
+        (isOwner || !targetIsOwner) &&
+        !(targetIsOwner && (ownerCount === undefined || ownerCount <= 1))
+      )
     },
-    () => null
-  )
+    globalFilterFn: "includesString",
+    getRowId: (member) => member.id,
+    manualFiltering: paged,
+    manualPagination: paged,
+    manualSorting: paged,
+    ...(paged && { rowCount: total })
+  })
 
   const removeMembers = useRemoveMember(authClient)
   const roleFacetRows = table.getColumn("role")?.getFacetedRowModel().flatRows
