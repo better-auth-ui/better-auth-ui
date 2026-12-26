@@ -133,6 +133,12 @@ bun run build
 bun run test
 ```
 
+## Browser testing
+
+This project is tested with BrowserStack.
+
+[BrowserStack](https://www.browserstack.com/) supports cross-browser testing for Better Auth UI.
+
 ## Community
 
 Join the [Better Auth UI Discord](https://better-auth-ui.com/discord) to ask questions, share feedback, and connect with contributors.
