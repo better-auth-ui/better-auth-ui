@@ -114,7 +114,7 @@ it("only acknowledges a successful request and carries a private address between
         reset
           .expect(Locator.attr("name", "email"))
           .toBeAbsent()
-          .expect(Locator.text("recovery@example.test"))
+          .expect(Locator.text("We sent a code to recovery@example.test"))
           .toExist()
         const input = { otp: "123", password: Redacted.value(password) }
         reset
