@@ -38,7 +38,11 @@ function ControlledField({
 }) {
   const [value, setValue] = useState(initial)
   return (
-    <form>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+      }}
+    >
       <AdditionalField
         name={field.name}
         field={field}
@@ -106,11 +110,15 @@ describe("React Aria additional fields", () => {
     )
     const input = screen.getByRole("combobox", { name: "Color" })
     await userEvent.fill(input, "Blu")
-    await screen.findByRole("option", { name: "Blue" })
+    const blue = await screen.findByRole("option", { name: "Blue" })
     await waitFor(() => {
       expect(screen.queryByRole("option", { name: "Red" })).toBeNull()
     })
-    await userEvent.keyboard("{ArrowDown}{Enter}")
+    await userEvent.keyboard("{ArrowDown}")
+    await waitFor(() => {
+      expect(input.getAttribute("aria-activedescendant")).toBe(blue.id)
+    })
+    await userEvent.keyboard("{Enter}")
     await waitFor(() => {
       expect(screen.getByLabelText("Current value").textContent).toBe("blue")
     })
