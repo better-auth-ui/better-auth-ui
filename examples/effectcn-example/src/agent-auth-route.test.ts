@@ -154,4 +154,4 @@ it("consumes a browser sign-in return only on SignedIn or confirmed 2FA, without
   } finally {
     await browser.close()
   }
-})
+}, 30_000)

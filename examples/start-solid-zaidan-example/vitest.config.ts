@@ -1,4 +1,5 @@
 import { resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 import tailwindcss from "@tailwindcss/vite"
 import { playwright } from "@vitest/browser-playwright"
 import solid from "vite-plugin-solid"
@@ -37,6 +38,14 @@ export default defineConfig({
       },
       {
         extends: true,
+        // Prebundle the browser build so Playwright does not intercept thousands
+        // of icon modules per test file. Server tests need Solid's JSX transform.
+        optimizeDeps: { include: ["lucide-solid"] },
+        resolve: {
+          alias: {
+            "lucide-solid": fileURLToPath(import.meta.resolve("lucide-solid"))
+          }
+        },
         test: {
           browser: {
             commands: authCommands,
