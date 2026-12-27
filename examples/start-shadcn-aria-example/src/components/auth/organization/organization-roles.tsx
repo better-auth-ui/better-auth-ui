@@ -159,27 +159,24 @@ export function OrganizationRoles({
         : { ...current, permissionResources: false }
     )
   }, [tableState.setColumnVisibility])
-  const table = useOrganizationTable(
-    {
-      atoms: tableState.atoms,
-      columns: roleColumns,
-      data: roles.data ?? EMPTY_ROLES,
-      enableRowSelection: canDelete.data?.success === true,
-      globalFilterFn: (row, _columnId, value) => {
-        const query = String(value).toLowerCase()
-        return (
-          row.original.role.toLowerCase().includes(query) ||
-          Object.entries(row.original.permission).some(
-            ([resource, actions]) =>
-              resource.toLowerCase().includes(query) ||
-              actions.some((action) => action.toLowerCase().includes(query))
-          )
+  const table = useOrganizationTable({
+    atoms: tableState.atoms,
+    columns: roleColumns,
+    data: roles.data ?? EMPTY_ROLES,
+    enableRowSelection: canDelete.data?.success === true,
+    globalFilterFn: (row, _columnId, value) => {
+      const query = String(value).toLowerCase()
+      return (
+        row.original.role.toLowerCase().includes(query) ||
+        Object.entries(row.original.permission).some(
+          ([resource, actions]) =>
+            resource.toLowerCase().includes(query) ||
+            actions.some((action) => action.toLowerCase().includes(query))
         )
-      },
-      getRowId: (role) => role.id
+      )
     },
-    () => null
-  )
+    getRowId: (role) => role.id
+  })
   const deleteRoles = useDeleteRole(authClient, organizationId)
   const permissionFilter = toStringValue(
     table.getColumn("permissionResources")?.getFilterValue(),
