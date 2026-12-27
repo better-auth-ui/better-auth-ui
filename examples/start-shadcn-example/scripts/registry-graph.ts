@@ -109,7 +109,7 @@ const literalValue = (value: unknown): string | undefined => {
 }
 
 /** Collect module specifiers without resolving or type-checking them. */
-const moduleSpecifiers = (program: unknown) => {
+export const moduleSpecifiers = (program: unknown, unresolved?: () => void) => {
   const specifiers: string[] = []
   const seen = new WeakSet()
   const visit = (node: AstNode) => {
@@ -122,6 +122,7 @@ const moduleSpecifiers = (program: unknown) => {
       case "ImportExpression": {
         const value = literalValue(node.source)
         if (value) specifiers.push(value)
+        else if (node.type === "ImportExpression") unresolved?.()
         break
       }
       case "TSImportType": {
@@ -142,12 +143,35 @@ const moduleSpecifiers = (program: unknown) => {
         const args = node.arguments
         if (
           isAstNode(callee) &&
+          callee.type === "MemberExpression" &&
+          isAstNode(callee.object) &&
+          callee.object.type === "MetaProperty" &&
+          isAstNode(callee.property) &&
+          callee.property.name === "glob"
+        ) {
+          const pattern = Array.isArray(args)
+            ? literalValue(args[0])
+            : undefined
+          const onlyImages =
+            pattern &&
+            extname(pattern)
+              .slice(1)
+              .replaceAll(/[{}]/gu, "")
+              .split(",")
+              .every((extension) =>
+                /^(?:gif|jpe?g|png|svg|webp)$/iu.test(extension)
+              )
+          if (!onlyImages) unresolved?.()
+        }
+        if (
+          isAstNode(callee) &&
           callee.type === "Identifier" &&
           callee.name === "require" &&
           Array.isArray(args)
         ) {
           const value = literalValue(args[0])
           if (value) specifiers.push(value)
+          else unresolved?.()
         }
         break
       }
