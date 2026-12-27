@@ -356,7 +356,7 @@ const sdkDependencies = [
 ]
 
 function assertVerifyEmailPrerequisites(item: Item) {
-  assert.deepEqual(item.dependencies, [...sdkDependencies, "effect@4.2.0"])
+  assert.deepEqual(item.dependencies, [...sdkDependencies, "effect@4.2.2"])
 }
 
 async function withRegistryFixture(
@@ -597,7 +597,7 @@ await test("Auth and standalone items build from src alone with exact dependenci
         Array.filter(dependencies, (dependency) =>
           /^(?:effect|@effect\/ui(?:-kit)?)@/u.test(dependency)
         ),
-        ["effect@4.2.0"],
+        ["effect@4.2.2"],
         name
       )
     }
@@ -1008,7 +1008,7 @@ await test("Auth and standalone items build from src alone with exact dependenci
           name === "invite-member-dialog" ||
           name === "organization-recipient-shared" ||
           name === "organization-lifecycle-shared"
-          ? ["effect@4.2.0"]
+          ? ["effect@4.2.2"]
           : undefined
       )
     }
@@ -1479,7 +1479,7 @@ async function assertDirectRegistry({
         "@better-auth/sso@1.7.30",
         "@tanstack/query-core@5.101.4",
         "better-auth@1.7.30",
-        "effect@4.2.0",
+        "effect@4.2.2",
         ...sdkDependencies
       ])
     if (name === "siwe") assert.deepEqual(item.dependencies, ["viem@2.38.6"])
@@ -1487,14 +1487,14 @@ async function assertDirectRegistry({
       assert.deepEqual(item.dependencies, [
         "@better-auth/api-key@1.7.30",
         "better-auth@1.7.30",
-        "effect@4.2.0",
+        "effect@4.2.2",
         "@better-auth-ui/core@1.7.35"
       ])
     if (name === "passkey")
       assert.deepEqual(item.dependencies, [
         "@better-auth/passkey@1.7.30",
         "better-auth@1.7.30",
-        "effect@4.2.0",
+        "effect@4.2.2",
         ...sdkDependencies
       ])
     if (name === "two-factor-settings")
@@ -1577,7 +1577,7 @@ await test("the hosted EffectCN graph is additive and uses unprojected app sourc
       )
       assert.deepEqual(item.dependencies, [
         "uqr@0.1.3",
-        "effect@4.2.0",
+        "effect@4.2.2",
         ...sdkDependencies
       ])
       assert.deepEqual(
@@ -2490,7 +2490,7 @@ await test("the canonical registry contains the complete, acyclic install graph 
     }
     for (const file of names) await visit(file.slice(0, -5))
     const shared = await readItem({ directory, name: "one-tap-shared" })
-    assert.deepEqual(shared.dependencies, ["effect@4.2.0", ...sdkDependencies])
+    assert.deepEqual(shared.dependencies, ["effect@4.2.2", ...sdkDependencies])
     assert.deepEqual(
       shared.files.map(({ target }) => target),
       ["~/src/components/auth/one-tap.ts"]
@@ -2568,7 +2568,7 @@ await test("EffectCN declares the SDK and peers only where required", async () =
               : [],
           name
         )
-        if (usesSdk) assert.ok(dependencies.includes("effect@4.2.0"), name)
+        if (usesSdk) assert.ok(dependencies.includes("effect@4.2.2"), name)
         assert.equal(new Set(dependencies).size, dependencies.length, name)
       }
     }
@@ -2585,7 +2585,7 @@ await test("editable Effect UI emails share one native layout", async () => {
         const item = await readItem({ directory, name })
         assert.deepEqual(
           item.dependencies,
-          name === "email-shared" ? ["effect@4.2.0"] : undefined
+          name === "email-shared" ? ["effect@4.2.2"] : undefined
         )
         if (projection === "effectcn/namespace") {
           assert.deepEqual(

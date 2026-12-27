@@ -186,7 +186,7 @@ async function installConsumer(
     hooks: "@/hooks"
   }
   const dependencies = {
-    effect: "4.2.0",
+    effect: "4.2.2",
     "tailwind-merge": "3.4.0",
     tailwindcss: "4.3.2",
     "@fontsource-variable/geist": "5.3.0"

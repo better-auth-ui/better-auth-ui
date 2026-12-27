@@ -26,7 +26,7 @@ const itemAddress = (name: string) =>
     ? `${hostedBase}${name}.json`
     : join(local, `${name}.json`)
 
-const kit = ["effect@4.2.0"]
+const kit = ["effect@4.2.2"]
 
 type Item = {
   readonly name: string
@@ -453,7 +453,7 @@ const emailItems = [
   {
     name: "email-shared",
     title: "Email layout",
-    dependencies: ["effect@4.2.0"],
+    dependencies: ["effect@4.2.2"],
     items: [],
     files: installedAuthFiles("email/email-layout")
   },
@@ -1236,7 +1236,7 @@ async function writeRegistry(
     }
     if (usesSdk) {
       dependencies.add("@better-auth-ui/effect-ui@^1.7.35")
-      dependencies.add("effect@4.2.0")
+      dependencies.add("effect@4.2.2")
     }
     const content = `${JSON.stringify(
       {

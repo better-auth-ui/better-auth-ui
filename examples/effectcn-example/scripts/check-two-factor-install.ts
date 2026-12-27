@@ -153,7 +153,7 @@ for (const spec of specs) {
         "junction"
       )
       const deps: Record<string, string> = {
-        effect: "4.2.0",
+        effect: "4.2.2",
         "better-auth": "1.7.30"
       }
       if (item !== "two-factor-challenge")
@@ -215,7 +215,7 @@ for (const spec of specs) {
         .trim()
         .split("\n")
       const expectedDependencies = [
-        "effect@4.2.0",
+        "effect@4.2.2",
         "@better-auth-ui/core@1.7.35",
         "@better-auth-ui/effect-ui@^1.7.35"
       ]

@@ -42,7 +42,7 @@ const fixture = join(scratch, "workspace/examples/effectcn-example")
 const registry = join(fixture, "../../apps/docs/public/r/effectcn")
 const bin = join(scratch, "bin")
 const locals = {
-  effect: "4.2.0",
+  effect: "4.2.2",
   "@better-auth/sso": "1.7.30",
   "@better-auth/passkey": "1.7.30",
   "@tanstack/query-core": "5.101.4",

@@ -31,7 +31,7 @@ const bin = join(scratch, "bin")
 const json = (path: string, data: unknown) =>
   writeFile(path, JSON.stringify(data))
 const locals = {
-  effect: "4.2.0",
+  effect: "4.2.2",
   "better-auth": "1.7.30",
   "@better-auth/passkey": "1.7.30",
   "tailwind-merge": "3.4.0"

@@ -93,7 +93,7 @@ export async function checkInstall(spec: InstallSpec) {
     ...(spec.name === "api-key" && {
       "@better-auth/api-key": "1.7.30"
     }),
-    effect: "4.2.0",
+    effect: "4.2.2",
     "@better-auth/passkey": "1.7.30",
     "better-auth": "1.7.30",
     "tailwind-merge": "3.4.0",
