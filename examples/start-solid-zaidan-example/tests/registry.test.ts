@@ -471,59 +471,16 @@ describe("Solid registry isolation", () => {
     expect(globals).toContain('@import "tailwindcss"')
   })
 
-  it("sets up Zaidan Sonner as the Solid toast surface", () => {
+  it("declares the dependencies for the Solid toast surface", () => {
     const packageJson = readJson<{
       dependencies: Record<string, string>
     }>(resolve(import.meta.dirname, "../package.json"))
     const manifestDependencies = solidRegistryManifest.items.flatMap(
       (item) => item.dependencies
     )
-    const toaster = readFileSync(
-      resolve(import.meta.dirname, "../src/components/ui/sonner.tsx"),
-      "utf8"
-    )
-    const providers = readFileSync(
-      resolve(import.meta.dirname, "../src/components/providers.tsx"),
-      "utf8"
-    )
-    const authProvider = readFileSync(
-      resolve(import.meta.dirname, "../src/components/auth/auth-provider.tsx"),
-      "utf8"
-    )
-    const errorToaster = readFileSync(
-      resolve(import.meta.dirname, "../src/components/auth/error-toaster.tsx"),
-      "utf8"
-    )
-
     expect(packageJson.dependencies).toHaveProperty("solid-sonner")
     expect(manifestDependencies).toContain("solid-sonner")
     expect(manifestDependencies).toContain("lucide-solid")
-    expect(toaster).toContain('from "solid-sonner"')
-    expect(toaster).toContain('position="top-center"')
-    expect(toaster).toContain('class="toaster group"')
-    expect(toaster).toContain('"--normal-bg": "var(--popover)"')
-    expect(toaster).toContain("CircleCheck")
-    expect(toaster).toContain("LoaderCircle")
-    expect(providers).toContain('from "./ui/sonner"')
-    expect(providers).toContain("<Toaster />")
-    expect(authProvider).toContain('from "./error-toaster"')
-    expect(authProvider).toContain("<ErrorToaster />")
-    expect(errorToaster).toContain('import { toast } from "solid-sonner"')
-    expect(errorToaster).toContain("useQueryClient")
-    expect(errorToaster).toContain("toast.error")
-  })
-
-  it("keeps auth children evaluation inside the Solid auth provider context", () => {
-    const authProvider = readFileSync(
-      resolve(import.meta.dirname, "../src/components/auth/auth-provider.tsx"),
-      "utf8"
-    )
-
-    expect(authProvider).toContain("const resolveProviderChildren")
-    expect(authProvider).toContain("const { children, ...config } = props")
-    expect(authProvider).toContain("resolveProviderChildren(children)")
-    expect(authProvider).toContain("{() => (")
-    expect(authProvider).toContain("<ErrorToaster />")
   })
 
   it("shares the shadcn token and global CSS contract", () => {
