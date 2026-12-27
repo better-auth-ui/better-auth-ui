@@ -428,6 +428,46 @@ describe("<CreateOrganizationDialog />", () => {
 })
 
 describe("<OrganizationProfile />", () => {
+  it("keeps the loaded name and slug after permissions resolve", async () => {
+    let resolvePermission!: (result: { success: boolean }) => void
+    const permission = new Promise<{ success: boolean }>((resolve) => {
+      resolvePermission = resolve
+    })
+    const authClient = {
+      getSession: vi.fn<() => Promise<{ user: { id: string } }>>(() =>
+        Promise.resolve({ user: { id: "user" } })
+      ),
+      organization: {
+        getFullOrganization: vi.fn<
+          () => Promise<{ id: string; name: string; slug: string }>
+        >(() => Promise.resolve({ id: "org", name: "Acme", slug: "acme" })),
+        hasPermission: vi.fn<() => Promise<{ success: boolean }>>(
+          () => permission
+        )
+      }
+    } as unknown as Parameters<typeof AuthProvider>[0]["authClient"]
+    render(
+      <AuthProvider
+        authClient={authClient}
+        navigate={() => {}}
+        queryClient={createTestQueryClient()}
+        plugins={[
+          organizationPlugin({ slug: "acme", logo: { enabled: false } })
+        ]}
+      >
+        <OrganizationProfile />
+      </AuthProvider>
+    )
+    const name = await screen.findByDisplayValue("Acme")
+    expect(name).toBeDisabled()
+
+    // The permission result renders the form again without a new organization.
+    resolvePermission({ success: true })
+    await waitFor(() => expect(name).toBeEnabled())
+    expect(name).toHaveValue("Acme")
+    expect(screen.getByLabelText("Slug")).toHaveValue("acme")
+  })
+
   it("preserves the existing slug when renaming an organization with hidden slugs", async () => {
     const user = userEvent.setup()
     const update = vi.fn<() => Promise<Record<string, never>>>(() =>

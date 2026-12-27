@@ -68,13 +68,18 @@ export function OrganizationProfile(props: OrganizationProfileProps) {
   createEffect(() => {
     const organization = activeOrganization.data
     if (!organization) return
-    form.reset({
-      additionalFields: getAdditionalFieldDefaultValues(
-        fieldsWithModelValues(config.additionalFields, organization)
-      ),
-      name: organization.name,
-      slug: organization.slug
-    })
+    // Without keepDefaultValues, the next form update() would replace the
+    // loaded values with the empty defaultValues above.
+    form.reset(
+      {
+        additionalFields: getAdditionalFieldDefaultValues(
+          fieldsWithModelValues(config.additionalFields, organization)
+        ),
+        name: organization.name,
+        slug: organization.slug
+      },
+      { keepDefaultValues: true }
+    )
   })
   const formDisabled = () =>
     updateOrganization.isPending ||

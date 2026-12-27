@@ -78,11 +78,16 @@ export function OrganizationProfile(
   })
   useEffect(() => {
     if (organization.data)
-      form.reset({
-        name: organization.data.name,
-        slug: organization.data.slug,
-        additionalFields: getAdditionalFieldDefaultValues(fields)
-      })
+      // Without keepDefaultValues, the next form update() would replace the
+      // loaded values with the empty defaultValues above.
+      form.reset(
+        {
+          name: organization.data.name,
+          slug: organization.data.slug,
+          additionalFields: getAdditionalFieldDefaultValues(fields)
+        },
+        { keepDefaultValues: true }
+      )
   }, [form, fields, organization.data])
   const disabled =
     !organization.data || !permission.data?.success || update.isPending
