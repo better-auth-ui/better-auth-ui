@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { AgentPromptButton } from "../../src/components/agent-prompt"
 import { docsSlots } from "../../src/components/docs-slots"
+import { DocsLibraryCards } from "../../src/components/DocsLibraryCards"
 import { HomeHeader } from "../../src/components/DocsShell"
 import SearchDialog from "../../src/components/search"
 import "../../src/styles/app.css"
@@ -87,6 +88,12 @@ describe("docs Base UI shell", () => {
     trigger.focus()
     await userEvent.keyboard("{ArrowDown}")
 
+    const first = await screen.findByRole("menuitem", { name: /shadcn\/ui/u })
+    expect(first.getAttribute("href")).toBe("/storybook/shadcn/")
+    await waitFor(() => {
+      expect(document.activeElement).toBe(first)
+    })
+    await userEvent.keyboard("{ArrowDown}")
     const item = await screen.findByRole("menuitem", { name: /HeroUI/u })
     expect(item.tagName).toBe("A")
     expect(item.getAttribute("href")).toBe("/storybook/heroui/")
@@ -101,6 +108,28 @@ describe("docs Base UI shell", () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(trigger)
     })
+  })
+
+  it("links each library to its own install guide and sign-in component", async () => {
+    await page.viewport(390, 844)
+    render(<DocsLibraryCards />, { wrapper: Providers })
+    const links = screen
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"))
+    expect(links).toStrictEqual(
+      expect.arrayContaining([
+        "/docs/shadcn/integrations/nextjs",
+        "/docs/heroui/integrations/tanstack-start",
+        "/docs/zaidan",
+        "/docs/zaidan/components/sign-in",
+        "/docs/effectcn",
+        "/docs/effectcn/components/auth/sign-in"
+      ])
+    )
+    expect(links).not.toContain("/docs/zaidan/integrations/nextjs")
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      window.innerWidth
+    )
   })
 
   it("closes mobile navigation and restores focus to its trigger", async () => {

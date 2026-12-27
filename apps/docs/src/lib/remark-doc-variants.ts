@@ -1,3 +1,8 @@
+import { remark } from "remark"
+import {
+  embedSource,
+  replaceSource
+} from "fumadocs-core/mdx-plugins/stringifier"
 import type { Nodes, Parent, Root } from "mdast"
 import { visit } from "unist-util-visit"
 import type { VFile } from "vfile"
@@ -7,6 +12,8 @@ import {
   docsVariantFrontmatterSchema,
   docsVariantSchema
 } from "./docs-variants.ts"
+
+const writer = remark()
 
 function variantsFor(value: unknown, node: Nodes, file: VFile): DocsVariant[] {
   if (typeof value !== "string" || !value.trim()) {
@@ -102,11 +109,24 @@ export function remarkDocVariants() {
     function select(parent: Parent): void {
       parent.children = parent.children.flatMap((node) => {
         const names = variants.get(node)
-        if (names && (!variant || !names.includes(variant))) return []
+        if (names && (!variant || !names.includes(variant))) {
+          replaceSource(file, node, "", "markdown")
+          return []
+        }
+        if (names && node.type === "code") {
+          // Later transforms such as the package manager tabs re-read the
+          // authored fence. Give them a source without the variant selector.
+          const code = writer.stringify({ type: "root", children: [node] })
+          const rendered = writer.parse(code)
+          embedSource(file, node, code, rendered.children)
+          return rendered.children
+        }
         if ("children" in node) select(node)
-        return node.type === "mdxJsxFlowElement" && node.name === "DocVariant"
-          ? node.children
-          : [node]
+        if (names && node.type === "mdxJsxFlowElement") {
+          replaceSource(file, node, (s) => s.inner(node), "markdown")
+          if (node.name === "DocVariant") return node.children
+        }
+        return [node]
       })
     }
     select(tree)

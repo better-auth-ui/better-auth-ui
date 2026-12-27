@@ -10,14 +10,9 @@ import { buttonVariants } from "fumadocs-ui/components/ui/button"
 import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { ArrowRight, ArrowUpRight, Check, Copy } from "lucide-react"
 import { toast } from "sonner"
-import { EffectCN, EffectUI } from "@/components/icons/effect-ui"
-import { HeroUI } from "@/components/icons/heroui"
 import { HomeHeader } from "@/components/DocsShell"
 import { AgentPromptButton } from "@/components/agent-prompt"
-import { React as ReactIcon } from "@/components/icons/react"
-import { Shadcn } from "@/components/icons/shadcn"
-import { Solid } from "@/components/icons/solid"
-import { Zaidan } from "@/components/icons/zaidan"
+import { libraries, signInPaths } from "@/lib/libraries"
 import { baseOptions } from "@/lib/layout.shared"
 import { pageHead, siteDescription } from "@/lib/seo"
 
@@ -29,63 +24,6 @@ function LibraryName({ name }: { name: string }) {
   ) : (
     name
   )
-}
-
-const libraries = [
-  {
-    id: "shadcn",
-    name: "shadcn/ui",
-    framework: "React",
-    icon: Shadcn,
-    frameworkIcon: ReactIcon,
-    imageWidth: 768,
-    imageHeight: 1020,
-    command: "bun x shadcn@latest add @better-auth-ui/auth",
-    description: "Add components to your codebase with the shadcn CLI."
-  },
-  {
-    id: "heroui",
-    name: "HeroUI",
-    framework: "React",
-    icon: HeroUI,
-    frameworkIcon: ReactIcon,
-    imageWidth: 768,
-    imageHeight: 1000,
-    command:
-      "bun add @better-auth-ui/heroui@latest @better-auth-ui/react@latest @better-auth-ui/core@latest",
-    description: "Install the HeroUI components and shared React hooks."
-  },
-  {
-    id: "zaidan",
-    name: "Zaidan",
-    framework: "SolidJS",
-    icon: Zaidan,
-    frameworkIcon: Solid,
-    imageWidth: 384,
-    imageHeight: 458,
-    command:
-      "bun add @better-auth-ui/solid@latest @better-auth-ui/core@latest @tanstack/solid-query",
-    description: "Install the Solid hooks, then add the Zaidan components."
-  },
-  {
-    id: "effectcn",
-    name: "EffectCN",
-    framework: "Effect UI",
-    icon: EffectCN,
-    frameworkIcon: EffectUI,
-    imageWidth: 768,
-    imageHeight: 928,
-    command:
-      "bun x shadcn@latest add https://better-auth-ui.com/r/effectcn/auth-view.json",
-    description:
-      "Install editable auth views and the Effect UI SDK with the shadcn CLI."
-  }
-] as const
-
-const signInPaths = {
-  React: "components/auth/sign-in",
-  SolidJS: "components/sign-in",
-  "Effect UI": "components/auth/sign-in"
 }
 
 const componentGroups = [

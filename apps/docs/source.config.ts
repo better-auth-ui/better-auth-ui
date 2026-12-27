@@ -9,6 +9,7 @@ import remarkCodeImport from "remark-code-import"
 import { z } from "zod"
 
 import { docsVariantFrontmatterSchema } from "./src/lib/docs-variants.ts"
+import { remarkMarkdownExamples } from "./src/lib/remark-markdown-examples.ts"
 import { remarkDocTemplates } from "./src/lib/remark-doc-templates.ts"
 import { remarkDocVariants } from "./src/lib/remark-doc-variants.ts"
 import { remarkStaticTypeTable } from "./src/lib/remark-static-type-table.ts"
@@ -71,7 +72,7 @@ export const docs = defineDocs({
   docs: {
     schema: pageSchema.extend(docsVariantFrontmatterSchema.shape),
     postprocess: {
-      includeProcessedMarkdown: true
+      includeProcessedMarkdown: { output: "string" }
     }
   }
 })
@@ -83,6 +84,7 @@ export default defineConfig({
       remarkDocVariants,
       remarkDocTemplates,
       [remarkCodeImport, { allowImportingFromOutside: true }],
+      remarkMarkdownExamples,
       [remarkStaticTypeTable, typeTableSnapshot, workspaceRoot],
       ...defaults
     ],

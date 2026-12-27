@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { valueToEstree } from "estree-util-value-to-estree"
+import { replaceSource } from "fumadocs-core/mdx-plugins/stringifier"
 import { remarkGfm } from "fumadocs-core/mdx-plugins/remark-gfm"
 import { toEstree } from "hast-util-to-estree"
 import type { Root } from "mdast"
@@ -211,6 +212,41 @@ async function createTypeTableNode(
   }
 }
 
+function inlineCode(value: string) {
+  const longest = Math.max(
+    0,
+    ...Array.from(value.matchAll(/`+/gu), (match) => match[0].length)
+  )
+  const fence = "`".repeat(longest + 1)
+  const content =
+    value.startsWith("`") || value.endsWith("`") ? ` ${value} ` : value
+  return fence + content + fence
+}
+
+function markdownForDocument(document: TypeTableDocument) {
+  const fields = document.entries
+  if (fields.length === 0) return document.description ?? "No named fields."
+  // One long client type should not pad every row in the exported document.
+  const rows = fields.map((field) => {
+    const cells = [
+      inlineCode(field.name),
+      inlineCode(field.type),
+      field.required ? "Yes" : "No",
+      field.description
+    ].map((text) =>
+      text
+        .replaceAll(/\s*\n\s*/gu, " ")
+        .replaceAll(/(?<!\\)\|/gu, String.raw`\|`)
+    )
+    return `| ${cells.join(" | ")} |`
+  })
+  return [
+    "| Field | Type | Required | Description |",
+    "| --- | --- | --- | --- |",
+    ...rows
+  ].join("\n")
+}
+
 function hashSource(source: string): string {
   return createHash("sha256").update(source).digest("hex")
 }
@@ -266,6 +302,12 @@ export function remarkStaticTypeTable(
             )
           )
 
+          replaceSource(
+            file,
+            node,
+            snapshotEntry.documents.map(markdownForDocument).join("\n\n"),
+            "markdown"
+          )
           Object.assign(node, { type: "root", children })
         })()
       )

@@ -3,12 +3,17 @@ import type { MutationDefinition } from "./types.ts"
 export const mutationDefinitions: Record<string, MutationDefinition> = {
   "accept-invitation": {
     name: "acceptInvitation",
+    result:
+      "Open the organization after the user joins. If the invitation expired, ask an admin for a new one.",
+    payload: '{ invitationId: "inv_123" }',
     params:
       "packages/core/src/plugins/organization/accept-invitation-mutation.ts#AcceptInvitationParams",
     plugin: "organization"
   },
   "add-passkey": {
     name: "addPasskey",
+    result:
+      "Refresh the list after the device registers the passkey. If the user dismisses the prompt, leave their other sign-in options available.",
     params:
       "packages/core/src/plugins/passkey/add-passkey-mutation.ts#AddPasskeyParams",
     plugin: "passkey",
@@ -30,6 +35,8 @@ export const mutationDefinitions: Record<string, MutationDefinition> = {
   },
   "approve-device": {
     name: "approveDevice",
+    result:
+      "The device can finish signing in. If the code expires, ask the device for a new code and confirm that it matches.",
     params:
       "packages/core/src/plugins/device-authorization/approve-device-mutation.ts#ApproveDeviceParams",
     plugin: "device-authorization",
@@ -56,12 +63,17 @@ export const mutationDefinitions: Record<string, MutationDefinition> = {
   },
   "cancel-invitation": {
     name: "cancelInvitation",
+    result:
+      "Remove the canceled invitation from the pending list. If the invitation has already been accepted, refresh the member list.",
+    payload: '{ invitationId: "inv_123" }',
     params:
       "packages/core/src/plugins/organization/cancel-invitation-mutation.ts#CancelInvitationParams",
     plugin: "organization"
   },
   "change-email": {
     name: "changeEmail",
+    result:
+      "Show the verification instructions for the new address. If the address is unavailable, keep the current email and let the user edit the new one.",
     params:
       "packages/core/src/mutations/change-email-mutation.ts#ChangeEmailParams",
     react: {
@@ -85,6 +97,8 @@ export const mutationDefinitions: Record<string, MutationDefinition> = {
   },
   "change-email-otp": {
     name: "changeEmailOtp",
+    result:
+      "Show the verified address in account settings. If the code expires, send a fresh code to the same address.",
     params:
       "packages/core/src/plugins/email-otp/change-email-otp-mutation.ts#ChangeEmailOtpParams",
     plugin: "email-otp",
@@ -111,6 +125,8 @@ export const mutationDefinitions: Record<string, MutationDefinition> = {
   },
   "change-password": {
     name: "changePassword",
+    result:
+      "Confirm the password change. If the current password is incorrect, ask for it again without closing the form.",
     params:
       "packages/core/src/mutations/change-password-mutation.ts#ChangePasswordParams",
     react: {
@@ -135,12 +151,18 @@ export const mutationDefinitions: Record<string, MutationDefinition> = {
   },
   "check-slug": {
     name: "checkSlug",
+    result:
+      "Show whether the slug is available. If another organization already uses it, suggest a different slug and check again.",
+    payload: '{ slug: "north-team" }',
     params:
       "packages/core/src/plugins/organization/check-slug-mutation.ts#CheckSlugParams",
     plugin: "organization"
   },
   "create-api-key": {
     name: "createApiKey",
+    result:
+      "Show the new key once so the owner can save it. If the response is lost, check the key list before asking the owner to create a replacement.",
+    payload: '{ name: "Build reports" }',
     params:
       "packages/core/src/plugins/api-key/create-api-key-mutation.ts#CreateApiKeyParams",
     plugin: "api-key",
@@ -154,12 +176,18 @@ export const mutationDefinitions: Record<string, MutationDefinition> = {
   },
   "create-organization": {
     name: "createOrganization",
+    result:
+      "Use the returned organization ID to open the workspace. If the slug is taken, keep the name and ask for another slug.",
+    payload: '{ name: "North Team", slug: "north-team" }',
     params:
       "packages/core/src/plugins/organization/create-organization-mutation.ts#CreateOrganizationParams",
     plugin: "organization"
   },
   "delete-api-key": {
     name: "deleteApiKey",
+    result:
+      "Remove the revoked key from the list. If the request times out, refresh the list before offering another attempt.",
+    payload: '{ keyId: "key_123" }',
     params:
       "packages/core/src/plugins/api-key/delete-api-key-mutation.ts#DeleteApiKeyParams",
     plugin: "api-key",
@@ -173,6 +201,8 @@ export const mutationDefinitions: Record<string, MutationDefinition> = {
   },
   "delete-oauth-consent": {
     name: "deleteOAuthConsent",
+    result:
+      "Refresh connected applications after access is revoked. If the grant no longer exists, reload the remaining consents.",
     params:
       "packages/core/src/plugins/oauth-provider/delete-oauth-consent-mutation.ts#DeleteOAuthConsentParams",
     plugin: "oauth-provider",
@@ -206,12 +236,17 @@ const deleteConsent = createMutation(() =>
   },
   "delete-organization": {
     name: "deleteOrganization",
+    result:
+      "Return to the organization picker after deletion. If the current member lacks permission, keep the organization visible and direct them to its owner.",
+    payload: '{ organizationId: "org_123" }',
     params:
       "packages/core/src/plugins/organization/delete-organization-mutation.ts#DeleteOrganizationParams",
     plugin: "organization"
   },
   "delete-passkey": {
     name: "deletePasskey",
+    result:
+      "Remove the device from the passkey list. If the session expired, sign in again and reload the list before retrying.",
     params:
       "packages/core/src/plugins/passkey/delete-passkey-mutation.ts#DeletePasskeyParams",
     plugin: "passkey",
@@ -237,6 +272,8 @@ deletePasskey({ id: passkey.id })`
   },
   "delete-user": {
     name: "deleteUser",
+    result:
+      "Follow the confirmation link if the server requires one. If the session is too old, ask the user to sign in again and reconfirm deletion.",
     params:
       "packages/core/src/mutations/delete-user-mutation.ts#DeleteUserParams",
     react: {
@@ -257,6 +294,8 @@ deletePasskey({ id: passkey.id })`
   },
   "deny-device": {
     name: "denyDevice",
+    result:
+      "Tell the user the device cannot sign in. If the request already expired, close the prompt and discard the code.",
     params:
       "packages/core/src/plugins/device-authorization/deny-device-mutation.ts#DenyDeviceParams",
     plugin: "device-authorization",
@@ -283,6 +322,8 @@ deletePasskey({ id: passkey.id })`
   },
   "disable-two-factor": {
     name: "disableTwoFactor",
+    result:
+      "Show that two-factor authentication is off. If the server requires a password, request it before retrying.",
     params:
       "packages/core/src/plugins/two-factor/disable-two-factor-mutation.ts#DisableTwoFactorParams",
     plugin: "two-factor",
@@ -306,6 +347,8 @@ deletePasskey({ id: passkey.id })`
   },
   "enable-two-factor": {
     name: "enableTwoFactor",
+    result:
+      "Guide the user through the returned setup steps and verification. If the current password is rejected, ask for it again before starting setup.",
     params:
       "packages/core/src/plugins/two-factor/enable-two-factor-mutation.ts#EnableTwoFactorParams",
     plugin: "two-factor",
@@ -336,6 +379,8 @@ deletePasskey({ id: passkey.id })`
   },
   "generate-backup-codes": {
     name: "generateBackupCodes",
+    result:
+      "Ask the user to save the new set. If the response is lost, generate a fresh set and tell them to discard the previous codes.",
     params:
       "packages/core/src/plugins/two-factor/generate-backup-codes-mutation.ts#GenerateBackupCodesParams",
     plugin: "two-factor",
@@ -359,6 +404,8 @@ deletePasskey({ id: passkey.id })`
   },
   "get-totp-uri": {
     name: "getTotpUri",
+    result:
+      "Render the setup URI as a QR code for the authenticator. If the session has expired, sign in again before requesting another URI.",
     params:
       "packages/core/src/plugins/two-factor/get-totp-uri-mutation.ts#GetTotpUriParams",
     plugin: "two-factor",
@@ -382,12 +429,19 @@ deletePasskey({ id: passkey.id })`
   },
   "invite-member": {
     name: "inviteMember",
+    result:
+      "Show the pending invitation for that email. If an invitation already exists, offer to resend it instead of creating a duplicate.",
+    payload:
+      '{ email: "sam@example.com", role: "member", organizationId: "org_123" }',
     params:
       "packages/core/src/plugins/organization/invite-member-mutation.ts#InviteMemberParams",
     plugin: "organization"
   },
   "is-username-available": {
     name: "isUsernameAvailable",
+    result:
+      "Show the result beside the field. If the name is taken, let the user edit it and check the new value.",
+    payload: '{ username: "sam-north" }',
     params:
       "packages/core/src/plugins/username/is-username-available-mutation.ts#IsUsernameAvailableParams",
     plugin: "username",
@@ -408,12 +462,17 @@ deletePasskey({ id: passkey.id })`
   },
   "leave-organization": {
     name: "leaveOrganization",
+    result:
+      "Return to the organization picker. If the user is the last owner, transfer ownership before trying again.",
+    payload: '{ organizationId: "org_123" }',
     params:
       "packages/core/src/plugins/organization/leave-organization-mutation.ts#LeaveOrganizationParams",
     plugin: "organization"
   },
   "link-social": {
     name: "linkSocial",
+    result:
+      "Return to the linked accounts view after provider approval. If the user cancels, keep their current login method and offer to reconnect.",
     params:
       "packages/core/src/mutations/link-social-mutation.ts#LinkSocialParams",
     react: {
@@ -437,6 +496,8 @@ deletePasskey({ id: passkey.id })`
   },
   "oauth-consent": {
     name: "oauthConsent",
+    result:
+      "Continue to the approved redirect after the decision. If the request is stale, restart authorization from the requesting application.",
     params:
       "packages/core/src/plugins/oauth-provider/oauth-consent-mutation.ts#OAuthConsentParams",
     plugin: "oauth-provider",
@@ -470,6 +531,8 @@ consent.mutate({ accept: false })`,
   },
   "oauth-continue": {
     name: "oauthContinue",
+    result:
+      "Follow the next step returned by the authorization server. If the flow has expired, start again in the client application.",
     params:
       "packages/core/src/plugins/oauth-provider/oauth-continue-mutation.ts#OAuthContinueParams",
     plugin: "oauth-provider",
@@ -508,18 +571,27 @@ await oauthContinue.mutateAsync({ postLogin: true })`,
   },
   "reject-invitation": {
     name: "rejectInvitation",
+    result:
+      "Remove the declined invitation from the inbox. If the user changes their mind, ask an admin for a fresh invitation.",
+    payload: '{ invitationId: "inv_123" }',
     params:
       "packages/core/src/plugins/organization/reject-invitation-mutation.ts#RejectInvitationParams",
     plugin: "organization"
   },
   "remove-member": {
     name: "removeMember",
+    result:
+      "Refresh the roster once the member loses access. If the user is the only owner, assign a new owner before removal.",
+    payload:
+      '{ memberIdOrEmail: "sam@example.com", organizationId: "org_123" }',
     params:
       "packages/core/src/plugins/organization/remove-member-mutation.ts#RemoveMemberParams",
     plugin: "organization"
   },
   "request-email-change-otp": {
     name: "requestEmailChangeOtp",
+    result:
+      "Ask for the code sent to the new address. If it does not arrive, let the user correct the address before sending another code.",
     params:
       "packages/core/src/plugins/email-otp/request-email-change-otp-mutation.ts#RequestEmailChangeOtpParams",
     plugin: "email-otp",
@@ -543,6 +615,8 @@ await oauthContinue.mutateAsync({ postLogin: true })`,
   },
   "request-password-reset": {
     name: "requestPasswordReset",
+    result:
+      "Show the same check-your-email message for every account. If delivery is delayed, offer a new link after the resend interval.",
     params:
       "packages/core/src/mutations/request-password-reset-mutation.ts#RequestPasswordResetParams",
     react: {
@@ -568,6 +642,8 @@ await oauthContinue.mutateAsync({ postLogin: true })`,
   },
   "request-password-reset-otp": {
     name: "requestPasswordResetOtp",
+    result:
+      "Open the reset form with the email filled in. If the code expires, send a new one and clear the old code.",
     params:
       "packages/core/src/plugins/email-otp/request-password-reset-otp-mutation.ts#RequestPasswordResetOtpParams",
     plugin: "email-otp",
@@ -591,6 +667,8 @@ await oauthContinue.mutateAsync({ postLogin: true })`,
   },
   "request-phone-number-password-reset": {
     name: "requestPhoneNumberPasswordReset",
+    result:
+      "Ask for the code sent by text. If it does not arrive, check the country code and offer to resend.",
     params:
       "packages/core/src/plugins/phone-number/request-phone-number-password-reset-mutation.ts#RequestPhoneNumberPasswordResetParams",
     plugin: "phone-number",
@@ -624,6 +702,10 @@ const requestReset = useMutation(() =>
   },
   "reset-password": {
     name: "resetPassword",
+    result:
+      "Send the user to sign in with the new password. If the link expires, request another reset email.",
+    payload:
+      '{ newPassword: "example-new-password", token: "reset-token-from-link" }',
     params:
       "packages/core/src/mutations/reset-password-mutation.ts#ResetPasswordParams",
     react: {
@@ -654,6 +736,8 @@ if (token) {
   },
   "reset-password-otp": {
     name: "resetPasswordOtp",
+    result:
+      "Return to sign-in after the reset. If the code is invalid, keep the email and ask for the latest code.",
     params:
       "packages/core/src/plugins/email-otp/reset-password-otp-mutation.ts#ResetPasswordOtpParams",
     plugin: "email-otp",
@@ -685,6 +769,8 @@ if (token) {
   },
   "reset-phone-number-password": {
     name: "resetPhoneNumberPassword",
+    result:
+      "Offer sign-in with the new password. If the text code expired, send another code to the confirmed number.",
     params:
       "packages/core/src/plugins/phone-number/reset-phone-number-password-mutation.ts#ResetPhoneNumberPasswordParams",
     plugin: "phone-number",
@@ -712,6 +798,8 @@ const resetPassword = useMutation(() =>
   },
   "revoke-multi-session": {
     name: "revokeMultiSession",
+    result:
+      "Remove the account from the session switcher. If the session already expired, reload the switcher.",
     params:
       "packages/core/src/plugins/multi-session/revoke-multi-session-mutation.ts#RevokeMultiSessionParams",
     plugin: "multi-session",
@@ -739,6 +827,8 @@ const revokeMultiSession = useMutation(() =>
   },
   "revoke-session": {
     name: "revokeSession",
+    result:
+      "Remove the device from active sessions. If the request fails, refresh the list before offering another attempt.",
     params:
       "packages/core/src/mutations/revoke-session-mutation.ts#RevokeSessionParams",
     react: {
@@ -759,6 +849,8 @@ const revokeMultiSession = useMutation(() =>
   },
   "send-phone-number-otp": {
     name: "sendPhoneNumberOtp",
+    result:
+      "Open the code field for the submitted number. If the service rejects the number, let the user correct the dialing prefix.",
     params:
       "packages/core/src/plugins/phone-number/send-phone-number-otp-mutation.ts#SendPhoneNumberOtpParams",
     plugin: "phone-number",
@@ -775,6 +867,8 @@ const revokeMultiSession = useMutation(() =>
   },
   "send-two-factor-otp": {
     name: "sendTwoFactorOtp",
+    result:
+      "Ask for the latest verification code. If delivery fails, let the user choose a configured backup method.",
     params:
       "packages/core/src/plugins/two-factor/send-two-factor-otp-mutation.ts#SendTwoFactorOtpParams",
     plugin: "two-factor",
@@ -798,6 +892,8 @@ const revokeMultiSession = useMutation(() =>
   },
   "send-verification-email": {
     name: "sendVerificationEmail",
+    result:
+      "Ask the user to open the email link. If the link expires, offer to send another message to the same address.",
     params:
       "packages/core/src/mutations/send-verification-email-mutation.ts#SendVerificationEmailParams",
     react: {
@@ -830,6 +926,8 @@ const sendVerificationEmail = useMutation(() =>
   },
   "send-verification-otp": {
     name: "sendVerificationOtp",
+    result:
+      "Show the code entry step for this verification type. After a rate limit, wait for the resend interval before requesting a fresh code.",
     params:
       "packages/core/src/plugins/email-otp/send-verification-otp-mutation.ts#SendVerificationOtpParams",
     plugin: "email-otp",
@@ -856,12 +954,17 @@ const sendVerificationEmail = useMutation(() =>
   },
   "set-active-organization": {
     name: "setActiveOrganization",
+    result:
+      "Load data for the selected organization. If membership has ended, refresh the picker and let the user choose another organization.",
+    payload: '{ organizationId: "org_123" }',
     params:
       "packages/core/src/plugins/organization/set-active-organization-mutation.ts#SetActiveOrganizationParams",
     plugin: "organization"
   },
   "set-active-session": {
     name: "setActiveSession",
+    result:
+      "Reload the account view for the selected session. If the session expired, prompt that account to sign in again.",
     params:
       "packages/core/src/plugins/multi-session/set-active-session-mutation.ts#SetActiveSessionParams",
     plugin: "multi-session",
@@ -889,6 +992,9 @@ const setActiveSession = useMutation(() =>
   },
   "sign-in-email": {
     name: "signInEmail",
+    result:
+      "Continue with the session or the requested second factor. If the credentials are rejected, keep the email and offer password recovery.",
+    payload: '{ email: "sam@example.com", password: "example-password" }',
     params:
       "packages/core/src/mutations/sign-in-email-mutation.ts#SignInEmailParams",
     react: {
@@ -915,6 +1021,8 @@ const setActiveSession = useMutation(() =>
   },
   "sign-in-email-otp": {
     name: "signInEmailOtp",
+    result:
+      "Open the signed-in view after verification. If the code has expired, send a new sign-in code to the same email.",
     params:
       "packages/core/src/plugins/email-otp/sign-in-email-otp-mutation.ts#SignInEmailOtpParams",
     plugin: "email-otp",
@@ -941,6 +1049,8 @@ const setActiveSession = useMutation(() =>
   },
   "sign-in-magic-link": {
     name: "signInMagicLink",
+    result:
+      "Ask the user to check their email. If they open an expired link, offer a new link for the same address.",
     params:
       "packages/core/src/plugins/magic-link/sign-in-magic-link-mutation.ts#SignInMagicLinkParams",
     plugin: "magic-link",
@@ -967,6 +1077,9 @@ const setActiveSession = useMutation(() =>
   },
   "sign-in-passkey": {
     name: "signInPasskey",
+    result:
+      "Continue with the authenticated session. If the user cancels the device prompt, offer another sign-in method.",
+    payload: "{}",
     params:
       "packages/core/src/plugins/passkey/sign-in-passkey-mutation.ts#SignInPasskeyParams",
     plugin: "passkey",
@@ -983,6 +1096,8 @@ const setActiveSession = useMutation(() =>
   },
   "sign-in-phone-number": {
     name: "signInPhoneNumber",
+    result:
+      "Open the account or the required verification step. If sign-in fails, let the user correct the number or reset their password.",
     params:
       "packages/core/src/plugins/phone-number/sign-in-phone-number-mutation.ts#SignInPhoneNumberParams",
     plugin: "phone-number",
@@ -1003,6 +1118,9 @@ const setActiveSession = useMutation(() =>
   },
   "sign-in-social": {
     name: "signInSocial",
+    result:
+      "Continue to the provider and return to the callback URL. If the user declines access, return them to the sign-in options.",
+    payload: '{ provider: "github", callbackURL: "/" }',
     params:
       "packages/core/src/mutations/sign-in-social-mutation.ts#SignInSocialParams",
     react: {
@@ -1027,6 +1145,8 @@ const setActiveSession = useMutation(() =>
   },
   "sign-in-sso": {
     name: "signInSso",
+    result:
+      "Send the user to their identity provider. If no provider matches the domain, let them check their work email or contact an admin.",
     params:
       "packages/core/src/plugins/sso/sign-in-sso-mutation.ts#SignInSsoParams",
     plugin: "sso",
@@ -1043,6 +1163,9 @@ const setActiveSession = useMutation(() =>
   },
   "sign-in-username": {
     name: "signInUsername",
+    result:
+      "Continue with the session or second factor. If the credentials are rejected, keep the username and offer password recovery.",
+    payload: '{ username: "sam-north", password: "example-password" }',
     params:
       "packages/core/src/plugins/username/sign-in-username-mutation.ts#SignInUsernameParams",
     plugin: "username",
@@ -1065,6 +1188,8 @@ const setActiveSession = useMutation(() =>
   },
   "sign-out": {
     name: "signOut",
+    result:
+      "Return to a public page when the session ends. If the response is lost, check the session before declaring the user signed out.",
     params: "packages/core/src/mutations/sign-out-mutation.ts#SignOutParams",
     react: {
       usage: {
@@ -1088,6 +1213,10 @@ signOut.mutate()`
   },
   "sign-up-email": {
     name: "signUpEmail",
+    result:
+      "Continue to the account or email verification step. If the server rejects the password, show its requirements and keep the name and email.",
+    payload:
+      '{ name: "Sam North", email: "sam@example.com", password: "example-password" }',
     params:
       "packages/core/src/mutations/sign-up-email-mutation.ts#SignUpEmailParams",
     react: {
@@ -1114,6 +1243,8 @@ signOut.mutate()`
   },
   "unlink-account": {
     name: "unlinkAccount",
+    result:
+      "Refresh linked accounts after removal. If this is the last sign-in method, link another one first.",
     params:
       "packages/core/src/mutations/unlink-account-mutation.ts#UnlinkAccountParams",
     react: {
@@ -1134,18 +1265,27 @@ signOut.mutate()`
   },
   "update-member-role": {
     name: "updateMemberRole",
+    result:
+      "Show the member’s new role in the roster. If permissions changed while editing, refresh the member and available roles.",
+    payload:
+      '{ memberId: "mem_123", role: "admin", organizationId: "org_123" }',
     params:
       "packages/core/src/plugins/organization/update-member-role-mutation.ts#UpdateMemberRoleParams",
     plugin: "organization"
   },
   "update-organization": {
     name: "updateOrganization",
+    result:
+      "Refresh the organization details after saving. If validation fails, keep the edits and let the user correct the rejected field.",
+    payload: '{ organizationId: "org_123", data: { name: "North Studio" } }',
     params:
       "packages/core/src/plugins/organization/update-organization-mutation.ts#UpdateOrganizationParams",
     plugin: "organization"
   },
   "update-user": {
     name: "updateUser",
+    result:
+      "Show the saved profile. If the server rejects the image URL, keep the name and let the user replace the URL.",
     params:
       "packages/core/src/mutations/update-user-mutation.ts#UpdateUserParams",
     react: {
@@ -1165,6 +1305,8 @@ signOut.mutate()`
   },
   "verify-backup-code": {
     name: "verifyBackupCode",
+    result:
+      "Continue to the account and mark the code as used. If it was already redeemed, ask for a different unused code.",
     params:
       "packages/core/src/plugins/two-factor/verify-backup-code-mutation.ts#VerifyBackupCodeParams",
     plugin: "two-factor",
@@ -1188,6 +1330,8 @@ signOut.mutate()`
   },
   "verify-device-code": {
     name: "verifyDeviceCode",
+    result:
+      "Show the application details before approval. If the code expired, start a new sign-in on the requesting device.",
     params:
       "packages/core/src/plugins/device-authorization/verify-device-code-mutation.ts#VerifyDeviceCodeParams",
     plugin: "device-authorization",
@@ -1223,6 +1367,8 @@ verifyDeviceCode.mutate({
   },
   "verify-email-otp": {
     name: "verifyEmailOtp",
+    result:
+      "Refresh the verified email status. If the code expired, request a new email verification code.",
     params:
       "packages/core/src/plugins/email-otp/verify-email-otp-mutation.ts#VerifyEmailOtpParams",
     plugin: "email-otp",
@@ -1249,6 +1395,8 @@ verifyDeviceCode.mutate({
   },
   "verify-phone-number": {
     name: "verifyPhoneNumber",
+    result:
+      "Refresh the phone verification status. If the code is invalid, keep the number and ask for the latest text code.",
     params:
       "packages/core/src/plugins/phone-number/verify-phone-number-mutation.ts#VerifyPhoneNumberParams",
     plugin: "phone-number",
@@ -1268,6 +1416,8 @@ verifyDeviceCode.mutate({
   },
   "verify-totp": {
     name: "verifyTotp",
+    result:
+      "Complete the verification step. If codes repeatedly fail, check the authenticator clock or offer a backup code.",
     params:
       "packages/core/src/plugins/two-factor/verify-totp-mutation.ts#VerifyTotpParams",
     plugin: "two-factor",
@@ -1291,6 +1441,8 @@ verifyDeviceCode.mutate({
   },
   "verify-two-factor-otp": {
     name: "verifyTwoFactorOtp",
+    result:
+      "Continue to the account after verification. If the code expires, send another code and clear the old one.",
     params:
       "packages/core/src/plugins/two-factor/verify-two-factor-otp-mutation.ts#VerifyTwoFactorOtpParams",
     plugin: "two-factor",

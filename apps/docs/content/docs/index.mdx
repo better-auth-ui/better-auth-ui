@@ -1,53 +1,31 @@
 ---
 title: Introduction
-description: Beautiful, ready-to-use authentication components for Better Auth
+description: Add sign-in to a React, SolidJS or Effect UI app, customize a form or use the SDK directly.
 icon: Book
 ---
 
-import { Cards, Card } from 'fumadocs-ui/components/card'
+## Add sign-in to my app
 
-Better Auth UI provides beautiful, ready-to-use authentication components for [Better Auth](https://better-auth.com). Built with shadcn/ui, HeroUI, and Zaidan Solid, these components are fully customizable and easy to integrate.
-
-## Features
-
-- **Fully Customizable**: Built on shadcn/ui, HeroUI, and Zaidan Solid. Own your code, style it your way.
-- **Drop-in Ready**: Pre-built Sign In, Sign Up, Forgot Password, and more. Just add and configure.
-- **Better Auth Native**: Built specifically for Better Auth. Social logins, magic links, and more.
-
-## Choose Your Framework
-
-Select a UI framework to get started with Better Auth UI.
+Start with a working [Better Auth server](https://better-auth.com/docs/installation). Pick your UI library below. Open its installation guide to connect your client, or choose a framework guide to set up the route as well.
 
 <DocsLibraryCards />
 
-## React Reference
+## Customize a flow
 
-Already picked a UI framework? Dive into the shared data layer that powers every Better Auth UI component.
+Open the sign-in component for your library to see the example and its props. If you only need one flow, install that component first. Add account settings or organization management when users need those screens.
 
-<Cards>
-  <Card icon={<React />} title="React Reference" href="/docs/react">
-    Hooks, queries, and mutations for every Better Auth endpoint.
-  </Card>
-  <Card icon={<React />} title="Queries" href="/docs/react/queries">
-    Every auth read, with usage and server-side recipes.
-  </Card>
-  <Card icon={<React />} title="Mutations" href="/docs/react/mutations">
-    Every auth write, with mutation keys and cache side effects.
-  </Card>
-</Cards>
+## Use the SDK directly
+
+If you already have forms, connect them to the SDK for your framework.
+
+- [React](/docs/react) provides [queries](/docs/react/queries) for reading data and [mutations](/docs/react/mutations) for actions such as [creating an organization](/docs/react/mutations/create-organization).
+- [SolidJS](/docs/solid) provides [queries](/docs/solid/queries), [mutations](/docs/solid/mutations) and [server rendering guidance](/docs/solid/ssr).
+- [Effect UI](/docs/effect-ui) explains how to provide the auth client and run commands.
 
 ## Migration guides
 
-Upgrade an existing application with the versioned migration guides. These guides remain available after newer releases replace the latest release notes.
-
-<Cards>
-  <Card title="Migrate from 1.6 to 1.7" href="/docs/migrations/1-7">
-    Update consumer imports, server helpers, types, and copied components for Better Auth UI 1.7.
-  </Card>
-</Cards>
+[Upgrade from 1.6 to 1.7](/docs/migrations/1-7) to update imports, server helpers, types and copied components.
 
 ## Community
 
-Join the Better Auth UI Discord to ask questions, share feedback, and connect with other users and contributors.
-
-[![Join the Better Auth UI Discord](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/social/discord-plural_vector.svg)](https://better-auth-ui.com/discord)
+[Join the Better Auth UI Discord](https://better-auth-ui.com/discord) to ask questions or share feedback.

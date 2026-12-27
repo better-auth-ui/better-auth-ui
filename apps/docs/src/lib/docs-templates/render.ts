@@ -70,11 +70,17 @@ export function mutationExample(
   const client = example.client ?? (variant === "react" ? "import" : "provided")
   const action = definition.name
   const hook = `use${action.charAt(0).toUpperCase()}${action.slice(1)}`
-  const call =
-    example.call ??
-    (kind === "hook" && /^[A-Za-z_$][\w$]*$/u.test(binding)
-      ? `${binding}.mutate(/* params */)`
-      : false)
+  let call = example.call
+  if (
+    call === undefined &&
+    kind === "hook" &&
+    /^[A-Za-z_$][\w$]*$/u.test(binding)
+  ) {
+    if (!definition.payload)
+      throw new Error(`Missing ${variant} example payload for ${action}`)
+    call = `// In the submit handler
+${binding}.mutate(${definition.payload})`
+  }
   const imports =
     kind === "hook"
       ? [
@@ -131,6 +137,12 @@ export function mutationPage(
       ),
       ...slot(section)
     )
+    if (section === "usage" || examples.usage === false) {
+      nodes.push({
+        type: "paragraph",
+        children: [{ type: "text", value: definition.result }]
+      })
+    }
   }
   nodes.push(
     heading("Params"),

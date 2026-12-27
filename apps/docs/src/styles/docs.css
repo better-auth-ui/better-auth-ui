@@ -553,6 +553,25 @@ html body {
   margin-block: 24px;
 }
 
+.docs-library-choice {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.docs-library-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.docs-library-links a:hover {
+  color: var(--color-fd-primary);
+}
+
 .docs-library-card {
   overflow: hidden;
   border: 1px solid var(--color-fd-border);
@@ -638,7 +657,7 @@ html body {
   }
 
   .docs-library-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

@@ -53,7 +53,9 @@ function runFactoryExample(variant: "react" | "solid") {
   const definition = {
     name: "perform",
     plugin: "example",
-    params: "source.ts#Params"
+    params: "source.ts#Params",
+    result: "Show the saved record. If the save fails, keep the draft.",
+    payload: '{ name: "Team" }'
   } as const
   const code = mutationExample(definition, variant, "options", {
     binding: "operation",
@@ -97,7 +99,12 @@ describe("documentation page templates", () => {
     const mutate = vi.fn<(...args: unknown[]) => unknown>()
     const hook = vi.fn<() => { mutate: typeof mutate }>(() => ({ mutate }))
     const code = mutationExample(
-      { name: "perform", params: "source.ts#Params" },
+      {
+        name: "perform",
+        params: "source.ts#Params",
+        result: "Show the saved record. If the save fails, keep the draft.",
+        payload: '{ name: "Team" }'
+      },
       "react",
       "usage",
       {
@@ -112,7 +119,7 @@ describe("documentation page templates", () => {
       require: () => ({ useAuth: () => ({ authClient }), usePerform: hook })
     })
     expect(hook).toHaveBeenCalledWith(authClient)
-    expect(mutate).toHaveBeenCalledOnce()
+    expect(mutate).toHaveBeenCalledExactlyOnceWith({ name: "Team" })
   })
 
   it.each(["react"] as const)(
