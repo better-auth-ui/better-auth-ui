@@ -3,7 +3,8 @@
     "config:recommended",
     "group:allNonMajor",
     ":semanticCommits",
-    "helpers:pinGitHubActionDigests"
+    "helpers:pinGitHubActionDigests",
+    "github>AlexProgrammerDE/ai-env//tools/effect/v1/renovate#830c175d870b53203dd91199808af86add2b1f64"
   ],
   "ignorePaths": [
     "**/node_modules/**",
@@ -20,11 +21,6 @@
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "automerge": true,
       "automergeType": "branch"
-    },
-    {
-      "description": "@effect/tsgo 0.76.2 patches only oxlint 1.94.0, 1.96.0 and 1.97.0, so its prepare step fails on any other release. Raise this limit when an @effect/tsgo release supports a newer oxlint, and update both together.",
-      "matchPackageNames": ["oxlint"],
-      "allowedVersions": "<=1.97.0"
     }
   ]
 }

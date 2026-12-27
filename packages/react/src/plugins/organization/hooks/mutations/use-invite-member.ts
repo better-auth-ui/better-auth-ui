@@ -5,7 +5,7 @@ import {
 } from "@better-auth-ui/core/plugins/organization"
 import { type QueryClient, useMutation } from "@tanstack/react-query"
 import { useSession } from "../../../../hooks/queries/use-session"
-import { useActiveOrganization } from "../queries"
+import { useActiveOrganization } from "../queries/use-active-organization"
 
 /**
  * React mutation hook for inviting organization members.

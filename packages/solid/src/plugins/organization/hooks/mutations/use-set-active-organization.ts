@@ -12,7 +12,7 @@ import {
 } from "@tanstack/solid-query"
 import type { Accessor } from "solid-js"
 import { useSession } from "../../../../hooks/queries/use-session"
-import { useListOrganizations } from "../queries"
+import { useListOrganizations } from "../queries/use-list-organizations"
 
 type SetActiveOrganizationVariables<
   TAuthClient extends OrganizationAuthClient
