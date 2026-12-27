@@ -1,77 +1,207 @@
 ---
 title: TanStack Start
-description: Integrate Better Auth UI with TanStack Start
+description: Add email and password sign-in to a TanStack Start app with file-based routes.
 icon: TanStackStart
 ---
 
-import { Step, Steps } from 'fumadocs-ui/components/steps';
+import { Step, Steps } from 'fumadocs-ui/components/steps'
 
 ## Prerequisites
 
-Complete the [Quick Start](/docs/shadcn) guide first.
+Complete the [Quick Start prerequisites](/docs/shadcn#prerequisites) and mount the [Better Auth handler](https://www.better-auth.com/docs/integrations/tanstack) on the same origin. The examples use file-based routing, the `@/` alias and paths relative to `src/`.
 
 ## Integration
 
 <Steps>
 <Step>
+<include>../../../shared/ui/installation/shadcn.mdx#shared-start</include>
+</Step>
+<Step>
 
-<include>../../../shared/ui/integrations/tanstack-start.mdx#shared-configure-auth-provider</include>
+### Connect the provider
 
-```tsx title="components/providers.tsx" file=<rootDir>/../../examples/start-shadcn-example/src/components/providers.tsx
+Better Auth UI supplies an `href`. Pass it to TanStack Router as `to` so the link target works with the keyboard and in a new tab.
+
+```tsx title="components/providers.tsx"
+import { Link, useNavigate } from "@tanstack/react-router"
+import type { ComponentProps, ReactNode } from "react"
+import { AuthProvider } from "@/components/auth/auth-provider"
+import { Toaster } from "@/components/ui/sonner"
+import { authClient } from "@/lib/auth-client"
+
+function RouterLink({
+  href,
+  ...props
+}: Omit<ComponentProps<typeof Link>, "to"> & { href: string }) {
+  return <Link to={href} {...props} />
+}
+
+export function Providers({ children }: { children: ReactNode }) {
+  const navigate = useNavigate()
+  return (
+    <AuthProvider
+      authClient={authClient}
+      redirectTo="/"
+      Link={RouterLink}
+      navigate={(options) => void navigate(options)}
+    >
+      {children}
+      <Toaster />
+    </AuthProvider>
+  )
+}
 ```
-
-The `navigate` and `Link` props connect Better Auth UI to TanStack Router. Pass the `navigate` function directly because it accepts `{ to, replace }`.
-
-`Link` requires a small wrapper. Better Auth UI passes the destination through `href`, but TanStack Router uses `to`.
-
-Map `href` to `to`:
-
-```tsx
-Link={({ href, ...props }) => <Link to={href} {...props} />}
-```
-
-Do not pass TanStack Router's `Link` directly as `Link={Link}`. It does not receive the required `to` value.
-
-Without this value, the anchor resolves against the current route. The hover URL is incorrect, although the link still works.
 
 </Step>
 <Step>
 
-<include>../../../shared/ui/integrations/tanstack-start.mdx#shared-update-the-root-route</include>
+### Connect React Query to the router
 
-```tsx title="routes/__root.tsx" file=<rootDir>/../../examples/start-shadcn-example/src/routes/__root.tsx
+If your router already provides a query client, reuse it. Otherwise install the SSR integration and create a fresh client for each router. The provider uses this client automatically.
+
+```npm
+npm install @tanstack/react-router-ssr-query
+```
+
+```tsx title="router.tsx"
+import { QueryClient } from "@tanstack/react-query"
+import { createRouter } from "@tanstack/react-router"
+import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query"
+import { routeTree } from "./routeTree.gen"
+
+export function getRouter() {
+  const queryClient = new QueryClient()
+  const router = createRouter({ routeTree, context: { queryClient } })
+  setupRouterSsrQueryIntegration({ router, queryClient })
+  return router
+}
 ```
 
 </Step>
 <Step>
-### Create the Auth Page
 
-Install the auth components. Then create a dynamic auth page that selects the authentication view from the path.
+### Update the root route
 
-<include>../../../shared/ui/installation/shadcn.mdx#shared-auth</include>
+Keep your stylesheet and head metadata. Use the existing CSS path if it differs from `src/styles.css`.
 
-```tsx title="routes/auth/$path.tsx" file=<rootDir>/../../examples/start-shadcn-example/src/routes/auth/$path.tsx
+```tsx title="routes/__root.tsx"
+import type { QueryClient } from "@tanstack/react-query"
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Scripts
+} from "@tanstack/react-router"
+import type { ReactNode } from "react"
+import { Providers } from "@/components/providers"
+import css from "../styles.css?url"
+
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  head: () => ({
+    meta: [{ name: "viewport", content: "width=device-width, initial-scale=1" }],
+    links: [{ rel: "stylesheet", href: css }]
+  }),
+  shellComponent: RootDocument
+})
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head><HeadContent /></head>
+      <body>
+        <Providers>{children}</Providers>
+        <Scripts />
+      </body>
+    </html>
+  )
+}
 ```
-
-<include>../../../shared/ui/integrations/tanstack-start.mdx#shared-create-the-auth-page</include>
 
 </Step>
 <Step>
-### Create the Settings page
 
-If you installed the `settings` component, create a dynamic settings route for the URL segment.
+### Create the auth page
 
-<include>../../../shared/ui/integrations/tanstack-start.mdx#shared-create-the-settings-page</include>
+The same dynamic route handles sign-in, sign-up and sign-out. Reject unknown paths before rendering the form.
 
-<include>../../../shared/ui/installation/shadcn.mdx#shared-settings</include>
+```tsx title="routes/auth/$path.tsx"
+import { viewPaths } from "@better-auth-ui/core"
+import { createFileRoute, notFound } from "@tanstack/react-router"
+import { Auth } from "@/components/auth/auth"
 
-```tsx title="routes/settings/$path.tsx" file=<rootDir>/../../examples/start-shadcn-example/src/routes/settings/$path.tsx
+const paths = new Set<string>(Object.values(viewPaths.auth))
+
+export const Route = createFileRoute("/auth/$path")({
+  beforeLoad({ params }) {
+    if (!paths.has(params.path)) throw notFound()
+  },
+  component: AuthPage
+})
+
+function AuthPage() {
+  const { path } = Route.useParams()
+  return <main className="flex justify-center p-6"><Auth path={path} /></main>
+}
 ```
 
-The `viewPaths.settings` object contains valid settings path segments: `account` and `security`.
+</Step>
+<Step>
+
+### Give sign-in a destination
+
+If you already have a home page, keep it. Otherwise add this page at `/`. Start your development server to regenerate `routeTree.gen.ts`.
+
+```tsx title="routes/index.tsx"
+import { useSession } from "@better-auth-ui/react"
+import { createFileRoute } from "@tanstack/react-router"
+import { authClient } from "@/lib/auth-client"
+
+export const Route = createFileRoute("/")({ component: Home })
+
+function Home() {
+  const { data: session, isPending } = useSession(authClient)
+  if (isPending) return <p>Checking your session…</p>
+  if (!session) return <a href="/auth/sign-in">Sign in</a>
+  return (
+    <main>
+      <p>Signed in as {session.user.email}</p>
+      <a href="/auth/sign-out">Sign out</a>
+    </main>
+  )
+}
+```
 
 </Step>
 </Steps>
+
+<include>../../../shared/ui/installation/shadcn.mdx#shared-check</include>
+
+## Add settings (optional)
+
+<include>../../../shared/ui/installation/shadcn.mdx#shared-settings</include>
+
+Use the same client and server. Add this route, then open `/settings/account` while signed in. You should see your profile.
+
+```tsx title="routes/settings/$path.tsx"
+import { viewPaths } from "@better-auth-ui/core"
+import { createFileRoute, notFound } from "@tanstack/react-router"
+import { Settings } from "@/components/auth/settings/settings"
+
+const paths = new Set<string>(Object.values(viewPaths.settings))
+
+export const Route = createFileRoute("/settings/$path")({
+  beforeLoad({ params }) {
+    if (!paths.has(params.path)) throw notFound()
+  },
+  component: SettingsPage
+})
+
+function SettingsPage() {
+  const { path } = Route.useParams()
+  return <Settings path={path} />
+}
+```
+
+<include>../../../shared/ui/installation/shadcn.mdx#shared-extras</include>
 
 <include>../../../shared/ui/integrations/tanstack-start.mdx#shared-protecting-routes</include>
 
@@ -119,9 +249,9 @@ function Dashboard() {
 
 <include>../../../shared/ui/integrations/tanstack-start.mdx#shared-session-changes</include>
 
-## Example Project
+## Full example project
 
-For a complete working example, see [start-shadcn-example](https://github.com/better-auth-ui/better-auth-ui/tree/main/examples/start-shadcn-example) in the repository.
+To explore the complete app with optional plugins, see [start-shadcn-example](https://github.com/better-auth-ui/better-auth-ui/tree/main/examples/start-shadcn-example) in the repository.
 
 <include>../../../shared/ui/integrations/tanstack-start.mdx#shared-next-steps</include>
 

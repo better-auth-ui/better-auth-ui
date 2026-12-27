@@ -1,15 +1,50 @@
-<section id="shared-auth">
-
-```npm
-npx shadcn@latest add @better-auth-ui/auth
-```
-
-</section>
-
 <section id="shared-settings">
 
 ```npm
 npx shadcn@latest add @better-auth-ui/settings
 ```
+
+</section>
+
+<section id="shared-start">
+
+### Install the auth components
+
+```npm
+npx shadcn@latest add @better-auth-ui/auth
+```
+
+This installs the auth views, the provider and the Sonner component. If you already have a Better Auth client, reuse it and adjust the import in the next step.
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/react"
+
+export const authClient = createAuthClient()
+```
+
+</section>
+
+<section id="shared-check">
+
+## Check the flow
+
+1. Start the app and open the sign-in route at `/auth/sign-in`. If you need a test account, create one at `/auth/sign-up` and complete any email verification your server requires.
+2. Enter an incorrect password for your test account. The form should show an error and stay on the sign-in page.
+3. Enter the correct password. The app should return to `/`. If you use the sample home page, it shows your email address.
+4. Open `/auth/sign-out`. You should return to `/auth/sign-in`. Visit `/` again to confirm the session ended.
+
+If sign-in returns a 404, check the framework handler at `/api/auth`. If the redirect returns a 404, check that your home route exists and that `redirectTo` points to it.
+
+</section>
+
+<section id="shared-extras">
+
+## Add one feature at a time
+
+| Feature | What to install | Server and client setup | What to check |
+| --- | --- | --- | --- |
+| [Organizations](/docs/shadcn/plugins/organization) | `npx shadcn@latest add @better-auth-ui/organization` | Enable `organization()`, apply its migrations, add `organizationClient()` to the auth client and register `organizationPlugin()` on the provider. Mount the organization routes in the guide. | Create an organization and open its members page. |
+| [Passkeys](/docs/shadcn/plugins/passkey) | `npx shadcn@latest add @better-auth-ui/passkey` | Configure `passkey()` and its database tables. Add `passkeyClient()` to the client and `passkeyPlugin()` to the provider. Use localhost or HTTPS. | Install settings first. Register a passkey in security settings and sign in with it. |
+| [GitHub sign-in](https://www.better-auth.com/docs/authentication/github) | The auth install includes the button. | Configure GitHub credentials and its callback on the server. Add `socialProviders={["github"]}` to `AuthProvider`. The default client already supports it. | Select GitHub on the sign-in page. After consent, you should return to `/`. |
 
 </section>

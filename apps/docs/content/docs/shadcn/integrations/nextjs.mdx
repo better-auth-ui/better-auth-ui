@@ -1,6 +1,6 @@
 ---
 title: Next.js
-description: Integrate Better Auth UI with Next.js
+description: Add email and password sign-in to a Next.js App Router project.
 icon: NextJS
 ---
 
@@ -8,68 +8,165 @@ import { Step, Steps } from 'fumadocs-ui/components/steps'
 
 ## Prerequisites
 
-Complete the [Quick Start](/docs/shadcn) guide first.
+Complete the [Quick Start prerequisites](/docs/shadcn#prerequisites). This guide uses the App Router, a same-origin [Better Auth handler](https://www.better-auth.com/docs/integrations/next) and the `@/` alias. Paths are relative to `src/` if your project uses it.
 
 ## Integration
 
 <Steps>
 <Step>
+<include>../../../shared/ui/installation/shadcn.mdx#shared-start</include>
+</Step>
+<Step>
 
-<include>../../../shared/ui/integrations/nextjs.mdx#shared-create-the-query-client</include>
+### Connect the provider
 
-```ts title="lib/query-client.ts" file=<rootDir>/../../examples/next-shadcn-example/src/lib/query-client.ts
+Create one query client per server render and reuse it in the browser. The provider handles authentication queries and shows errors with Sonner.
+
+```ts title="lib/query-client.ts"
+import { environmentManager, QueryClient } from "@tanstack/react-query"
+
+let browserClient: QueryClient | undefined
+
+export function getQueryClient() {
+  if (environmentManager.isServer()) return new QueryClient()
+  browserClient ??= new QueryClient()
+  return browserClient
+}
 ```
 
-<include>../../../shared/ui/integrations/nextjs.mdx#shared-query-client-lifetime</include>
+```tsx title="components/providers.tsx"
+"use client"
+
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import type { ReactNode } from "react"
+import { AuthProvider } from "@/components/auth/auth-provider"
+import { Toaster } from "@/components/ui/sonner"
+import { authClient } from "@/lib/auth-client"
+import { getQueryClient } from "@/lib/query-client"
+
+export function Providers({ children }: { children: ReactNode }) {
+  const router = useRouter()
+  return (
+    <AuthProvider
+      authClient={authClient}
+      queryClient={getQueryClient()}
+      redirectTo="/"
+      Link={Link}
+      navigate={({ to, replace }) => {
+        if (replace) router.replace(to)
+        else router.push(to)
+      }}
+    >
+      {children}
+      <Toaster />
+    </AuthProvider>
+  )
+}
+```
 
 </Step>
 <Step>
 
-<include>../../../shared/ui/integrations/nextjs.mdx#shared-configure-auth-provider</include>
+### Update the root layout
 
-```tsx title="components/providers.tsx" file=<rootDir>/../../examples/next-shadcn-example/src/components/providers.tsx
+Keep your existing styles and metadata. Wrap the page content once.
+
+```tsx title="app/layout.tsx"
+import type { ReactNode } from "react"
+import { Providers } from "@/components/providers"
+import "./globals.css"
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body><Providers>{children}</Providers></body>
+    </html>
+  )
+}
 ```
-
-The `navigate` and `Link` props connect Better Auth UI to Next.js navigation. The `navigate` prop accepts `{ to, replace }` options.
 
 </Step>
 <Step>
 
-<include>../../../shared/ui/integrations/nextjs.mdx#shared-update-the-root-layout</include>
+### Create the auth page
 
-```tsx title="app/layout.tsx" file=<rootDir>/../../examples/next-shadcn-example/src/app/layout.tsx
+The same dynamic route handles sign-in, sign-up and sign-out. Reject unknown paths before rendering the form.
+
+```tsx title="app/auth/[path]/page.tsx"
+import { viewPaths } from "@better-auth-ui/core"
+import { notFound } from "next/navigation"
+import { Auth } from "@/components/auth/auth"
+
+const paths = new Set<string>(Object.values(viewPaths.auth))
+
+export default async function AuthPage({
+  params
+}: {
+  params: Promise<{ path: string }>
+}) {
+  const { path } = await params
+  if (!paths.has(path)) notFound()
+  return <main className="flex justify-center p-6"><Auth path={path} /></main>
+}
 ```
 
 </Step>
 <Step>
-### Create the Auth Page
 
-Install the auth components. Then create a dynamic auth page that selects the authentication view from the path.
+### Give sign-in a destination
 
-<include>../../../shared/ui/installation/shadcn.mdx#shared-auth</include>
+If you already have a home page, keep it. Otherwise add this page at `/`.
 
-```tsx title="app/auth/[path]/page.tsx" file=<rootDir>/../../examples/next-shadcn-example/src/app/auth/[path]/page.tsx
+```tsx title="app/page.tsx"
+"use client"
+
+import { useSession } from "@better-auth-ui/react"
+import { authClient } from "@/lib/auth-client"
+
+export default function Home() {
+  const { data: session, isPending } = useSession(authClient)
+  if (isPending) return <p>Checking your session…</p>
+  if (!session) return <a href="/auth/sign-in">Sign in</a>
+  return (
+    <main>
+      <p>Signed in as {session.user.email}</p>
+      <a href="/auth/sign-out">Sign out</a>
+    </main>
+  )
+}
 ```
-
-The `viewPaths.auth` object contains the built-in auth paths: `redirect`, `sign-in`, `sign-up`, `sign-out`, `forgot-password`, `reset-password`, `reset-link-sent`, and `verify-email`.
-
-</Step>
-<Step>
-### Create the Settings page
-
-If you installed the `settings` component, create a dynamic settings route for the URL segment.
-
-<include>../../../shared/ui/integrations/nextjs.mdx#shared-create-the-settings-page</include>
-
-<include>../../../shared/ui/installation/shadcn.mdx#shared-settings</include>
-
-```tsx title="app/settings/[path]/page.tsx" file=<rootDir>/../../examples/next-shadcn-example/src/app/settings/[path]/page.tsx
-```
-
-The `viewPaths.settings` object contains valid settings path segments: `account` and `security`.
 
 </Step>
 </Steps>
+
+<include>../../../shared/ui/installation/shadcn.mdx#shared-check</include>
+
+## Add settings (optional)
+
+<include>../../../shared/ui/installation/shadcn.mdx#shared-settings</include>
+
+The same client and email sign-in server support account settings. Add the page below, then open `/settings/account` while signed in. Your profile should appear. Keep `redirectTo="/"` unless you want to send everyone to settings.
+
+```tsx title="app/settings/[path]/page.tsx"
+import { viewPaths } from "@better-auth-ui/core"
+import { notFound } from "next/navigation"
+import { Settings } from "@/components/auth/settings/settings"
+
+const paths = new Set<string>(Object.values(viewPaths.settings))
+
+export default async function SettingsPage({
+  params
+}: {
+  params: Promise<{ path: string }>
+}) {
+  const { path } = await params
+  if (!paths.has(path)) notFound()
+  return <Settings path={path} />
+}
+```
+
+<include>../../../shared/ui/installation/shadcn.mdx#shared-extras</include>
 
 <include>../../../shared/ui/integrations/nextjs.mdx#shared-protecting-routes</include>
 
@@ -109,9 +206,9 @@ export default function Dashboard() {
 
 <include>../../../shared/ui/integrations/nextjs.mdx#shared-session-changes</include>
 
-## Example Project
+## Full example project
 
-For a complete working example, see [next-shadcn-example](https://github.com/better-auth-ui/better-auth-ui/tree/main/examples/next-shadcn-example) in the repository.
+To explore the complete app with optional plugins, see [next-shadcn-example](https://github.com/better-auth-ui/better-auth-ui/tree/main/examples/next-shadcn-example) in the repository.
 
 <include>../../../shared/ui/integrations/nextjs.mdx#shared-next-steps</include>
 

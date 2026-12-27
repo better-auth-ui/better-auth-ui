@@ -75,6 +75,11 @@ jobs:
       # Check code formatting and linting
       - run: bun nx run workspace:lint
 
+      - name: Typecheck the shadcn installation guides against the registry
+        run: |
+          bun nx run start-shadcn-example:registry:test
+          bun nx run docs:test
+
       # Run tests, build, and typecheck affected projects
       - run: bun nx affected -t build typecheck test
 

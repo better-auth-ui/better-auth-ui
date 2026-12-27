@@ -1,84 +1,62 @@
 ---
 title: Quick Start
-description: Get started with Better Auth UI for shadcn/ui.
+description: Add email and password sign-in to a React app with shadcn/ui.
 icon: Rocket
 ---
 
-import { Step, Steps } from 'fumadocs-ui/components/steps'
 import { Cards, Card } from 'fumadocs-ui/components/card'
+
+## Start with sign-in
+
+Add the sign-in and sign-out routes first. A successful sign-in returns to your home page at `/`. You can try it before you add account settings, a user menu or any plugins.
 
 ## Prerequisites
 
-Install these prerequisites in your project:
-
-- [Better Auth](https://www.better-auth.com/docs/installation)
-- [shadcn/ui](https://ui.shadcn.com/docs/installation)
-- [Sonner](https://ui.shadcn.com/docs/components/sonner)
+1. Set up [Better Auth](https://www.better-auth.com/docs/installation) with a database. Apply its migrations, enable `emailAndPassword: { enabled: true }` on the server and mount the auth handler at `/api/auth`. Keep the server secret on the server.
+2. [Initialize shadcn/ui](https://ui.shadcn.com/docs/installation) in your React app. The examples use `@/` for the source directory. Use your own aliases if they differ.
+3. Pick the guide for your framework. Each one installs the same auth components and includes a home page, provider, layout and dynamic route.
 
 ## Component bases
 
-Better Auth UI supports the Radix, Base UI, and React Aria bases in shadcn/ui.
-The registry uses the style in your `components.json` to install the matching components.
-Every base includes the same authentication flows, settings, and plugins.
+Keep the base your project already uses. The registry reads the `style` in `components.json` and installs the matching Radix, Base UI or React Aria components.
 
-For a new React Aria project, initialize shadcn with the Aria base:
+| Your base | Example style |
+| --- | --- |
+| Radix | `radix-nova` |
+| Base UI | `base-nova` |
+| React Aria | `aria-nova` |
 
-```bash
-bunx --bun shadcn@latest init --base aria
+If the CLI does not recognize `@better-auth-ui`, merge this entry into the `registries` object in `components.json`. Keep the placeholders as written.
+
+```json
+{
+  "registries": {
+    "@better-auth-ui": "https://better-auth-ui.com/r/{style}/{name}.json"
+  }
+}
 ```
-
-Then follow the installation steps below.
-Read the [shadcn React Aria documentation](https://ui.shadcn.com/docs/components/aria/button) for primitive APIs and composition.
 
 ## Installation
 
-<Steps>
-<Step>
-### Install the auth components
+<Cards>
+  <Card icon={<NextJS />} title="Next.js" href="/docs/shadcn/integrations/nextjs">
+    Add sign-in to an App Router layout.
+  </Card>
+  <Card icon={<TanStackStart />} title="TanStack Start" href="/docs/shadcn/integrations/tanstack-start">
+    Connect the root route and map links to TanStack Router.
+  </Card>
+</Cards>
 
-Install the authentication page components with the shadcn CLI.
+## Add a feature later
 
-<include>../../shared/ui/installation/shadcn.mdx#shared-auth</include>
+- [Account settings](/docs/shadcn/components/settings/settings) let people update their profile and password.
+- [Organizations](/docs/shadcn/plugins/organization) add members, invitations and roles.
+- [Passkeys](/docs/shadcn/plugins/passkey) add another way to sign in.
+- [Social providers](/docs/shadcn/components/auth-provider#custom-and-generic-oauth-providers) add a provider button to the existing sign-in page.
+- [React SDK](/docs/react) covers the queries and mutations behind these components.
 
-<include>../../shared/ui/index.mdx#shared-install-the-auth-components</include>
-
-</Step>
-<Step>
-
-<include>../../shared/ui/index.mdx#shared-install-settings-and-user-button-optional</include>
-
-```npm
-npx shadcn@latest add @better-auth-ui/settings @better-auth-ui/user-button
-```
-</Step>
-<Step>
-### Install everything (optional)
-
-To install all components, plugins, and email templates, run this command:
+If you want to explore every component together, run the [complete example](https://github.com/better-auth-ui/better-auth-ui/tree/main/examples/start-shadcn-example). To copy the entire registry, including plugins and email templates, run the following command in a separate project.
 
 ```npm
 npx shadcn@latest add @better-auth-ui/all
 ```
-</Step>
-</Steps>
-
-<include>../../shared/ui/index.mdx#shared-next-steps</include>
-
-<Cards>
-  <Card icon={<TanStackStart />} title="TanStack Start" href="/docs/shadcn/integrations/tanstack-start">
-    Integrate Better Auth UI with TanStack Start
-  </Card>
-  <Card icon={<NextJS />} title="Next.js" href="/docs/shadcn/integrations/nextjs">
-    Integrate Better Auth UI with Next.js
-  </Card>
-</Cards>
-
-## React Reference
-
-Each shadcn/ui component uses the shared `@better-auth-ui/react` data layer. Read the React reference to access or change authentication state directly.
-
-<Cards>
-  <Card icon={<React />} title="React Reference" href="/docs/react">
-    Hooks, queries, and mutations for every Better Auth endpoint.
-  </Card>
-</Cards>

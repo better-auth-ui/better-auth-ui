@@ -51,6 +51,7 @@
           "{projectRoot}/registry.metadata.json",
           "{projectRoot}/scripts/registry-graph.ts",
           "{projectRoot}/tests/registry-graph.test.ts",
+          "{projectRoot}/tests/registry-installation.ts",
           "{projectRoot}/vitest.registry.config.ts",
           "{projectRoot}/src/**/*",
           "{workspaceRoot}/examples/start-shadcn-baseui-example/src/**/*",

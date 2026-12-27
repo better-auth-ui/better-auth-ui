@@ -8,8 +8,7 @@ import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { commands } from "vitest/browser"
 import { AuthProvider } from "../src/components/auth/auth-provider"
-import { SignIn } from "../src/components/auth/sign-in"
-import { SignOut } from "../src/components/auth/sign-out"
+import { Auth } from "../src/components/auth/auth"
 import { SignUp } from "../src/components/auth/sign-up"
 import { EmailOtp } from "../src/components/auth/email-otp/email-otp"
 import { ForgotPassword } from "../src/components/auth/forgot-password"
@@ -36,18 +35,19 @@ let unmount: (() => void) | undefined
 
 function renderWithRealAuth(
   children: ReactNode,
-  plugins: ComponentProps<typeof AuthProvider>["plugins"] = []
+  plugins: ComponentProps<typeof AuthProvider>["plugins"] = [],
+  redirectTo = "/dashboard"
 ) {
   const navigate = vi.fn<(...args: unknown[]) => void>()
   const view = render(
     <AuthProvider
       authClient={createAuthClient({
         ...realAuthClientOptions,
-        plugins: [emailOTPClient()]
+        plugins: plugins.length > 0 ? [emailOTPClient()] : []
       })}
       navigate={navigate}
       Link={Link}
-      redirectTo="/dashboard"
+      redirectTo={redirectTo}
       plugins={plugins}
       queryClient={
         new QueryClient({
@@ -114,7 +114,7 @@ describe("sign-up and sign-in against a real Better Auth server", () => {
 
   it("shows the server's error for a wrong password, then signs in", async () => {
     await commands.seedUser(ada)
-    const { navigate } = renderWithRealAuth(<SignIn />)
+    const { navigate } = renderWithRealAuth(<Auth path="sign-in" />, [], "/")
     fill("Email", ada.email)
     fill("Password", "wrong password")
     fireEvent.click(screen.getByRole("button", { name: "Sign In" }))
@@ -129,7 +129,7 @@ describe("sign-up and sign-in against a real Better Auth server", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign In" }))
 
     await waitFor(() => {
-      expect(navigate).toHaveBeenCalledWith({ to: "/dashboard" })
+      expect(navigate).toHaveBeenCalledWith({ to: "/" })
     })
     expect(await commands.sessionEmail()).toBe(ada.email)
   })
@@ -139,7 +139,7 @@ describe("sign-up and sign-in against a real Better Auth server", () => {
     await commands.signInAs(ada)
     expect(await commands.sessionEmail()).toBe(ada.email)
 
-    const { navigate } = renderWithRealAuth(<SignOut />)
+    const { navigate } = renderWithRealAuth(<Auth path="sign-out" />, [], "/")
 
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith({
