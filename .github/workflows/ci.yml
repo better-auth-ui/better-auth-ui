@@ -41,9 +41,13 @@ jobs:
 
       - name: Verify TypeScript toolchain
         run: |
-          ./node_modules/.bin/tsrs --version | grep -q 'tsrs 7.1.0-beta.tsrs9'
-          ./node_modules/.bin/tsrs --version | grep -q '+effect-tsgo'
-          ./node_modules/.bin/tsc6 --version | grep -q 'Version 6\.'
+          tsrs=$(bun -p 'require("./package.json").devDependencies.tsrs')
+          effect=$(bun -p 'require("./package.json").devDependencies["@effect/tsgo"]')
+          compiler=$(./node_modules/.bin/tsrs --version)
+          echo "$compiler"
+          grep -Fq "tsrs $tsrs," <<< "$compiler"
+          grep -Fq "+effect-tsgo.$effect " <<< "$compiler"
+          ./node_modules/.bin/tsc6 --version | grep '^Version 6\.'
 
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
