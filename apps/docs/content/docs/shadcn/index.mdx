@@ -13,18 +13,36 @@ Add the sign-in and sign-out routes first. A successful sign-in returns to your 
 ## Prerequisites
 
 1. Set up [Better Auth](https://www.better-auth.com/docs/installation) with a database. Apply its migrations, enable `emailAndPassword: { enabled: true }` on the server and mount the auth handler at `/api/auth`. Keep the server secret on the server.
-2. [Initialize shadcn/ui](https://ui.shadcn.com/docs/installation) in your React app. The examples use `@/` for the source directory. Use your own aliases if they differ.
+2. Check for `components.json` in your app. If you already use shadcn/ui, keep your settings. Otherwise, [choose a component base](#component-bases) and run the initialization command below.
 3. Pick the guide for your framework. Each one installs the same auth components and includes a home page, provider, layout and dynamic route.
 
 ## Component bases
 
-Keep the base your project already uses. The registry reads the `style` in `components.json` and installs the matching Radix, Base UI or React Aria components.
+The registry reads the `style` in `components.json`. If you already have this file, go to [Installation](#installation).
 
-| Your base | Example style |
-| --- | --- |
-| Radix | `radix-nova` |
-| Base UI | `base-nova` |
-| React Aria | `aria-nova` |
+For a new [shadcn/ui setup](https://ui.shadcn.com/docs/installation), run one command from your app directory. These examples use Radix and the Nova preset. To use another base, replace `radix` with `base` or `aria`. Keep `nova` as the preset.
+
+**Next.js**
+
+```npm
+npx shadcn@latest init --template next --base radix --preset nova
+```
+
+**TanStack Start**
+
+```npm
+npx shadcn@latest init --template start --base radix --preset nova
+```
+
+| Component library | CLI option | Resulting `style` |
+| --- | --- | --- |
+| Radix | `--base radix` | `radix-nova` |
+| Base UI | `--base base` | `base-nova` |
+| React Aria | `--base aria` | `aria-nova` |
+
+## Installation
+
+Choose your framework below. The examples use `@/` for the source directory. Use your own aliases if they differ.
 
 If the CLI does not recognize `@better-auth-ui`, merge this entry into the `registries` object in `components.json`. Keep the placeholders as written.
 
@@ -35,8 +53,6 @@ If the CLI does not recognize `@better-auth-ui`, merge this entry into the `regi
   }
 }
 ```
-
-## Installation
 
 <Cards>
   <Card icon={<NextJS />} title="Next.js" href="/docs/shadcn/integrations/nextjs">

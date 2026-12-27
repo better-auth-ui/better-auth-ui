@@ -28,12 +28,18 @@ export const authClient = createAuthClient()
 
 ## Check the flow
 
-1. Start the app and open the sign-in route at `/auth/sign-in`. If you need a test account, create one at `/auth/sign-up` and complete any email verification your server requires.
+1. Start the app and open `/auth/sign-in`. If you need a test account, create one at `/auth/sign-up` and complete any email verification your server requires. If the app signs you in, open `/auth/sign-out` to return to the sign-in form.
 2. Enter an incorrect password for your test account. The form should show an error and stay on the sign-in page.
 3. Enter the correct password. The app should return to `/`. If you use the sample home page, it shows your email address.
 4. Open `/auth/sign-out`. You should return to `/auth/sign-in`. Visit `/` again to confirm the session ended.
 
-If sign-in returns a 404, check the framework handler at `/api/auth`. If the redirect returns a 404, check that your home route exists and that `redirectTo` points to it.
+If the check fails, use the response from the browser’s Network panel to find the next step.
+
+| What failed | What to check |
+| --- | --- |
+| The request to `/api/auth/sign-in/email` returns 404 | Check that the framework handler accepts POST requests under `/api/auth`. |
+| The form says “Too many requests” (429) | Repeated tests can hit [Better Auth’s rate limit](https://www.better-auth.com/docs/concepts/rate-limit). Wait for the number of seconds in the `X-Retry-After` response header before you try again. |
+| Sign-in succeeds but the destination returns 404 | Check that your home route exists and that `redirectTo` points to it. |
 
 </section>
 
