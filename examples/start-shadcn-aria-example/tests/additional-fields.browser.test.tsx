@@ -39,6 +39,8 @@ function ControlledField({
   const [value, setValue] = useState(initial)
   return (
     <form
+      // Keep the popup inside the viewport. React Aria closes it on page scroll.
+      className="p-6"
       onSubmit={(event) => {
         event.preventDefault()
       }}
@@ -109,7 +111,7 @@ describe("React Aria additional fields", () => {
       />
     )
     const input = screen.getByRole("combobox", { name: "Color" })
-    await userEvent.fill(input, "Blu")
+    await userEvent.type(input, "Blu")
     const blue = await screen.findByRole("option", { name: "Blue" })
     await waitFor(() => {
       expect(screen.queryByRole("option", { name: "Red" })).toBeNull()
