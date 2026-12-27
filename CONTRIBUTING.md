@@ -16,11 +16,12 @@ Use Bun for this Nx workspace. Install the locked dependencies from the reposito
 
 ```bash
 bun install --frozen-lockfile
-bunx lefthook install
+bunx --no-install lefthook install
+bunx --no-install lefthook validate
+bunx --no-install lefthook check-install
 ```
 
 Run the commands below from the repository root unless a command names another directory.
-On Windows, use `gradlew.bat` in place of `./gradlew` for Gradle commands.
 
 ## Repository layout
 
