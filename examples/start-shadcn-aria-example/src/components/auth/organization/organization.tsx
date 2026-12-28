@@ -134,15 +134,24 @@ export function Organization({
       className={cn("w-full gap-4 md:gap-6", className)}
     >
       <div className={cn(hideNav && "hidden")}>
-        <TabsList aria-label={localization.settings.settings}>
-          <TabsTrigger id="settings" className="gap-1">
+        <TabsList
+          className="max-w-full min-h-fit flex-wrap gap-y-1"
+          aria-label={localization.settings.settings}
+        >
+          <TabsTrigger
+            className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+            id="settings"
+          >
             <SettingsIcon className="text-muted-foreground" />
 
             {localization.settings.settings}
           </TabsTrigger>
 
           {teams && (
-            <TabsTrigger id="teams" className="gap-1">
+            <TabsTrigger
+              className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+              id="teams"
+            >
               <TeamsIcon className="text-muted-foreground" />
               {organizationLocalization.teams}
             </TabsTrigger>
@@ -150,9 +159,9 @@ export function Organization({
 
           {rolesEnabled && (
             <TabsTrigger
+              className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
               isDisabled={canReadRoles.isPending || !canReadRoles.data?.success}
               id="roles"
-              className="gap-1"
             >
               <RolesIcon className="text-muted-foreground" />
               {organizationLocalization.roles}
@@ -160,12 +169,19 @@ export function Organization({
           )}
 
           {extensionTabs.map((tab) => (
-            <TabsTrigger key={tab.id} id={tab.id}>
+            <TabsTrigger
+              className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+              key={tab.id}
+              id={tab.id}
+            >
               {tab.label}
             </TabsTrigger>
           ))}
 
-          <TabsTrigger id="people" className="gap-1">
+          <TabsTrigger
+            className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+            id="people"
+          >
             <UserIcon className="text-muted-foreground" />
 
             {organizationLocalization.people}

@@ -127,18 +127,30 @@ export function Settings(props: SettingsProps) {
             value={currentView()}
           >
             <div class={cn(props.hideNav && "hidden")}>
-              <TabsList aria-label={auth.localization.settings.settings}>
-                <TabsTrigger value="account">
+              <TabsList
+                class="max-w-full min-h-fit flex-wrap gap-y-1"
+                aria-label={auth.localization.settings.settings}
+              >
+                <TabsTrigger
+                  class="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+                  value="account"
+                >
                   <UserRound aria-hidden="true" class="text-muted-foreground" />
                   {auth.localization.settings.account}
                 </TabsTrigger>
-                <TabsTrigger value="security">
+                <TabsTrigger
+                  class="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+                  value="security"
+                >
                   <Shield aria-hidden="true" class="text-muted-foreground" />
                   {auth.localization.settings.security}
                 </TabsTrigger>
                 <For each={pluginTabs()}>
                   {(tab) => (
-                    <TabsTrigger value={tab.view}>
+                    <TabsTrigger
+                      class="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+                      value={tab.view}
+                    >
                       <tab.tabLabel />
                     </TabsTrigger>
                   )}

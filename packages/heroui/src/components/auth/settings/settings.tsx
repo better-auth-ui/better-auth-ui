@@ -81,15 +81,12 @@ export function Settings({
       <Tabs.ListContainer>
         <Tabs.List
           aria-label={localization.settings.settings}
-          className="max-w-fit overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          className="w-fit min-w-0 max-w-full flex-wrap gap-y-1"
         >
           <Tabs.Tab
             id="account"
             href={`${basePaths.settings}/${viewPaths.settings.account}`}
-            className="gap-2"
-            onPress={(e) => {
-              e.target.scrollIntoView({ behavior: "smooth", inline: "center" })
-            }}
+            className="h-auto min-h-8 w-auto grow gap-2 whitespace-normal"
           >
             <Person className="text-muted" />
 
@@ -101,10 +98,7 @@ export function Settings({
           <Tabs.Tab
             id="security"
             href={`${basePaths.settings}/${viewPaths.settings.security}`}
-            className="gap-2"
-            onPress={(e) => {
-              e.target.scrollIntoView({ behavior: "smooth", inline: "center" })
-            }}
+            className="h-auto min-h-8 w-auto grow gap-2 whitespace-normal"
           >
             <Shield className="text-muted" />
 
@@ -120,13 +114,7 @@ export function Settings({
                   key={`${plugin.id}-${settingsTab.view}`}
                   id={settingsTab.view}
                   href={`${basePaths.settings}/${plugin.viewPaths?.settings?.[settingsTab.view]}`}
-                  className="gap-2"
-                  onPress={(e) => {
-                    e.target.scrollIntoView({
-                      behavior: "smooth",
-                      inline: "center"
-                    })
-                  }}
+                  className="h-auto min-h-8 w-auto grow gap-2 whitespace-normal"
                 >
                   {settingsTab.label}
 

@@ -135,10 +135,14 @@ export function Organization({
       className={cn("w-full gap-4 md:gap-6", className)}
     >
       <div className={cn(hideNav && "hidden")}>
-        <TabsList aria-label={localization.settings.settings}>
+        <TabsList
+          className="max-w-full min-h-fit flex-wrap gap-y-1"
+          aria-label={localization.settings.settings}
+        >
           <TabsTrigger
+            className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
             value="settings"
-            className="gap-1"
+
             onClick={() => {
               navigate({
                 to: slug
@@ -154,8 +158,9 @@ export function Organization({
 
           {teams && (
             <TabsTrigger
+              className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
               value="teams"
-              className="gap-1"
+
               onClick={() => {
                 navigate({
                   to: slug
@@ -171,9 +176,10 @@ export function Organization({
 
           {rolesEnabled && (
             <TabsTrigger
+              className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
               disabled={canReadRoles.isPending || !canReadRoles.data?.success}
               value="roles"
-              className="gap-1"
+
               onClick={() => {
                 navigate({
                   to: slug
@@ -189,6 +195,7 @@ export function Organization({
 
           {extensionTabs.map((tab) => (
             <TabsTrigger
+              className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
               key={tab.id}
               value={tab.id}
               onClick={() => {
@@ -204,8 +211,9 @@ export function Organization({
           ))}
 
           <TabsTrigger
+            className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
             value="people"
-            className="gap-1"
+
             onClick={() => {
               navigate({
                 to: slug
