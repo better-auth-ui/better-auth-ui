@@ -143,7 +143,7 @@ try {
     const bin = join(scratch, "bin")
     await mkdir(bin)
     const locals = {
-      effect: "4.2.0",
+      effect: "4.2.2",
       "tailwind-merge": "3.4.0",
       "better-auth": "1.7.30"
     }

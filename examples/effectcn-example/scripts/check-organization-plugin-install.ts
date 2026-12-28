@@ -841,7 +841,7 @@ for (const spec of packages) {
           packageManager: "npm@11.0.0",
           type: "module",
           dependencies: {
-            effect: "4.2.0",
+            effect: "4.2.2",
             "tailwind-merge": "3.4.0",
             ...(item === "organization-plugin"
               ? { "better-auth": "1.7.30", "@better-auth/passkey": "1.7.30" }

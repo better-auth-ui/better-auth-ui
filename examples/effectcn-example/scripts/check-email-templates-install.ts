@@ -26,7 +26,7 @@ const isItem = Schema.is(
     )
   })
 )
-const version = "4.2.0"
+const version = "4.2.2"
 const example = fileURLToPath(new URL("../", import.meta.url))
 const modules = join(example, "../../node_modules")
 const scratch = await mkdtemp(join(tmpdir(), "effectcn-email-install-"))

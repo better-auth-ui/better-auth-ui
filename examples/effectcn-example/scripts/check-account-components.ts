@@ -225,7 +225,7 @@ try {
           name: "account-component-consumer",
           type: "module",
           dependencies: {
-            effect: "4.2.0",
+            effect: "4.2.2",
             "tailwind-merge": "3.4.0",
             "@better-auth-ui/core": "1.7.35",
             "@better-auth-ui/effect-ui": "1.7.35"
