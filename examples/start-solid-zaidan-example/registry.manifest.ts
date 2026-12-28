@@ -1,3 +1,5 @@
+import example from "./package.json" with { type: "json" }
+
 export type SolidRegistryFile = {
   path: `src/${string}`
   type: "registry:component" | "registry:lib" | "registry:file" | "registry:ui"
@@ -28,14 +30,14 @@ const solidDependencies = [
   "@tanstack/solid-router",
   "better-auth",
   "lucide-solid",
-  "solid-sonner",
+  `solid-sonner@${example.dependencies["solid-sonner"]}`,
   "solid-js"
 ]
 
 const zaidanUiDependencies = [
   "@corvu/calendar",
   "@corvu/otp-field",
-  "@kobalte/core",
+  `@kobalte/core@${example.dependencies["@kobalte/core"]}`,
   "class-variance-authority",
   "cn",
   "date-fns"
@@ -474,6 +476,7 @@ const solidRegistryBaseManifest = {
         ...solidAuthDependencies,
         "@better-auth/infra@latest",
         "@tanstack/solid-pacer",
+        "@tanstack/solid-store",
         "@tanstack/solid-table"
       ],
       registryDependencies: [
@@ -582,6 +585,7 @@ const solidRegistryBaseManifest = {
       dependencies: [
         ...solidAuthDependencies,
         "@better-auth/api-key",
+        "@tanstack/solid-store",
         "@tanstack/solid-table"
       ],
       files: [
@@ -793,6 +797,7 @@ const solidRegistryBaseManifest = {
       name: "active-sessions",
       type: "registry:component",
       title: "Solid Active Sessions",
+      dependencies: [...solidAuthDependencies, "bowser"],
       description: "Solid active sessions management card.",
       files: [
         ...reauthenticationFiles,
@@ -985,6 +990,7 @@ const solidRegistryBaseManifest = {
       dependencies: [
         ...solidAuthDependencies,
         "@tanstack/solid-pacer",
+        "@tanstack/solid-store",
         "@tanstack/solid-table"
       ],
       registryDependencies: [
@@ -1043,7 +1049,13 @@ const solidRegistryBaseManifest = {
       title: "Solid Organization",
       description:
         "Solid organization setup with direct invitation acceptance, settings tab, organization switcher, and slug route shell.",
-      dependencies: [...solidAuthDependencies, "@tanstack/solid-table"],
+      dependencies: [
+        ...solidAuthDependencies,
+        "@solid-primitives/debounce",
+        "@tanstack/solid-start",
+        "@tanstack/solid-store",
+        "@tanstack/solid-table"
+      ],
       registryDependencies: [
         betterAuthSolidRegistryDependency("user-view"),
         betterAuthSolidRegistryDependency("additional-field")

@@ -9,85 +9,276 @@ import { Cards, Card } from 'fumadocs-ui/components/card'
 
 ## Prerequisites
 
-Complete the [Quick Start](/docs/zaidan) guide first.
+Follow the [Quick Start](/docs/zaidan) through the auth install. You can leave out settings, the user button and all plugins for now.
 
-Solid/Zaidan components require a Solid app with Better Auth UI runtime configuration. Registry entries such as `solid/auth.json` install copied components.
-
-Your application still owns `createAuthClient`, `QueryClient`, router navigation, and the `AuthProvider` configuration.
+In `vite.config.ts`, add `ssr: { noExternal: ["@better-auth-ui/solid"] }` to your Vite config. Keep `tanstackStart()` before `viteSolid({ ssr: true })` in the plugins array. This lets Vite compile Solid components for server rendering.
 
 ## Integration
 
 <Steps>
 <Step>
-### Configure AuthProvider
+### Create the browser client
 
-Configure `AuthProvider` with TanStack Router navigation. Pass the Solid Query client from the route context.
+Use the same origin as your Better Auth handler. Keep the database and server secret in the server configuration.
 
-```tsx title="components/providers.tsx" file=<rootDir>/../../examples/start-solid-zaidan-example/src/components/providers.tsx
+```ts title="src/lib/auth-client.ts"
+import { createAuthClient } from "better-auth/solid"
+
+export const authClient = createAuthClient()
 ```
-
-The `navigate` prop connects Better Auth UI to TanStack Router. Zaidan installs Solid components, but your application owns the provider configuration.
 
 </Step>
 <Step>
-### Update the Root Route
+### Connect the router
 
-Wrap your application with `Providers` in the root route. Pass the route `queryClient` to the provider.
+Create a query client inside the router factory so requests never share a session cache. TanStack Start generates the route tree when you run the app.
 
-```tsx title="routes/__root.tsx" file=<rootDir>/../../examples/start-solid-zaidan-example/src/routes/__root.tsx
+```tsx title="src/router.tsx"
+import { QueryClient } from "@tanstack/solid-query"
+import { createRouter } from "@tanstack/solid-router"
+import { routeTree } from "./routeTree.gen"
+
+export function getRouter() {
+  const queryClient = new QueryClient()
+  return createRouter({
+    routeTree,
+    context: { queryClient }
+  })
+}
+
+declare module "@tanstack/solid-router" {
+  interface Register {
+    router: ReturnType<typeof getRouter>
+  }
+}
 ```
 
-The root route also imports the global Tailwind v4 stylesheet. It renders shared interface elements such as the header.
+</Step>
+<Step>
+### Configure AuthProvider
+
+Pass the router’s query client to the provider. Keep the children inside a function so they run in the auth context.
+
+```tsx title="src/components/providers.tsx"
+import type { AuthLinkProps } from "@better-auth-ui/solid"
+import type { QueryClient } from "@tanstack/solid-query"
+import { Link, useNavigate } from "@tanstack/solid-router"
+import { type JSX, splitProps } from "solid-js"
+import { Toaster } from "solid-sonner"
+import { AuthProvider } from "@/components/auth/auth-provider"
+import { authClient } from "@/lib/auth-client"
+
+function AuthLink(props: AuthLinkProps) {
+  const [local, rest] = splitProps(props, ["href"])
+  return <Link {...rest} to={local.href} />
+}
+
+export function Providers(props: {
+  queryClient: QueryClient
+  children: () => JSX.Element
+}) {
+  const navigate = useNavigate()
+  return (
+    <AuthProvider
+      authClient={authClient}
+      queryClient={props.queryClient}
+      Link={AuthLink}
+      navigate={(options) => void navigate(options)}
+      redirectTo="/"
+    >
+      {() => (
+        <>
+          {props.children()}
+          <Toaster />
+        </>
+      )}
+    </AuthProvider>
+  )
+}
+```
+
+```tsx title="src/routes/__root.tsx"
+import type { QueryClient } from "@tanstack/solid-query"
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Outlet,
+  Scripts
+} from "@tanstack/solid-router"
+import type { JSX } from "solid-js"
+import { HydrationScript } from "solid-js/web"
+import { Providers } from "@/components/providers"
+import "../styles.css"
+
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  component: Outlet,
+  head: () => ({
+    meta: [
+      { charset: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" }
+    ]
+  }),
+  shellComponent: RootDocument
+})
+
+function RootDocument(props: { children: JSX.Element }) {
+  const context = Route.useRouteContext()
+  return (
+    <html lang="en">
+      <head>
+        <HydrationScript />
+      </head>
+      <body>
+        <HeadContent />
+        <Providers queryClient={context().queryClient}>
+          {() => props.children}
+        </Providers>
+        <Scripts />
+      </body>
+    </html>
+  )
+}
+```
 
 </Step>
 <Step>
 ### Create the Auth Page
 
-Install the composed authentication registry entry. Then create a dynamic page that selects the authentication view from the URL segment.
+The route accepts the built-in paths and returns a 404 for an unknown path.
 
-<include>../../../shared/ui/installation/zaidan.mdx#shared-auth</include>
+```tsx title="src/routes/auth/$path.tsx"
+import { viewPaths } from "@better-auth-ui/core"
+import { createFileRoute, notFound } from "@tanstack/solid-router"
+import { Auth } from "@/components/auth/auth"
 
-```tsx title="routes/auth/$path.tsx" file=<rootDir>/../../examples/start-solid-zaidan-example/src/routes/auth/$path.tsx
+const paths = new Set<string>(Object.values(viewPaths.auth))
+
+export const Route = createFileRoute("/auth/$path")({
+  beforeLoad({ params }) {
+    if (!paths.has(params.path)) throw notFound()
+  },
+  component: AuthPage
+})
+
+function AuthPage() {
+  const params = Route.useParams()
+  return <main class="flex justify-center p-6"><Auth path={params().path} /></main>
+}
 ```
-
-<include>../../../shared/ui/integrations/tanstack-start.mdx#shared-create-the-auth-page</include>
 
 </Step>
 <Step>
-### Create the Settings Page
+### Check the session
 
-If you installed the settings registry entry, create a dynamic settings route for the URL segment.
+Use the home page as the destination after sign-in. Wait for the browser before reading the session here. Use a server check for protected data.
 
-<include>../../../shared/ui/integrations/tanstack-start.mdx#shared-create-the-settings-page</include>
+```tsx title="src/routes/index.tsx"
+import { useSession } from "@better-auth-ui/solid"
+import { ClientOnly, createFileRoute } from "@tanstack/solid-router"
+import { Show } from "solid-js"
+import { authClient } from "@/lib/auth-client"
 
-<include>../../../shared/ui/installation/zaidan.mdx#shared-settings</include>
+export const Route = createFileRoute("/")({ component: Home })
 
-```tsx title="routes/settings/$path.tsx" file=<rootDir>/../../examples/start-solid-zaidan-example/src/routes/settings/$path.tsx
+function Home() {
+  return (
+    <ClientOnly fallback={<p>Checking your session…</p>}>
+      <SessionLinks />
+    </ClientOnly>
+  )
+}
+
+function SessionLinks() {
+  const session = useSession(authClient)
+  return (
+    <main>
+      <Show when={!session.isPending} fallback={<p>Checking your session…</p>}>
+        <Show when={session.data} fallback={<a href="/auth/sign-in">Sign in</a>}>
+          {(data) => (
+            <>
+              <p>Signed in as {data().user.email}</p>
+              <a href="/auth/sign-out">Sign out</a>
+            </>
+          )}
+        </Show>
+      </Show>
+    </main>
+  )
+}
 ```
 
-The `viewPaths.settings` object contains the base segments `account` and `security`. Plugin registry entries can add segments through their local configuration.
-
-</Step>
-<Step>
-### Add the User Button (optional)
-
-If the application shell needs a signed-in user menu, install the composed user button registry entry.
-
-<include>../../../shared/ui/installation/zaidan.mdx#shared-user-button</include>
-
-The example application renders the button in the header. The copied Solid component supports SSR.
-
-It renders a lightweight shell first. Then it creates session queries after the component mounts.
+Open `/auth/sign-up` and create a test account. Check that the home page shows your email after a reload. Sign out, then use `/auth/sign-in` to sign back in.
 
 </Step>
 </Steps>
+
+## Add settings (optional)
+
+<include>../../../shared/ui/installation/zaidan.mdx#shared-settings</include>
+
+Keep the existing provider. Check the session before loading the account or security page.
+
+```tsx title="src/routes/settings/$path.tsx"
+import { ensureSession, viewPaths } from "@better-auth-ui/core"
+import { ensureSessionServer } from "@better-auth-ui/core/server"
+import { createFileRoute, notFound, redirect } from "@tanstack/solid-router"
+import { createIsomorphicFn } from "@tanstack/solid-start"
+import { getRequestHeaders } from "@tanstack/solid-start/server"
+
+import { Settings } from "@/components/auth/settings/settings"
+import { auth } from "@/lib/auth"
+import { authClient } from "@/lib/auth-client"
+
+const validSettingsPaths = new Set<string>(Object.values(viewPaths.settings))
+
+export const Route = createFileRoute("/settings/$path")({
+  async beforeLoad({ params: { path }, context: { queryClient }, location }) {
+    if (!validSettingsPaths.has(path)) {
+      throw notFound()
+    }
+
+    const ensureSessionIso = createIsomorphicFn()
+      .server(() =>
+        ensureSessionServer(queryClient, auth, { headers: getRequestHeaders() })
+      )
+      .client(() => ensureSession(queryClient, authClient))
+
+    const session = await ensureSessionIso()
+
+    if (!session) {
+      throw redirect({
+        to: "/auth/$path",
+        params: { path: "sign-in" },
+        search: { redirectTo: location.href }
+      })
+    }
+
+    return { session }
+  },
+  component: SettingsPage
+})
+
+const path = () => Route.useParams()().path
+
+function SettingsPage() {
+  return (
+    <div class="mx-auto w-full max-w-3xl p-4 md:p-6">
+      <Settings path={path()} />
+    </div>
+  )
+}
+```
+
+Visit `/settings/account`, change your name and reload. Open **Security** to check the second tab. If you also need a user menu, install it separately.
+
+<include>../../../shared/ui/installation/zaidan.mdx#shared-user-button</include>
 
 <include>../../../shared/ui/integrations/tanstack-start.mdx#shared-protecting-routes</include>
 
 ```tsx title="routes/dashboard.tsx"
 import { ensureSession } from "@better-auth-ui/core"
 import { ensureSessionServer } from "@better-auth-ui/core/server"
-import { createFileRoute, A, redirect } from "@tanstack/solid-router"
+import { createFileRoute, Link, redirect } from "@tanstack/solid-router"
 import { createIsomorphicFn } from "@tanstack/solid-start"
 import { getRequestHeaders } from "@tanstack/solid-start/server"
 
@@ -123,9 +314,9 @@ function Dashboard() {
   return (
     <div class="flex flex-col items-center my-auto">
       <h1 class="text-2xl">Hello, {session.user.email}</h1>
-      <A to="/auth/$path" params={{ path: "sign-out" }}>
+      <Link to="/auth/$path" params={{ path: "sign-out" }}>
         Sign Out
-      </A>
+      </Link>
     </div>
   )
 }
@@ -139,7 +330,7 @@ function Dashboard() {
 
 ```tsx title="routes/dashboard.tsx"
 import { useAuthenticate } from "@better-auth-ui/solid"
-import { createFileRoute, A } from "@tanstack/solid-router"
+import { createFileRoute, Link } from "@tanstack/solid-router"
 import { Show } from "solid-js"
 
 import { authClient } from "@/lib/auth-client"
@@ -163,9 +354,9 @@ function Dashboard() {
       {(currentSession) => (
         <div class="flex flex-col items-center my-auto">
           <h1 class="text-2xl">Hello, {currentSession().user.email}</h1>
-          <A to="/auth/$path" params={{ path: "sign-out" }}>
+          <Link to="/auth/$path" params={{ path: "sign-out" }}>
             Sign Out
-          </A>
+          </Link>
         </div>
       )}
     </Show>
