@@ -8,6 +8,7 @@ import {
 import { readDocsTree } from "../src/lib/docs-content"
 
 type Framework = "nextjs" | "tanstack-start"
+type Plugin = "organization" | "passkey"
 
 // Use the composed MDX so a changed include or a demo-only import can break
 // the test. The later route-protection examples are alternative applications.
@@ -37,10 +38,38 @@ async function guideFiles(framework: Framework, settings: boolean) {
   return { files, commands }
 }
 
+// Only the first setup uses the default routes. Later examples opt into
+// slug-based URLs and custom roles.
+async function addPluginFiles(
+  files: Map<string, string>,
+  framework: Framework,
+  plugin: Plugin
+) {
+  const { tree } = await readDocsTree(
+    resolve(import.meta.dirname, `../content/docs/shadcn/plugins/${plugin}.mdx`)
+  )
+  const required = new Set(["lib/auth.ts", "lib/auth-client.ts"])
+  if (plugin === "organization") {
+    required.add("components/header.tsx")
+    for (const route of ["settings", "organization"]) {
+      required.add(
+        framework === "nextjs"
+          ? `app/${route}/[path]/page.tsx`
+          : `routes/${route}/$path.tsx`
+      )
+    }
+  }
+  visit(tree, "code", (node) => {
+    const target = node.meta?.match(/title="([^"]+)"/u)?.[1]
+    if (target && required.delete(target)) files.set(target, node.value)
+  })
+  expect([...required]).toStrictEqual([])
+}
+
 it.each([
   ...bases.flatMap(([base, registry, sourceRoot]) =>
     (["nextjs", "tanstack-start"] as const).flatMap((framework) =>
-      (["auth", "settings"] as const).map(
+      (["auth", "settings", "organization", "passkey"] as const).map(
         (entryName) =>
           [base, framework, entryName, registry, sourceRoot] as const
       )
@@ -49,7 +78,7 @@ it.each([
 ])(
   "typechecks a standalone %s %s %s installation",
   async (_, framework, entryName, registry, sourceRoot) => {
-    const settings = entryName === "settings"
+    const settings = entryName !== "auth"
     const { files, commands } = await guideFiles(framework, settings)
     const entries = settings ? ["auth", "settings"] : ["auth"]
     const next = framework === "nextjs"
@@ -74,6 +103,10 @@ it.each([
         entries.map((entry) => `npx shadcn@latest add @better-auth-ui/${entry}`)
       )
     )
+    if (entryName === "organization" || entryName === "passkey") {
+      await addPluginFiles(files, framework, entryName)
+      entries.push(entryName)
+    }
     expect(
       await typecheckInstallation(registry, sourceRoot, entries, files)
     ).toBe("")

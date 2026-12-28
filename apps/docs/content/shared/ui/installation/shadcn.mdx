@@ -47,10 +47,12 @@ If the check fails, use the response from the browser’s Network panel to find 
 
 ## Add one feature at a time
 
+If the CLI asks about an existing component, keep your changes and review the differences. Wait for the list of added and skipped files before you import the plugin. Use `--dry-run` to preview changes.
+
 | Feature | What to install | Server and client setup | What to check |
 | --- | --- | --- | --- |
-| [Organizations](/docs/shadcn/plugins/organization) | `npx shadcn@latest add @better-auth-ui/organization` | Enable `organization()`, apply its migrations, add `organizationClient()` to the auth client and register `organizationPlugin()` on the provider. Mount the organization routes in the guide. | Create an organization and open its members page. |
-| [Passkeys](/docs/shadcn/plugins/passkey) | `npx shadcn@latest add @better-auth-ui/passkey` | Configure `passkey()` and its database tables. Add `passkeyClient()` to the client and `passkeyPlugin()` to the provider. Use localhost or HTTPS. | Install settings first. Register a passkey in security settings and sign in with it. |
+| [Organizations](/docs/shadcn/plugins/organization) | `npx shadcn@latest add @better-auth-ui/organization` | Add settings first. Enable `organization()`, apply its migrations, add `organizationClient()` to the auth client and register `organizationPlugin()` on the provider. Mount the organization routes in the guide. | Create an organization and open its members page. |
+| [Passkeys](/docs/shadcn/plugins/passkey) | `npx shadcn@latest add @better-auth-ui/passkey` | Install `@better-auth/passkey` and add its database tables. Configure `passkey()` on the server. Add `passkeyClient()` to the client and `passkeyPlugin()` to the provider. Use localhost or HTTPS. | Install settings first. Register a passkey in security settings and sign in with it. |
 | [GitHub sign-in](https://www.better-auth.com/docs/authentication/github) | The auth install includes the button. | Configure GitHub credentials and its callback on the server. Add `socialProviders={["github"]}` to `AuthProvider`. The default client already supports it. | Select GitHub on the sign-in page. After consent, you should return to `/`. |
 
 </section>

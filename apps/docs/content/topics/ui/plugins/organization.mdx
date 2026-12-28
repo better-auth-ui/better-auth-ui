@@ -66,6 +66,8 @@ export const auth = betterAuth({
 })
 ```
 
+Apply the [organization schema changes](https://better-auth.com/docs/plugins/organization#migrate-the-database) with your database adapter before you start the app.
+
 </Step>
 
 <Step>
@@ -203,7 +205,7 @@ This drops the following into your codebase:
 <DocVariant name="heroui">
 ### Allow the invitation auth path
 
-The organization plugin registers a direct invitation view at `/auth/accept-invitation`. Include its auth path in any route allow-list that wraps `<Auth path={path} />`:
+Include `/auth/accept-invitation` in the paths that your auth route accepts.
 </DocVariant>
 
 ```tsx doc-variant="heroui" title="routes/auth/$path.tsx"
@@ -224,7 +226,7 @@ Invitation links use `/auth/accept-invitation?invitationId=<id>`. Signed-out rec
 <DocVariant name="shadcn">
 ### Register the UI plugin
 
-Pass `organizationPlugin()` to `<AuthProvider>` so the organizations settings tab, the `<Organization />` shell, and `<OrganizationSwitcher />` can read plugin localization and view paths:
+Add `organizationPlugin()` to the `plugins` array on your existing `<AuthProvider>`. Keep the router, query client and any other plugins you already configured.
 </DocVariant>
 
 ```tsx doc-variant="shadcn" title="components/providers.tsx"
@@ -330,19 +332,21 @@ export function Header() {
 <DocVariant name="shadcn zaidan">
 ### Allow the invitation auth path
 
-The organization plugin registers a direct invitation view at `/auth/accept-invitation`. Include its auth path in any route allow-list that wraps `<Auth path={path} />`:
+Include `/auth/accept-invitation` in the paths that your auth route accepts.
 </DocVariant>
 
-```tsx doc-variant="shadcn" title="routes/auth/$path.tsx"
-import { viewPaths } from "@better-auth-ui/core"
+<DocVariant name="shadcn">
+In the [Next.js](/docs/shadcn/integrations/nextjs) starter, edit `app/auth/[path]/page.tsx`. In [TanStack Start](/docs/shadcn/integrations/tanstack-start), edit `routes/auth/$path.tsx`. Add the plugin import and replace the `paths` declaration. Keep the route and its check for unknown paths.
+</DocVariant>
 
-import { Auth } from "@/components/auth/auth"
+```ts doc-variant="shadcn"
+import { viewPaths } from "@better-auth-ui/core"
 import { organizationPlugin } from "@/lib/auth/organization-plugin"
 
-const validAuthPaths = [
+const paths = new Set<string>([
   ...Object.values(viewPaths.auth),
   ...Object.values(organizationPlugin().viewPaths.auth) // [!code highlight]
-]
+])
 ```
 
 ```tsx doc-variant="zaidan" title="src/routes/auth/$path.tsx"
@@ -497,44 +501,31 @@ export default async function SettingsPage({
 `/settings/organizations` now renders `<OrganizationsSettings />`: the list of organizations the user belongs to plus pending invitations.
 </DocVariant>
 
-<DocVariant name="shadcn">
+<DocVariant name="shadcn zaidan">
 ### Mount the organization switcher
 
-Add `<OrganizationSwitcher />` to the application shell, usually next to `<UserButton />` in the header.
-
-It shows the selected organization and provides switch and create actions:
+Render `<Header />` inside your provider on a page for signed-in users. The switcher shows the active organization and lets you create or select one.
 </DocVariant>
 
-```tsx doc-variant="shadcn" title="components/header.tsx" {2,7}
-import { UserButton } from "@/components/auth/user/user-button"
+```tsx doc-variant="shadcn" title="components/header.tsx" {1,6}
 import { OrganizationSwitcher } from "@/components/auth/organization/organization-switcher"
 
 export function Header() {
   return (
-    <header className="flex items-center justify-between gap-3 p-4">
+    <header className="p-4">
       <OrganizationSwitcher />
-
-      <UserButton />
     </header>
   )
 }
 ```
 
-<DocVariant name="zaidan">
-### Mount the organization switcher
-
-Drop `<OrganizationSwitcher />` into your app shell: typically in the header next to `<UserButton />`. It shows the active organization, lets users switch between organizations, and exposes a "Create organization" entry.
-</DocVariant>
-
-```tsx doc-variant="zaidan" title="src/components/header.tsx" {2,7}
+```tsx doc-variant="zaidan" title="src/components/header.tsx" {1,6}
 import { OrganizationSwitcher } from "@/components/auth/organization/organization-switcher"
-import { UserButton } from "@/components/auth/user/user-button"
 
 export function Header() {
   return (
-    <header class="flex items-center justify-between gap-3 p-4">
+    <header class="p-4">
       <OrganizationSwitcher />
-      <UserButton />
     </header>
   )
 }
@@ -553,7 +544,11 @@ Mount a dynamic route at `/organization/<path>` that renders `<Organization />` 
 <DocVariant name="shadcn">
 ### Allow the `organizations` settings path
 
-The plugin contributes an `organizations` segment to `viewPaths.settings`. Spread `organizationPlugin().viewPaths.settings` into your settings route's allowed-path set so `/settings/organizations` resolves correctly:
+Install [settings](/docs/shadcn/components/settings/settings) if you skipped that step in the starter. Then include the plugin’s settings paths so `/settings/organizations` shows your organizations and pending invitations.
+
+```npm
+npx shadcn@latest add @better-auth-ui/settings
+```
 </DocVariant>
 
 <Tabs doc-variant="heroui shadcn" defaultValue="tanstack-start">
@@ -1058,7 +1053,12 @@ function OrganizationPage() {
 </Steps>
 
 <DocVariant name="heroui shadcn">
-Users can now create organizations from `/settings/organizations`. They can use the header switcher and manage members or invitations at `/organization/<path>`.
+## Check the organization flow
+
+1. Sign in, open the switcher and select **Create organization**.
+2. Enter a name, check the suggested slug and create the organization.
+3. Open `/settings/organizations` and check that your organization appears.
+4. Open `/organization/people`. Your account should appear under **Members** after a reload.
 
 ## Slug-based routes
 

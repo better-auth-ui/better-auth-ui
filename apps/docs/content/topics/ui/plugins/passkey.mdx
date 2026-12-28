@@ -22,7 +22,13 @@ It contributes:
 
 ### Install the Better Auth plugin
 
-Install the [`@better-auth/passkey`](https://www.better-auth.com/docs/plugins/passkey) package and add it to your Better Auth server config:
+Install the [passkey plugin](https://better-auth.com/docs/plugins/passkey) for your version of Better Auth.
+
+```npm
+npm install @better-auth/passkey
+```
+
+Add `passkey()` to your server plugins. Then apply the [database migration](https://better-auth.com/docs/plugins/passkey#migrate-the-database) for your adapter.
 
 ```ts doc-variant="heroui shadcn" title="lib/auth.ts"
 import { betterAuth } from "better-auth"
@@ -155,7 +161,7 @@ This drops the following into your codebase:
 ### Register the plugin
 
 <DocVariant name="shadcn">
-Pass `passkeyPlugin()` to `<AuthProvider>`:
+Add `passkeyPlugin()` to the `plugins` array on your existing `<AuthProvider>`. Keep your router, query client and any other plugins.
 </DocVariant>
 
 ```tsx doc-variant="shadcn" title="components/providers.tsx"
@@ -164,7 +170,6 @@ import { AuthProvider } from "@/components/auth/auth-provider"
 
 <AuthProvider
   authClient={authClient}
-  navigate={navigate}
   plugins={[passkeyPlugin()]} // [!code highlight]
 >
   {children}
@@ -200,6 +205,17 @@ When the plugin is registered, `<SignIn />` can render `<PasskeyButton />`, and 
 </Step>
 
 </Steps>
+
+<DocVariant name="shadcn">
+## Check passkey sign-in
+
+Use `localhost` or an HTTPS origin and a browser with a passkey authenticator. If you skipped [settings](/docs/shadcn/components/settings/settings), add the settings route from your framework guide first.
+
+1. Sign in with your password and open `/settings/security`.
+2. Select **Add passkey**, name the device and follow the browser prompt.
+3. Reload the page. The new passkey should still appear.
+4. Sign out and select **Continue with Passkey**. Complete the prompt to return to the same account.
+</DocVariant>
 
 <DocVariant name="zaidan">
 ## Runtime prerequisites
