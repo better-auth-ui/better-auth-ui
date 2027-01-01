@@ -24,8 +24,20 @@ describe("shared documentation", () => {
   it("keeps includes in separate blocks and fragment IDs separate from heading anchors", async () => {
     const failures: string[] = []
 
-    for (const path of await mdxFiles(contentRoot)) {
-      const tree = docsProcessor.parse(await readFile(path, "utf8"))
+    const paths = await mdxFiles(contentRoot)
+    const sources = await Promise.all(
+      paths.map((path) => readFile(path, "utf8"))
+    )
+    for (const [index, path] of paths.entries()) {
+      const source = sources[index]
+      // Only includes and shared sections have contracts in this test. The next
+      // test still sends every routed page through the full MDX transform.
+      if (
+        !source ||
+        (!source.includes("<include") && !source.includes("<section"))
+      )
+        continue
+      const tree = docsProcessor.parse(source)
       const isFragment = path.startsWith(join(contentRoot, "shared"))
       const sectionIds = new Set<string>()
 

@@ -1,0 +1,59 @@
+---
+title: Account settings
+description: Read a profile, update account details and switch between signed-in accounts.
+---
+
+## Read the current account
+
+Provide `accountSettingsLayer()` once to the component that runs these Commands. It uses same-origin fetch, not the client in [Auth Settings](/docs/effect-ui/reference/auth-layer). Your app must implement the routes under `accountSettingsApiPath` (`/api/auth/account-settings`) and authorize each request. Installing Better Auth alone does not create them.
+
+```ts
+import {
+  accountSettingsLayer,
+  ReadAccountSettings,
+  UpdateAccountProfile
+} from "@better-auth-ui/effect-ui"
+import { Effect } from "effect"
+
+const account = accountSettingsLayer()
+
+export const loadAccount = ReadAccountSettings.make().effect.pipe(
+  Effect.provide(account)
+)
+
+export const renameAccount = (name: string) =>
+  UpdateAccountProfile.make({ name }).effect.pipe(Effect.provide(account))
+```
+
+These Effects are lazy. In a view, map the Command from `.make()` to a message with `Command.map` and run it with `$.run` instead of running the Effect yourself.
+
+`ReadAccountSettings.make()` sends a GET to the base path. Branch on `AccountSettingsState._tag`:
+
+- `Loaded`: the JSON response contains `profile` and `sessions`. Exactly one session is active and its name, email and image match the profile. Use `AccountSession.sessionId` for switching, never a cookie or token.
+- `SignedOut`: the endpoint returned HTTP 401.
+- `Unavailable`: the read failed or the response was inconsistent. Offer a retry rather than assuming sign-out.
+
+The profile contains `name`, nullable `username`, `email`, `emailVerified` and `image`. Use `accountSettingsLayer(undefined, { displayUsername: true })` to request the optional `displayUsername` field. Treat profile and session data as private.
+
+## Change the account
+
+Pass the listed fields to `.make(...)`. Each Command sends a JSON POST relative to the base path.
+
+| Command | Fields | Path |
+| --- | --- | --- |
+| `UpdateAccountProfile` | Any subset of `name`, `username`, `displayUsername` and `image` | `/profile` |
+| `RequestAccountEmailChange` | `newEmail` | `/email/request` |
+| `ConfirmAccountEmailChange` | `newEmail` and a redacted `code` | `/email/confirm` |
+| `SwitchAccountSession` | `sessionId` | `/sessions/switch` |
+| `RemoveAccountSession` | `sessionId` | `/sessions/remove` |
+
+`AccountImage` accepts `null` to clear the image or a base64 PNG, WebP, JPEG or GIF data URL up to 4,096 characters.
+
+`AccountMutationOutcome` is `"confirmed"` for a non-redirected HTTP 200 with `{ confirmed: true }`, otherwise `"unconfirmed"`. A confirmed request for an email change does not confirm the new address. Read the account again after a change; discard the previous profile when switching identities.
+
+## Plugin-backed alternatives
+
+These Layers take a plugin-enabled Better Auth client directly. Enable the corresponding plugin on the server too.
+
+- `emailOtpChangeAddressLayer(client)`: run `RequestCurrentAddressOtp`, then `RequestNewAddressOtp` with `newEmail` and `currentCode`, then `ConfirmNewAddressOtp` with `newEmail` and `newCode`. Wrap all three input values with `Redacted.make`. Each request returns `"acknowledged"` or `"unconfirmed"`; confirmation returns `"changed"` or `"unconfirmed"`.
+- `phoneNumberAccountLayer(client)`: `ReadAccountPhone` returns `Ready`, `SignedOut` or `Unavailable`. Keep the redacted `ownerId` from `Ready` for `SendAccountPhoneOtp` and `VerifyAccountPhone`. Both also take a redacted `phoneNumber`; verification adds a redacted `code`. `RemoveAccountPhone` needs only `ownerId`. Success is `"acknowledged"`, `"updated"` or `"removed"` respectively. Handle `"signed-out"`, `"rejected"` and `"unavailable"` separately.

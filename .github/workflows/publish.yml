@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_type:
-        description: Version bump to apply, or infer it from conventional commits
+        description: Select a version bump, infer it with auto, or retry publishing current versions
         required: true
         default: auto
         type: choice
@@ -13,6 +13,7 @@ on:
           - patch
           - minor
           - major
+          - retry-publish
 
 permissions: {}
 

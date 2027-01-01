@@ -1,0 +1,53 @@
+---
+title: AuthRedirect
+description: Check session status and let your app decide where to navigate next.
+---
+
+## Usage
+
+<ZaidanStory
+  storyId="effect-ui-kit-auth-redirect--pending"
+  basePath="/storybook/effect-ui-kit"
+  title="Auth Redirect pending"
+  height={160}
+/>
+
+```ts
+import { AuthRedirect } from "@/components/auth/auth-redirect"
+
+// In the parent component’s .make(...) options:
+view: (h) =>
+  AuthRedirect(h, {
+    onEmit: { Continue: () => undefined, SignIn: () => undefined }
+  })
+```
+
+Provide `sessionStatusLayer` in the app Layer. Let the parent handle the destination.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/auth-redirect.json
+```
+
+## Props
+
+<TypeTable type={{
+  className: {
+    type: "string",
+    description: "Optional classes appended to the pending spinner and unavailable alert."
+  }
+}} />
+
+## Events
+
+<TypeTable type={{
+  Continue: {
+    type: '{ _tag: "Continue" }',
+    description: "Emitted when the check returns signedIn. Carries no payload."
+  },
+  SignIn: {
+    type: '{ _tag: "SignIn" }',
+    description: "Emitted when the check returns anonymous. Carries no payload."
+  }
+}} />

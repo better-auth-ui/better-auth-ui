@@ -1,6 +1,7 @@
 import { Discord } from "@better-auth-ui/react"
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared"
 import { ArrowUpRight, Book, BookOpen, PanelsTopLeft } from "lucide-react"
+import { libraries } from "./libraries"
 import { Logo } from "@/components/icons/logo"
 
 export const brand = (
@@ -30,26 +31,12 @@ export function baseOptions(): BaseLayoutProps {
         type: "menu",
         icon: <PanelsTopLeft />,
         text: "Storybook",
-        items: [
-          {
-            text: "HeroUI",
-            description: "Browse the HeroUI component stories.",
-            url: "/storybook/heroui/",
-            external: true
-          },
-          {
-            text: "shadcn/ui",
-            description: "Browse the shadcn/ui component stories.",
-            url: "/storybook/shadcn/",
-            external: true
-          },
-          {
-            text: "Zaidan",
-            description: "Browse the Solid and Zaidan component stories.",
-            url: "/storybook/zaidan/",
-            external: true
-          }
-        ],
+        items: libraries.map(({ name, storybook }) => ({
+          text: name,
+          description: `Browse the ${name} component stories.`,
+          url: storybook,
+          external: true
+        })),
         secondary: false
       },
       {

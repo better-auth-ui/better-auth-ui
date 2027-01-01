@@ -10,57 +10,20 @@ import { buttonVariants } from "fumadocs-ui/components/ui/button"
 import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { ArrowRight, ArrowUpRight, Check, Copy } from "lucide-react"
 import { toast } from "sonner"
-import { HeroUI } from "@/components/icons/heroui"
 import { HomeHeader } from "@/components/DocsShell"
 import { AgentPromptButton } from "@/components/agent-prompt"
-import { React as ReactIcon } from "@/components/icons/react"
-import { Shadcn } from "@/components/icons/shadcn"
-import { Solid } from "@/components/icons/solid"
-import { Zaidan } from "@/components/icons/zaidan"
+import { libraries, signInPaths } from "@/lib/libraries"
 import { baseOptions } from "@/lib/layout.shared"
 import { pageHead, siteDescription } from "@/lib/seo"
 
-const libraries = [
-  {
-    id: "shadcn",
-    name: "shadcn/ui",
-    framework: "React",
-    icon: Shadcn,
-    frameworkIcon: ReactIcon,
-    imageWidth: 768,
-    imageHeight: 1020,
-    command: "bun x shadcn@latest add @better-auth-ui/auth",
-    description: "Add components to your codebase with the shadcn CLI."
-  },
-  {
-    id: "heroui",
-    name: "HeroUI",
-    framework: "React",
-    icon: HeroUI,
-    frameworkIcon: ReactIcon,
-    imageWidth: 768,
-    imageHeight: 1000,
-    command:
-      "bun add @better-auth-ui/heroui@latest @better-auth-ui/react@latest @better-auth-ui/core@latest",
-    description: "Install the HeroUI components and shared React hooks."
-  },
-  {
-    id: "zaidan",
-    name: "Zaidan",
-    framework: "SolidJS",
-    icon: Zaidan,
-    frameworkIcon: Solid,
-    imageWidth: 384,
-    imageHeight: 458,
-    command:
-      "bun add @better-auth-ui/solid@latest @better-auth-ui/core@latest @tanstack/solid-query",
-    description: "Install the Solid hooks, then add the Zaidan components."
-  }
-] as const
-
-const signInPaths = {
-  React: "components/auth/sign-in",
-  SolidJS: "components/sign-in"
+function LibraryName({ name }: { name: string }) {
+  return name === "EffectCN" ? (
+    <span data-effectcn-wordmark="">
+      effect<span>cn</span>
+    </span>
+  ) : (
+    name
+  )
 }
 
 const componentGroups = [
@@ -74,18 +37,27 @@ const componentGroups = [
     description: "Profiles, linked accounts, and session management.",
     paths: {
       React: "components/settings/settings",
-      SolidJS: "components/settings"
+      SolidJS: "components/settings",
+      "Effect UI": "components/settings/settings"
     }
   },
   {
     title: "Security",
     description: "Passkeys, two-factor authentication, and email verification.",
-    paths: { React: "plugins/two-factor", SolidJS: "plugins/two-factor" }
+    paths: {
+      React: "plugins/two-factor",
+      SolidJS: "plugins/two-factor",
+      "Effect UI": "plugins/two-factor"
+    }
   },
   {
     title: "Organizations",
     description: "Members, invitations, teams, and roles.",
-    paths: { React: "plugins/organization", SolidJS: "plugins/organization" }
+    paths: {
+      React: "plugins/organization",
+      SolidJS: "plugins/organization",
+      "Effect UI": "plugins/organization"
+    }
   }
 ]
 
@@ -111,8 +83,8 @@ function Home() {
             </h1>
             <p className="home-description">
               Sign-in, account settings, and organizations for{" "}
-              <a href="https://better-auth.com">Better Auth</a>. Built for React
-              and SolidJS.
+              <a href="https://better-auth.com">Better Auth</a>. Built for
+              React, SolidJS, and Effect UI.
             </p>
             <div className="home-actions">
               <Link
@@ -143,7 +115,8 @@ function Home() {
               <TabsList aria-label="Installation library">
                 {libraries.map((library) => (
                   <TabsTrigger key={library.id} value={library.id}>
-                    <library.icon aria-hidden="true" /> {library.name}
+                    <library.icon aria-hidden="true" />{" "}
+                    <LibraryName name={library.name} />
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -188,7 +161,7 @@ function Home() {
                 <div className="home-library-heading">
                   <h3>
                     <library.icon aria-hidden="true" className="size-5" />{" "}
-                    {library.name}
+                    <LibraryName name={library.name} />
                   </h3>
                   <span>
                     <library.frameworkIcon

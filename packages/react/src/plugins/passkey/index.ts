@@ -1,3 +1,6 @@
-export * from "./hooks/mutations"
-export * from "./hooks/queries"
+export { useAddPasskey } from "./hooks/mutations/use-add-passkey"
+export { useDeletePasskey } from "./hooks/mutations/use-delete-passkey"
+export { useSignInPasskey } from "./hooks/mutations/use-sign-in-passkey"
+export { useUpdatePasskey } from "./hooks/mutations/use-update-passkey"
+export * from "./hooks/queries/use-list-passkeys"
 export * from "./hooks/use-passkey-auto-fill"

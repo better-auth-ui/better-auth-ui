@@ -1,0 +1,4 @@
+{
+  "title": "API Reference",
+  "pages": ["auth-layer", "core", "organization", "optional-plugins"]
+}

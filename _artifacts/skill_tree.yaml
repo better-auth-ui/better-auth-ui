@@ -29,6 +29,14 @@ skills:
       - packages/solid/src/hooks/mutations/use-sign-in-email.ts
       - apps/docs/content/docs/solid/ssr.mdx
       - apps/docs/content/docs/zaidan/index.mdx
+  - name: better-auth-ui-effect-ui
+    package: packages/effect-ui
+    path: packages/effect-ui/skills/better-auth-ui-effect-ui/SKILL.md
+    sources:
+      - packages/effect-ui/src/index.ts
+      - packages/effect-ui/src/auth-layer.ts
+      - apps/docs/content/docs/effect-ui/index.mdx
+      - apps/docs/content/docs/effectcn/index.mdx
   - name: better-auth-ui-heroui
     package: packages/heroui
     path: packages/heroui/skills/better-auth-ui-heroui/SKILL.md

@@ -240,37 +240,34 @@ export function OrganizationMembers({
 
   const total = membersData?.total ?? membersData?.members.length ?? 0
 
-  const table = useOrganizationTable<MemberRow, null>(
-    {
-      atoms: tableState.atoms,
-      autoResetPageIndex: false,
-      columns: showTeams ? memberColumns : memberColumnsWithoutTeams,
-      data: membersData?.members ?? EMPTY_MEMBERS,
-      enableRowSelection: (row) => {
-        const targetIsOwner = hasMemberRole(row.original.role, creatorRole)
-        return (
-          canDeleteMembers.data?.success === true &&
-          row.original.userId !== session?.user.id &&
-          (isOwner || !targetIsOwner) &&
-          !(targetIsOwner && (ownerCount === undefined || ownerCount <= 1))
-        )
-      },
-      globalFilterFn: "includesString",
-      getRowId: (member) => member.id,
-      manualFiltering: paged,
-      manualPagination: paged,
-      manualSorting: paged,
-      ...(paged && { rowCount: total })
+  const table = useOrganizationTable<MemberRow>({
+    atoms: tableState.atoms,
+    autoResetPageIndex: false,
+    columns: showTeams ? memberColumns : memberColumnsWithoutTeams,
+    data: membersData?.members ?? EMPTY_MEMBERS,
+    enableRowSelection: (row) => {
+      const targetIsOwner = hasMemberRole(row.original.role, creatorRole)
+      return (
+        canDeleteMembers.data?.success === true &&
+        row.original.userId !== session?.user.id &&
+        (isOwner || !targetIsOwner) &&
+        !(targetIsOwner && (ownerCount === undefined || ownerCount <= 1))
+      )
     },
-    () => null
-  )
-
-  const removeMembers = useRemoveMember(authClient)
+    globalFilterFn: "includesString",
+    getRowId: (member) => member.id,
+    manualFiltering: paged,
+    manualPagination: paged,
+    manualSorting: paged,
+    ...(paged && { rowCount: total })
+  })
   useClampOrganizationTablePage(
     tableState,
     table.getRowCount(),
     !!membersData && !isPlaceholderData
   )
+
+  const removeMembers = useRemoveMember(authClient)
   const roleFacetRows = table.getColumn("role")?.getFacetedRowModel().flatRows
   const selectedMembers = table.getSelectedRowModel().rows
   const showSelection = canDeleteMembers.data?.success === true

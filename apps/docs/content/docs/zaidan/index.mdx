@@ -7,20 +7,64 @@ icon: Rocket
 import { Step, Steps } from 'fumadocs-ui/components/steps'
 import { Cards, Card } from 'fumadocs-ui/components/card'
 
-Zaidan installs Better Auth UI components that your Solid application owns. This guide prepares TanStack Start and installs the authentication registry entry.
-
-You can then add settings, user controls, and plugin components.
-
-Use [Solid](/docs/solid) for `@better-auth-ui/solid` package/runtime APIs.
+Start with one working email and password flow. The CLI copies components into your app so you can edit them.
 
 ## Prerequisites
 
-Before you install registry entries, add these prerequisites:
+Use [TanStack Start for Solid](https://tanstack.com/start/latest/docs/framework/solid/build-from-scratch) with Solid 1.9 and Tailwind CSS 4. Set up [Better Auth](https://www.better-auth.com/docs/installation) with email and password enabled, apply its database migrations and serve its handler at `/api/auth/*`. The examples import your server instance from `@/lib/auth`.
 
-- [Better Auth](https://www.better-auth.com/docs/installation)
-- [TanStack Start for Solid](/docs/zaidan/integrations/tanstack-start)
-- `@better-auth-ui/solid` and `@tanstack/solid-query`
-- Tailwind v4 and the local UI primitives copied by Solid/Zaidan components
+Set the `@/*` alias to `src/*` in TypeScript and Vite. Add the Solid Query client and the styles used by the Zaidan primitives.
+
+```npm
+npm install @tanstack/solid-query cn shadcn tw-animate-css
+```
+
+Zaidan uses the `cn` helper to merge classes. If your app does not have one, create this file.
+
+```ts title="src/lib/utils.ts"
+export { cn } from "cn"
+```
+
+Use this configuration in a new app. For an existing Zaidan app, keep your aliases and check the registry and stylesheet paths.
+
+
+```json title="components.json"
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "kobalte",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "rtl": false,
+  "aliases": {
+    "components": "@/components",
+    "utils": "@/lib/utils",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  },
+  "menuColor": "default",
+  "menuAccent": "subtle",
+  "registries": {
+    "@zaidan": "https://zaidan.carere.dev/r/{style}/{name}.json"
+  }
+}
+```
+
+```css title="src/styles.css"
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+```
+
+The installer adds imports for `./styles/base.css` and `./styles/utilities.css`. If your stylesheet is already inside `src/styles/`, use `./base.css` and `./utilities.css` instead.
 
 ## Installation
 
@@ -28,11 +72,13 @@ Before you install registry entries, add these prerequisites:
 <Step>
 ### Install the auth components
 
-Install the composed auth route surface with the shadcn CLI from the Better Auth UI Solid registry.
+Install the sign-in, sign-up and password recovery components.
 
 <include>../../shared/ui/installation/zaidan.mdx#shared-auth</include>
 
-<include>../../shared/ui/index.mdx#shared-install-the-auth-components</include>
+Continue with [the TanStack Start integration](/docs/zaidan/integrations/tanstack-start) to connect the router and sign in. You can skip the remaining installs until you need them.
+
+If the CLI asks to replace a file you edited, keep your file and compare the changes with `--dry-run` before updating it.
 
 </Step>
 <Step>
@@ -67,7 +113,7 @@ The generated registry index is available at `https://better-auth-ui.com/r/solid
 
 ## Next Steps
 
-Complete the framework setup first. Then use the component and plugin pages while you review the copied files.
+After you can sign in and out, add only the features you need.
 
 <Cards>
   <Card icon={<TanStackStart />} title="TanStack Start" href="/docs/zaidan/integrations/tanstack-start">

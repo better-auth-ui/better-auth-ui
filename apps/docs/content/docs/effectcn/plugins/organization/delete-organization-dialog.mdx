@@ -1,0 +1,54 @@
+---
+title: DeleteOrganizationDialog
+description: Confirm whether to delete the opened organization.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--delete-organization-dialog" basePath="/storybook/effect-ui-kit" title="DeleteOrganizationDialog" height={400} />
+
+Mount the modal on demand with the opened organization’s display details. The dialog emits `Confirmed` or `Dismissed`; it does not write to the server or choose the target. Keep the opened organization ID in the host, never substitute the active session organization, and treat confirmation as intent rather than success. The server must verify membership and the target organization’s delete permission again, even if the UI previously offered Delete. This preview only demonstrates the confirmation UI.
+
+```ts
+import { BrowserHost } from "effect/ui/html"
+import {
+  DeleteOrganizationDialog,
+  DeleteOrganizationDialogEvent,
+  type DeleteOrganizationDialogProps
+} from "@/components/auth/organization/delete-organization-dialog"
+
+export function deleteOrganizationDialogDemo(
+  root: HTMLElement,
+  props: DeleteOrganizationDialogProps,
+  handlers: { readonly confirm: () => void; readonly dismiss: () => void }
+) {
+  return BrowserHost.mount(DeleteOrganizationDialog, props, root, {
+    onEmit: DeleteOrganizationDialogEvent.match({
+      Confirmed: handlers.confirm,
+      Dismissed: handlers.dismiss
+    })
+  })
+}
+```
+
+The host owns closing and restoring focus. Keep the modal open while the request is pending; if the server denies the request, clear `pending` and set `failed`. For the complete flow, including the scoped server call and matching receipt, use [OrganizationDangerZone](/docs/effectcn/plugins/organization/organization-danger-zone).
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/delete-organization-dialog
+```
+
+The Organization plugin and OrganizationDangerZone already include this dialog. The standalone dialog does not install a live adapter or server handler.
+
+## Props
+
+<TypeTable type={{
+  name: { type: "string", required: true, description: "Opened organization’s display name." },
+  slug: { type: "string", description: "Optional slug shown below the name." },
+  logo: { type: "string | null", description: "Optional logo shown next to the name." },
+  pending: { type: "boolean", description: "Disable confirmation and dismissal while the host is waiting for a result." },
+  failed: { type: "boolean", description: "Show the action error in the dialog." }
+}} />

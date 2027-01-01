@@ -1,0 +1,86 @@
+---
+title: DeleteAccountVerificationEmail
+description: Email template for verifying a permanent account deletion request.
+---
+
+import { DeleteAccountVerificationEmailPreview } from "../../../../../src/demos/effectcn/email/delete-account-verification-email"
+
+## Usage
+
+<DeleteAccountVerificationEmailPreview />
+
+```ts
+import { Effect } from "effect"
+import { renderDeleteAccountVerificationEmail } from "@/components/auth/email/delete-account-verification"
+
+const html = await Effect.runPromise(
+  renderDeleteAccountVerificationEmail({
+    url: "https://better-auth-ui.com/api/auth/delete-user/callback?token=example-token",
+    appName: "Better Auth UI",
+    logoURL: {
+      light: "https://better-auth-ui.com/favicon-96x96.png",
+      dark: "https://better-auth-ui.com/favicon-96x96-inverted.png"
+    },
+    email: "user@example.com",
+    expirationHours: 24,
+    darkMode: true,
+    poweredBy: true
+  })
+)
+```
+
+## Better Auth setup
+
+Render this template from `user.deleteUser.sendDeleteAccountVerification`. Better Auth supplies the verification URL and user whose account is being deleted.
+
+```ts title="auth.ts"
+import { betterAuth } from "better-auth"
+import { Effect } from "effect"
+import { renderDeleteAccountVerificationEmail } from "@/components/auth/email/delete-account-verification"
+
+declare function sendEmail(message: {
+  to: string
+  subject: string
+  html: string
+}): Promise<void>
+
+export const auth = betterAuth({
+  user: {
+    deleteUser: {
+      enabled: true,
+      async sendDeleteAccountVerification({ user, url }) {
+        const html = await Effect.runPromise(
+          renderDeleteAccountVerificationEmail({
+            url,
+            email: user.email,
+            appName: "My App"
+          })
+        )
+
+        await sendEmail({
+          to: user.email,
+          subject: "Confirm account deletion",
+          html
+        })
+      }
+    }
+  }
+})
+```
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/delete-account-verification-email.json
+```
+
+## Props
+
+<type-table path="examples/effectcn-example/src/components/auth/email/delete-account-verification.ts" name="DeleteAccountVerificationEmailProps" />
+
+## Features
+
+- Clearly states that account deletion is permanent
+- Includes a verification button and fallback URL
+- Explains that ignoring the message keeps the account active
+- Supports expiration details, theming, branding, and localization

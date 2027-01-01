@@ -1,0 +1,164 @@
+---
+title: Organization adapter reference
+description: Same-origin endpoints for EffectCN membership, profile, lifecycle, and People commands.
+---
+
+Use this reference when implementing the server routes for the [Organization guide](/docs/effectcn/plugins/organization). The installed components provide the browser side; they do not replace Better Auth’s server plugin.
+
+## Endpoints
+
+The live commands expect these same-origin routes in your application. Neither the Better Auth plugins nor the UI registry install these handlers. Implement them on the server using Better Auth and the authenticated session before mounting the views.
+
+| Adapter path | Responsibility |
+| --- | --- |
+| `/api/auth/organization-settings` | List memberships, create an organization, or switch the active one. |
+| `/api/auth/organization-settings/profile/<id>` | Read the requested profile; require update permission for name, slug, or logo writes. |
+| `/api/auth/organization-settings/people/<id>` | Read that organization's roster and invitations; require invitation permission to create one. |
+| `/api/auth/organization-settings/lifecycle/<id>` | Read delete capability, or append `/leave` or `/delete` for a confirmed action. See the [lifecycle adapter](#organization-lifecycle-adapter). |
+| `/api/auth/organization-settings/dynamic-roles/<id>` | List dynamic roles for the opened organization after checking `ac:read`. See the [create and edit adapter contracts](/docs/effectcn/plugins/organization/organization-roles#live-adapter) for delegable actions and write receipts. |
+| `/api/auth/organization-settings/user-invitations` | List invitations for the verified session. The `/accept` and `/reject` actions must check recipient ownership. |
+
+Never substitute the active organization ID for the requested ID or accept a recipient email from the browser. Keep writes same-origin and authenticated responses private.
+
+## Role deletion adapter
+
+`ReadDynamicRoleDeleteOptions` reads `GET /api/auth/organization-settings/dynamic-role-delete-options/<organizationId>` for `{ organizationId, eligibleByRoleId }`. Eligibility controls what the UI offers; it does not authorize a later request.
+
+`DeleteDynamicRole` posts `{}` to `/api/auth/organization-settings/dynamic-role-delete/<organizationId>/<roleId>`. Verify membership, `ac:delete`, the role’s organization, and that no member holds it. Return `409 { code: "ROLE_IN_USE" }` for a held role, or `200 { organizationId, roleId, action: "delete" }` for a confirmed deletion.
+
+## Organization lifecycle adapter
+
+Use the ID of the organization opened with **Manage**, not its slug or the session’s active organization ID. The live layer expects authenticated, same-origin requests and private, non-cached responses.
+
+| Request | Successful response |
+| --- | --- |
+| `GET /api/auth/organization-settings/lifecycle/<id>` | `{ organizationId, canDelete }` for a member of the requested organization. `canDelete` reflects permission and whether deletion is enabled. |
+| `POST /api/auth/organization-settings/lifecycle/<id>/leave` | `{ organizationId, action: "leave" }` after removing the signed-in user’s membership. |
+| `POST /api/auth/organization-settings/lifecycle/<id>/delete` | `{ organizationId, action: "delete" }` after deleting the requested organization. |
+
+Both POSTs send `Content-Type: application/json` and the body `{}`. Bind the mutation to the URL ID and the authenticated session. Recheck membership and delete permission on the server; refuse deletion if disabled and refuse a leave by the only owner. The fixture returns `403` for these denials. Do not return a success receipt for a rejected or unconfirmed action. The card keeps the dialog open with an error on a failed write or a mismatched receipt, without retrying automatically.
+
+## Reflect server creation policy
+
+Your same-origin organization adapter can return `creationEligibility` alongside `organizations` and `activeOrganizationId` in successful authenticated snapshots (read, create, and switch):
+
+```ts
+type CreationEligibility =
+  | { allowed: true }
+  | {
+      allowed: false
+      code: "ORGANIZATION_CREATION_DISABLED" | "ORGANIZATION_LIMIT_REACHED"
+    }
+```
+
+When the adapter omits the field, the controls keep their existing behavior. When it denies creation, Organizations disables the header action and removes the empty-state action; the switcher omits its creation action. Both show the reason without blocking access to existing memberships. `hideCreate` and `createDisabled` can still restrict the controls when the server allows creation. For a standalone dialog, pass `snapshot.creationEligibility` as the `creationEligibility` prop when present.
+
+The snapshot is advisory: authorize each create request on the server. If eligibility changed after the snapshot was loaded, return HTTP `403` with `{ "code": "ORGANIZATION_CREATION_DISABLED" }` or `{ "code": "ORGANIZATION_LIMIT_REACHED" }`. The dialog shows the reason, preserves the draft, and disables resubmission in that open dialog. It does not retry the request or emit `OrganizationCreated`. A generic `403` does not imply either policy reason.
+
+## Reflect People capacity
+
+An adapter can include `capacity` in the private People response for the opened organization when the signed-in user has invitation permission:
+
+```ts
+type PeopleCapacity = {
+  membershipFull?: boolean
+  invitationLimitReached?: boolean
+}
+```
+
+Both flags are independent and optional. Keep `canInvite` as the permission result, even when either limit is reached. A missing or unrecognized hint does not disable a control, and the client does not infer limits from visible roster rows. Do not expose limits or counts on public routes or substitute hints from the session's active organization.
+
+- `membershipFull: true` disables **Invite member** in Members. It does not prevent sending from Invitations when invitation capacity remains; the server can still reject acceptance if membership is full.
+- `invitationLimitReached: true` disables **Invite member** in Invitations and submission in any invite dialog for that organization. For a standalone dialog, pass the opened organization’s flag as the `invitationLimitReached` prop.
+
+Authorize each write on the server. If invitation capacity changed after the People response, return HTTP `409` with `{ "code": "INVITATION_LIMIT_REACHED" }`. The dialog shows a capacity error, preserves the draft, and disables resubmission in the open dialog. It does not retry, insert an invitation, or show a duplicate-email error for that denial.
+
+## Advertise invitation roles
+
+To opt into single-role selection, include `assignableRoles` in the opened organization’s private People response. Advertise only the roles the signed-in user may assign to an invitation in that organization: `member`, `admin`, or `owner`. Keep `canInvite` as the invitation permission check. Do not derive the options from the roster’s roles or from the session’s active organization.
+
+- Omit the field to keep the legacy `{ email }` request and fixed `member` role. Use an empty list to advertise that there are no selectable roles.
+- With a role advertised and selected, the client sends `{ email, selectedRole }`, including when the selected role is `member`. Authorize the role and invitation against the organization in the URL on every write. Return a denial if permission changed; do not coerce the request to another role.
+- On success, return the usual `{ organizationId, invitation }` receipt with the opened organization’s ID and `invitation.role` equal to the requested role. The dialog requires both before it reports success or updates People.
+
+This opt-in alone does not enable multiple roles. For a standalone mount, see [InviteMemberDialog props](/docs/effectcn/plugins/organization/invite-member-dialog#props).
+
+## Static multi-role invitations
+
+In the example server, pass `organizationAllowMultipleRoles: true` to `startExampleSite` alongside `enableOrganizationSettings: true`. This is trusted example-server configuration, not an `organization()` option or an `organizationPlugin()` option. Leave it out to preserve the existing fixed Member or single-role flow.
+
+For your own adapter, advertise `allowMultipleRoles: true` with `assignableRoles` in the private People response for the opened organization when multi-role invitations are enabled. People uses that metadata for a checkbox menu; a standalone dialog uses the [corresponding props](/docs/effectcn/plugins/organization/invite-member-dialog#multiple-static-roles). Neither grants permission to send an invitation or assign a role.
+
+- The checkbox mode sends `{ email, selectedRoles }` even when only one role is selected. The list must be nonempty and contain distinct `member`, `admin`, or `owner` values. Do not send `selectedRole` alongside `selectedRoles`.
+- Recheck invitation permission and authorize **every** requested role against the organization in the URL. Reject the entire request if any role is unauthorized; do not send a partial invitation or fall back to `member`.
+- On success, return the opened organization’s ID in `{ organizationId, invitation }` and confirm the requested roles in `invitation.role` as comma-separated tokens in request order, without spaces (for example, `"member,admin"`). The client rejects a receipt for a different organization or role selection.
+
+Sending an invitation does not create a membership. Accept and decline still submit only the invitation ID. The server verifies the signed-in recipient and reads the roles from the stored invitation, not from recipient input. The invitation views display the individual role labels (for example, `Member, Admin`). Displaying each label does not make the [paged roster’s role filter](#member-pagination) match individual tokens: that filter compares the stored role string exactly, so filtering for `admin` does not match `member,admin`.
+
+This workflow assigns built-in static roles when sending an invitation. It does not create or assign custom or dynamic roles or edit roles on existing memberships.
+
+## Member pagination
+
+Pass `pageSize` to [OrganizationMembers](/docs/effectcn/plugins/organization/organization-members#usage) or [OrganizationPeople](/docs/effectcn/plugins/organization/organization-people#usage) to opt in. It is a component prop, not a plugin option. Use an integer from 1 to 100 inclusive. The first read starts at offset zero and uses that size as the server limit. Omit the prop to keep the existing full-roster read and local search and sort.
+
+Use **First page**, **Previous**, **Next**, and **Last page** to navigate the matching roster. **Rows per page** offers 10, 20, 50, and your configured `pageSize` if it differs. Changing the size starts at the first page and keeps the role filter and sort. The pager keeps the loaded rows visible and disables its controls while a page is loading.
+
+Paged members can be filtered by role and sorted by the Role column across the matching roster. Changing the filter or sort starts again at offset zero. Paged members do not support name or email search or sorting by user. In People, invitations stay separate: paging, filtering, and sorting members do not change which invitations are returned or how [capacity](#reflect-people-capacity) is calculated.
+
+The component sends a `memberPage` option to `ReadOrganizationPeople`. The live command maps it to query parameters on the authenticated `GET /api/auth/organization-settings/people/<id>` for the opened organization. Your adapter must support these parameters before you enable the prop.
+
+| `memberPage` field | Accepted value |
+| --- | --- |
+| `limit` | Required integer from 1 to 100 inclusive. |
+| `offset` | Required non-negative integer, starting at zero. |
+| `role` | Optional exact match: `member`, `admin`, or `owner`. Omit to include all roles. |
+| `sortDirection` | Optional `asc` or `desc` for sorting by role. Omit for ascending membership ID order. Ordering within tied roles is not guaranteed. |
+
+Return just the requested member window and `memberPage: { limit, offset, total }`, where `limit` and `offset` echo the request and `total` counts matching members before paging. Preserve the usual invitation and permission fields. If you compute membership capacity, use the unfiltered organization count, not `total` for a role or the number of rows on the page. A request without pagination parameters still returns the full roster, without `memberPage`.
+
+## Organization billing code
+
+The supported model-field slice is the optional organization `billingCode` string. Add the [billing code descriptor](/docs/effectcn/plugins/organization#organization-billing-code) to your existing UI plugin and configure your server separately.
+
+The matching Better Auth server declaration is an optional organization field. Merge it into your existing server plugin rather than registering a second one:
+
+```ts title="organization-billing-code-server.ts"
+import { organization } from "better-auth/plugins"
+
+export const organizationServerWithBillingCode = organization({
+  schema: {
+    organization: {
+      additionalFields: {
+        billingCode: { type: "string", required: false, input: true }
+      }
+    }
+  }
+})
+```
+
+The declaration alone does not install storage or an adapter. The SQLite example opts in with `organizationBillingCode: "writable"` alongside `enableOrganizationSettings: true`, and supplies the matching descriptor under its `organizationOptions`. Use server mode `"read-only"` and a UI descriptor with `readOnly: true` to display stored values without submitting them. Omit the server flag to leave this feature off. UI options never grant write permission.
+
+Creation uses the optional descriptor default and keeps the draft when a generated slug conflicts. Profiles use the value returned for the opened organization, not the active organization or the descriptor default. Clearing the input sends `billingCode: null`; an unchanged or read-only field is omitted. The adapter returns the value on scoped profile reads and confirmations, not organization lists. Logo changes do not write the code.
+
+`additionalFields` is a legacy fallback only when `modelFields.organization` is absent. An explicit `organization: []` disables the legacy field; the lists never merge. Other fields, models, and control types are not supported by this slice. Pass `readOrganizationOptions(settings)` to custom mounts as `organizationOptions`.
+
+For optional endpoints, see [slug availability](/docs/effectcn/plugins/organization/create-organization-dialog#slug-availability), [dynamic roles](/docs/effectcn/plugins/organization/organization-roles#live-adapter), [team administration](/docs/effectcn/plugins/organization/organization-teams#live-adapter), and [user team selection](/docs/effectcn/plugins/organization/team-switcher).
+
+## Application entry
+
+The routed examples use this helper to launch the current page with the app layers from [Setup](/docs/effectcn/plugins/organization#register-the-ui-plugin).
+
+```ts title="application.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { Effect, Layer } from "effect"
+import { readOrganizationOptions, type OrganizationOptions } from "@/components/auth/organization/organization-plugin"
+import { layers } from "./app-layers"
+
+export function startApplication(
+  view: (options: OrganizationOptions) =>
+    Layer.Layer<never, never, Layer.Success<typeof layers>>
+) {
+  const mount = AuthSettings.pipe(Effect.map(readOrganizationOptions), Effect.map(view))
+  return Layer.unwrap(mount).pipe(Layer.provide(layers), Layer.launch, Effect.runFork)
+}
+```

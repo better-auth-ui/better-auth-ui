@@ -1,0 +1,43 @@
+---
+title: OrganizationPeople
+description: View the opened organization’s members and invitations together.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-people" basePath="/storybook/effect-ui-kit" title="OrganizationPeople" height={540} data-organization-layout="host" />
+
+Mount this component on the opened organization’s **People** tab. The members list appears first; a pending invitation is not a membership.
+
+Set `pageSize` to page only the members list. Without it, the component reads the full roster. Invitations stay separate and are not filtered or paged by the member controls. See [Member pagination](/docs/effectcn/plugins/organization#member-pagination) for the server contract.
+
+```ts
+import { OrganizationPeople } from "@/components/auth/organization/organization-people"
+import { BrowserHost } from "effect/ui/html"
+
+export const organizationPeopleDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mount(OrganizationPeople, { organizationId }, root)
+
+export const pagedOrganizationPeopleDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mount(OrganizationPeople, { organizationId, pageSize: 25 }, root)
+```
+
+Compose the returned mount with the [organization commands at the application root](/docs/effectcn/plugins/organization#register-the-organization-commands-once). The root owns teardown.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/organization-people
+```
+
+The registry installs the UI and its live command layer, not the server. The layer expects an authenticated, same-origin `/api/auth/organization-settings/people/<id>` adapter. Never treat the browser’s permission state as authorization to write.
+
+## Props
+
+<TypeTable type={{
+  organizationId: { type: "string", required: true, description: "ID of the organization opened with Manage." },
+  pageSize: { type: "number", description: "Opt in to server-side member pagination with an integer from 1 to 100. Omit to read the full roster." },
+  className: { type: "string", description: "Additional classes for the component." }
+}} />

@@ -135,7 +135,7 @@ export function Organization({
         <Tabs.ListContainer>
           <Tabs.List
             aria-label={localization.settings.settings}
-            className="max-w-fit overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            className="w-fit min-w-0 max-w-full flex-wrap gap-y-1"
           >
             <Tabs.Tab
               id="settings"
@@ -144,13 +144,7 @@ export function Organization({
                   ? `${basePaths.organization}/${slugPrefix}${slug}/${organizationViewPaths.organization.settings}`
                   : `${basePaths.organization}/${organizationViewPaths.organization.settings}`
               }
-              className="gap-2"
-              onPress={(e) => {
-                e.target.scrollIntoView({
-                  behavior: "smooth",
-                  inline: "center"
-                })
-              }}
+              className="h-auto min-h-8 w-auto grow gap-2 whitespace-normal"
             >
               <Gear className="text-muted" />
 
@@ -166,7 +160,7 @@ export function Organization({
                     ? `${basePaths.organization}/${slugPrefix}${slug}/${organizationViewPaths.organization.teams}`
                     : `${basePaths.organization}/${organizationViewPaths.organization.teams}`
                 }
-                className="gap-2"
+                className="h-auto min-h-8 w-auto grow gap-2 whitespace-normal"
               >
                 <Persons className="text-muted" />
                 {organizationLocalization.teams}
@@ -184,7 +178,7 @@ export function Organization({
                     ? `${basePaths.organization}/${slugPrefix}${slug}/${organizationViewPaths.organization.roles}`
                     : `${basePaths.organization}/${organizationViewPaths.organization.roles}`
                 }
-                className="gap-2"
+                className="h-auto min-h-8 w-auto grow gap-2 whitespace-normal"
               >
                 <Shield className="text-muted" />
                 {organizationLocalization.roles}
@@ -200,7 +194,7 @@ export function Organization({
                     ? `${basePaths.organization}/${slugPrefix}${slug}/${tab.path}`
                     : `${basePaths.organization}/${tab.path}`
                 }
-                className="gap-2"
+                className="h-auto min-h-8 w-auto grow gap-2 whitespace-normal"
               >
                 {tab.label}
                 <Tabs.Indicator />
@@ -214,13 +208,7 @@ export function Organization({
                   ? `${basePaths.organization}/${slugPrefix}${slug}/${organizationViewPaths.organization.people}`
                   : `${basePaths.organization}/${organizationViewPaths.organization.people}`
               }
-              className="gap-2"
-              onPress={(e) => {
-                e.target.scrollIntoView({
-                  behavior: "smooth",
-                  inline: "center"
-                })
-              }}
+              className="h-auto min-h-8 w-auto grow gap-2 whitespace-normal"
             >
               <Person className="text-muted" />
 

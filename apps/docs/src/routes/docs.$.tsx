@@ -21,6 +21,12 @@ import { AgentPromptButton } from "@/components/agent-prompt"
 import { LLMCopyButton, ViewOptions } from "@/components/page-actions"
 import { baseOptions } from "@/lib/layout.shared"
 import { getMDXComponents } from "@/lib/mdx-components"
+import {
+  OrganizationGuideLink,
+  OrganizationRolesNavigation,
+  organizationGuideUrl,
+  organizationRolesUrl
+} from "@/lib/organization-guide-links"
 import { slugsToMarkdownPath, source } from "@/lib/source"
 import herouiCss from "@/styles/heroui.css?url"
 import shadcnCss from "@/styles/shadcn.css?url"
@@ -143,7 +149,13 @@ function DocsPageContent({
       </div>
 
       <DocsBody>
-        <MDX components={getMDXComponents()} />
+        <MDX
+          components={getMDXComponents(
+            data.url === organizationGuideUrl
+              ? { a: OrganizationGuideLink }
+              : undefined
+          )}
+        />
       </DocsBody>
 
       {lastModified && (
@@ -195,16 +207,21 @@ function Page() {
       ? ShadcnProviders
       : Fragment
 
+  const Navigation =
+    data.url === organizationRolesUrl ? OrganizationRolesNavigation : Fragment
+
   return (
     <Providers>
-      <DocsLayout
-        {...baseOptions()}
-        tree={tree}
-        slots={docsSlots}
-        containerProps={{ className: "docs-shell" }}
-      >
-        <Content />
-      </DocsLayout>
+      <Navigation>
+        <DocsLayout
+          {...baseOptions()}
+          tree={tree}
+          slots={docsSlots}
+          containerProps={{ className: "docs-shell" }}
+        >
+          <Content />
+        </DocsLayout>
+      </Navigation>
     </Providers>
   )
 }

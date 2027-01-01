@@ -146,14 +146,13 @@ const asAdminRoles = (roles: string[]) =>
 
 const parseAdminRoles = (
   role: string | undefined,
-  fallback: string,
   allowMultipleRoles: boolean
 ) => {
   const roles = role
     ?.split(",")
     .map((value) => value.trim())
     .filter(Boolean)
-  const resolved = roles?.length ? roles : [fallback]
+  const resolved = roles ?? []
   return allowMultipleRoles ? resolved : resolved.slice(0, 1)
 }
 
@@ -1053,7 +1052,7 @@ function UserDialog(props: {
           })
         )
       }
-      if (canSetRole.data?.success && !isSelf()) {
+      if (canSetRole.data?.success && !isSelf() && value.roles.length > 0) {
         mutations.push(
           setRoleMutation.mutateAsync({
             userId: selectedUser.id,
@@ -1088,11 +1087,7 @@ function UserDialog(props: {
         email: selectedUser?.email ?? "",
         emailVerified: selectedUser?.emailVerified ?? false,
         name: selectedUser?.name ?? "",
-        roles: parseAdminRoles(
-          selectedUser?.role,
-          config().defaultRole,
-          config().allowMultipleRoles
-        )
+        roles: parseAdminRoles(selectedUser?.role, config().allowMultipleRoles)
       },
       { keepDefaultValues: true }
     )

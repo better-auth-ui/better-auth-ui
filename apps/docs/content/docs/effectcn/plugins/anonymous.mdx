@@ -1,0 +1,108 @@
+---
+title: Anonymous
+description: Add a Continue as guest action to your authentication forms.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+The anonymous UI plugin adds one **Continue as guest** button below the primary action in sign-in and sign-up forms. A successful guest sign-in confirms the session before the form follows its post-authentication destination.
+
+## Setup
+
+<Steps>
+
+<Step>
+
+### Configure the Better Auth server plugin
+
+Add Better Auth’s [Anonymous plugin](https://www.better-auth.com/docs/plugins/anonymous):
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { anonymous } from "better-auth/plugins" // [!code highlight]
+
+export const auth = betterAuth({
+  plugins: [anonymous()] // [!code highlight]
+})
+```
+
+Run the migration so the user table includes `isAnonymous`:
+
+```bash
+bunx @better-auth/cli migrate
+```
+
+</Step>
+
+<Step>
+
+### Configure the Better Auth client plugin
+
+Add `anonymousClient()` to your browser client:
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { anonymousClient } from "better-auth/client/plugins" // [!code highlight]
+
+export const authClient = createAuthClient({
+  plugins: [anonymousClient()] // [!code highlight]
+})
+```
+
+</Step>
+
+<Step>
+
+### Install the UI plugin
+
+Install the button and local plugin factory:
+
+```bash
+bunx --bun shadcn@latest add @better-auth-ui/anonymous
+```
+
+The registry item adds:
+
+- `src/components/auth/anonymous-plugin.ts`
+- `src/components/auth/anonymous/anonymous-button.ts`
+
+</Step>
+
+<Step>
+
+### Register the plugin
+
+Register `anonymousPlugin()` in your existing settings and provide `signInAnonymousLayer(authClient)` so the button can sign in:
+
+```ts title="app-layers.ts"
+import { AuthSettings, signInAnonymousLayer } from "@better-auth-ui/effect-ui"
+import { Layer } from "effect"
+import { anonymousPlugin } from "@/components/auth/anonymous-plugin" // [!code highlight]
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = Layer.merge(
+  AuthSettings.layer({
+    authClient,
+    plugins: [anonymousPlugin()] // [!code highlight]
+  }),
+  signInAnonymousLayer(authClient) // [!code highlight]
+)
+```
+
+</Step>
+
+</Steps>
+
+## Change the label
+
+```ts
+anonymousPlugin({
+  localization: {
+    continueAsGuest: "Explore as a guest"
+  }
+})
+```
+
+<type-table path="packages/core/src/plugins/anonymous/anonymous-plugin.ts" name="AnonymousPluginOptions" />
+
+Guest entry does not transfer application data. To move a guest’s data when they register or sign in to a permanent account, configure Better Auth’s server-side `onLinkAccount` callback.

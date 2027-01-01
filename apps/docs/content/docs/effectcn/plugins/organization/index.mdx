@@ -1,0 +1,1143 @@
+---
+icon: Users2
+title: Organization
+description: Switch between memberships, edit an organization's profile, and invite people with EffectCN.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+Manage organization memberships, profiles, and invitations. The URL selects the open organization without changing the session’s active membership.
+
+## Setup
+
+<Steps>
+
+<Step>
+
+### Install the server plugin
+
+Add `organization()` to your Better Auth server and apply its schema changes.
+
+```ts title="auth.ts"
+import { betterAuth } from "better-auth"
+import { organization } from "better-auth/plugins"
+
+export const auth = betterAuth({
+  plugins: [organization()]
+})
+```
+
+</Step>
+
+<Step>
+
+### Install the matching client plugin
+
+Add `organizationClient()` to your Better Auth client.
+
+```ts title="auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { organizationClient } from "better-auth/client/plugins"
+
+export const authClient = createAuthClient({
+  plugins: [organizationClient()]
+})
+```
+
+</Step>
+
+<Step>
+
+### Install the UI plugin
+
+With the [Better Auth UI registry configured](/docs/effectcn#configure-the-registry), install the views and their shared command layer together:
+
+```npm
+npx shadcn@latest add @better-auth-ui/organization-plugin
+```
+
+This drops the following into your codebase. With the standard registry layout, the Organization files live in `src/components/auth/organization/`:
+
+| File | What it installs |
+| --- | --- |
+| `organization-plugin.ts` | `organizationPlugin()`, the options reader and the grouped `organizationCommandsLive` layer for step 4. |
+| `index.ts` | Public exports for the installed Organization controls and commands. |
+| `organization-switcher.ts` | Header organization selector. |
+| `organizations.ts`, `create-organization-dialog.ts` | Membership list and creation dialog. |
+| `accept-invitation.ts` | Direct invitation view: shows one invitation and waits for the recipient to accept or decline. |
+| `organization-profile.ts`, `change-organization-logo.ts` | Profile form and logo control. |
+| `organization-people.ts`, `organization-members.ts`, `organization-invitations.ts` | People page, roster and outgoing invitations. |
+| `invite-member-dialog.ts`, `user-invitations.ts` | Invite a member and respond to received invitations. |
+| `route-config.ts` | Builds canonical page links and recognizes the original route segments as aliases. |
+| `commands.ts`, `live.ts`, `presentation.ts` | Membership commands, their HTTP implementation and shared presentation helpers. |
+| `profile-commands.ts`, `profile-live.ts`, `profile-definition.ts`, `profile-editor.ts`, `profile-view.ts` | Profile commands, transport, form state and rendering. |
+| `logo-image.ts`, `logo-upload.ts`, `logo-view.ts` | Image, upload and rendering helpers for organization logos. |
+| `people-commands.ts`, `people-live.ts`, `people-roster.ts`, `people-state.ts` | Commands, transport and roster state for People. |
+| `recipient-commands.ts`, `recipient-live.ts` | Commands and transport for the signed-in invitation recipient. |
+
+</Step>
+
+<Step>
+
+<span id="register-the-organization-commands-once" />
+
+### Register the UI plugin
+
+In your existing app layers, register `organizationPlugin()` in `authSettings` and provide that layer to `layers`:
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { Layer } from "effect"
+import { authViewLayer } from "@/components/auth/auth"
+import { organizationCommandsLive, organizationPlugin } from "@/components/auth/organization/organization-plugin"
+import { authClient } from "./auth-client"
+
+export const authSettings = AuthSettings.layer({ authClient, plugins: [organizationPlugin()] })
+export const layers = Layer.mergeAll(authViewLayer, organizationCommandsLive).pipe(
+  Layer.provideMerge(authSettings)
+)
+```
+
+</Step>
+
+<Step>
+
+<span id="choose-the-invitation-destination" />
+
+### Allow the invitation auth path
+
+In `/auth/$path`, add the installed invitation segment to the auth paths your app serves.
+
+```ts title="auth-paths.ts"
+import {
+  baseAuthViewPaths,
+  organizationAuthViewPaths,
+  resolveOrganizationAuthViewPaths,
+  type OrganizationViewPaths
+} from "@/components/auth/organization/organization-plugin"
+
+export function isValidAuthPath(path: string, viewPaths?: OrganizationViewPaths) {
+  const { acceptInvitation } = viewPaths
+    ? resolveOrganizationAuthViewPaths(viewPaths)
+    : organizationAuthViewPaths
+  return [
+    baseAuthViewPaths.signIn,
+    baseAuthViewPaths.signUp,
+    acceptInvitation
+  ].includes(path)
+}
+```
+
+Render [AcceptInvitation](/docs/effectcn/plugins/organization/accept-invitation) for `/auth/accept-invitation?invitationId=<id>`. If you rename the path, pass the same `viewPaths` to the plugin and the allow-list, and use that segment in invitation links.
+
+</Step>
+
+<Step>
+
+### Mount the organization switcher
+
+Mount the switcher next to your user button. Pass the opened URL slug, or `null` on personal settings pages.
+
+```ts title="organization-header.ts"
+import {
+  mountOrganizationSwitcher,
+  type OrganizationOptions
+} from "@/components/auth/organization/organization-plugin"
+
+export const organizationHeader = (
+  header: HTMLElement,
+  organizationOptions: OrganizationOptions
+) => mountOrganizationSwitcher(header, { organizationOptions })
+```
+
+The switcher opens organization Settings without changing the active session membership.
+
+</Step>
+
+<Step>
+
+### Allow the organizations settings path
+
+Use the shared [application entry](/docs/effectcn/plugins/organization/adapter-reference#application-entry) for `/settings/organizations`. Mount the membership list and invitation inbox in the Settings outlet.
+
+```ts title="organizations-settings.ts"
+import { Layer } from "effect"
+import { mountOrganizationsSettings } from "@/components/auth/organization/organization-plugin"
+import { startApplication } from "./application"
+import { organizationHeader } from "./organization-header"
+
+export const startOrganizationsSettings = (
+  elements: { header: HTMLElement; list: HTMLElement; inbox: HTMLElement }
+) =>
+  startApplication((options) =>
+    Layer.mergeAll(
+      organizationHeader(elements.header, { ...options, slug: null }),
+      mountOrganizationsSettings(elements, options)
+    )
+  )
+```
+
+</Step>
+
+<Step>
+
+### Create the organization page
+
+Add `/organization/$slug/$path` with Settings and People tabs. Pass the [signed-in loader](#add-the-slug-prefixed-organization-route) result to the page entry. Settings mounts the profile and danger zone; People mounts members and sent invitations.
+
+```ts title="organization-page.ts"
+import { Layer } from "effect"
+import {
+  mountOrganizationPage,
+  type OpenedOrganizationPage
+} from "@/components/auth/organization/organization-plugin"
+import { startApplication } from "./application"
+import { organizationHeader } from "./organization-header"
+
+export const startOrganizationPage = (
+  elements: { header: HTMLElement; outlet: HTMLElement; dangerZone: HTMLElement },
+  page: OpenedOrganizationPage
+) =>
+  startApplication((options) =>
+    Layer.mergeAll(
+      organizationHeader(elements.header, { ...options, slug: page.slug }),
+      mountOrganizationPage(elements, { page, organizationOptions: options })
+    )
+  )
+```
+
+Use the [shared route config](#read-the-slug-from-the-url-in-your-providers) for the Settings and People links. Call only the entry for the current page.
+
+</Step>
+
+</Steps>
+
+## Slug-based routes
+
+| Route | What it opens |
+| --- | --- |
+| `/settings/organizations` | Memberships and received invitations for the signed-in user. |
+| `/organization/@<slug>/settings` | The opened organization's profile and logo. |
+| `/organization/@<slug>/people` | Members and invitations for that same organization. |
+| `/organization/@<slug>/roles` | Dynamic roles for that organization, when [enabled](#dynamic-organization-roles). |
+
+These URLs are bookmarkable: two tabs can show different organizations without competing over the session's active organization. The `@` is part of the URL and display label, not the slug your server stores.
+
+### Read the slug from the URL in your providers
+
+Share the route parser between the browser entry and your server router. Give `read` a URL's **pathname**, not a whole URL or a decoded wildcard. It validates both the slug and the tab. For example, `/organization/@south/settings?from=invite` gives the raw slug `south`; `/settings/account` gives no opened organization.
+
+```ts title="organization-routing.ts"
+import { resolveOrganizationRoutes } from "@/components/auth/organization/organization-plugin"
+
+export function organizationRoutes(dynamicRolesEnabled = false) {
+  return resolveOrganizationRoutes({
+    slugPrefix: "@",
+    dynamicAccessControl: { enabled: dynamicRolesEnabled, permissions: {} }
+  })
+}
+
+export const routes = organizationRoutes()
+
+export function readOrganizationPath(url: URL, dynamicRolesEnabled = false) {
+  return organizationRoutes(dynamicRolesEnabled).read(url.pathname)
+}
+```
+
+The [organization page entry](#create-the-organization-page) passes the loader’s raw `page.slug` to the switcher. Personal settings passes `null`. Keep the plugin inline in `AuthSettings.layer` as in [Setup](#register-the-ui-plugin); you do not need a separately exported configured instance. Parsing the route does not authorize access.
+
+### Add the slug-prefixed organization route
+
+Match both segments of `/organization/$slug/$path` and pass the request to this server-only loader, which imports the Better Auth instance from step 1. You can also use `routes.ownsPath(url.pathname)` in a request dispatcher to send the organization subtree and both Organizations settings URLs to this loader. The parser accepts recognized aliases and rejects missing slugs, unknown tabs, and extra segments; leave unrelated paths such as `/settings/account` to their own handlers.
+
+```ts title="organization-page-loader.ts"
+import type { OpenedOrganizationPage } from "@/components/auth/organization/organization-plugin"
+import { auth } from "./auth"
+import { readOrganizationPath } from "./organization-routing"
+
+export type OrganizationPage = { page: "organizations" } | OpenedOrganizationPage
+
+const notFound = () => new Response(null, {
+  status: 404,
+  headers: { "Cache-Control": "private, no-store" }
+})
+
+export async function loadOrganizationPage(
+  request: Request,
+  dynamicRolesEnabled = false
+): Promise<OrganizationPage | Response> {
+  const url = new URL(request.url)
+  const route = readOrganizationPath(url, dynamicRolesEnabled)
+  if (!route || route.page === "teams") return notFound()
+
+  const { headers } = request
+  const signedIn = await auth.api.getSession({
+    headers,
+    query: { disableCookieCache: true, disableRefresh: true }
+  })
+  if (!signedIn) {
+    const redirectTo = encodeURIComponent(url.pathname + url.search)
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: `/auth/sign-in?redirectTo=${redirectTo}`,
+        "Cache-Control": "private, no-store"
+      }
+    })
+  }
+  if (route.page === "organizations") return route
+
+  const memberships = await auth.api.listOrganizations({ headers })
+  const opened = memberships.find(({ slug }) => slug === route.slug)
+  if (!opened) return notFound()
+
+  return {
+    page: route.page,
+    slug: route.slug,
+    organizationId: opened.id,
+    organizationName: opened.name
+  }
+}
+```
+
+Return a loader `Response` as-is. Otherwise render the signed-in shell with the returned data in a private, non-cached response. Pass the opened page data to [`startOrganizationPage`](#create-the-organization-page). If North is active but the URL opens South, render South’s ID; do not read `session.activeOrganizationId` for opened views. Your [adapter](#server-adapter) still authorizes each read and write.
+
+### Customize where the switcher navigates
+
+To rename pages, use one `viewPaths` map in your inline `organizationPlugin({ viewPaths })` call and in `resolveOrganizationRoutes({ slugPrefix: "@", viewPaths })` in `organization-routing.ts`. If you rename the invitation path, pass that map to the [auth allow-list](#allow-the-invitation-auth-path); otherwise it uses the installed `organizationAuthViewPaths.acceptInvitation` default.
+
+```ts title="workspace-routes.ts"
+import {
+  mountOrganizationSwitcher,
+  resolveOrganizationRoutes,
+  type OrganizationOptions,
+  type OrganizationViewPaths
+} from "@/components/auth/organization/organization-plugin"
+
+export const viewPaths = {
+  settings: { organizations: "workspaces" },
+  organization: { settings: "profile", people: "members" }
+} satisfies OrganizationViewPaths
+
+export const workspaceDestination = (
+  routes: ReturnType<typeof resolveOrganizationRoutes>,
+  slug: string | null
+) => slug === null ? "/settings/security" : routes.href(slug, "people")
+
+export function workspaceHeader(header: HTMLElement, organizationOptions: OrganizationOptions) {
+  const routes = resolveOrganizationRoutes(organizationOptions)
+  return mountOrganizationSwitcher(header, {
+    organizationOptions,
+    onNavigate: (slug) => window.location.assign(workspaceDestination(routes, slug))
+  })
+}
+```
+
+| Link | Canonical URL | Original URL that still opens the same view |
+| --- | --- | --- |
+| Account → Organizations | `/settings/workspaces` | `/settings/organizations` |
+| **Manage** or **Settings** | `/organization/@south/profile` | `/organization/@south/settings` |
+| **People** | `/organization/@south/members` | `/organization/@south/people` |
+
+Aliases apply to the original page segments, not an old slug prefix. Replace `organizationHeader` in the page entries with `workspaceHeader` to open People for an organization or Security for Personal. Both entries still pass the opened slug (or `null`) and reuse `startApplication`; **Manage** still opens the canonical Settings page.
+
+## Hide organization slugs
+
+Set `hideSlug: true` on the UI plugin to hide slugs without changing routes or stored values.
+
+```ts
+import { organizationPlugin } from "@/components/auth/organization/organization-plugin"
+
+const organizationUI = organizationPlugin({ hideSlug: true })
+```
+
+Pass the shared options to custom mounts as `organizationOptions`. Where supported, a local `hideSlug` prop overrides the plugin, even when set to `false`. Without either setting, forms and membership rows show slugs; the switcher hides them.
+
+<span id="hide-the-slug-field-when-creating-an-organization" />
+
+When the creation form hides the slug, EffectCN derives it from the name. The server still validates uniqueness. Hiding the slug in the profile leaves the stored slug unchanged.
+
+## Options
+
+```ts
+import { organizationPlugin } from "@/components/auth/organization/organization-plugin"
+
+const organizationUI = organizationPlugin({
+  slug: "acme",
+  slugPrefix: "@",
+  checkSlug: false,
+  viewPaths: {
+    auth: { acceptInvitation: "accept-invitation" },
+    settings: { organizations: "organizations" },
+    organization: { settings: "settings", people: "people" }
+  },
+  logo: { enabled: false },
+  additionalRoles: { member: "Colaborador" }
+})
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/organization-plugin.ts" name="OrganizationPluginOptions" />
+
+Use these options in your existing `AuthSettings.layer` registration. Set server policy on Better Auth and enforce it in the [adapter](#server-adapter); UI options and role labels do not grant permissions.
+
+<span id="logo-format" />
+<span id="custom-logo-resize" />
+<span id="logo-upload-and-delete-callbacks" />
+
+<details>
+<summary>Logo options: size, format, resize, and callbacks</summary>
+
+Pass `readOrganizationOptions(settings)` as `organizationOptions` to custom logo and profile mounts. The default centered crop saves PNG, never enlarges an image, and caps the side at 256. The format can be PNG, WebP, JPEG (`"jpg"`), or `"inherit"` for the verified input format. Set the same format policy on the authenticated profile adapter. These options change new uploads only.
+
+```ts title="organization-logo-size.ts"
+import { organizationPlugin } from "@/components/auth/organization/organization-plugin"
+
+export const organizationAt128 = organizationPlugin({ logo: { size: 128 } })
+```
+
+```ts title="organization-logo-extension.ts"
+import { organizationPlugin } from "@/components/auth/organization/organization-plugin"
+
+export const organizationWithWebpLogo = organizationPlugin({
+  logo: { extension: "webp", size: 128 }
+})
+```
+
+A custom browser resize receives the configured extension (including the literal `"inherit"`). It must return a decodable square image no larger than the selected size or the input’s shorter side. For `"inherit"`, return the verified input’s format; a supported single-image GIF converts to PNG.
+
+```ts title="organization-logo-resize.ts"
+import { organizationPlugin } from "@/components/auth/organization/organization-plugin"
+
+export const organizationWithCustomLogo = organizationPlugin({
+  logo: {
+    size: 128,
+    async resize(file, size, extension) {
+      const bitmap = await createImageBitmap(file)
+      try {
+        const side = Math.min(bitmap.width, bitmap.height)
+        const dimension = Math.min(size, side)
+        const canvas = document.createElement("canvas")
+        canvas.width = dimension
+        canvas.height = dimension
+        const context = canvas.getContext("2d")
+        if (!context) throw new Error("Canvas unavailable")
+        context.drawImage(bitmap, 0, 0, side, side, 0, 0, dimension, dimension)
+        const type = `image/${extension}`
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, type)
+        )
+        if (!blob || blob.type !== type) throw new Error("Logo encoding failed")
+        return new File([blob], `organization-logo.${extension}`, { type: blob.type })
+      } finally {
+        bitmap.close()
+      }
+    }
+  }
+})
+```
+
+Use `upload` to return a validated embedded raster data URL (or `""` to keep the prepared image). EffectCN does not support external logo URLs. The `delete` callback runs only after the adapter confirms removal of the previous stored logo; it does not run on replacement. Keep callbacks in browser code, not serialized route data.
+
+```ts title="organization-logo-callbacks.ts"
+import { organizationPlugin } from "@/components/auth/organization/organization-plugin"
+
+export const organizationWithLogoCallbacks = (
+  upload: (file: File) => Promise<string>,
+  cleanup: (previousLogo: string) => Promise<void>
+) =>
+  organizationPlugin({
+    logo: { size: 128, upload, delete: cleanup }
+  })
+```
+
+</details>
+
+## Localization
+
+<type-table path="packages/core/src/plugins/organization/organization-localization.ts" name="OrganizationLocalization" />
+
+Install `@better-auth-ui/locales` for the packaged locale. Set it in your existing `AuthSettings.layer` declaration and override Organization copy on the inline plugin. The invitation card substitutes `{{role}}` and `{{organization}}` from the actual invitation.
+
+```ts title="organization-localization.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { esES } from "@better-auth-ui/locales/es-ES"
+import { organizationPlugin } from "@/components/auth/organization/organization-plugin"
+import { authClient } from "./auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  locale: esES,
+  plugins: [organizationPlugin({
+    localization: {
+      acceptInvitationDescription: "Como {{role}}, te invitamos a {{organization}}."
+    },
+    additionalRoles: { member: "Colaborador" }
+  })]
+})
+```
+
+At custom mounts, resolve the registered settings once. `AcceptInvitation` and `UserInvitations` take the resulting `localization` and `roles` props; pass `roles` to People or the invite dialog to use the same role labels there.
+
+```ts title="localized-invitation.ts"
+import { AuthSettings, readOrganizationPresentation } from "@better-auth-ui/effect-ui"
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { AcceptInvitation } from "@/components/auth/organization/accept-invitation"
+
+export const localizedInvitation = (root: HTMLElement, invitationId: string) =>
+  Layer.unwrap(Effect.gen(function* () {
+    const presentation = readOrganizationPresentation(yield* AuthSettings)
+    return BrowserHost.mount(AcceptInvitation, { invitationId, ...presentation }, root)
+  }))
+```
+
+Plugin overrides win over the selected locale, which falls back to English. `roles` replaces the default labels; `additionalRoles` adds or replaces individual labels. Unknown roles display their IDs. These settings do not change which roles a user can assign.
+
+## Organization reads and commands
+
+Import commands from the installed modules under `@/components/auth/organization/`.
+
+### Queries
+
+| Command | Module | What it reads |
+| --- | --- | --- |
+| `ReadOrganizations` | `commands` | Memberships and the session’s active organization ID. |
+| `ReadOrganizationProfile` | `profile-commands` | The opened organization’s profile by ID. |
+| `ReadOrganizationPeople` | `people-commands` | Members and outgoing invitations for the requested organization. |
+| `ReadRecipientInvitations` | `recipient-commands` | Invitations received by the signed-in user. |
+| `ReadOrganizationLifecycle` | `lifecycle-commands` | Available lifecycle actions for the opened organization, including `canDelete`. |
+| `ReadMemberRole` | `member-role-commands` | Role information for the member selected in the editor. |
+
+```ts title="read-opened-organization.ts"
+import { Effect } from "effect"
+import {
+  LifecycleCapabilityResult,
+  ReadOrganizationLifecycle
+} from "@/components/auth/organization/lifecycle-commands"
+
+export const canDeleteOpenedOrganization = (organizationId: string) =>
+  Effect.gen(function* () {
+    const read = yield* ReadOrganizationLifecycle
+    const result = yield* read({ organizationId })
+    return LifecycleCapabilityResult.is("Loaded")(result) && result.capability.canDelete
+  })
+```
+
+### Mutations
+
+| Command | Module | What it does |
+| --- | --- | --- |
+| `CreateOrganization` | `commands` | Creates an organization. |
+| `SetActiveOrganization` | `commands` | Changes the session’s active organization. Opening an organization URL does not run this command. |
+| `UpdateOrganizationProfile`, `SetOrganizationLogo` | `profile-commands` | Update the organization profile or set its logo. |
+| `RunOrganizationLifecycleAction` | `lifecycle-commands` | Leaves or deletes the opened organization. |
+| `CreateOrganizationInvitation` | `people-commands` | Invites a member. |
+| `RemoveOrganizationMember` | `member-removal-commands` | Removes a member from the organization. |
+| `UpdateMemberRole` | `member-role-commands` | Updates the selected member’s roles. |
+| `CancelOrganizationInvitation` | `cancel-invitation-commands` | Cancels an outgoing invitation. |
+| `ResolveRecipientInvitation` | `recipient-commands` | Accepts or rejects a received invitation by ID. |
+
+To check slug availability before creating an organization, use `CheckOrganizationSlug` from `organization-slug-check` with the [slug availability adapter](/docs/effectcn/plugins/organization/create-organization-dialog#slug-availability).
+
+<span id="server-adapter" />
+<span id="organization-lifecycle-adapter" />
+
+See the [server adapter reference](/docs/effectcn/plugins/organization/adapter-reference) for the HTTP contracts and [lifecycle endpoints](/docs/effectcn/plugins/organization/adapter-reference#organization-lifecycle-adapter). The registry installs UI and browser commands, not handlers.
+
+## Components
+
+The snippets import the registry-installed sources. Add mounts to the application root from [Setup](#setup); do not launch another runtime for each component. Previews use simulated data.
+
+<span id="acceptinvitation-" />
+
+### AcceptInvitation
+
+Show one pending invitation to its verified recipient. Parse and admit `invitationId` in the auth route; opening the link does not accept it.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--accept-invitation" basePath="/storybook/effect-ui-kit" title="AcceptInvitation" height={560} />
+
+```ts title="accept-invitation.ts"
+import { BrowserHost } from "effect/ui/html"
+import { AcceptInvitation } from "@/components/auth/organization/accept-invitation"
+
+export function AcceptInvitationDemo(
+  root: HTMLElement,
+  invitationId: string,
+  returnToOrganizations: () => void
+) {
+  return BrowserHost.mount(AcceptInvitation, { invitationId }, root, {
+    onEmit: returnToOrganizations
+  })
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/accept-invitation.ts" name="AcceptInvitationProps" />
+
+<span id="organizationswitcher-" />
+
+### OrganizationSwitcher
+
+Mount in the header beside the account menu. Use `routeSlug` for app-owned navigation; omitting it uses session switching.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-switcher" basePath="/storybook/effect-ui-kit" title="OrganizationSwitcher" height={440} />
+
+```ts title="organization-switcher.ts"
+import { BrowserHost } from "effect/ui/html"
+import { OrganizationSwitcher } from "@/components/auth/organization/organization-switcher"
+
+export function OrganizationSwitcherDemo(root: HTMLElement) {
+  return BrowserHost.mount(OrganizationSwitcher, {}, root)
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/organization-switcher.ts" name="OrganizationSwitcherProps" />
+
+<span id="organization-shell" />
+
+<span id="organization-" />
+
+### Organization
+
+Compose Settings or People with `mountOrganizationPage` in your [existing application root](#register-the-ui-plugin). There is no standalone `Organization` export; your app owns the tabs and passes the server-admitted page.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization" basePath="/storybook/effect-ui-kit" title="Organization" height={680} data-organization-layout="host" />
+
+```ts title="organization-demo.ts"
+import {
+  mountOrganizationPage,
+  type OpenedOrganizationPage,
+  type OrganizationOptions
+} from "@/components/auth/organization/organization-plugin"
+
+export function OrganizationDemo(
+  elements: { outlet: HTMLElement; dangerZone: HTMLElement },
+  page: OpenedOrganizationPage,
+  organizationOptions: OrganizationOptions
+) {
+  return mountOrganizationPage(elements, { page, organizationOptions })
+}
+```
+
+<span id="organizationsettings-" />
+
+### OrganizationSettings
+
+Compose profile and danger zone with the Settings branch of `mountOrganizationPage`. There is no standalone `OrganizationSettings` export or `organizationCards` slot.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-settings" basePath="/storybook/effect-ui-kit" title="OrganizationSettings" height={680} data-organization-layout="host" />
+
+```ts title="organization-settings-demo.ts"
+import {
+  mountOrganizationPage,
+  type OpenedOrganizationPage,
+  type OrganizationOptions
+} from "@/components/auth/organization/organization-plugin"
+
+export function OrganizationSettingsDemo(
+  elements: { outlet: HTMLElement; dangerZone: HTMLElement },
+  organization: Omit<OpenedOrganizationPage, "page">,
+  organizationOptions: OrganizationOptions
+) {
+  return mountOrganizationPage(elements, {
+    page: { ...organization, page: "settings" },
+    organizationOptions
+  })
+}
+```
+
+See the [profile props](#organizationprofile-) and [danger zone props](#organizationdangerzone-).
+
+<span id="organizationprofile-" />
+
+### OrganizationProfile
+
+Edit the opened organization’s name, slug, and logo. For the logo control alone, use the installed [ChangeOrganizationLogo](/docs/effectcn/plugins/organization/change-organization-logo).
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-profile" basePath="/storybook/effect-ui-kit" title="OrganizationProfile" height={540} />
+
+```ts title="organization-profile.ts"
+import { OrganizationProfile } from "@/components/auth/organization/organization-profile"
+import { BrowserHost } from "effect/ui/html"
+
+export function OrganizationProfileDemo(root: HTMLElement, organizationId: string) {
+  return BrowserHost.mount(OrganizationProfile, { organizationId }, root)
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/organization-profile.ts" name="OrganizationProfileProps" />
+
+<span id="organizationdangerzone-" />
+
+### OrganizationDangerZone
+
+Show leave and delete confirmations for the opened organization. The server supplies delete capability and rechecks it when the action is confirmed.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-danger-zone" basePath="/storybook/effect-ui-kit" title="OrganizationDangerZone" height={400} />
+
+```ts title="organization-danger-zone.ts"
+import { BrowserHost } from "effect/ui/html"
+import {
+  OrganizationDangerZone,
+  type OrganizationDangerZoneProps
+} from "@/components/auth/organization/organization-danger-zone"
+
+export function OrganizationDangerZoneDemo(
+  root: HTMLElement,
+  opened: OrganizationDangerZoneProps,
+  returnToOrganizations: () => void
+) {
+  return BrowserHost.mount(OrganizationDangerZone, opened, root, {
+    onEmit: returnToOrganizations
+  })
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/organization-danger-zone.ts" name="OrganizationDangerZoneProps" />
+
+<span id="organizationpeople-" />
+
+### OrganizationPeople
+
+Mount the members and outgoing invitations sections together. `pageSize` changes only the members read.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-people" basePath="/storybook/effect-ui-kit" title="OrganizationPeople" height={540} data-organization-layout="host" />
+
+```ts title="organization-people.ts"
+import { BrowserHost } from "effect/ui/html"
+import { OrganizationPeople } from "@/components/auth/organization/organization-people"
+
+export function OrganizationPeopleDemo(root: HTMLElement, organizationId: string) {
+  return BrowserHost.mount(OrganizationPeople, { organizationId }, root)
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/organization-people.ts" name="OrganizationPeopleProps" />
+
+<span id="organizationmembers-" />
+
+### OrganizationMembers
+
+Show the opened roster. Eligible members can change static roles or remove memberships. For custom actions, see the [standalone role editor](/docs/effectcn/plugins/organization/organization-members#standalone-role-editor) and [remove member dialog](/docs/effectcn/plugins/organization/organization-members#standalone-member-removal).
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-members" basePath="/storybook/effect-ui-kit" title="OrganizationMembers" height={540} data-organization-layout="host" />
+
+```ts title="organization-members.ts"
+import { BrowserHost } from "effect/ui/html"
+import { OrganizationMembers } from "@/components/auth/organization/organization-members"
+
+export function OrganizationMembersDemo(root: HTMLElement, organizationId: string) {
+  return BrowserHost.mount(OrganizationMembers, { organizationId }, root)
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/organization-members.ts" name="OrganizationMembersProps" />
+
+<span id="member-pagination" />
+
+### Paginating members
+
+Pass `pageSize: 25` to `OrganizationMembers` or `OrganizationPeople` (accepted range: 1–100). This enables scoped server-side paging and retains role filtering and sorting. Name and email search and user sorting remain available only in unpaged mode; invitations stay separate. See the [adapter contract](/docs/effectcn/plugins/organization/adapter-reference#member-pagination).
+
+<span id="organizationinvitations-" />
+
+### OrganizationInvitations
+
+Show outgoing invitations for the opened organization. The installed view supports cancellation; there is no resend action. Sending a new invitation does not confirm email delivery.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-invitations" basePath="/storybook/effect-ui-kit" title="OrganizationInvitations" height={540} data-organization-layout="host" />
+
+```ts title="organization-invitations.ts"
+import { BrowserHost } from "effect/ui/html"
+import { OrganizationInvitations } from "@/components/auth/organization/organization-invitations"
+
+export function OrganizationInvitationsDemo(root: HTMLElement, organizationId: string) {
+  return BrowserHost.mount(OrganizationInvitations, { organizationId }, root)
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/organization-invitations.ts" name="OrganizationInvitationsProps" />
+
+<span id="organizationssettings-" />
+
+### OrganizationsSettings
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organizations-settings" basePath="/storybook/effect-ui-kit" title="OrganizationsSettings" height={540} data-organization-layout="host" />
+
+There is no installed `OrganizationsSettings` component. The installed `mountOrganizationsSettings` helper mounts the list and inbox together. The app owns the signed-in route and supplies the two containers.
+
+```ts title="organizations-settings-demo.ts"
+import {
+  mountOrganizationsSettings,
+  type OrganizationOptions
+} from "@/components/auth/organization/organization-plugin"
+
+export function OrganizationsSettingsDemo(
+  elements: { list: HTMLElement; inbox: HTMLElement },
+  organizationOptions: OrganizationOptions
+) {
+  return mountOrganizationsSettings(elements, organizationOptions)
+}
+```
+
+See [Organizations props](#organizations-) and [UserInvitations props](#userinvitations-).
+
+<span id="organizations-" />
+
+### Organizations
+
+List the signed-in user’s memberships. **Manage** opens the organization’s Settings page without changing the session's active organization.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organizations" basePath="/storybook/effect-ui-kit" title="Organizations" height={610} />
+
+```ts title="organizations.ts"
+import { Organizations } from "@/components/auth/organization/organizations"
+import { BrowserHost } from "effect/ui/html"
+
+export function OrganizationsDemo(root: HTMLElement) {
+  return BrowserHost.mount(Organizations, {}, root)
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/organizations.ts" name="OrganizationsProps" />
+
+<span id="userinvitations-" />
+
+### UserInvitations
+
+List invitations addressed to the verified user across organizations, with accept and reject actions.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--user-invitations" basePath="/storybook/effect-ui-kit" title="UserInvitations" height={360} />
+
+```ts title="user-invitations.ts"
+import { UserInvitations } from "@/components/auth/organization/user-invitations"
+import { BrowserHost } from "effect/ui/html"
+
+export function UserInvitationsDemo(root: HTMLElement) {
+  return BrowserHost.mount(UserInvitations, {}, root)
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/user-invitations.ts" name="UserInvitationsProps" />
+
+<span id="createorganizationdialog-" />
+
+### CreateOrganizationDialog
+
+Add a standalone create trigger when the switcher or memberships list is not present. The app can reflect [server creation eligibility](/docs/effectcn/plugins/organization/adapter-reference#reflect-server-creation-policy).
+
+<ZaidanStory storyId="effect-ui-kit-organizations--create-organization-dialog" basePath="/storybook/effect-ui-kit" title="CreateOrganizationDialog" height={530} />
+
+```ts title="create-organization-dialog.ts"
+import { CreateOrganizationDialog } from "@/components/auth/organization/create-organization-dialog"
+import { BrowserHost } from "effect/ui/html"
+
+export function CreateOrganizationDialogDemo(root: HTMLElement) {
+  return BrowserHost.mount(CreateOrganizationDialog, {}, root)
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/create-organization-dialog.ts" name="CreateOrganizationDialogProps" />
+
+<span id="reflect-server-creation-policy" />
+<span id="reflect-people-capacity" />
+<span id="advertise-invitation-roles" />
+<span id="static-multi-role-invitations" />
+
+## Multiple roles per member
+
+Better Auth can store several roles as a comma-delimited string. EffectCN lets adapters opt into multiple **static** roles independently for [existing members](/docs/effectcn/plugins/organization/organization-members#standalone-role-editor) and [invitations](/docs/effectcn/plugins/organization/invite-member-dialog#multiple-static-roles). For invitations, the opened organization’s response advertises `assignableRoles` and `allowMultipleRoles: true`; this is not an `organizationPlugin` option. The server authorizes every role. There is no installed equivalent of the Core role helper exports `parseMemberRoles`, `hasMemberRole`, or `memberRoleLabels`; do not compare a multi-role value to a single ID.
+
+See the adapter’s [creation eligibility](/docs/effectcn/plugins/organization/adapter-reference#reflect-server-creation-policy), [People capacity](/docs/effectcn/plugins/organization/adapter-reference#reflect-people-capacity), [single-role choices](/docs/effectcn/plugins/organization/adapter-reference#advertise-invitation-roles), and [multi-role invitation](/docs/effectcn/plugins/organization/adapter-reference#static-multi-role-invitations) contracts.
+
+<span id="invitememberdialog-" />
+
+### InviteMemberDialog
+
+Open an invitation dialog for the opened organization. It defaults to `member` unless the server advertises other supported static choices.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--invite-member-dialog" basePath="/storybook/effect-ui-kit" title="InviteMemberDialog" height={540} />
+
+```ts title="invite-member-dialog.ts"
+import { InviteMemberDialog } from "@/components/auth/organization/invite-member-dialog"
+import { BrowserHost } from "effect/ui/html"
+
+export function InviteMemberDialogDemo(root: HTMLElement, organizationId: string) {
+  return BrowserHost.mount(InviteMemberDialog, { organizationId }, root)
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/invite-member-dialog.ts" name="InviteMemberDialogProps" />
+
+<span id="deleteorganizationdialog-" />
+
+### DeleteOrganizationDialog
+
+Use the standalone confirmation when your app owns the delete action. The dialog emits an intent; the adapter must still authorize and confirm deletion.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--delete-organization-dialog" basePath="/storybook/effect-ui-kit" title="DeleteOrganizationDialog" height={400} />
+
+```ts title="delete-organization-dialog.ts"
+import { BrowserHost } from "effect/ui/html"
+import {
+  DeleteOrganizationDialog,
+  DeleteOrganizationDialogEvent
+} from "@/components/auth/organization/delete-organization-dialog"
+
+export function DeleteOrganizationDialogDemo(
+  root: HTMLElement,
+  name: string,
+  { confirm, dismiss }: { readonly confirm: () => void; readonly dismiss: () => void }
+) {
+  return BrowserHost.mount(DeleteOrganizationDialog, { name }, root, {
+    onEmit: DeleteOrganizationDialogEvent.match({ Confirmed: confirm, Dismissed: dismiss })
+  })
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/delete-organization-dialog.ts" name="DeleteOrganizationDialogProps" />
+
+<span id="leaveorganizationdialog" />
+
+<details>
+<summary>LeaveOrganizationDialog</summary>
+
+Use the standalone confirmation when your app owns the leave action. The dialog does not write membership state.
+
+<ZaidanStory storyId="effect-ui-kit-organizations--leave-organization-dialog" basePath="/storybook/effect-ui-kit" title="LeaveOrganizationDialog" height={400} />
+
+```ts title="leave-organization-dialog.ts"
+import { BrowserHost } from "effect/ui/html"
+import {
+  LeaveOrganizationDialog,
+  LeaveOrganizationDialogEvent
+} from "@/components/auth/organization/leave-organization-dialog"
+
+export function LeaveOrganizationDialogDemo(
+  root: HTMLElement,
+  name: string,
+  { confirm, dismiss }: { readonly confirm: () => void; readonly dismiss: () => void }
+) {
+  return BrowserHost.mount(LeaveOrganizationDialog, { name }, root, {
+    onEmit: LeaveOrganizationDialogEvent.match({ Confirmed: confirm, Dismissed: dismiss })
+  })
+}
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/leave-organization-dialog.ts" name="LeaveOrganizationDialogProps" />
+
+</details>
+
+<span id="dynamic-role-catalogue" />
+
+## Dynamic organization roles
+
+Use **Roles** to manage permission sets in the organization opened by the URL. Configure the same resource and action keys in Better Auth and EffectCN.
+
+### Define the shared permissions
+
+Keep Better Auth’s default statements: the `ac` resource controls who can manage roles. Add `project` for the permissions those roles can hold. In this example only the owner gains the project actions and can delegate them; the other built-in roles keep their defaults.
+
+```ts title="organization-access.ts"
+import { createAccessControl } from "better-auth/plugins/access"
+import { defaultRoles, defaultStatements, ownerAc } from "better-auth/plugins/organization/access"
+
+export const organizationStatements = {
+  ...defaultStatements,
+  project: ["create", "read", "update", "delete"]
+} as const
+export const organizationAccess = createAccessControl(organizationStatements)
+export const organizationRoles = {
+  ...defaultRoles,
+  owner: organizationAccess.newRole({
+    ...ownerAc.statements,
+    project: organizationStatements.project
+  })
+}
+export const dynamicRolesEnabled = true
+```
+
+### Enable the server and client
+
+In `auth.ts`, import `organizationServer` instead of `organization` and use `plugins: [organizationServer]`. Apply Better Auth’s organization schema changes, including dynamic role storage.
+
+```ts title="organization-role-server.ts"
+import { organization } from "better-auth/plugins"
+import { dynamicRolesEnabled, organizationAccess, organizationRoles } from "./organization-access"
+
+export const organizationServer = organization({
+  ac: organizationAccess,
+  roles: organizationRoles,
+  dynamicAccessControl: { enabled: dynamicRolesEnabled }
+})
+```
+
+In `auth-client.ts`, import `organizationBrowser` instead of `organizationClient` and use `plugins: [organizationBrowser]`.
+
+```ts title="organization-role-client.ts"
+import { organizationClient } from "better-auth/client/plugins"
+import { dynamicRolesEnabled, organizationAccess, organizationRoles } from "./organization-access"
+
+export const organizationBrowser = organizationClient({
+  ac: organizationAccess,
+  roles: organizationRoles,
+  dynamicAccessControl: { enabled: dynamicRolesEnabled }
+})
+```
+
+### Label the permission matrix in the app layer
+
+Update the existing `authSettings` definition in `app-layers.ts`. Keep the same `layers` and grouped `organizationCommandsLive` from [Setup](#register-the-ui-plugin). These labels change what the editor displays; they do not grant access. The adapter supplies the actions the signed-in member can delegate.
+
+```ts title="organization-role-settings.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { organizationPlugin } from "@/components/auth/organization/organization-plugin"
+import { authClient } from "./auth-client"
+import { dynamicRolesEnabled } from "./organization-access"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [
+    organizationPlugin({
+      dynamicAccessControl: {
+        enabled: dynamicRolesEnabled,
+        permissions: {
+          project: {
+            label: "Projects",
+            actions: {
+              create: "Create projects",
+              read: "View projects",
+              update: "Edit projects",
+              delete: "Delete projects"
+            }
+          }
+        }
+      }
+    })
+  ]
+})
+```
+
+### Open the Roles page
+
+Pass `dynamicRolesEnabled` as the second argument to the [signed-in loader](#add-the-slug-prefixed-organization-route). Use `organizationRoutes(dynamicRolesEnabled)` for navigation too: when `routes.rolesEnabled` is true, show a **Roles** link using `routes.href(slug, "roles")`. For example, `/organization/@south/roles` opens South even if North is active. With the flag off, omit the link; the loader returns 404. With it on, the loader still checks membership, and `mountOrganizationPage` mounts [OrganizationRoles](/docs/effectcn/plugins/organization/organization-roles) in the outlet with the opened ID and matrix labels.
+
+Choose **Create role** to define a permission set, or open an existing role to inspect its grants. Saving changes requires update permission in that organization. To remove an eligible role, confirm its deletion. A role cannot be deleted while a member holds it. Editing changes permissions, not the role name.
+
+**Assignment is separate.** The installed member and invitation selectors assign configured static roles, not roles created on this page.
+
+<ZaidanStory storyId="effect-ui-kit-organization-roles--catalogue" basePath="/storybook/effect-ui-kit" title="Organization roles and permissions" height={480} />
+
+### Read and write roles from Effect
+
+Use the commands from the app layer. Pass the opened organization ID on every call; detail reads and permission updates also take the selected role ID. For example, these effects list roles and create a role with one project grant. Run the write only after confirmation, using actions offered by the server.
+
+```ts title="organization-role-commands.ts"
+import { Effect, Redacted } from "effect"
+import { ReadDynamicRoleCatalogue } from "@/components/auth/organization/dynamic-role-commands"
+import { CreateDynamicRole } from "@/components/auth/organization/dynamic-role-create-commands"
+
+export const listRoles = (organizationId: string) =>
+  Effect.gen(function* () {
+    const read = yield* ReadDynamicRoleCatalogue
+    return yield* read({ organizationId })
+  })
+
+export const createProjectReader = (organizationId: string) =>
+  Effect.gen(function* () {
+    const create = yield* CreateDynamicRole
+    return yield* create({
+      organizationId,
+      draft: Redacted.make({ role: "project-reader", permission: { project: ["read"] } })
+    })
+  })
+```
+
+Use `ReadDynamicRoleOptions` for create options and `ReadDynamicRoleDetail` and `UpdateDynamicRole` for saved grants. See the [scoped adapter requests and receipts](/docs/effectcn/plugins/organization/organization-roles#live-adapter).
+
+<span id="teams" />
+<span id="organization-team-catalogue" />
+
+## Teams and policy controls
+
+Install [OrganizationTeams](/docs/effectcn/plugins/organization/organization-teams) separately for the opened organization’s team catalogue and management actions. The disposable fixture has a separate team-administration opt-in. It provides team creation, renaming, deletion, and roster add/remove, with server-side limits and last-team protection. The UI plugin does not accept shadcn’s `teams` policy object, and EffectCN invitations do not assign a team.
+
+```ts title="organization-teams.ts"
+import { Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { OrganizationTeams } from "@/components/auth/organization/organization-teams"
+import { teamCatalogueLiveLayer } from "@/components/auth/organization/team-catalogue-live"
+
+export const organizationTeamsDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mount(OrganizationTeams, { organizationId }, root).pipe(
+    Layer.provide(teamCatalogueLiveLayer())
+  )
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/organization-teams.ts" name="OrganizationTeamsProps" />
+
+The lifecycle hook equivalents are `ReadTeamCatalogue`, `ReadTeamRoster`, `CreateTeam`, `RenameTeam`, `RemoveTeam`, `AddTeamMember`, and `RemoveTeamMember` in the standalone item’s scoped modules. See the [team adapter reference](/docs/effectcn/plugins/organization/organization-teams#live-adapter).
+
+### User team selection
+
+<ZaidanStory storyId="effect-ui-kit-team-switcher--team-switcher" basePath="/storybook/effect-ui-kit" title="TeamSwitcher" height={360} />
+
+[TeamSwitcher](/docs/effectcn/plugins/organization/team-switcher) reads only the current member’s teams in the opened organization. The app owns the selected team. The underlying command is `ReadOrganizationUserTeams`; there is no `syncSession` prop or installed `useSetActiveTeam` equivalent.
+
+```ts title="team-switcher.ts"
+import { Layer, Schema } from "effect"
+import { BrowserHost, Html } from "effect/ui/html"
+import {
+  TeamSwitcher,
+  TeamSwitcherEvent
+} from "@/components/auth/organization/team-switcher"
+import { teamSwitcherLayer } from "@/components/auth/organization/team-switcher-live"
+
+const ProjectTeamFilter = Html.component({
+  name: "ProjectTeamFilter",
+  props: Schema.Struct({ organizationId: Schema.String }),
+  model: Schema.NullOr(Schema.String),
+  message: TeamSwitcherEvent,
+  restore: false
+}).make({
+  init: () => null,
+  update: {
+    SelectionChanged: ($, { organizationId, teamId }) =>
+      organizationId === $.props.organizationId ? $.set(teamId) : $
+  },
+  view: (h, teamId) =>
+    TeamSwitcher(h, {
+      props: { organizationId: h.props.organizationId, teamId },
+      onEmit: { SelectionChanged: (event) => event }
+    })
+})
+
+export const teamSwitcherDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mount(ProjectTeamFilter, { organizationId }, root).pipe(
+    Layer.provide(teamSwitcherLayer())
+  )
+```
+
+<type-table path="examples/effectcn-example/src/components/auth/organization/team-switcher.ts" name="TeamSwitcherProps" />
+
+### Model-specific fields
+
+<span id="organization-billing-code" />
+
+EffectCN supports the optional organization `billingCode` string in creation and profile. It does not support arbitrary organization fields, additional member/invitation/team/role fields, or plugin-contributed organization tabs. Pair the UI descriptor with the [matching server field and adapter](/docs/effectcn/plugins/organization/adapter-reference#organization-billing-code).
+
+```ts title="organization-billing-code.ts"
+import { organizationPlugin } from "@/components/auth/organization/organization-plugin"
+
+export const organizationWithBillingCode = organizationPlugin({
+  modelFields: {
+    organization: [
+      {
+        name: "billingCode",
+        type: "string",
+        label: "Billing code",
+        defaultValue: null
+      }
+    ]
+  }
+})
+```

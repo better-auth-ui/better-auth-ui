@@ -1,0 +1,228 @@
+---
+icon: Wallet
+title: Sign In With Ethereum
+description: Install ERC-4361 wallet sign-in and wallet account settings.
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+The SIWE registry item adds wallet sign-in, optional email collection, and a security settings card for connected wallets.
+
+## Setup
+
+<Steps>
+<Step>
+
+### Configure Better Auth
+
+Add `siwe()` to the server. Provide a secure nonce generator and an ERC-4361 verifier. Apply the plugin schema before sign-in.
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { siwe } from "better-auth/plugins"
+import { generateSiweNonce } from "viem/siwe"
+import { domain, verifyWalletMessage } from "./verify-wallet-message"
+
+export const auth = betterAuth({
+  plugins: [
+    siwe({
+      domain,
+      getNonce: async () => generateSiweNonce(),
+      verifyMessage: verifyWalletMessage
+    })
+  ]
+})
+```
+
+Use the [server verifier below](#runtime-prerequisites) for `verifyWalletMessage`.
+See the [Better Auth SIWE guide](https://www.better-auth.com/docs/plugins/siwe) for the complete server setup.
+
+</Step>
+<Step>
+
+### Add the client plugin
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { siweClient } from "better-auth/client/plugins"
+
+export const authClient = createAuthClient({
+  plugins: [
+    siweClient()
+  ]
+})
+```
+
+</Step>
+<Step>
+
+### Install the registry item
+
+```npm
+npx shadcn@latest add @better-auth-ui/siwe
+```
+
+</Step>
+<Step>
+
+### Register the UI plugin
+
+```ts title="app-layers.ts"
+import { createEip1193WalletConnector } from "@better-auth-ui/core/plugins/siwe"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { siwePlugin } from "@/components/auth/siwe-plugin"
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [
+    siwePlugin({
+      connector: createEip1193WalletConnector(),
+      domain: "app.example.com",
+      uri: "https://app.example.com",
+      email: "optional"
+    })
+  ]
+})
+```
+
+</Step>
+</Steps>
+
+## Wallet settings
+
+Better Auth does not expose browser endpoints for SIWE wallet management. Create authenticated server routes and connect them through `SiweWalletManager`.
+
+<Callout type="warn" title="Authorize on the server">
+Resolve the user from the server session. Do not accept a user ID from the browser for wallet operations.
+</Callout>
+
+```ts title="lib/wallet-manager.ts"
+import type {
+  SiweWalletAccount,
+  SiweWalletLinkChallenge,
+  SiweWalletManager
+} from "@better-auth-ui/core/plugins/siwe"
+
+const assertOk = async (response: Response) => {
+  if (!response.ok) {
+    throw new Error(`Wallet request failed with status ${response.status}.`)
+  }
+}
+
+const get = async <TResponse>(
+  url: string,
+  signal?: AbortSignal
+): Promise<TResponse> => {
+  const response = await fetch(url, { signal: signal ?? null })
+  await assertOk(response)
+  return response.json() as Promise<TResponse>
+}
+
+const post = async <TResponse = void>(
+  url: string,
+  body: unknown
+): Promise<TResponse> => {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  })
+  await assertOk(response)
+  if (response.status === 204) return undefined as TResponse
+  return response.json() as Promise<TResponse>
+}
+
+export const walletManager: SiweWalletManager = {
+  list: (signal) => get<SiweWalletAccount[]>("/api/wallets", signal),
+  createLinkChallenge: (wallet) =>
+    post<SiweWalletLinkChallenge>("/api/wallets/link-challenge", wallet),
+  link: (proof) => post("/api/wallets/link", proof),
+  unlink: (walletId) => fetch(`/api/wallets/${walletId}`, { method: "DELETE" }).then(assertOk),
+  setPrimary: (walletId) => fetch(`/api/wallets/${walletId}/primary`, { method: "POST" }).then(assertOk)
+}
+```
+
+Pass `walletManager` to `siwePlugin()` to add connect, list, primary, and remove controls.
+
+Bind each link challenge to the authenticated session and a single-use nonce. Before attaching the wallet, verify the signed message’s domain, chain, address, and nonce, verify its signature, and consume the nonce.
+
+Use `email: "required"` to require an email. Use `email: "none"` to open the wallet without an email dialog.
+
+The signature proves control of the wallet. It does not verify the supplied email address.
+
+## Runtime prerequisites
+
+- Server: enable `siwe()` with a nonce generator and a verifier bound to your application’s URI, domain, and chain.
+- Client: register `siweClient()` on the client passed to `AuthSettings.layer`.
+- Wallet: provide a connector for sign-in. Provide a `walletManager` only if you want the settings card.
+
+<details>
+<summary>Server verifier for the setup example</summary>
+
+```ts title="lib/verify-wallet-message.ts"
+import type { siwe } from "better-auth/plugins"
+import { isAddress, isHex, verifyMessage } from "viem"
+import { parseSiweMessage, validateSiweMessage } from "viem/siwe"
+
+const appUri = "https://app.example.com"
+export const domain = new URL(appUri).host
+const maxAgeMs = 5 * 60_000
+const clockSkewMs = 30_000
+
+// The copied UI writes timestamps with Date.toISOString(). Check the signed
+// text too: parsing alone need not reject an invalid or repeated date field.
+function matchesTimestamp(message: string, label: string, value?: Date) {
+  const lines = message.split("\n").filter((line) => line.startsWith(`${label}:`))
+  if (!value) return lines.length === 0
+  return Number.isFinite(value.getTime()) && lines.length === 1 &&
+    lines[0] === `${label}: ${value.toISOString()}`
+}
+
+
+export const verifyWalletMessage: Parameters<typeof siwe>[0]["verifyMessage"] =
+  async ({ message, signature, address, chainId, cacao }) => {
+    const nonce = cacao?.p.nonce
+    if (!nonce || !isAddress(address) || !isHex(signature)) return false
+
+    const parsed = parseSiweMessage(message)
+    const { issuedAt, notBefore, expirationTime } = parsed
+    const now = new Date()
+    if (
+      parsed.uri !== appUri || parsed.version !== "1" ||
+      (parsed.scheme !== undefined && parsed.scheme !== "https") ||
+      chainId !== 1 || parsed.chainId !== chainId ||
+      !issuedAt || !matchesTimestamp(message, "Issued At", issuedAt) ||
+      !matchesTimestamp(message, "Not Before", notBefore) ||
+      !matchesTimestamp(message, "Expiration Time", expirationTime) ||
+      issuedAt.getTime() < now.getTime() - maxAgeMs ||
+      issuedAt.getTime() > now.getTime() + clockSkewMs ||
+      (notBefore && notBefore < issuedAt) ||
+      (expirationTime && expirationTime <= (notBefore ?? issuedAt))
+    ) return false
+
+    if (!validateSiweMessage({ message: parsed, address, domain, nonce, time: now })) {
+      return false
+    }
+    return verifyMessage({ address, message, signature })
+  }
+```
+
+</details>
+
+## Copied files
+
+- `~/src/components/auth/siwe-plugin.ts`
+- `~/src/components/auth/sign-in-ethereum.ts`
+- `~/src/components/auth/siwe/sign-in-ethereum-button.ts`
+- `~/src/components/auth/siwe/wallet-accounts.ts`
+- `~/src/components/auth/siwe/wallet-dialog.ts`
+
+## Options
+
+<type-table path="packages/core/src/plugins/siwe/siwe-plugin.ts" name="SiwePluginOptions" />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/siwe/siwe-localization.ts" name="SiweLocalization" />

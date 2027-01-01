@@ -16,11 +16,12 @@ Use Bun for this Nx workspace. Install the locked dependencies from the reposito
 
 ```bash
 bun install --frozen-lockfile
-bunx lefthook install
+bunx --no-install lefthook install
+bunx --no-install lefthook validate
+bunx --no-install lefthook check-install
 ```
 
 Run the commands below from the repository root unless a command names another directory.
-On Windows, use `gradlew.bat` in place of `./gradlew` for Gradle commands.
 
 ## Repository layout
 
@@ -42,6 +43,47 @@ Read [AGENTS.md](AGENTS.md). Use `bun nx show projects` and `bun nx show project
 Run the relevant checks before review. State the command and result in the pull request.
 If a check cannot run, explain the missing dependency or service. Do not claim it passed.
 Keep generated artifacts consistent with their source and review their diff.
+
+## Compare a copied installation
+
+An app can keep a small subset of the React registry. Put `auth-registry.json`
+beside its `components.json` and match the style. List registry items by name.
+Use `entryPoints` for files loaded outside ordinary imports, such as a plugin
+type declaration. Use `local` for adapters you maintain in the auth folders.
+If you keep optional features for a later review, list their root files in
+`preserve`. The report separates these files and their dependencies from files
+the app imports. It excludes the preserved copies from the update diff.
+
+```json
+{
+  "style": "base-maia",
+  "items": ["auth", "username"],
+  "entryPoints": ["src/lib/auth/auth-plugin.ts"],
+  "local": []
+}
+```
+
+From this checkout, build the registry and pass the app’s Git root to the comparison.
+
+```bash
+bun nx run start-shadcn-example:registry:build
+compare=examples/start-shadcn-example/scripts/compare-installation.ts
+bun "$compare" ../my-app
+bun "$compare" ../my-app --diff
+```
+
+The command reads tracked and unignored JavaScript and TypeScript files. It
+follows relative paths, the `@/` alias for `src/`, re-exports, type imports
+and literal dynamic imports. It reports test dependencies separately.
+`--check` fails on unreferenced auth files or unresolved dynamic imports.
+Missing auth imports and missing declared entries fail every mode.
+
+`--diff` prints changes to selected copies without writing to the app. To
+compare an older release, set `BAUI_REGISTRY_ROOT` to that build’s
+`apps/docs/public/r` directory. Review additions and files outside the
+selection. Check other aliases, generated routes, email templates and build
+tools before removing a file. Build the resulting app and test its enabled
+flows. Keep the full upstream registry available to other consumers.
 
 ## Style and documentation
 

@@ -22,6 +22,7 @@
         {
           "projects": [
             "@better-auth-ui/core",
+            "@better-auth-ui/effect-ui",
             "@better-auth-ui/react",
             "@better-auth-ui/solid",
             "@better-auth-ui/heroui",
@@ -48,6 +49,7 @@
         {
           "projects": [
             "@better-auth-ui/core",
+            "@better-auth-ui/effect-ui",
             "@better-auth-ui/react",
             "@better-auth-ui/solid",
             "@better-auth-ui/heroui",

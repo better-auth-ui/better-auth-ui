@@ -3,7 +3,8 @@ import {
   organizationLocalization,
   organizationPlugin
 } from "@better-auth-ui/core/plugins/organization"
-import { useAuth } from "@better-auth-ui/solid"
+import { useAuth, useAuthPlugin } from "@better-auth-ui/solid"
+import { Show } from "solid-js"
 import { Briefcase } from "lucide-solid"
 import { Button } from "@/components/ui/button"
 import {
@@ -26,6 +27,7 @@ type OrganizationPluginConfig = {
 
 export function OrganizationsEmpty(props: OrganizationsEmptyProps) {
   const auth = useAuth()
+  const config = useAuthPlugin(organizationPlugin)
   const organizationConfig = () =>
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- reads the config of a plugin registered by id
     auth.plugins.find((plugin) => plugin.id === organizationPlugin.id) as
@@ -46,15 +48,17 @@ export function OrganizationsEmpty(props: OrganizationsEmptyProps) {
           {localization().organizationsDescription}
         </EmptyDescription>
       </EmptyHeader>
-      <EmptyContent>
-        <Button
-          size="sm"
-          disabled={props.canCreate === false}
-          onClick={props.onCreatePress}
-        >
-          {localization().createOrganization}
-        </Button>
-      </EmptyContent>
+      <Show when={config.allowOrganizationCreation}>
+        <EmptyContent>
+          <Button
+            size="sm"
+            disabled={props.canCreate === false}
+            onClick={props.onCreatePress}
+          >
+            {localization().createOrganization}
+          </Button>
+        </EmptyContent>
+      </Show>
     </Empty>
   )
 }

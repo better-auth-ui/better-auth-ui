@@ -1,0 +1,6 @@
+{
+  "title": "Concepts",
+  "icon": "Lightbulb",
+  "defaultOpen": true,
+  "pages": ["styling", "additional-fields", "passwords"]
+}

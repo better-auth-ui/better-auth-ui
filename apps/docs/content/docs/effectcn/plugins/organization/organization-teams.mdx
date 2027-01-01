@@ -1,0 +1,125 @@
+---
+title: OrganizationTeams
+description: Manage teams in the opened organization and view authorized rosters.
+---
+
+## Preview
+
+<ZaidanStory storyId="effect-ui-kit-organization-teams--catalogue" basePath="/storybook/effect-ui-kit" title="Organization teams catalogue and management" height={320} />
+
+The catalogue lists team names for the opened organization. Organization members can see the list even if they do not belong to every team. Use [TeamSwitcher](./team-switcher) instead when you want application-owned selection from the signed-in member’s own teams.
+
+**Refresh teams** checks access and reloads the list. While it checks, it hides previous rows. A list with no teams, denied access, and an unavailable list have distinct messages.
+
+## Create a team
+
+Choose **Create team**, enter a name, and submit. The catalogue shows the action only when it advertises `team:create`. This is a display hint, not authorization: the server checks the current session, membership, and permission on each submission.
+
+**Cancel** and Escape close the dialog without sending a request. You cannot submit again while a request is pending. A denial or error leaves the name in the dialog. At a configured limit, **Create team** remains visible but disabled for authorized creators, with a message explaining why. If another request fills the last slot while the dialog is open, the draft stays in the dialog, the limit message appears, and the catalogue refreshes once without repeating the write.
+
+If the result is uncertain, the UI refreshes the catalogue instead of retrying. Close the dialog and check the list before attempting another creation; the first request may already have succeeded.
+
+Creation does not change the session’s active organization or team, or add the creator to the new team.
+
+## Rename a team
+
+Choose **Rename** next to the team. The name starts with the team’s current name. **Save changes** sends the new name for that team in the opened organization. **Cancel** or Escape closes the dialog and returns focus without sending a request.
+
+The catalogue shows **Rename** only when it advertises `team:update`. The server still checks current authorization and that the team belongs to the opened organization. The dialog keeps the draft if a save is denied or fails. If the result cannot be confirmed, it refreshes the catalogue without retrying the write. Check the list before attempting another rename. Renaming preserves the team’s identity, memberships, and the session’s active selection.
+
+## Delete a team
+
+Choose **Delete** on the team’s row. The confirmation names the selected team and initially focuses **Cancel**. Before submission, **Cancel** or Escape closes it without sending a write and returns focus to the row’s button. While deletion is pending, the dialog blocks repeated confirmation and dismissal. After confirmed deletion, the catalogue refreshes and focus moves to **Refresh teams**.
+
+The **Delete** action appears only when the catalogue advertises `team:delete`. That signal does not bypass the server’s authorization, active-team restriction, or last-team protection. An uncertain result refreshes the catalogue without retrying; close the confirmation and check the list before deciding whether to try again.
+
+Deletion removes that team and its team memberships. Better Auth also removes the deleted team ID from affected pending invitations. User accounts and organization memberships remain. The component never switches the session; another session can still hold a stale active-team ID. The disposable fixture does not allow removal of its last team.
+
+## Add a team member
+
+Choose **Add member** on a team, select an existing organization member, and confirm with **Add member**. Selecting a name does not send a write. **Load more members** follows the server’s continuation; the first page is not the whole organization. The picker distinguishes duplicate labels by user ID and never accepts arbitrary emails or user IDs.
+
+The action appears only when the catalogue advertises `member:update`. An authorized adder does not need to belong to the team, but adding someone does not grant the adder roster access. **Cancel** or Escape closes the picker without a write and returns focus. A denied candidate read clears old options and requires a fresh selection. After assignment or an uncertain result, the picker reloads from the first page without retrying the write. It retains the selected identity on failure so you can check what happened.
+
+If the team is full, the picker explains why and disables selection and submission. **Refresh candidates** can check for a newly available seat. If the last seat fills after you select a member, the server’s refusal keeps that member visible for reference and reloads eligibility once. It does not retry the assignment. Select an eligible member again before submitting.
+
+Assignment does not create a user, send an invitation, change an organization role, or switch either user’s active organization or team.
+
+## Team roster
+
+Select **View members** next to **Design studio** in the preview. The button appears only on rows whose current catalogue response includes `canListMembers: true`. Opening the dialog requests the roster for that team in the opened organization; loading the catalogue does not request any member labels.
+
+**Refresh team members** clears the old labels and checks access again. Empty, denied, and unavailable rosters have distinct messages. Use **Close** or Escape to return focus to the team’s button. Viewing or refreshing a roster does not change permissions or active organization or team selection.
+
+## Remove a team member
+
+In the preview, open **View members** for **Design studio**, then choose **Remove** on a member’s row. The confirmation names that member and team and initially focuses **Cancel**. Cancel or Escape sends no write and returns focus to that row. After confirmed removal, focus moves to **Close** while the roster reloads. An uncertain result also reloads the roster without repeating the write. A denial clears the old rows and the selection; refresh the roster to check access again and the catalogue to check removal permission.
+
+Remove is shown only when the catalogue advertises both roster access for that team and `capabilities.removeTeamMember`. These are display hints, not authorization. The action removes only that team assignment. The account, organization membership, other team assignments, and active selection stay as they were. The preview simulates these operations in memory.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry):
+
+```npm
+npx shadcn@latest add @better-auth-ui/organization-teams
+```
+
+This is a standalone item. Installing it does not enable the server route or change the grouped Organization plugin.
+
+## Usage
+
+```ts
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { OrganizationTeams } from "@/components/auth/organization/organization-teams"
+import { teamCatalogueLiveLayer } from "@/components/auth/organization/team-catalogue-live"
+
+export const organizationTeamsDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mountEffect(OrganizationTeams, { organizationId }, root).pipe(
+    Effect.provide(teamCatalogueLiveLayer())
+  )
+```
+
+Mount the view in your application’s scope. Pass the **opened organization’s ID**, not the session’s active organization ID.
+
+## Live adapter
+
+The live layer sends an authenticated same-origin `GET /api/auth/organization-settings/teams/<organizationId>` request. The server checks current membership in the requested organization and returns:
+
+```ts
+type OrganizationTeamsResponse = {
+  organizationId: string
+  teams: { id: string; name: string; canListMembers: boolean }[]
+  capacity?: { teamLimitReached: boolean }
+  capabilities: {
+    createTeam: boolean
+    updateTeam: boolean
+    deleteTeam: boolean
+    addTeamMember: boolean
+    removeTeamMember: boolean
+  }
+}
+```
+
+`canListMembers` controls whether the roster button is shown; it is not authority. On open and refresh, the live layer sends an authenticated same-origin `GET /api/auth/organization-settings/team-roster/<organizationId>/<teamId>`. The server must check the current session, confirm that the team belongs to the specified organization, and authorize current organization and team membership on every request. The roster response is `{ organizationId, teamId, members: [{ id, label }] }`. The team actions use `capabilities.createTeam`, `capabilities.updateTeam`, `capabilities.deleteTeam`, and `capabilities.addTeamMember`. Roster row removal also uses `capabilities.removeTeamMember`.
+
+On a valid submission, the live layer sends one same-origin `POST /api/auth/organization-settings/team-create/<organizationId>` with `{ name }`. The server trims the name, applies provider authorization and limits, and returns `201` with `{ organizationId, team: { id, name } }` only after confirming the persisted team. An authorized request at capacity returns `409 TEAM_LIMIT_REACHED`; unauthorized requests do not receive a capacity result. The catalogue includes `capacity.teamLimitReached` only when a limit is configured and the actor currently has `team:create`. This is a display hint, separate from permission, not a reservation.
+
+A rename sends a same-origin `POST /api/auth/organization-settings/team-rename/<organizationId>/<teamId>` with only `{ name }`. A confirmed rename returns `200` with the same receipt shape and the original team ID.
+
+Confirming deletion sends `POST /api/auth/organization-settings/team-removal/<organizationId>/<teamId>` with `{}`. The server returns `200` with `{ organizationId, teamId, action: "remove" }` only after verifying the selected team is absent. The last-team restriction returns `409 LAST_TEAM`. After a `403 FORBIDDEN`, the adapter checks the current session without refreshing it so it can show the active-team message when the rejected team is currently active.
+
+The add picker reads `GET /api/auth/organization-settings/team-member-candidates/<organizationId>/<teamId>` in pages of 10. The response contains `{ organizationId, teamId, candidates: [{ userId, label }], nextCursor }`; the picker passes `nextCursor` as `after` when loading more. With a configured limit, the same authorized read includes `teamMemberLimitReached` for the explicitly opened team, not an occupancy count or any additional roster data. Confirming sends one `POST /api/auth/organization-settings/team-member-add/<organizationId>/<teamId>` with `{ userId }`, not an organization membership row ID. A confirmed assignment returns `200` with `{ organizationId, teamId, userId, teamMemberId, action: "add" }`. The server rechecks the permission, team, and target membership on every write. A repeated authorized request for an existing assignment returns the same assignment ID even at capacity. Better Auth rejects a new assignment at capacity with `409 TEAM_MEMBER_LIMIT_REACHED`, and removing an assignment frees a seat. The fullness hint is not a reservation.
+
+The roster row action sends one same-origin `POST /api/auth/organization-settings/team-member-remove/<organizationId>/<teamId>` with only `{ teamMemberId }`, using the roster row’s `id`, never its label or an organization member ID. The opted-in disposable fixture checks current roster eligibility and `member:delete`, resolves that exact assignment, and confirms persisted absence before returning `200` with `{ organizationId, teamId, teamMemberId, userId, action: "remove" }`. Stale row IDs do not resolve to replacement assignments. The UI does not use the fixture’s separate legacy `{ userId }` form. Better Auth removes by team/user pair; the fixture orders its local writes but does not provide a distributed atomic compare-and-delete.
+
+The adapter does not automatically retry a failed or unconfirmed request. In the disposable example, these requests do not refresh the session. Better Auth still performs its normal expired-session handling.
+
+## Teams tab
+
+The disposable EffectCN example adds a **Teams** link at `/organization/@<slug>/teams` only when trusted startup code sets `enableOrganizationSettings: true`, `enableOrganizationTeams: true`, and `enableOrganizationTeamAdministration: true`. Enabling the provider for TeamSwitcher alone does not add the tab. The **Roles** tab has a separate opt-in, and **Settings** and **People** retain their existing routes.
+
+Trusted fixture startup can optionally set `maximumTeams` to a nonnegative safe integer. Omit it for no fixture limit. Positive limits are checked by Better Auth for the explicitly opened organization. Zero prevents creation after the provider checks current authorization. Fixture writes are ordered within one process; this is not a distributed quota guarantee. The preview simulates a three-team limit in memory.
+
+Trusted fixture startup also accepts a numeric `maximumMembersPerTeam`, a nonnegative safe integer passed to Better Auth’s `teams.maximumMembersPerTeam`. Omit it for unlimited seats; zero disallows new assignments. This fixture does not expose Better Auth’s callback form. The provider also uses its option in team-targeted invitation paths, but this fixture’s existing invitation routes create organization invitations without team targets and remain unchanged. No team-targeted invitation or distributed quota behavior is claimed. The preview simulates three seats per team.

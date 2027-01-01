@@ -1,0 +1,49 @@
+---
+title: EmailVerificationEmail
+description: Render an email verification link as an HTML email on your Better Auth server.
+---
+
+import { EmailVerificationEmailPreview } from "../../../../../src/demos/effectcn/email/email-verification-email"
+
+## Usage
+
+<EmailVerificationEmailPreview />
+
+```ts
+import { Effect } from "effect"
+import { renderEmailVerificationEmail } from "@/components/auth/email/email-verification"
+
+const html = await Effect.runPromise(
+  renderEmailVerificationEmail({
+    url: "https://better-auth-ui.com/auth/verify-email?token=example-token",
+    appName: "Better Auth UI",
+    logoURL: {
+      light: "https://better-auth-ui.com/favicon-96x96.png",
+      dark: "https://better-auth-ui.com/favicon-96x96-inverted.png"
+    },
+    email: "user@example.com",
+    expirationMinutes: 60,
+    darkMode: true,
+    poweredBy: true
+  })
+)
+```
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/email-verification-email.json
+```
+
+## Props
+
+<type-table path="examples/effectcn-example/src/components/auth/email/email-verification.ts" name="EmailVerificationEmailProps" />
+
+## Features
+
+- Verification button and fallback URL
+- Expiration time information
+- Security notice for unauthorized requests
+- Customizable branding and styling
+- Support for light/dark mode themes
+- Localization support

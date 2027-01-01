@@ -1,0 +1,291 @@
+---
+icon: ShieldCheck
+title: Captcha
+description: Add a single-use CAPTCHA challenge to sign-in, sign-up and password recovery with a provider you choose.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+The captcha plugin adds a widget to the sign-in, sign-up, and forgot-password forms. It sends the resolved token in the `x-captcha-response` header.
+
+The plugin supports Cloudflare Turnstile, hCaptcha, CaptchaFox, and reCAPTCHA. Provide a `render` function that connects the provider callbacks to the plugin.
+
+It contributes:
+
+- A captcha widget rendered above the submit button on sign-in, sign-up, and forgot-password forms
+- Automatic header management. The plugin clears the token after an error or expiration, or when the component unmounts.
+- Automatic widget refresh after an unsuccessful submission. Captcha tokens are single-use, so each retry requires a new token.
+
+## Social sign-in
+
+The [Magic Link](/docs/effectcn/plugins/magic-link) form forwards the current CAPTCHA response to `/sign-in/social` when you use `magicLinkWithCaptcha(binding)` and a provider with an `id`. Add this endpoint to the server configuration. Failed requests clear the response and reset the widget before another attempt.
+
+Use redirect mode. Better Auth 1.7's experimental popup API does not forward CAPTCHA headers. A plain link to a provider cannot send them either.
+
+## Setup
+
+The authentication forms already contain the captcha widget slot. Configure the Better Auth server plugin and register the client plugin with your widget.
+
+<Steps>
+
+<Step>
+
+### Install the Better Auth plugin
+
+Add the [`captcha`](https://www.better-auth.com/docs/plugins/captcha) plugin to your Better Auth server config and pick a provider:
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { captcha } from "better-auth/plugins" // [!code highlight]
+
+if (!process.env.TURNSTILE_SECRET_KEY) throw new Error("Missing Turnstile secret")
+
+export const auth = betterAuth({
+  // ...
+  plugins: [
+    captcha({ // [!code highlight]
+      provider: "cloudflare-turnstile", // or "hcaptcha", "captchafox", "google-recaptcha" // [!code highlight]
+      secretKey: process.env.TURNSTILE_SECRET_KEY // [!code highlight]
+    }) // [!code highlight]
+  ]
+})
+```
+
+By default, the Better Auth captcha plugin protects `/sign-up/email`, `/sign-in/email`, and `/request-password-reset`. The UI plugin shows the widget on these views.
+
+For email-code sign-in, protect `/email-otp/send-verification-otp` and `/sign-in/email-otp` explicitly. For code-based password reset, protect `/email-otp/request-password-reset`. The code forms forward CAPTCHA tokens through the same fetch options. Sending a code resets only the CAPTCHA token and widget. Custom headers and body fields remain available for verification.
+
+Better Auth 1.7 and later matches complete authentication paths. Use an exact endpoint or an explicit wildcard such as `/sign-in/*`.
+
+Do not use a partial prefix such as `/sign-in`. To protect username and social sign-in, add their endpoints explicitly:
+
+```ts title="lib/extended-captcha.ts"
+import { captcha } from "better-auth/plugins"
+
+export const extendedCaptcha = (secretKey: string) =>
+  captcha({
+    provider: "cloudflare-turnstile",
+    secretKey,
+    endpoints: [
+      "/sign-up/email",
+      "/sign-in/email",
+      "/sign-in/username",
+      "/sign-in/social",
+      "/request-password-reset"
+    ]
+  })
+```
+
+</Step>
+<Step>
+
+### Register the UI plugin
+
+Pass `captchaPlugin({ render })` to `AuthSettings.layer`. The `render` function mounts your provider’s widget and receives `setToken`, `clearToken`, and `setReset`.
+
+```bash
+bunx shadcn@latest add https://better-auth-ui.com/r/effectcn/captcha.json
+```
+
+With the [EffectCN registry configured](/docs/effectcn#configure-the-registry), use `@better-auth-ui/captcha` instead.
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import {
+  captchaPlugin,
+  type CaptchaPluginOptions
+} from "@/components/auth/captcha-plugin"
+
+export const settings = ({ render }: CaptchaPluginOptions) =>
+  AuthSettings.layer({
+    authClient: createAuthClient(),
+    plugins: [captchaPlugin({ render })]
+  })
+```
+
+For email sign-in, resolve the view and its command layer together. See [Providers](#providers) for the widget implementations.
+
+```ts title="sign-in-page.ts"
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { captchaSignInFromSettings } from "@/components/auth/captcha-plugin"
+
+export const mountSignIn = (host: HTMLElement) =>
+  Effect.gen(function* () {
+    const { SignIn, layer } = yield* captchaSignInFromSettings
+    yield* BrowserHost.mountEffect(SignIn, {}, host).pipe(Effect.provide(layer))
+    yield* Effect.never
+  })
+```
+
+See [form bindings](/docs/effect-ui/reference/optional-plugins#captcha) for sign-up, password recovery, username, email codes and SSO.
+
+</Step>
+</Steps>
+
+## Providers
+
+Load your provider's browser SDK in explicit render mode. Pass its API and your **public site key** to the matching example. Keep the secret key on the server.
+
+### Cloudflare Turnstile
+
+Use `provider: "cloudflare-turnstile"` on the server. See the [widget API](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/).
+
+```ts title="turnstile-widget.ts"
+import type { CaptchaPluginOptions } from "@/components/auth/captcha-plugin"
+
+export type TurnstileApi = {
+  render(element: HTMLElement, options: {
+    sitekey: string
+    callback: (response: string) => void
+    "expired-callback": () => void
+    "error-callback": () => void
+  }): string
+  reset(id: string): void
+  remove(id: string): void
+}
+
+export function turnstileWidget(turnstile: TurnstileApi, sitekey: string): CaptchaPluginOptions {
+  return {
+    render({ element, setToken, clearToken, setReset }) {
+      const id = turnstile.render(element, {
+        sitekey,
+        callback: setToken,
+        "expired-callback": clearToken,
+        "error-callback": clearToken
+      })
+      setReset(() => turnstile.reset(id))
+      return () => turnstile.remove(id)
+    }
+  }
+}
+```
+
+```ts title="turnstile-page.ts"
+import { Effect } from "effect"
+import { settings } from "./app-layers"
+import { mountSignIn } from "./sign-in-page"
+import { turnstileWidget } from "./turnstile-widget"
+import type { TurnstileApi } from "./turnstile-widget"
+
+export const signIn = (host: HTMLElement, api: TurnstileApi, sitekey: string) =>
+  mountSignIn(host).pipe(Effect.provide(settings(turnstileWidget(api, sitekey))))
+```
+
+### hCaptcha
+
+Use `provider: "hcaptcha"` on the server. See the [widget API](https://docs.hcaptcha.com/configuration/).
+
+```ts title="hcaptcha-widget.ts"
+import type { CaptchaPluginOptions } from "@/components/auth/captcha-plugin"
+
+export type HCaptchaApi = {
+  render(element: HTMLElement, options: {
+    sitekey: string
+    callback: (response: string) => void
+    "expired-callback": () => void
+    "error-callback": () => void
+  }): string
+  reset(id: string): void
+  remove(id: string): void
+}
+
+export function hcaptchaWidget(hcaptcha: HCaptchaApi, sitekey: string): CaptchaPluginOptions {
+  return {
+    render({ element, setToken, clearToken, setReset }) {
+      const id = hcaptcha.render(element, {
+        sitekey,
+        callback: setToken,
+        "expired-callback": clearToken,
+        "error-callback": clearToken
+      })
+      setReset(() => hcaptcha.reset(id))
+      return () => hcaptcha.remove(id)
+    }
+  }
+}
+```
+
+```ts title="hcaptcha-page.ts"
+import { Effect } from "effect"
+import { settings } from "./app-layers"
+import { mountSignIn } from "./sign-in-page"
+import { hcaptchaWidget } from "./hcaptcha-widget"
+import type { HCaptchaApi } from "./hcaptcha-widget"
+
+export const signIn = (host: HTMLElement, api: HCaptchaApi, sitekey: string) =>
+  mountSignIn(host).pipe(Effect.provide(settings(hcaptchaWidget(api, sitekey))))
+```
+
+### CaptchaFox
+
+Use `provider: "captchafox"` on the server. See the [widget API](https://docs.captchafox.com/en/widget-api).
+
+```ts title="captchafox-widget.ts"
+import type { CaptchaPluginOptions } from "@/components/auth/captcha-plugin"
+
+export type CaptchaFoxApi = {
+  render(element: HTMLElement, options: {
+    sitekey: string
+    onVerify: (response: string) => void
+    onExpire: () => void
+    onFail: () => void
+    onError: () => void
+  }): string
+  reset(id: string): void
+  remove(id: string): void
+}
+
+export function captchafoxWidget(captchafox: CaptchaFoxApi, sitekey: string): CaptchaPluginOptions {
+  return {
+    render({ element, setToken, clearToken, setReset }) {
+      const id = captchafox.render(element, {
+        sitekey,
+        onVerify: setToken,
+        onExpire: clearToken,
+        onFail: clearToken,
+        onError: clearToken
+      })
+      setReset(() => captchafox.reset(id))
+      return () => captchafox.remove(id)
+    }
+  }
+}
+```
+
+```ts title="captchafox-page.ts"
+import { Effect } from "effect"
+import { settings } from "./app-layers"
+import { mountSignIn } from "./sign-in-page"
+import { captchafoxWidget } from "./captchafox-widget"
+import type { CaptchaFoxApi } from "./captchafox-widget"
+
+export const signIn = (host: HTMLElement, api: CaptchaFoxApi, sitekey: string) =>
+  mountSignIn(host).pipe(Effect.provide(settings(captchafoxWidget(api, sitekey))))
+```
+
+## Options
+
+<TypeTable type={{
+  render: { type: "(props: CaptchaRenderProps) => () => void", required: true, description: "Mount a provider widget and return its cleanup function." }
+}} />
+
+## Render props
+
+The `render` function receives:
+
+<TypeTable type={{
+  element: { type: "HTMLDivElement", required: true, description: "The native host inside the form." },
+  setToken: { type: "(token: string) => void", required: true, description: "Pass the provider's success response to the next protected request." },
+  clearToken: { type: "() => void", required: true, description: "Clear the pending response on error or expiration." },
+  setReset: { type: "(reset: (() => void) | null) => void", required: true, description: "Register the widget reset callback or remove it with null." }
+}} />
+
+- Connect the provider's success callback to `setToken`. It adds the `x-captcha-response` header to the next protected request.
+- Connect errors and expiration to `clearToken`. A missing or expired response stops the request locally.
+- Register the widget's `reset()` with `setReset`. Better Auth verifies the response before it validates credentials, so even a rejected request can spend it.
+
+The form resets the widget when the request settles. Unmounting clears the response and calls the cleanup function returned by `render`. Other headers and body fields remain unchanged.
+
+For a custom form, use `withCaptcha(binding.take, params, send)` from `@better-auth-ui/effect-ui` for the protected request only. Do not wrap session reads.

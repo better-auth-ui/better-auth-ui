@@ -16,6 +16,8 @@ export type ZaidanStoryProps = Omit<
 > & {
   /** Storybook story id, for example `zaidan-infrastructure-storybook--placeholder`. */
   storyId: string
+  /** Optional fixture for embeds that differ from their manager story. */
+  scenario?: "populated"
   /** Accessible iframe title. Defaults to the story id. */
   title?: string
   /** Embed height. Defaults to `520`. */
@@ -35,6 +37,7 @@ function normalizeBasePath(basePath: string) {
 
 export function ZaidanStory({
   storyId,
+  scenario,
   title,
   height = DEFAULT_HEIGHT,
   basePath = DEFAULT_BASE_PATH,
@@ -48,7 +51,7 @@ export function ZaidanStory({
   const normalizedBasePath = normalizeBasePath(basePath)
   const src = `${normalizedBasePath}/iframe?id=${encodeURIComponent(
     storyId
-  )}&viewMode=story`
+  )}&viewMode=story${scenario === "populated" ? `&args=${encodeURIComponent(`scenario:${scenario}`)}` : ""}`
   const style: CSSProperties & { "--zaidan-story-height": string } = {
     "--zaidan-story-height": formatHeight(height)
   }
@@ -62,12 +65,17 @@ export function ZaidanStory({
       const dark = document.documentElement.classList.contains("dark")
       const root = iframeDocument.documentElement
 
-      root.classList.toggle("dark", dark)
-      root.dataset["theme"] = dark ? "dark" : "light"
+      const mode = dark ? "dark" : "light"
+      if (normalizedBasePath === "/storybook/effect-ui-kit") {
+        root.dataset["mode"] = mode
+      } else {
+        root.classList.toggle("dark", dark)
+        root.dataset["theme"] = mode
+      }
     } catch {
       // Cross-origin embeds cannot be themed by mutating the iframe document.
     }
-  }, [])
+  }, [normalizedBasePath])
 
   useEffect(() => {
     syncTheme()

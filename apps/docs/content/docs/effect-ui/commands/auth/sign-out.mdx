@@ -1,0 +1,38 @@
+---
+title: SignOut
+description: Sign out the current Better Auth session and verify the result.
+---
+
+## Usage
+
+```ts
+import { AuthSettings, SignOut } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { Effect, Layer } from "effect"
+
+const authClient = createAuthClient()
+const authSettings = AuthSettings.layer({ authClient })
+const layer = SignOut.layer.pipe(
+  Layer.provideMerge(authSettings)
+)
+export const outcome = await Effect.runPromise(
+  SignOut.make().effect.pipe(Effect.provide(layer))
+)
+```
+
+In a component, provide the Layer to the app and map `SignOut.make()` to a result message with `Command.map` before calling `$.run` in `update`.
+
+Use `SignOut.layer` with shared [Auth Settings](/docs/effect-ui/reference/auth-layer), or `signOutLayer(client)` to inject a client directly.
+
+## Result
+
+The Command takes no arguments. Its `SignOutOutcome` schema has two values:
+
+| Value | Meaning |
+| --- | --- |
+| `signedOut` | Better Auth acknowledged sign-out, then an uncached session check explicitly returned JSON `null`. An empty body does not confirm sign-out. |
+| `unconfirmed` | Better Auth did not acknowledge sign-out, or the follow-up check could not confirm that the session was gone. |
+
+Use a same-origin Better Auth handler with server-backed sessions. Better Auth owns the POST request, CSRF handling, and revocation. A network failure or cancellation does not tell you whether the server already processed the request. Cancellation interrupts the Command without emitting an outcome. No provider response or session data is returned.
+
+The React counterpart, [`useSignOut`](/docs/react/mutations/sign-out), integrates with React Query cache cleanup. This SDK Command disables Better Auth’s automatic redirect and does not manage navigation, callback URLs, or enterprise provider sign-out. This confirms the absence of the current browser session, not deletion of a server-side record. It does not replace server-side route authorization.

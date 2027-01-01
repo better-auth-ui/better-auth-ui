@@ -1,0 +1,38 @@
+---
+title: Organizations
+description: List the signed-in user’s organizations and create one from the empty state.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organizations" basePath="/storybook/effect-ui-kit" title="Organizations" height={610} />
+
+The preview starts with three memberships: Acme Inc., Globex Corporation, and Initech. By default, **Manage** opens `/organization/@<slug>/settings`; opening the page does not by itself change the active organization. Preview changes are local to the story and reset on reload.
+
+```ts
+import { Organizations } from "@/components/auth/organization/organizations"
+import { BrowserHost } from "effect/ui/html"
+
+export const organizationsDemo = (root: HTMLElement) =>
+  BrowserHost.mount(Organizations, {}, root)
+```
+
+Compose the returned mount with the [organization commands at the application root](/docs/effectcn/plugins/organization#register-the-organization-commands-once). The root owns teardown.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/organizations
+```
+
+The registry installs editable UI source. The live layer expects the same-origin `/api/auth/organization-settings` adapter; it does not install a backend. Enable the Organization plugin on your server and authorize each request against the signed-in user’s memberships.
+
+## Props
+
+<TypeTable type={{
+  snapshot: { type: "OrganizationSnapshot", description: "Render membership rows and the active organization supplied by the host instead of an initial read." },
+  createDisabled: { type: "boolean", description: "Disable creation controls while the host is processing another context change." },
+  className: { type: "string", description: "Additional classes for the component." }
+}} />

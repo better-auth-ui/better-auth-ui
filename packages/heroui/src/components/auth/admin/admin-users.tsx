@@ -117,14 +117,13 @@ const asAdminRoles = (roles: string[]) =>
 
 const parseAdminRoles = (
   role: string | undefined,
-  fallback: string,
   allowMultipleRoles: boolean
 ) => {
   const roles = role
     ?.split(",")
     .map((value) => value.trim())
     .filter(Boolean)
-  const resolved = roles?.length ? roles : [fallback]
+  const resolved = roles ?? []
   return allowMultipleRoles ? resolved : resolved.slice(0, 1)
 }
 
@@ -262,19 +261,16 @@ export function AdminUsers({
     total,
     users.isSuccess
   ])
-  const table = useAdminTable(
-    {
-      atoms: tableState.atoms,
-      columns: adminColumns,
-      data: users.data?.users ?? EMPTY_USERS,
-      getRowId: (user) => user.id,
-      manualFiltering: true,
-      manualPagination: true,
-      manualSorting: true,
-      rowCount: total
-    },
-    () => null
-  )
+  const table = useAdminTable({
+    atoms: tableState.atoms,
+    columns: adminColumns,
+    data: users.data?.users ?? EMPTY_USERS,
+    getRowId: (user) => user.id,
+    manualFiltering: true,
+    manualPagination: true,
+    manualSorting: true,
+    rowCount: total
+  })
 
   return (
     <section className={cn("flex flex-col gap-4", className)}>
@@ -1050,7 +1046,7 @@ function UserDrawer({
           })
         )
       }
-      if (canSetRole.data?.success && !isSelf) {
+      if (canSetRole.data?.success && !isSelf && value.roles.length > 0) {
         mutations.push(
           setRoleMutation.mutateAsync({
             userId: detail.id,
@@ -1081,11 +1077,7 @@ function UserDrawer({
         email: detail?.email ?? "",
         emailVerified: detail?.emailVerified ?? false,
         name: detail?.name ?? "",
-        roles: parseAdminRoles(
-          detail?.role,
-          config.defaultRole,
-          config.allowMultipleRoles
-        )
+        roles: parseAdminRoles(detail?.role, config.allowMultipleRoles)
       },
       { keepDefaultValues: true }
     )

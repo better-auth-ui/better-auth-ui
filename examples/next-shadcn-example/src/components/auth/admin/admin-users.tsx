@@ -150,14 +150,13 @@ const asAdminRoles = (roles: string[]) =>
 
 const parseAdminRoles = (
   role: string | undefined,
-  fallback: string,
   allowMultipleRoles: boolean
 ) => {
   const roles = role
     ?.split(",")
     .map((value) => value.trim())
     .filter(Boolean)
-  const resolved = roles?.length ? roles : [fallback]
+  const resolved = roles ?? []
   return allowMultipleRoles ? resolved : resolved.slice(0, 1)
 }
 
@@ -301,19 +300,16 @@ export function AdminUsers({
     total,
     users.isSuccess
   ])
-  const table = useAdminTable(
-    {
-      atoms: tableState.atoms,
-      columns: adminColumns,
-      data: users.data?.users ?? EMPTY_USERS,
-      getRowId: (user) => user.id,
-      manualFiltering: true,
-      manualPagination: true,
-      manualSorting: true,
-      rowCount: total
-    },
-    () => null
-  )
+  const table = useAdminTable({
+    atoms: tableState.atoms,
+    columns: adminColumns,
+    data: users.data?.users ?? EMPTY_USERS,
+    getRowId: (user) => user.id,
+    manualFiltering: true,
+    manualPagination: true,
+    manualSorting: true,
+    rowCount: total
+  })
   const from = total ? pagination.pageIndex * pagination.pageSize + 1 : 0
   const to = Math.min(total, (pagination.pageIndex + 1) * pagination.pageSize)
 
@@ -1133,7 +1129,7 @@ function UserInspector({
           })
         )
       }
-      if (canSetRole.data?.success && !isSelf) {
+      if (canSetRole.data?.success && !isSelf && value.roles.length > 0) {
         mutations.push(
           setRoleMutation.mutateAsync({
             userId: user.id,
@@ -1164,11 +1160,7 @@ function UserInspector({
         email: user?.email ?? "",
         emailVerified: user?.emailVerified ?? false,
         name: user?.name ?? "",
-        roles: parseAdminRoles(
-          user?.role,
-          config.defaultRole,
-          config.allowMultipleRoles
-        )
+        roles: parseAdminRoles(user?.role, config.allowMultipleRoles)
       },
       { keepDefaultValues: true }
     )

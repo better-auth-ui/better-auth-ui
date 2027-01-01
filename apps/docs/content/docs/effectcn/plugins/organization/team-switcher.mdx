@@ -1,0 +1,68 @@
+---
+title: TeamSwitcher
+description: Choose an application team from the signed-in user's teams in the opened organization.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-team-switcher--team-switcher" basePath="/storybook/effect-ui-kit" title="TeamSwitcher" height={360} />
+
+Pass the opened organization's ID and the selected `teamId` from your application. `TeamSwitcher` emits `SelectionChanged` with that organization ID and the chosen team ID. **All teams** emits `teamId: null`; it clears your application filter, not a Better Auth selection. The component does not update the session or write to the server. Keep the selected ID scoped to the opened organization when routing or storing it.
+
+Focus **Switch team** and use the arrow keys to open and move through the menu. Enter selects an option; Escape closes without selecting. Focus returns to the trigger. Loading disables the trigger; an empty result shows **No teams**, and a temporary read failure offers **Try again**. Changing the opened organization starts a new read and removes the previous choices.
+
+```ts
+import { Effect, Schema } from "effect"
+import { BrowserHost, Html } from "effect/ui/html"
+import {
+  TeamSwitcher,
+  TeamSwitcherEvent
+} from "@/components/auth/organization/team-switcher"
+import { teamSwitcherLayer } from "@/components/auth/organization/team-switcher-live"
+
+const ProjectTeamFilter = Html.component({
+  name: "ProjectTeamFilter",
+  props: Schema.Struct({ organizationId: Schema.String }),
+  model: Schema.NullOr(Schema.String),
+  message: TeamSwitcherEvent,
+  restore: false
+}).make({
+  init: () => null,
+  update: {
+    SelectionChanged: ($, { organizationId, teamId }) =>
+      organizationId === $.props.organizationId ? $.set(teamId) : $
+  },
+  view: (h, teamId) =>
+    TeamSwitcher(h, {
+      props: { organizationId: h.props.organizationId, teamId },
+      onEmit: { SelectionChanged: (event) => event }
+    })
+})
+
+export const teamSwitcherDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mountEffect(ProjectTeamFilter, { organizationId }, root).pipe(
+    Effect.provide(teamSwitcherLayer())
+  )
+```
+
+Mount the example in your application’s scope. In this example each opened organization gets its own filter mount; if your app reuses a parent across routes, keep filter IDs keyed by organization or clear the filter when the route changes.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry):
+
+```npm
+npx shadcn@latest add @better-auth-ui/team-switcher
+```
+
+The live layer sends one authenticated, same-origin `GET /api/auth/organization-settings/user-teams/<organizationId>` per opened organization mount. The private response is `{ organizationId, teams: [{ id, name }] }`; the adapter must verify the actor’s current membership and return only that actor’s assigned teams in the requested organization. It must not change the active organization, active team, or any membership. The disposable EffectCN fixture enables this endpoint only with the trusted server option `enableOrganizationTeams: true` alongside `enableOrganizationSettings: true`. This is not an admin team management API.
+
+## Props
+
+<TypeTable type={{
+  organizationId: { type: "string", required: true, description: "ID of the opened organization, independent of the session’s active organization." },
+  teamId: { type: "string | null", description: "Application-owned selection. Null or omission means all teams." },
+  allowClear: { type: "boolean", default: "true", description: "Show the All teams option." },
+  align: { type: '"start" | "center" | "end"', default: '"start"', description: "Align the menu to the trigger." },
+  className: { type: "string", description: "Additional classes on the switcher wrapper." }
+}} />

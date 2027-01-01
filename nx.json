@@ -188,13 +188,16 @@
     "testToolchain": [
       {
         "externalDependencies": [
+          "@babel/core",
           "@vitest/browser-playwright",
+          "babel-plugin-react-compiler",
           "playwright",
           "typescript",
           "vitest"
         ]
       },
-      "{workspaceRoot}/tools/vite/**/*"
+      "{workspaceRoot}/tools/vite/**/*",
+      "{workspaceRoot}/tools/testing/**/*"
     ],
     "storybookToolchain": [
       {

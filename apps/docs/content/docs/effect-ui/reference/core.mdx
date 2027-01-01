@@ -1,0 +1,56 @@
+---
+title: Core operations
+description: Choose between Effect UI Commands and Better Auth query and mutation options.
+---
+
+## Choose an integration
+
+Use [account settings](/docs/effect-ui/commands/account-settings) or [security settings](/docs/effect-ui/commands/security-settings) Commands when your app implements the corresponding same-origin endpoints and needs typed UI outcomes. Those endpoints return a limited view of the data.
+
+For direct Better Auth operations with TanStack Query, `@better-auth-ui/core` exports option factories. They use the supplied Better Auth client and return query or mutation options, not Effect UI Commands. The underlying data can include sensitive fields. Keep raw responses out of UI messages and logs.
+
+| Area | Reads | Mutations |
+| --- | --- | --- |
+| Profile | `sessionOptions` | `updateUserOptions`, `changeEmailOptions`, `deleteUserOptions` |
+| Credentials | `accountInfoOptions` | `changePasswordOptions`, `requestPasswordResetOptions`, `resetPasswordOptions`, `sendVerificationEmailOptions` |
+| Linked accounts | `listAccountsOptions` | `linkSocialOptions`, `unlinkAccountOptions` |
+| Sessions | `listSessionsOptions` | `updateSessionOptions`, `revokeSessionOptions`, `revokeOtherSessionsOptions`, `revokeSessionsOptions` |
+| Authentication | `sessionOptions` | `signInEmailOptions`, `signUpEmailOptions`, `signInSocialOptions`, `signInOAuthPopupOptions`, `signOutOptions` |
+
+Plugin operations have separate entry points. For example, [organization queries and mutations](/docs/effect-ui/reference/organization#core-operations) come from `@better-auth-ui/core/plugins/organization`.
+
+## Read linked accounts
+
+Use the signed-in user's ID for cache keys. Do not use a user ID from an untrusted URL to decide whose data to show. Better Auth authenticates the actual request.
+
+```ts
+import { fetchListAccounts, getListAccounts } from "@better-auth-ui/core"
+import type { QueryClient } from "@tanstack/query-core"
+import { createAuthClient } from "better-auth/client"
+
+const authClient = createAuthClient()
+
+export function linkedAccounts(queryClient: QueryClient, userId: string) {
+  return {
+    cached: () => getListAccounts(queryClient, authClient, userId),
+    load: () => fetchListAccounts(queryClient, authClient, userId)
+  }
+}
+```
+
+`cached()` is synchronous and returns `undefined` on a cache miss. `load()` returns a Promise and can reject. To warm the cache without consuming the result, use `prefetchListAccounts`. To reuse existing data and fetch on a miss, use `ensureListAccounts`.
+
+## Cache invalidation
+
+If your app owns the QueryClient and does not already handle Core mutation metadata, register `setupMutationInvalidation` once per client. It processes successful auth mutations in the mutation cache. Calling a Better Auth method directly bypasses this mechanism.
+
+```ts
+import { setupMutationInvalidation } from "@better-auth-ui/core"
+import { QueryClient } from "@tanstack/query-core"
+
+export const queryClient = new QueryClient()
+
+export const stopInvalidation = setupMutationInvalidation(queryClient)
+```
+
+Call `stopInvalidation()` when disposing of the client. This setup is independent of `AuthSettings.layer` and is not required for Effect UI Commands.

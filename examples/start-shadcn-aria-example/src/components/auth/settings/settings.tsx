@@ -69,14 +69,23 @@ export function Settings({ className, view, path, hideNav }: SettingsProps) {
       className={cn("w-full gap-4 md:gap-6", className)}
     >
       <div className={cn(hideNav && "hidden")}>
-        <TabsList aria-label={localization.settings.settings}>
-          <TabsTrigger id="account" className="gap-1">
+        <TabsList
+          className="max-w-full min-h-fit flex-wrap gap-y-1"
+          aria-label={localization.settings.settings}
+        >
+          <TabsTrigger
+            className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+            id="account"
+          >
             <User2 className="text-muted-foreground" />
 
             {localization.settings.account}
           </TabsTrigger>
 
-          <TabsTrigger id="security" className="gap-1">
+          <TabsTrigger
+            className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+            id="security"
+          >
             <Shield className="text-muted-foreground" />
 
             {localization.settings.security}
@@ -86,9 +95,9 @@ export function Settings({ className, view, path, hideNav }: SettingsProps) {
             (plugin) =>
               plugin.settingsTabs?.map((settingsTab) => (
                 <TabsTrigger
+                  className="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
                   key={`${plugin.id}-${settingsTab.view}`}
                   id={settingsTab.view}
-                  className="gap-1"
                 >
                   {settingsTab.label}
                 </TabsTrigger>

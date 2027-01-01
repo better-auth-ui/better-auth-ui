@@ -1,0 +1,157 @@
+---
+icon: Bot
+title: Agent Auth
+description: Install capability approval and grant management for EffectCN.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+## Setup
+
+<Steps>
+
+<Step>
+
+### Configure Agent Auth on the server
+
+Point `deviceAuthorizationPage` at the BAUI route. Define each capability with a clear description and the approval strength it needs.
+
+```ts title="lib/auth.ts"
+import { agentAuth } from "@better-auth/agent-auth"
+import { betterAuth } from "better-auth"
+
+export const auth = betterAuth({
+  plugins: [
+    agentAuth({
+      deviceAuthorizationPage: "/auth/agent-approval",
+      capabilities: [
+        {
+          name: "invoices:read",
+          description: "Read invoices and payment status",
+          approvalStrength: "session"
+        },
+        {
+          name: "invoices:pay",
+          description: "Pay an invoice with a saved method",
+          approvalStrength: "webauthn"
+        }
+      ]
+    })
+  ]
+})
+```
+
+Apply the Agent Auth schema after enabling the plugin. See the [Better Auth Agent Auth guide](https://www.better-auth.com/docs/plugins/agent-auth).
+
+</Step>
+
+<Step>
+
+### Install the registry item
+
+```bash
+bunx --bun shadcn@latest add https://better-auth-ui.com/r/effectcn/agent-auth.json
+```
+
+</Step>
+
+<Step>
+
+### Add the client plugin and adapter
+
+```ts title="lib/auth-client.ts"
+import { agentAuthClient } from "@better-auth/agent-auth/client"
+import { createAgentAuthClientAdapter } from "@better-auth-ui/core/plugins/agent-auth"
+import { createAuthClient } from "better-auth/client"
+
+export const authClient = createAuthClient({
+  plugins: [
+    agentAuthClient()
+  ]
+})
+
+export const agentAuthAdapter = createAgentAuthClientAdapter(authClient)
+```
+
+The native adapter combines the agent record, pending grants, and capability catalog into one presentation model. It also provides grant listing and revocation.
+
+</Step>
+
+<Step>
+
+### Register the UI plugin
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { agentAuthPlugin } from "@/components/auth/agent-auth-plugin"
+import { agentAuthAdapter, authClient } from "@/lib/auth-client"
+
+export const agent = agentAuthPlugin({ adapter: agentAuthAdapter })
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [agent]
+})
+```
+
+</Step>
+
+<Step>
+
+### Allow the approval path
+
+The example does not register the approval route by default. In the host that registers the plugin, bind it to the same path as `deviceAuthorizationPage`:
+
+```ts title="agent-approval-route.ts"
+import { bindAgentApprovalRoute } from "@/components/auth/agent-auth/approval-route"
+import { agent } from "./app-layers"
+
+export const approvalRoute = bindAgentApprovalRoute(agent, {
+  signInPath: "/auth/sign-in",
+  twoFactorPath: "/auth/two-factor"
+})
+```
+
+Mount the view returned by `approvalRoute.viewFor(new URL(location.href), location.origin)` under `authSettings`. At sign-in startup, call `approvalRoute.captureSignIn(window)`. If it returns no continuation, keep the host’s normal sign-in behavior. Otherwise call `signedIn()` on confirmed sign-in. If a challenge is required, call `beginChallenge()` and mount the challenge in the same document. Call its `confirmed()` only after confirmation, or `discard()` on abandonment. Reloading discards the pending return.
+
+</Step>
+
+</Steps>
+
+## Passkey approvals
+
+Capabilities with `approvalStrength: "webauthn"` return a WebAuthn challenge. Connect your passkey library through `authenticateWithPasskey`. BAUI retries the same approval with the signed response.
+
+```ts title="lib/passkey-approval.ts"
+import { createAgentAuthClientAdapter, type AgentAuthClientAdapterOptions } from "@better-auth-ui/core/plugins/agent-auth"
+import { authClient } from "./auth-client"
+
+export function withPasskeyApproval(
+  authenticateWithPasskey: NonNullable<AgentAuthClientAdapterOptions["authenticateWithPasskey"]>
+) {
+  return createAgentAuthClientAdapter(authClient, { authenticateWithPasskey })
+}
+```
+
+<Callout type="warn" title="Passkey enrollment">
+The user must have a passkey before approving a capability that requires WebAuthn. Show your normal passkey enrollment flow when the server reports that no passkey is enrolled.
+</Callout>
+
+## Approval and grant views
+
+The approval view reads `agent_id`, `approval_id`, and `code` from the current URL. The user can approve a subset of the pending capabilities.
+
+The plugin contributes the authorizations card unless `grants` is `false`. When mounting the card, pass the confirmed session’s `userId` and update it when the session changes. Without a confirmed user the card does not request grants.
+
+## Custom adapters
+
+Implement `AgentAuthAdapter` when your application resolves approval details through a server route or a custom policy layer.
+
+<type-table path="packages/core/src/plugins/agent-auth/agent-auth-adapter.ts" name="AgentAuthAdapter" />
+
+## Options
+
+<type-table path="packages/core/src/plugins/agent-auth/agent-auth-plugin.ts" name="AgentAuthPluginOptions" />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/agent-auth/agent-auth-localization.ts" name="AgentAuthLocalization" />

@@ -1,0 +1,188 @@
+---
+icon: Fingerprint
+title: Passkey
+description: Add passwordless passkey sign-in and device management to your authentication flow.
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+Let users sign in with a registered passkey using Touch ID, Windows Hello, or a security key. The plugin adds a “Continue with Passkey” action to sign-in and magic-link views, not sign-up. In Security settings, users can add, rename, and delete their passkeys.
+
+## Setup
+
+<Steps>
+<Step>
+
+### Install the Better Auth plugin
+
+Install [`@better-auth/passkey`](https://www.better-auth.com/docs/plugins/passkey) and add the server plugin to your existing Better Auth configuration:
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { passkey } from "@better-auth/passkey" // [!code highlight]
+
+export const auth = betterAuth({
+  plugins: [passkey()] // [!code highlight]
+})
+```
+
+</Step>
+<Step>
+
+### Install the matching client plugin
+
+Add `passkeyClient()` to enable `authClient.signIn.passkey` and the `authClient.passkey` management methods:
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { passkeyClient } from "@better-auth/passkey/client" // [!code highlight]
+
+export const authClient = createAuthClient({
+  plugins: [passkeyClient()] // [!code highlight]
+})
+```
+
+</Step>
+<Step>
+
+### Install the UI plugin
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/passkey.json
+```
+
+With the [EffectCN registry configured](/docs/effectcn#configure-the-registry), use `@better-auth-ui/passkey` for the same item. The editable passkey sources are:
+
+- `src/components/auth/passkey-plugin.ts`: exposes the plugin factory and connects the button to the sign-in command.
+- `src/components/auth/passkey/passkey-button.ts`: exposes the standalone button and its view prop.
+- `src/components/auth/passkey/button-runtime.ts`: renders the fingerprint button and starts explicit or conditional sign-in.
+- `src/components/auth/security-passkeys/passkeys.ts`: exposes the settings card with an optional `className`.
+- `src/components/auth/security-passkeys/configured-card.ts`: renders the list, loading and empty states, and management dialogs.
+- `src/components/auth/security-passkeys/client.ts`: lists, adds, renames, and deletes passkeys through Better Auth.
+
+</Step>
+<Step>
+
+### Register the plugin
+
+Add the plugin to the settings layer used by your auth views:
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { passkeyPlugin } from "@/components/auth/passkey-plugin" // [!code highlight]
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [passkeyPlugin()] // [!code highlight]
+})
+```
+
+</Step>
+</Steps>
+
+## Components
+
+The previews illustrate the UI. They do not sign you in or register a credential on your device.
+
+<span id="signin-" className="block scroll-mt-[100px]" />
+
+### `SignIn`
+
+<EffectPasskeyPreview kind="sign-in" />
+
+The sign-in and magic-link views show `PasskeyButton` when the plugin is registered. The button is hidden on sign-up.
+
+**Usage**
+
+```ts title="passkey-sign-in.ts"
+import { PasskeyButton } from "@/components/auth/passkey/passkey-button"
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { authSettings } from "./app-layers"
+
+export const mountButton = (host: HTMLElement, onSignedIn: () => void) =>
+  BrowserHost.mountEffect(PasskeyButton, {}, host, { onEmit: onSignedIn }).pipe(
+    Effect.provide(authSettings)
+  )
+```
+
+**Props**
+
+<TypeTable type={{
+  view: { type: "AuthView", typeDescription: <code>keyof AuthViewPaths</code>, required: false, description: 'Current auth view. Hides the button on "signUp".' }
+}} />
+
+<span id="passkeys-" className="block scroll-mt-[100px]" />
+
+### `Passkeys`
+
+<EffectPasskeyPreview kind="passkeys" />
+
+Use this card in a signed-in user’s Security settings. Adding a passkey can require a fresh sign-in; deleting one requires confirmation.
+
+**Usage**
+
+```ts title="passkeys-view.ts"
+import { Passkeys } from "@/components/auth/security-passkeys/passkeys"
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { authSettings } from "./app-layers"
+
+export const mountPasskeys = (host: HTMLElement) =>
+  BrowserHost.mountEffect(Passkeys, {}, host).pipe(Effect.provide(authSettings))
+```
+
+**Props**
+
+<TypeTable type={{
+  className: { type: "string", typeDescription: <code>string</code>, required: false, description: "Additional classes for the Passkeys container." }
+}} />
+
+## Passkey registration policy
+
+By default, the browser offers all available authenticator types. To prefer the current device, use `"platform"`; for a security key or another device, use `"cross-platform"`. The add dialog does not ask users to select an attachment type.
+
+```ts title="passkey-policy.ts"
+import { passkeyPlugin } from "@/components/auth/passkey-plugin"
+
+export const devicePasskeys = passkeyPlugin({ authenticatorAttachment: "platform" })
+```
+
+<Callout>
+`residentKey` and `userVerification` belong to the Better Auth server plugin, not the UI plugin.
+</Callout>
+
+## Passkey autofill
+
+By default, the sign-in form appends `webauthn` to the autocomplete tokens on its identifier and password fields. The button checks for conditional mediation before asking the browser to offer saved passkeys. If the browser does not support it, users can still press the button.
+
+```ts title="passkey-autofill.ts"
+import { passkeyPlugin } from "@/components/auth/passkey-plugin"
+
+export const buttonOnly = passkeyPlugin({ autoFill: false })
+```
+
+For a custom form, use `withPasskeyAutoFill` from `@better-auth-ui/effect-ui` to append the token when autofill is enabled. Mount the button alongside the fields to start the conditional request.
+
+<Callout type="warn">
+Unmounting the form does not cancel a WebAuthn ceremony that the Better Auth client has already started. If you call `navigator.credentials.get()` directly, pass an `AbortSignal` and abort it during cleanup.
+</Callout>
+
+## Options
+
+```ts title="passkey-options.ts"
+import { passkeyPlugin } from "@/components/auth/passkey-plugin"
+
+export const securityKeys = passkeyPlugin({
+  authenticatorAttachment: "cross-platform",
+  localization: { passkeys: "Security keys" }
+})
+```
+
+<type-table path="packages/core/src/plugins/passkey/passkey-plugin.ts" name="PasskeyPluginOptions" />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/passkey/passkey-localization.ts" name="PasskeyLocalization" />

@@ -1,0 +1,201 @@
+---
+icon: MonitorSmartphone
+title: Device Authorization
+description: Review device sign-in requests and explicitly approve or deny access.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+import { EffectDeviceAuthorizationPreview } from "../../../../src/demos/effectcn/device-authorization/device-authorization-preview"
+
+The Device Authorization plugin adds the browser half of Better Auth's device authorization flow. A user enters the short code shown by a CLI, TV, or another limited-input device, signs in if needed, then approves or denies access.
+
+It contributes:
+
+- A `DeviceAuthorization` view at `/auth/device`
+- Code verification with the `user_code` query parameter prefilled when present
+- Sign-in redirection that preserves the pending code
+- Approve and deny confirmation states
+- Effect UI commands for verifying, approving, and denying device requests
+
+The requesting device remains responsible for calling Better Auth's `/device/code` endpoint and polling `/device/token`. Keep the device credential on that device. Only the short user code belongs in the verification link.
+
+## Setup
+
+<Steps>
+<Step>
+
+### Configure the Better Auth server
+
+Add the [Device Authorization](https://www.better-auth.com/docs/plugins/device-authorization) plugin to your Better Auth server. Set `verificationUri` to the public route that renders the view:
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { deviceAuthorization } from "better-auth/plugins" // [!code highlight]
+
+export const auth = betterAuth({
+  // ...
+  plugins: [
+    deviceAuthorization({ // [!code highlight]
+      verificationUri: "/auth/device" // [!code highlight]
+    }) // [!code highlight]
+  ]
+})
+```
+
+Generate or migrate your Better Auth schema after enabling the plugin:
+
+```bash
+bunx auth@latest migrate
+```
+
+The plugin adds the `deviceCode` model used to track pending requests.
+
+</Step>
+<Step>
+
+### Configure the browser client
+
+Add `deviceAuthorizationClient()` to your browser auth client:
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { deviceAuthorizationClient } from "better-auth/client/plugins" // [!code highlight]
+
+export const authClient = createAuthClient({
+  plugins: [deviceAuthorizationClient()] // [!code highlight]
+})
+```
+
+</Step>
+<Step>
+
+### Install the device authorization view
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/device-authorization.json
+```
+
+With the [EffectCN registry configured](/docs/effectcn#configure-the-registry), use `@better-auth-ui/device-authorization` for the same item. This installs:
+
+- `src/components/auth/device-authorization-plugin.ts`
+- `src/components/auth/device-authorization/device-authorization.ts`
+- `src/components/auth/device-authorization/commands.ts`
+- The required UI primitives
+
+</Step>
+<Step>
+
+### Register the UI plugin
+
+Pass `deviceAuthorizationPlugin()` to your root `AuthSettings.layer`:
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { deviceAuthorizationPlugin } from "@/components/auth/device-authorization-plugin" // [!code highlight]
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [deviceAuthorizationPlugin()] // [!code highlight]
+})
+```
+
+</Step>
+<Step>
+
+### Allow the device route
+
+Include the registered path in your public auth routes. Keep it aligned with the server's `verificationUri`. After sign-in, use `afterSignIn` to return to that path, never to an arbitrary redirect URL.
+
+```ts title="device-route.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { deviceHref, deviceReturn, readDeviceAuthorizationOptions } from "@/components/auth/device-authorization-plugin"
+import { Effect, Option } from "effect"
+import { authSettings } from "./app-layers"
+
+export const registration = AuthSettings.pipe(
+  Effect.map(readDeviceAuthorizationOptions),
+  Effect.provide(authSettings),
+  Effect.runSync
+)
+
+export const isDeviceRoute = (url: URL) =>
+  Option.isSome(registration) && url.pathname === deviceHref(registration.value)
+
+export const afterSignIn = (url: URL) =>
+  Option.isSome(registration) ? deviceReturn(url, registration.value) : undefined
+```
+
+</Step>
+</Steps>
+
+## Component
+
+<EffectDeviceAuthorizationPreview />
+
+Enter any eight-character alphanumeric code in the preview to exercise the approval flow. The preview uses a simulated session and never grants access.
+
+Run the mount effect in the public route's scope. The component verifies a complete code automatically but waits for a decision before granting or denying access.
+
+```ts title="device-view.ts"
+import { DeviceEvent, makeDeviceAuthorization } from "@/components/auth/device-authorization/device-authorization"
+import { Effect, Option, Redacted } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { authClient } from "./lib/auth-client"
+import { isDeviceRoute, registration } from "./device-route"
+
+export const mountDevice = (host: HTMLElement, url: URL) =>
+  Effect.gen(function* () {
+    if (!isDeviceRoute(url) || Option.isNone(registration)) return
+    const DeviceAuthorization = makeDeviceAuthorization(
+      registration.value,
+      authClient,
+      url.searchParams
+    )
+    yield* BrowserHost.mountEffect(DeviceAuthorization, {}, host, {
+      onEmit: DeviceEvent.match({
+        RequestedSignIn: ({ code }) =>
+          location.replace("/auth/sign-in#device=" + Redacted.value(code)),
+        RequestedReturn: () => location.replace("/")
+      })
+    })
+  })
+```
+
+<TypeTable type={{
+  className: { type: "string", description: "Additional CSS classes applied to the card." }
+}} />
+
+## Options
+
+```ts title="device-options.ts"
+import { deviceAuthorizationPlugin } from "@/components/auth/device-authorization-plugin"
+
+export const device = deviceAuthorizationPlugin({
+  path: "activate",
+  userCodeLength: 8,
+  localization: {
+    approveDevice: "Allow this device?"
+  }
+})
+```
+
+<type-table path="packages/core/src/plugins/device-authorization/device-authorization-plugin.ts" name="DeviceAuthorizationPluginOptions" />
+
+Keep `userCodeLength` equal to the value passed to Better Auth's server plugin. A mismatched length prevents valid codes from being submitted.
+
+## Localization
+
+<type-table path="packages/core/src/plugins/device-authorization/device-authorization-localization.ts" name="DeviceAuthorizationLocalization" />
+
+## Effect UI APIs
+
+The installed `deviceCommands(authClient)` provides three commands:
+
+- `verifyDeviceCode` verifies and claims the submitted code for the current account.
+- `approve` grants the requesting device access.
+- `deny` rejects the request.
+
+## Sessions and revocation
+
+An approved device token creates an ordinary Better Auth session. There is no separate device registry in the Device Authorization plugin. Use [ActiveSessions](/docs/effectcn/components/settings/security/active-sessions) to list sessions and revoke access for an approved device.

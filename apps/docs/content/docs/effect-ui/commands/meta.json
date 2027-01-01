@@ -1,0 +1,23 @@
+{
+  "title": "Commands",
+  "pages": [
+    "---Auth---",
+    "auth/sign-in-email",
+    "auth/sign-in-anonymous",
+    "auth/sign-in-passkey",
+    "auth/request-magic-link",
+    "auth/sign-up-email",
+    "auth/request-password-reset",
+    "auth/reset-password",
+    "auth/request-password-reset-otp",
+    "auth/reset-password-otp",
+    "auth/send-verification-email",
+    "auth/send-verification-otp",
+    "auth/verify-email-otp",
+    "auth/session",
+    "auth/sign-out",
+    "---Settings---",
+    "account-settings",
+    "security-settings"
+  ]
+}

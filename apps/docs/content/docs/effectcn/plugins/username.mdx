@@ -1,0 +1,111 @@
+---
+icon: UserSquare2
+title: Username
+description: Accept a username or email at sign-in and check username availability during sign-up and profile updates.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+Let users sign in with a username or an email address. You can also check whether a username is available while someone signs up or edits their profile.
+
+The plugin contributes:
+
+- A settings-aware sign-in form that sends email addresses to email sign-in and usernames to username sign-in.
+- A shared username field with optional availability feedback from the Better Auth client.
+- A `SignInUsername` command for password sign-in and an `isUsernameAvailable` client call for availability checks.
+- Username options for sign-up and profile forms, including a separate optional display username.
+
+## Setup
+
+With the [EffectCN registry configured](/docs/effectcn#configure-the-registry), add `@better-auth-ui/username-plugin` to install the UI wrapper. Add `@better-auth-ui/sign-up` and `@better-auth-ui/user-profile` if you use those forms and have not installed them yet.
+
+<Steps>
+
+<Step>
+
+### Install the Better Auth plugin
+
+Add the [Username plugin](https://www.better-auth.com/docs/plugins/username) to your server configuration:
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { username } from "better-auth/plugins" // [!code highlight]
+
+export const auth = betterAuth({
+  emailAndPassword: { enabled: true },
+  plugins: [username()] // [!code highlight]
+})
+```
+
+</Step>
+
+<Step>
+
+### Install the matching client plugin
+
+Add `usernameClient()` to enable `authClient.signIn.username` and `authClient.isUsernameAvailable`:
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { usernameClient } from "better-auth/client/plugins" // [!code highlight]
+
+export const authClient = createAuthClient({
+  plugins: [usernameClient()] // [!code highlight]
+})
+```
+
+</Step>
+
+<Step>
+
+### Register the UI plugin
+
+Pass `usernamePlugin()` to your existing `AuthSettings.layer`:
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { usernamePlugin } from "@/components/auth/username-plugin" // [!code highlight]
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [usernamePlugin()] // [!code highlight]
+})
+```
+
+</Step>
+
+</Steps>
+
+## Components
+
+### SignIn
+
+<ZaidanStory storyId="effect-ui-username--sign-in" basePath="/storybook/effect-ui-kit" title="SignIn" height={420} />
+
+### SignUp
+
+<ZaidanStory storyId="effect-ui-username--sign-up" basePath="/storybook/effect-ui-kit" title="SignUp" height={560} />
+
+### UserProfile
+
+<ZaidanStory storyId="effect-ui-username--user-profile" basePath="/storybook/effect-ui-kit" title="UserProfile" height={520} />
+
+## Options
+
+Use `usernamePrefix` to show a marker such as `@` beside the username input. The marker is not part of the value sent to Better Auth.
+
+```ts
+usernamePlugin({
+  usernamePrefix: "@",
+  localization: {
+    usernamePlaceholder: "username"
+  }
+})
+```
+
+<type-table path="packages/core/src/plugins/username/username-plugin.ts" name="UsernamePluginOptions" />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/username/username-localization.ts" name="UsernameLocalization" />

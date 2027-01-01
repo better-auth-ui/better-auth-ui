@@ -1,0 +1,52 @@
+---
+title: AccountSettings
+description: Manage the signed-in account, appearance, and accounts available in this browser.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-settings--account-settings" basePath="/storybook/effect-ui-kit" title="AccountSettings" height={680} />
+
+Call `accountSettingsDemo(root)` with your container to mount the component. Interrupt the returned fiber when the container is removed.
+
+```ts
+import { AccountSettings } from "@/components/auth/settings/account-settings"
+import { accountSettingsLayer } from "@better-auth-ui/effect-ui"
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+
+export const accountSettingsDemo = (root: HTMLElement) =>
+  BrowserHost.mount(
+    AccountSettings,
+    {
+      theme: "system",
+      profile: { username: false },
+      showAppearance: false,
+      showManageAccounts: false
+    },
+    root
+  ).pipe(Layer.provide(accountSettingsLayer()), Layer.launch, Effect.runFork)
+```
+
+If you enable Appearance or Manage accounts, handle `ThemeChanged` in the mount’s `onEmit` callback: apply the preference and pass the updated `theme` back with `setProps`. On `SignedOut`, navigate to sign-in. The example host in `examples/effectcn-example/src/mount-account-settings.ts` shows both handlers.
+
+## Installation
+
+Use this item in an app with `@better-auth-ui/core`, the `@better-auth-ui/effect-ui` SDK, and an authenticated `/api/auth/account-settings` adapter. The registry installs UI source, not the backend.
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/account-settings.json
+```
+
+## Props
+
+<TypeTable type={{
+  theme: { type: '"system" | "light" | "dark"', description: "Current browser theme preference. Handle ThemeChanged in your host and pass back the updated preference." },
+  organizationsHref: { type: "string", description: "Optional destination for Organizations in Settings navigation. Omit it when membership management is not enabled." },
+  accountHref: { type: "string", description: "Show the current Account navigation link above the full panel. Omit to embed the panel alone." },
+  section: { type: '"account" | "profile" | "email"', description: "Show the full Account page (default) or just its profile or email section." },
+  className: { type: "string", description: "Additional classes for the component container." },
+  showAppearance: { type: "boolean", default: "true", description: "Show the appearance selector in the Account view." },
+  showManageAccounts: { type: "boolean", default: "true", description: "Show the accounts available in this browser." },
+  profile: { type: "ProfileOptions", description: "Choose the profile controls that your backend supports." }
+}} />

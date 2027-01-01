@@ -1,0 +1,26 @@
+@import "tailwindcss" source(none);
+@import "../../../../../../examples/effectcn-example/src/styles/registry/tokens.css";
+@import "../../../../../../examples/effectcn-example/src/styles/registry/nova.css";
+
+@source "../../../../../../examples/effectcn-example/src/components/auth/multi-session";
+@source "../../../../../../examples/effectcn-example/src/components/auth/settings";
+@source "../../../../../../examples/effectcn-example/src/components/user";
+@source "../../../../../../examples/effectcn-example/src/components/ui";
+@source "../../../../../../examples/effectcn-example/src/ui";
+@source "./mount.ts";
+
+.preview-root {
+  color-scheme: light;
+  font:
+    1rem/1.5 "Inter Variable",
+    sans-serif;
+}
+
+.preview-root [role="menu"] {
+  font-family: "Geist Variable", sans-serif;
+}
+
+.preview-root[data-mode="dark"] {
+  color-scheme: dark;
+  background-color: black;
+}

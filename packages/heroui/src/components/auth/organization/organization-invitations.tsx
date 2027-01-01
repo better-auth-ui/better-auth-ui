@@ -108,25 +108,22 @@ export function OrganizationInvitations({
   )
   const { globalFilter, pagination } = tableState
 
-  const table = useOrganizationTable(
-    {
-      atoms: tableState.atoms,
-      autoResetPageIndex: false,
-      columns: invitationColumns,
-      data: invitations ?? EMPTY_INVITATIONS,
-      enableRowSelection: (row) =>
-        canCancel.data?.success === true && row.original.status === "pending",
-      globalFilterFn: "includesString",
-      getRowId: (invitation) => invitation.id
-    },
-    () => null
-  )
-
+  const table = useOrganizationTable({
+    atoms: tableState.atoms,
+    autoResetPageIndex: false,
+    columns: invitationColumns,
+    data: invitations ?? EMPTY_INVITATIONS,
+    enableRowSelection: (row) =>
+      canCancel.data?.success === true && row.original.status === "pending",
+    globalFilterFn: "includesString",
+    getRowId: (invitation) => invitation.id
+  })
   useClampOrganizationTablePage(
     tableState,
     table.getRowCount(),
     invitations !== undefined
   )
+
   const cancelInvitations = useCancelInvitation(authClient)
   const roleFilter = toStringValue(
     table.getColumn("role")?.getFilterValue(),

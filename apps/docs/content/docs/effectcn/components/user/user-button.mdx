@@ -1,0 +1,60 @@
+---
+title: UserButton
+description: Open a keyboard-accessible account menu with links for the current session state.
+---
+
+## Usage
+
+<ZaidanStory
+  storyId="effect-ui-kit-user--user-button"
+  basePath="/storybook/effect-ui-kit"
+  title="UserButton"
+  height={280}
+/>
+
+```ts
+import { UserButton } from "@/components/user/user-button"
+
+// In the parent component’s .make(...) options:
+view: (h) =>
+  UserButton(h, {
+    props: { signInHref: "/auth/sign-in", signUpHref: "/auth/sign-up" },
+    onEmit: { ThemeChanged: () => undefined }
+  })
+```
+
+UserButton renders links. It does not read the session, sign the user out, or implement account switching. Pass destinations from your app's routing configuration, not from untrusted input.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/user-button.json
+```
+
+## Props
+
+<TypeTable type={{
+  user: { type: "UserIdentity", description: "Supply the profile after the host authenticates a user. Omit it for the signed-out menu." },
+  isPending: { type: "boolean", description: "Show a skeleton and disable the menu until the host resolves the session." },
+  size: { type: '"default" | "icon"', description: "Show a profile label and chevron, or just the avatar." },
+  settingsHref: { type: "string", description: "The Settings destination for signed-in users." },
+  hideSettings: { type: "boolean", description: "Hide the built-in Settings link." },
+  signOutHref: { type: "string", description: "The signed-in destination for your existing sign-out flow." },
+  signInHref: { type: "string", description: "The Sign In destination for signed-out users." },
+  signUpHref: { type: "string", description: "The Sign Up destination for signed-out users, when available." },
+  links: { type: "readonly { id: string; label: string; href: string; visibility?: UserButtonLinkVisibility }[]", description: "Additional caller-authored links. Each needs a unique ID. Visibility can be authenticated, unauthenticated, or always." },
+  align: { type: '"start" | "center" | "end"', description: "Popup alignment. Defaults to end." },
+  side: { type: '"top" | "right" | "bottom" | "left"', description: "Preferred popup side. Defaults to bottom." },
+  sideOffset: { type: "number", description: "Distance from the trigger in pixels. Defaults to 4." },
+  className: { type: "string", description: "Additional trigger classes." },
+  theme: { type: '"system" | "light" | "dark"', description: "Optional current theme. When provided, the menu shows a Theme row with System, Light, and Dark controls." }
+}} />
+
+## Events
+
+<TypeTable type={{
+  ThemeChanged: {
+    type: '{ _tag: "ThemeChanged"; theme: "system" | "light" | "dark" }',
+    description: "Asks the host to apply the theme and pass it back as the theme prop. The component does not change document styles or persist the choice."
+  }
+}} />

@@ -1,0 +1,3 @@
+{
+  "cleanUrls": ["!/storybook/{effect-ui-kit,shadcn,heroui,zaidan}/iframe.html"]
+}

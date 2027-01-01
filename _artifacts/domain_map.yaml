@@ -23,6 +23,12 @@ domains:
       - Pass React options objects where Solid hooks require accessors.
       - Lose reactivity through destructuring or a stale organization slug.
       - Install the React registry into a Solid application.
+  - name: Effect UI authentication interfaces
+    slug: effect-ui
+    failure_modes:
+      - Expect the SDK to install editable EffectCN views.
+      - Provide auth settings without the command layers used by the view.
+      - Treat a client sign-in result as server authorization.
   - name: Packaged HeroUI interfaces
     slug: heroui
     failure_modes:
@@ -53,6 +59,9 @@ skills:
   - slug: better-auth-ui-solid
     packages: ["@better-auth-ui/solid"]
     domain: solid
+  - slug: better-auth-ui-effect-ui
+    packages: ["@better-auth-ui/effect-ui"]
+    domain: effect-ui
   - slug: better-auth-ui-heroui
     packages: ["@better-auth-ui/heroui"]
     domain: heroui

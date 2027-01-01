@@ -1,0 +1,181 @@
+---
+icon: Users
+title: Multi Session
+description: Let users stay signed in to multiple accounts and switch between them on the same device.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+import { EffectMultiSessionPreview } from "../../../../src/demos/effectcn/multi-session/multi-session-preview"
+
+Multi Session lets users add another account without signing out of the current one. They can switch accounts from the user menu or sign out of a single account in settings.
+
+The plugin combines:
+
+- A “Switch Account” submenu in `UserButton` that lists sessions on this device.
+- A `ManageAccounts` card for switching accounts and signing out of individual sessions.
+- The `ReadAccountSettings`, `SwitchAccountSession`, and `RemoveAccountSession` commands from Effect UI.
+
+## Setup
+
+<Steps>
+<Step>
+
+### Install the Better Auth plugin
+
+Add [Multi Session](https://www.better-auth.com/docs/plugins/multi-session) to your Better Auth server configuration:
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { multiSession } from "better-auth/plugins" // [!code highlight]
+
+export const auth = betterAuth({
+  plugins: [multiSession()] // [!code highlight]
+})
+```
+
+</Step>
+<Step>
+
+### Install the matching client plugin
+
+Add `multiSessionClient()` to enable the `authClient.multiSession` methods:
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { multiSessionClient } from "better-auth/client/plugins" // [!code highlight]
+
+export const authClient = createAuthClient({
+  plugins: [multiSessionClient()] // [!code highlight]
+})
+```
+
+</Step>
+<Step>
+
+### Install the UI plugin
+
+Run the shadcn CLI to install the multi-session management components, the `multiSessionPlugin()` factory, and the Effect command handlers into your project:
+
+```npm
+npx shadcn@latest add @better-auth-ui/multi-session
+```
+
+This drops the following into your codebase:
+
+- `src/components/auth/multi-session-plugin.ts`: the plugin factory and component bindings
+- `src/components/auth/multi-session/read.ts`: reads the current account and device sessions for `ReadAccountSettings`
+- `src/components/auth/multi-session/client.ts`: binds the read, `SwitchAccountSession`, and `RemoveAccountSession` commands to your Better Auth client
+- `src/components/auth/multi-session/manage-accounts.ts`: the account management card
+- `src/components/auth/multi-session/switch-account-submenu.ts`: the submenu trigger and account switcher
+
+</Step>
+<Step>
+
+### Register the plugin
+
+Register `multiSessionPlugin()` in `AuthSettings` and pass the same Better Auth client to `multiSessionLayer()`.
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { multiSessionLayer, multiSessionPlugin } from "@/components/auth/multi-session-plugin" // [!code highlight]
+import { Layer } from "effect"
+import { authClient } from "./lib/auth-client"
+
+const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [multiSessionPlugin()] // [!code highlight]
+})
+
+export const appLayers = Layer.merge(authSettings, multiSessionLayer(authClient))
+```
+
+</Step>
+</Steps>
+
+## Components
+
+<span id="userbutton-" className="block scroll-mt-[100px]" />
+
+### `UserButton`
+
+<EffectMultiSessionPreview kind="user-button" />
+
+`readMultiSessionOptions(settings)` returns an `Option` containing the registered plugin’s components. Mount its `UserButton` to include the “Switch Account” submenu. A check marks the current account. Users can select another session or choose “Add Account” to sign in again.
+
+To mount just the submenu trigger with the default labels, use `SwitchAccountSubmenu`:
+
+**Usage**
+
+```ts title="switch-account-submenu.ts"
+import { SwitchAccountSubmenu } from "@/components/auth/multi-session-plugin"
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { appLayers } from "./app-layers"
+
+export const mountSwitcher = (host: HTMLElement, refreshAccount: () => void) =>
+  BrowserHost.mountEffect(SwitchAccountSubmenu, {}, host, {
+    onEmit: refreshAccount
+  }).pipe(Effect.provide(appLayers))
+```
+
+**Props**
+
+<TypeTable type={{
+  className: { type: "string", typeDescription: <code>string</code>, required: false, description: "Additional classes for the standalone Switch Account trigger." }
+}} />
+
+<span id="manageaccounts-" className="block scroll-mt-[100px]" />
+
+### `ManageAccounts`
+
+<EffectMultiSessionPreview kind="manage-accounts" />
+
+Mount `ManageAccounts` in account settings. The current account appears first, with a “Sign Out” button. Open another account’s menu to switch to it or sign it out. For custom labels, use the registered plugin’s `ManageAccounts` instead of the standalone component below.
+
+**Usage**
+
+```ts title="manage-accounts.ts"
+import { ManageAccounts } from "@/components/auth/multi-session-plugin"
+import { Effect } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { appLayers } from "./app-layers"
+
+export const mountAccounts = (host: HTMLElement, refreshAccount: () => void) =>
+  BrowserHost.mountEffect(ManageAccounts, {}, host, {
+    onEmit: refreshAccount
+  }).pipe(Effect.provide(appLayers))
+```
+
+**Props**
+
+<TypeTable type={{
+  className: { type: "string", typeDescription: <code>string</code>, required: false, description: "Additional classes for the card containing the account rows, below the heading." }
+}} />
+
+## Options
+
+```ts title="multi-session-options.ts"
+import { multiSessionPlugin } from "@/components/auth/multi-session-plugin"
+
+export const accountPlugin = multiSessionPlugin({
+  localization: {
+    switchAccount: "Switch Account",
+    addAccount: "Add Account",
+    manageAccounts: "Manage Accounts"
+  }
+})
+```
+
+<type-table path="packages/core/src/plugins/multi-session/multi-session-plugin.ts" name="MultiSessionPluginOptions" />
+
+## Localization
+
+<type-table path="packages/core/src/plugins/multi-session/multi-session-localization.ts" name="MultiSessionLocalization" />
+
+## Session management
+
+`multiSessionLayer(authClient)` provides the session commands from `@better-auth-ui/effect-ui`:
+
+- `ReadAccountSettings` reads the current profile and lists sessions on this device.
+- `SwitchAccountSession` switches to the selected account.
+- `RemoveAccountSession` signs out one account without signing out the others.

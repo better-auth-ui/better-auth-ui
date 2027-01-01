@@ -1,5 +1,5 @@
 {
   "icon": "Lightbulb",
   "defaultOpen": true,
-  "pages": ["additional-fields", "passwords"]
+  "pages": ["additional-fields", "passwords", "testing"]
 }

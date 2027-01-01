@@ -1,0 +1,99 @@
+---
+title: SignUpEmail
+description: Register with email, username, and password and confirm the new account's session.
+---
+
+## Layer
+
+Enable email/password registration and the Better Auth `username()` plugin on the server. Use `usernameClient()` on your same-origin vanilla client:
+
+```ts
+import { signUpEmailLayer } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { usernameClient } from "better-auth/client/plugins"
+
+const registration = signUpEmailLayer(
+  createAuthClient({ plugins: [usernameClient()] })
+)
+```
+
+Provide `registration` to the component Layer. This SDK reference does not install a registration form.
+
+## Email-only registration
+
+If your server does not use the Username plugin, use `SignUpWithEmail` with `signUpWithEmailLayer(authClient)`. The client-only layer sends `name`, `email`, and `password`, each supplied to the Command in `Redacted`. It does not send a username. If the component needs localized breach feedback, use `SignUpWithEmailDetailed` with `signUpWithEmailDetailedLayer(authClient)` instead. The two variants use the same result contracts described below and still require a fresh session for the new account before reporting `Accepted`.
+
+```ts
+import { signUpWithEmailLayer } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+
+const registration = signUpWithEmailLayer(createAuthClient())
+```
+
+## Required fields for Username registration
+
+| Field | Value |
+| --- | --- |
+| Name | Non-blank display name |
+| Email | Account address, trimmed and lowercased |
+| Username | Non-blank username, validated and normalized by the server plugin |
+| Password | 8–128 characters, sent unchanged |
+
+Read the four values on submission and use `Redacted.make` on each value when calling `SignUpEmail.make({ name, email, username, password })`. Keep raw values out of the Model and messages; map the Command result to a message containing only the `SignUpOutcome`.
+
+## Additional fields
+
+Use a settings-backed Command layer to opt in. Each layer requires `AuthSettings`:
+
+| Registration | Layer |
+| --- | --- |
+| Email only | `SignUpWithEmail.layerWithAdditionalFields` |
+| Email only with breach feedback | `SignUpWithEmailDetailed.layerWithAdditionalFields` |
+| Username | `SignUpEmail.layerWithAdditionalFields` |
+| Username with breach feedback | `SignUpEmailDetailed.layerWithAdditionalFields` |
+
+```ts
+import { AuthSettings, SignUpWithEmail } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { Layer, Redacted } from "effect"
+
+const settings = AuthSettings.layer({
+  authClient: createAuthClient(),
+  additionalFields: [
+    { name: "nicknameHint", label: "Nickname hint", type: "string", signUp: true },
+    { name: "showWelcome", label: "Show welcome", type: "boolean", inputType: "checkbox", signUp: true }
+  ]
+})
+const registration = SignUpWithEmail.layerWithAdditionalFields.pipe(
+  Layer.provide(settings)
+)
+
+function submit({ name, email, password }: {
+  readonly name: string
+  readonly email: string
+  readonly password: string
+}) {
+  return SignUpWithEmail.make({
+    name: Redacted.make(name),
+    email: Redacted.make(email),
+    password: Redacted.make(password),
+    additionalFields: Redacted.make({ nicknameHint: null, showWelcome: false })
+  })
+}
+```
+
+Configure the same benign fields in Better Auth's server-side `user.additionalFields` and database schema. The SDK checks only configured writable sign-up fields: text inputs and booleans with `inputType: "checkbox"`. It rejects unconfigured fields, read-only and profile-only fields, unsupported controls or custom callbacks, reserved names, and invalid values before any request. Keep authorization fields server-owned. `projectSignUpFields` lets callers select these same supported descriptors from the resolved settings.
+
+Wrap the optional record once in `Redacted.make` on submit; keep raw values out of messages, history, and the Model. An absent optional key is omitted from the request so Better Auth can apply its server default. Cleared text (`null` or `""`) is sent as `null`; use a nullable optional server field if clearing is allowed. Other text is sent unchanged. An unchecked checkbox is the Boolean `false`, not a missing key. Required text cannot be omitted or cleared, and a required checkbox must be `true`. UI defaults are not inserted by the Command. The client-only layer factories do not admit additional fields.
+
+## Result
+
+- `Accepted`: Better Auth acknowledged signup with session issuance, and a new session read matched the returned user. The read bypasses caches and disables refresh. The server must still authorize protected requests independently.
+- `Rejected`: Local validation failed, including missing credentials, an unsupported password length, or invalid additional fields. No request was sent.
+- `Unconfirmed`: Signup or the matching session could not be confirmed. An account may already exist. Stay on the page; do not automatically resubmit.
+
+For field-level breach feedback, provide `signUpEmailDetailedLayer(client)` and call `SignUpEmailDetailed.make` with the same four inputs. `SignUpEmailDetailedOutcome` adds `PasswordCompromised` only when the signup write returns the exact `PASSWORD_COMPROMISED` code. A session-read failure is still `Unconfirmed`. Display your localized password-field message rather than provider text. `SignUpEmail` and `signUpEmailLayer` retain the original outcome and report a breach as `Unconfirmed`.
+
+The Command does not navigate, sign in separately, retry, or expose user IDs, tokens, session records, or provider errors. Canceling the Command does not roll back an account the server may have created.
+
+Account creation does not verify the address. The Command does not send verification mail or manage verification. Server configuration controls mail and session issuance; if the server requires verification before issuing a session or disables automatic sign-in on signup, account creation can remain unconfirmed here.

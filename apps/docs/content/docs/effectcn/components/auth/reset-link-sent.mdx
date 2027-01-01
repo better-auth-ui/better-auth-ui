@@ -1,0 +1,49 @@
+---
+title: ResetLinkSent
+description: Show a neutral acknowledgement after requesting a password reset link.
+---
+
+## Usage
+
+<ZaidanStory
+  storyId="effect-ui-kit-auth-password-recovery-link--reset-link-sent"
+  basePath="/storybook/effect-ui-kit"
+  title="ResetLinkSent"
+  height={260}
+/>
+
+```ts
+import { ResetLinkSent } from "@/components/auth/reset-link-sent"
+
+// In the parent component’s .make(...) options:
+view: (h) =>
+  ResetLinkSent(h, {
+    onEmit: {
+      ReturnRequested: () => undefined,
+      SignInRequested: () => undefined
+    }
+  })
+```
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/reset-link-sent.json
+```
+
+## Props
+
+No props. The view does not receive an email address or reset capability.
+
+## Events
+
+<TypeTable type={{
+  ReturnRequested: {
+    type: '{ _tag: "ReturnRequested" }',
+    description: "Emitted when the user chooses to use a different email. Does not submit a request."
+  },
+  SignInRequested: {
+    type: '{ _tag: "SignInRequested" }',
+    description: "Emitted when the user selects Sign In. Carries no payload."
+  }
+}} />

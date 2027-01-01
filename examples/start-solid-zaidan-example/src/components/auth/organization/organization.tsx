@@ -74,19 +74,29 @@ export function Organization(props: OrganizationProps) {
       onChange={handlePathChange}
       class="w-full gap-4 md:gap-6"
     >
-      <TabsList aria-label="Organization sections">
-        <TabsTrigger value={config.viewPaths.organization.settings}>
+      <TabsList
+        class="max-w-full min-h-fit flex-wrap gap-y-1"
+        aria-label="Organization sections"
+      >
+        <TabsTrigger
+          class="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+          value={config.viewPaths.organization.settings}
+        >
           <SettingsIcon class="text-muted-foreground" />
           Settings
         </TabsTrigger>
         <Show when={config.teams}>
-          <TabsTrigger value={config.viewPaths.organization.teams}>
+          <TabsTrigger
+            class="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+            value={config.viewPaths.organization.teams}
+          >
             <TeamsIcon class="text-muted-foreground" />
             {config.localization.teams}
           </TabsTrigger>
         </Show>
         <Show when={rolesEnabled()}>
           <TabsTrigger
+            class="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
             disabled={canReadRoles.isPending || !canReadRoles.data?.success}
             value={config.viewPaths.organization.roles}
           >
@@ -96,12 +106,18 @@ export function Organization(props: OrganizationProps) {
         </Show>
         <For each={extensionTabs()}>
           {(tab) => (
-            <TabsTrigger value={tab.path}>
+            <TabsTrigger
+              class="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+              value={tab.path}
+            >
               <Dynamic component={tab.label} />
             </TabsTrigger>
           )}
         </For>
-        <TabsTrigger value={config.viewPaths.organization.people}>
+        <TabsTrigger
+          class="h-auto min-h-7 flex-auto gap-1 whitespace-normal"
+          value={config.viewPaths.organization.people}
+        >
           <UsersIcon class="text-muted-foreground" />
           People
         </TabsTrigger>

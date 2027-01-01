@@ -50,6 +50,7 @@ jobs:
           git config --global user.email "$ACTOR_ID+$ACTOR@users.noreply.github.com"
 
       - name: Release
+        if: inputs.release_type != 'retry-publish'
         run: |
           case "$RELEASE_TYPE" in
             auto)

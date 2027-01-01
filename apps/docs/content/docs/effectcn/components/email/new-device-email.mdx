@@ -1,0 +1,57 @@
+---
+title: NewDeviceEmail
+description: Email template component that notifies users when a new device signs in to their account.
+---
+
+import { NewDeviceEmailPreview } from "../../../../../src/demos/effectcn/email/new-device-email"
+
+## Usage
+
+<NewDeviceEmailPreview />
+
+```ts
+import { Effect } from "effect"
+import { renderNewDeviceEmail } from "@/components/auth/email/new-device"
+
+const html = await Effect.runPromise(
+  renderNewDeviceEmail({
+    userEmail: "user@example.com",
+    deviceInfo: {
+      browser: "Chrome 120.0",
+      os: "macOS 14.2",
+      location: "San Francisco, CA",
+      ipAddress: "192.168.1.1",
+      timestamp: "January 15, 2024 at 3:30 PM"
+    },
+    appName: "Better Auth UI",
+    logoURL: {
+      light: "https://better-auth-ui.com/favicon-96x96.png",
+      dark: "https://better-auth-ui.com/favicon-96x96-inverted.png"
+    },
+    supportEmail: "support@example.com",
+    secureAccountLink: "https://better-auth-ui.com/secure-account",
+    darkMode: true,
+    poweredBy: true
+  })
+)
+```
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/new-device-email.json
+```
+
+## Props
+
+<type-table path="examples/effectcn-example/src/components/auth/email/new-device.ts" name="NewDeviceEmailProps" />
+
+## Features
+
+- Device information display (browser, OS, location, IP)
+- Timestamp of the sign-in
+- Security action button if unauthorized
+- Support contact information
+- Customizable branding and styling
+- Support for light/dark mode themes
+- Localization support

@@ -13,8 +13,21 @@ import { API } from "tsrs/async"
 import { collectProgramDiagnostics, formatDiagnostics } from "./typescript-api"
 
 const root = resolve(import.meta.dirname, "../..")
-const packages = ["core", "react", "solid", "heroui", "react-native", "locales"]
+const packages = [
+  "core",
+  "effect-ui",
+  "react",
+  "solid",
+  "heroui",
+  "react-native",
+  "locales"
+]
 const fixtures = {
+  effectUI: `
+    import { AuthSettings, authLayer, type AuthLayerOptions } from '@better-auth-ui/effect-ui';
+    declare const options: AuthLayerOptions;
+    void AuthSettings; void authLayer(options);
+  `,
   core: `
     import { resolveAuthConfig } from '@better-auth-ui/core';
     import { ensureSessionServer } from '@better-auth-ui/core/server';

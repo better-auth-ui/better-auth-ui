@@ -23,6 +23,8 @@ export type MutationExamples = {
 export type MutationDefinition = {
   name: string
   params: TypeReference
+  result: string
+  payload?: string
   plugin?: string
   react?: MutationExamples
   solid?: MutationExamples

@@ -50,7 +50,7 @@ export function OrganizationSwitcher({
   align,
   side,
   sideOffset,
-  hideCreate,
+  hideCreate: hideCreateProp,
   hidePersonal,
   hideSettings,
   hideSlug: hideSlugProp,
@@ -65,9 +65,11 @@ export function OrganizationSwitcher({
     viewPaths: organizationViewPaths,
     slug,
     slugPrefix,
-    hideSlug: pluginHideSlug
+    hideSlug: pluginHideSlug,
+    allowOrganizationCreation
   } = useAuthPlugin(organizationPlugin)
   const hideSlug = hideSlugProp ?? pluginHideSlug ?? true
+  const hideCreate = hideCreateProp ?? !allowOrganizationCreation
   const { data: activeOrganization, isPending: activeOrganizationPending } =
     useActiveOrganization(authClient)
   const { data: organizations, isPending: organizationsPending } =

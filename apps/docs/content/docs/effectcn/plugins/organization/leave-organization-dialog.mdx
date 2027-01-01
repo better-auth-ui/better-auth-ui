@@ -1,0 +1,54 @@
+---
+title: LeaveOrganizationDialog
+description: Confirm whether to leave the opened organization.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--leave-organization-dialog" basePath="/storybook/effect-ui-kit" title="LeaveOrganizationDialog" height={400} />
+
+Mount the modal on demand with the opened organization’s display details. The dialog emits `Confirmed` or `Dismissed`; it does not write to the server or choose the target. Keep the opened organization ID in the host, never substitute the active session organization, and treat confirmation as intent rather than success. The server must verify membership and refuse a leave when the signed-in member is the sole owner. This preview only demonstrates the confirmation UI.
+
+```ts
+import { BrowserHost } from "effect/ui/html"
+import {
+  LeaveOrganizationDialog,
+  LeaveOrganizationDialogEvent,
+  type LeaveOrganizationDialogProps
+} from "@/components/auth/organization/leave-organization-dialog"
+
+export function leaveOrganizationDialogDemo(
+  root: HTMLElement,
+  props: LeaveOrganizationDialogProps,
+  handlers: { readonly confirm: () => void; readonly dismiss: () => void }
+) {
+  return BrowserHost.mount(LeaveOrganizationDialog, props, root, {
+    onEmit: LeaveOrganizationDialogEvent.match({
+      Confirmed: handlers.confirm,
+      Dismissed: handlers.dismiss
+    })
+  })
+}
+```
+
+The host owns closing and restoring focus. Keep the modal open while the request is pending; if the server denies the request, clear `pending` and set `failed`. For the complete flow, including the scoped server call and matching receipt, use [OrganizationDangerZone](/docs/effectcn/plugins/organization/organization-danger-zone).
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/leave-organization-dialog
+```
+
+The Organization plugin and OrganizationDangerZone already include this dialog. The standalone dialog does not install a live adapter or server handler.
+
+## Props
+
+<TypeTable type={{
+  name: { type: "string", required: true, description: "Opened organization’s display name." },
+  slug: { type: "string", description: "Optional slug shown below the name." },
+  logo: { type: "string | null", description: "Optional logo shown next to the name." },
+  pending: { type: "boolean", description: "Disable confirmation and dismissal while the host is waiting for a result." },
+  failed: { type: "boolean", description: "Show the action error in the dialog." }
+}} />

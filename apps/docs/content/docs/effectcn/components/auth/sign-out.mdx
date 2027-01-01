@@ -1,0 +1,48 @@
+---
+title: SignOut
+description: Sign out the current browser session and handle confirmation before redirecting.
+---
+
+## Usage
+
+<ZaidanStory
+  storyId="effect-ui-kit-sign-out--pending"
+  basePath="/storybook/effect-ui-kit"
+  title="Sign Out pending"
+  height={160}
+/>
+
+```ts
+import { SignOut } from "@/components/auth/sign-out"
+
+// In the parent component’s .make(...) options:
+view: (h) => SignOut(h, { onEmit: { SignedOut: () => undefined } })
+```
+
+Provide [`signOutLayer`](/docs/effect-ui/commands/auth/sign-out) in the app Layer.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/sign-out.json
+```
+
+The installed `sign-out.ts` also exports `signOutViewLayer`. Include it only where you mount SignOut. See the [Auth Layer API](/docs/effect-ui/reference/auth-layer) for providing shared settings.
+
+## Props
+
+<TypeTable type={{
+  className: {
+    type: "string",
+    description: "Optional classes appended to the pending spinner and the unconfirmed alert."
+  }
+}} />
+
+## Events
+
+<TypeTable type={{
+  SignedOut: {
+    type: '{ _tag: "SignedOut" }',
+    description: "Emitted only when the supplied Layer returns signedOut. Carries no session data."
+  }
+}} />

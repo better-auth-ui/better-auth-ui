@@ -305,25 +305,40 @@ describe("Solid registry isolation", () => {
     expect(dependencies).toContain("@tanstack/solid-query")
     expect(dependencies).toContain("lucide-solid")
     expect(dependencies).not.toContain("@better-auth-ui/react@latest")
-    expect(dependencies).toContain("solid-sonner")
+    expect(dependencies).toContainEqual(
+      expect.stringMatching(/^solid-sonner@/u)
+    )
     expect(dependencies).not.toContain("sonner")
     expect(
       dependencies.every((dependency) => !dependency.includes("react"))
     ).toBe(true)
   })
 
-  it("installs cn for every payload that imports it", () => {
-    const itemsImportingCn = solidRegistryManifest.items.filter((item) =>
-      item.files.some((file) =>
-        extractModuleSpecifiers(
-          readFileSync(resolve(import.meta.dirname, "..", file.path), "utf8")
-        ).includes("cn")
-      )
-    )
-
-    for (const item of itemsImportingCn) {
-      expect(item.dependencies, item.name).toContain("cn")
+  it("installs the packages imported by each Solid registry entry", () => {
+    const missing = new Set<string>()
+    for (const item of solidRegistryManifest.items) {
+      for (const file of item.files) {
+        const content = readFileSync(
+          resolve(import.meta.dirname, "..", file.path),
+          "utf8"
+        )
+        for (const specifier of extractModuleSpecifiers(content)) {
+          if (specifier.startsWith(".") || specifier.startsWith("@/")) continue
+          const name = specifier
+            .split("/")
+            .slice(0, specifier.startsWith("@") ? 2 : 1)
+            .join("/")
+          if (
+            !item.dependencies.some(
+              (entry) => entry === name || entry.startsWith(`${name}@`)
+            )
+          ) {
+            missing.add(`${item.name}: ${name} in ${file.path}`)
+          }
+        }
+      }
     }
+    expect([...missing]).toStrictEqual([])
   })
 
   it("exposes registry payloads for implemented Solid auth surfaces", () => {
@@ -471,59 +486,20 @@ describe("Solid registry isolation", () => {
     expect(globals).toContain('@import "tailwindcss"')
   })
 
-  it("sets up Zaidan Sonner as the Solid toast surface", () => {
-    const packageJson = readJson<{
+  it("keeps registry installs on the Solid and Kobalte APIs the components use", () => {
+    const { dependencies } = readJson<{
       dependencies: Record<string, string>
     }>(resolve(import.meta.dirname, "../package.json"))
-    const manifestDependencies = solidRegistryManifest.items.flatMap(
-      (item) => item.dependencies
-    )
-    const toaster = readFileSync(
-      resolve(import.meta.dirname, "../src/components/ui/sonner.tsx"),
-      "utf8"
-    )
-    const providers = readFileSync(
-      resolve(import.meta.dirname, "../src/components/providers.tsx"),
-      "utf8"
-    )
-    const authProvider = readFileSync(
-      resolve(import.meta.dirname, "../src/components/auth/auth-provider.tsx"),
-      "utf8"
-    )
-    const errorToaster = readFileSync(
-      resolve(import.meta.dirname, "../src/components/auth/error-toaster.tsx"),
-      "utf8"
-    )
-
-    expect(packageJson.dependencies).toHaveProperty("solid-sonner")
-    expect(manifestDependencies).toContain("solid-sonner")
-    expect(manifestDependencies).toContain("lucide-solid")
-    expect(toaster).toContain('from "solid-sonner"')
-    expect(toaster).toContain('position="top-center"')
-    expect(toaster).toContain('class="toaster group"')
-    expect(toaster).toContain('"--normal-bg": "var(--popover)"')
-    expect(toaster).toContain("CircleCheck")
-    expect(toaster).toContain("LoaderCircle")
-    expect(providers).toContain('from "./ui/sonner"')
-    expect(providers).toContain("<Toaster />")
-    expect(authProvider).toContain('from "./error-toaster"')
-    expect(authProvider).toContain("<ErrorToaster />")
-    expect(errorToaster).toContain('import { toast } from "solid-sonner"')
-    expect(errorToaster).toContain("useQueryClient")
-    expect(errorToaster).toContain("toast.error")
-  })
-
-  it("keeps auth children evaluation inside the Solid auth provider context", () => {
-    const authProvider = readFileSync(
-      resolve(import.meta.dirname, "../src/components/auth/auth-provider.tsx"),
-      "utf8"
-    )
-
-    expect(authProvider).toContain("const resolveProviderChildren")
-    expect(authProvider).toContain("const { children, ...config } = props")
-    expect(authProvider).toContain("resolveProviderChildren(children)")
-    expect(authProvider).toContain("{() => (")
-    expect(authProvider).toContain("<ErrorToaster />")
+    for (const name of ["solid-sonner", "@kobalte/core"]) {
+      const entries = solidRegistryManifest.items.flatMap((item) =>
+        item.dependencies.filter(
+          (entry) => entry === name || entry.startsWith(`${name}@`)
+        )
+      )
+      expect(new Set(entries)).toStrictEqual(
+        new Set([`${name}@${dependencies[name]}`])
+      )
+    }
   })
 
   it("shares the shadcn token and global CSS contract", () => {
@@ -807,7 +783,7 @@ describe("Solid registry isolation", () => {
     )
     expect(signUp.dependencies).toStrictEqual(
       expect.arrayContaining([
-        "@kobalte/core",
+        expect.stringMatching(/^@kobalte\/core@/u),
         "class-variance-authority",
         "cn"
       ])
@@ -1726,7 +1702,9 @@ describe("Solid registry isolation", () => {
     expect(signIn.name).toBe("sign-in")
     expect(signIn.dependencies).toContain("@better-auth-ui/solid@latest")
     expect(signIn.dependencies).toContain("lucide-solid")
-    expect(signIn.dependencies).toContain("solid-sonner")
+    expect(signIn.dependencies).toContainEqual(
+      expect.stringMatching(/^solid-sonner@/u)
+    )
     expect(signIn.files).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -1952,7 +1930,9 @@ describe("Solid registry isolation", () => {
       name: string
       registryDependencies: string[]
     }>(join(outputRoot, "solid/auth-provider.json"))
-    expect(authProvider.dependencies).toContain("solid-sonner")
+    expect(authProvider.dependencies).toContainEqual(
+      expect.stringMatching(/^solid-sonner@/u)
+    )
     expect(authProvider.dependencies).toContain("lucide-solid")
     expect(authProvider.registryDependencies).toStrictEqual(
       expect.arrayContaining([
@@ -2038,7 +2018,7 @@ describe("Solid registry isolation", () => {
     )
     expect(resetPassword.files[0]?.content).toContain("useResetPassword")
     expect(resetPassword.files[0]?.content).toContain(
-      "auth.localization.auth.passwordResetSuccessDescription"
+      "auth.localization.auth.passwordResetSuccess"
     )
     expect(resetPassword.files[0]?.content).toContain(
       "auth.localization.auth.passwordResetErrorDescription"

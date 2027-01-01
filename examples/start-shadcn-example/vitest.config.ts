@@ -3,6 +3,8 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { playwright } from "@vitest/browser-playwright"
 import { defineConfig } from "vitest/config"
+import { authCommands } from "../../tools/testing/real-auth/backend"
+import { reactCompiler } from "../../tools/testing/react-compiler"
 
 export default defineConfig({
   plugins: [tailwindcss(), react()],
@@ -33,6 +35,7 @@ export default defineConfig({
         extends: true,
         test: {
           browser: {
+            commands: authCommands,
             enabled: true,
             headless: true,
             instances: [{ browser: "chromium" }],
@@ -41,6 +44,22 @@ export default defineConfig({
           },
           include: ["tests/**/*.browser.test.{ts,tsx}"],
           name: "browser"
+        }
+      },
+      {
+        extends: true,
+        plugins: [reactCompiler()],
+        test: {
+          browser: {
+            enabled: true,
+            headless: true,
+            instances: [{ browser: "chromium" }],
+            provider: playwright(),
+            screenshotDirectory: ".vitest-attachments/screenshots"
+          },
+          globals: true,
+          include: ["tests/**/*.react-compiler.test.tsx"],
+          name: "react-compiler"
         }
       }
     ]

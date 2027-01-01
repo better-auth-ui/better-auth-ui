@@ -1,146 +1,36 @@
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
-import { basename, dirname, relative, resolve } from "node:path"
-import { API } from "tsrs/async"
 import { describe, expect, it } from "vitest"
 import {
-  collectProgramDiagnostics,
-  formatDiagnostics
-} from "../../../tools/vite/typescript-api"
+  inspectInstallation,
+  registryProjection
+} from "../scripts/compare-installation"
 import {
-  createReactRegistry,
-  readRegistryMetadata,
-  type RegistryBase
-} from "../scripts/registry-graph"
-
-const exampleRoot = resolve(import.meta.dirname, "..")
-const baseExampleRoot = resolve(exampleRoot, "../start-shadcn-baseui-example")
-const ariaExampleRoot = resolve(exampleRoot, "../start-shadcn-aria-example")
-const repoRoot = resolve(exampleRoot, "../..")
-const metadata = readRegistryMetadata(
-  resolve(exampleRoot, "registry.metadata.json")
-)
-
-const createRegistry = (base: RegistryBase) =>
-  createReactRegistry({
-    base,
-    baseExampleRoot,
-    ariaExampleRoot,
-    metadata,
-    metadataRoot: exampleRoot,
-    radixExampleRoot: exampleRoot,
-    repoRoot
-  })
-
-const radixRegistry = createRegistry("radix")
-const baseRegistry = createRegistry("base")
-const ariaRegistry = createRegistry("aria")
-
-const item = (registry: ReturnType<typeof createRegistry>, name: string) => {
-  const registryItem = registry.items.find((entry) => entry.name === name)
-
-  if (!registryItem) {
-    throw new Error(`Missing registry item ${name}`)
-  }
-
-  return registryItem
-}
+  ariaExampleRoot,
+  ariaRegistry,
+  baseRegistry,
+  bases,
+  item,
+  radixRegistry,
+  typecheckInstallation
+} from "./registry-installation"
 
 const targets = (name: string) =>
   item(radixRegistry, name).files?.map((file) => file.target) ?? []
 
 describe("React registry import graph", () => {
-  it.each([
-    ["radix", radixRegistry, exampleRoot, "auth"],
-    ["base", baseRegistry, baseExampleRoot, "auth"],
-    ["aria", ariaRegistry, ariaExampleRoot, "auth"],
-    ["aria with all plugins", ariaRegistry, ariaExampleRoot, "all"]
-  ] as const)(
+  it.each(bases)(
     "typechecks a standalone %s installation",
-    async (_, registry, sourceRoot, entryName) => {
-      const fixtureRoot = resolve(sourceRoot, "node_modules")
-      mkdirSync(fixtureRoot, { recursive: true })
-      const installation = mkdtempSync(resolve(fixtureRoot, ".auth-install-"))
-      try {
-        const roots = new Set<string>()
-        const visited = new Set<string>()
-        const install = (name: string) => {
-          if (visited.has(name)) return
-          visited.add(name)
-          const entry = item(registry, name)
-          for (const file of entry.files ?? []) {
-            if (!file.target) throw new Error(`Missing target for ${file.path}`)
-            const destination = resolve(
-              installation,
-              "src",
-              file.target.slice(1)
-            )
-            mkdirSync(dirname(destination), { recursive: true })
-            cpSync(resolve(repoRoot, file.path), destination)
-            roots.add(destination)
-          }
-          for (const dependency of entry.registryDependencies ?? []) {
-            if (dependency.startsWith("https://better-auth-ui.com/r/")) {
-              install(basename(new URL(dependency).pathname, ".json"))
-            }
-          }
-        }
-        install(entryName)
-        // Host-provided shadcn primitives, without optional auth plugins.
-        for (const path of ["components/ui"]) {
-          cpSync(
-            resolve(sourceRoot, "src", path),
-            resolve(installation, "src", path),
-            {
-              recursive: true
-            }
-          )
-        }
-        const config = resolve(installation, "tsconfig.json")
-        writeFileSync(
-          config,
-          `${JSON.stringify(
-            {
-              compilerOptions: {
-                target: "ES2022",
-                module: "ESNext",
-                moduleResolution: "bundler",
-                jsx: "react-jsx",
-                strict: true,
-                skipLibCheck: true,
-                noEmit: true,
-                esModuleInterop: true,
-                paths: { "@/*": ["./src/*"] },
-                types: ["react", "react-dom"]
-              },
-              files: [...roots].map((root) => relative(installation, root))
-            },
-            null,
-            2
-          )}\n`
-        )
-        const api = new API({ cwd: installation })
-        try {
-          const snapshot = await api.createSnapshot({
-            openProjects: [config]
-          })
-          try {
-            const project = snapshot.getConfiguredProject(config)
-            if (!project)
-              throw new Error(`Cannot open ${entryName} installation`)
-            const diagnostics = await collectProgramDiagnostics(project.program)
-            expect(await formatDiagnostics(diagnostics, installation)).toBe("")
-          } finally {
-            await snapshot.dispose()
-          }
-        } finally {
-          await api.close()
-        }
-      } finally {
-        rmSync(installation, { recursive: true, force: true })
-      }
+    async (_, registry, sourceRoot) => {
+      expect(await typecheckInstallation(registry, sourceRoot, ["auth"])).toBe(
+        ""
+      )
     },
     60_000
   )
+  it("typechecks Aria with all plugins", async () => {
+    expect(
+      await typecheckInstallation(ariaRegistry, ariaExampleRoot, ["all"])
+    ).toBe("")
+  }, 60_000)
 
   it("provides every registry entry for every component base", () => {
     const names = radixRegistry.items.map((entry) => entry.name).sort()
@@ -214,5 +104,127 @@ describe("React registry import graph", () => {
     expect(baseDependencies).toContain(
       "https://better-auth-ui.com/r/base-nova/user-button.json"
     )
+  })
+})
+
+const registryFixture = (name: string) => ({
+  name,
+  type: "registry:component",
+  registryDependencies: [
+    "button",
+    `https://better-auth-ui.com/r/base-nova/${name === "auth" ? "shared" : "auth"}.json`
+  ],
+  files: [
+    {
+      path: `${name}.tsx`,
+      type: "registry:component",
+      target: `@components/auth/${name}.tsx`,
+      content: `export const name = "${name}"`
+    },
+    {
+      path: "button.tsx",
+      type: "registry:ui",
+      target: "@components/ui/button.tsx",
+      content: "export {}"
+    }
+  ]
+})
+
+describe("consumer installations", () => {
+  it("keeps lazy, type-only, test and implicit imports when the runtime omits an entire feature", () => {
+    const files = new Map([
+      ["src/routes/app.ts", 'export {Button} from "@/components/auth/button"'],
+      [
+        "src/components/auth/button.tsx",
+        'import type {State} from "../../lib/auth/state.js"\nexport const Button=()=>import("./menu")'
+      ],
+      ["src/components/auth/menu/index.tsx", 'export * from "../button"'],
+      ["src/lib/auth/state.ts", "export type State = string"],
+      [
+        "src/lib/auth/plugin.ts",
+        'declare module "auth" { interface Plugins {} }'
+      ],
+      ["tests/views.tsx", 'import "@/components/auth/teams"'],
+      ["src/components/auth/teams.ts", 'import "./row"'],
+      ["src/components/auth/row.tsx", "export {}"],
+      ["src/components/auth/billing.tsx", 'import "./price"'],
+      ["src/components/auth/price.ts", "export {}"]
+    ])
+    expect(
+      inspectInstallation(files, ["src/lib/auth/plugin.ts", "tests/views.tsx"])
+    ).toStrictEqual({
+      runtime: [
+        "src/components/auth/button.tsx",
+        "src/components/auth/menu/index.tsx",
+        "src/lib/auth/plugin.ts",
+        "src/lib/auth/state.ts"
+      ],
+      tests: ["src/components/auth/row.tsx", "src/components/auth/teams.ts"],
+      preserved: [],
+      unreferenced: [
+        "src/components/auth/billing.tsx",
+        "src/components/auth/price.ts"
+      ],
+      dynamic: []
+    })
+    const partial = inspectInstallation(
+      files,
+      ["src/lib/auth/plugin.ts"],
+      ["src/components/auth/billing.tsx"]
+    )
+    expect(partial.preserved).toStrictEqual([
+      "src/components/auth/billing.tsx",
+      "src/components/auth/price.ts"
+    ])
+    expect(partial.unreferenced).toStrictEqual([])
+    files.set(
+      "src/routes/app.ts",
+      "export const load = (name:string) => import(name)"
+    )
+    expect(inspectInstallation(files, []).dynamic).toStrictEqual([
+      "src/routes/app.ts"
+    ])
+    files.set(
+      "src/routes/app.ts",
+      'const pages = import.meta.glob("./pages/*.tsx")'
+    )
+    expect(inspectInstallation(files, []).dynamic).toStrictEqual([
+      "src/routes/app.ts"
+    ])
+    files.set(
+      "src/routes/app.ts",
+      'const icons = import.meta.glob("./assets/*.{png,svg}")'
+    )
+    expect(inspectInstallation(files, []).dynamic).toStrictEqual([])
+    files.delete("src/components/auth/row.tsx")
+    expect(() => inspectInstallation(files, [])).toThrow("Missing ./row")
+    expect(() =>
+      inspectInstallation(files, ["src/lib/auth/missing.ts"])
+    ).toThrow("Missing entry point")
+  })
+
+  it("limits the proposed update to selected registry items and their transitive dependencies", () => {
+    expect([
+      ...registryProjection(["auth"], registryFixture).keys()
+    ]).toStrictEqual([
+      "src/components/auth/auth.tsx",
+      "src/components/auth/shared.tsx"
+    ])
+    expect(() => registryProjection(["../outside"], registryFixture)).toThrow(
+      "Invalid registry item"
+    )
+    expect(() =>
+      registryProjection(["auth"], (name) => ({
+        ...registryFixture(name),
+        files: [
+          {
+            path: "test.tsx",
+            type: "registry:component",
+            target: "@components/auth/item.tsx",
+            content: name
+          }
+        ]
+      }))
+    ).toThrow("Conflicting definitions")
   })
 })

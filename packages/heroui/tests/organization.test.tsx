@@ -9,6 +9,7 @@ import { CreateOrganizationDialog } from "../src/components/auth/organization/cr
 import { InviteMemberDialog } from "../src/components/auth/organization/invite-member-dialog"
 import { OrganizationProfile } from "../src/components/auth/organization/organization-profile"
 import { OrganizationSwitcher } from "../src/components/auth/organization/organization-switcher"
+import { OrganizationsEmpty } from "../src/components/auth/organization/organizations-empty"
 import { SlugField } from "../src/components/auth/organization/slug-field"
 import { organizationPlugin } from "../src/lib/auth/organization-plugin"
 
@@ -427,6 +428,46 @@ describe("<CreateOrganizationDialog />", () => {
 })
 
 describe("<OrganizationProfile />", () => {
+  it("keeps the loaded name and slug after permissions resolve", async () => {
+    let resolvePermission!: (result: { success: boolean }) => void
+    const permission = new Promise<{ success: boolean }>((resolve) => {
+      resolvePermission = resolve
+    })
+    const authClient = {
+      getSession: vi.fn<() => Promise<{ user: { id: string } }>>(() =>
+        Promise.resolve({ user: { id: "user" } })
+      ),
+      organization: {
+        getFullOrganization: vi.fn<
+          () => Promise<{ id: string; name: string; slug: string }>
+        >(() => Promise.resolve({ id: "org", name: "Acme", slug: "acme" })),
+        hasPermission: vi.fn<() => Promise<{ success: boolean }>>(
+          () => permission
+        )
+      }
+    } as unknown as Parameters<typeof AuthProvider>[0]["authClient"]
+    render(
+      <AuthProvider
+        authClient={authClient}
+        navigate={() => {}}
+        queryClient={createTestQueryClient()}
+        plugins={[
+          organizationPlugin({ slug: "acme", logo: { enabled: false } })
+        ]}
+      >
+        <OrganizationProfile />
+      </AuthProvider>
+    )
+    const name = await screen.findByDisplayValue("Acme")
+    expect(name).toBeDisabled()
+
+    // The permission result renders the form again without a new organization.
+    resolvePermission({ success: true })
+    await waitFor(() => expect(name).toBeEnabled())
+    expect(name).toHaveValue("Acme")
+    expect(screen.getByLabelText("Slug")).toHaveValue("acme")
+  })
+
   it("preserves the existing slug when renaming an organization with hidden slugs", async () => {
     const user = userEvent.setup()
     const update = vi.fn<() => Promise<Record<string, never>>>(() =>
@@ -527,6 +568,81 @@ describe("<OrganizationSwitcher />", () => {
       await screen.findByLabelText("Name")
 
       expect(screen.queryByLabelText("Slug") === null).toBe(expectedHidden)
+    }
+  )
+})
+
+describe("organization creation controls", () => {
+  it.each([
+    {
+      allowOrganizationCreation: undefined,
+      hideCreate: undefined,
+      shown: true
+    },
+    { allowOrganizationCreation: false, hideCreate: undefined, shown: false },
+    { allowOrganizationCreation: true, hideCreate: true, shown: false },
+    { allowOrganizationCreation: false, hideCreate: false, shown: true }
+  ])(
+    "shows the switcher's create item only when allowed: %j",
+    async ({ allowOrganizationCreation, hideCreate, shown }) => {
+      const user = userEvent.setup()
+      render(
+        <AuthProvider
+          authClient={createOrganizationScopeAuthClient()}
+          navigate={() => {}}
+          queryClient={createTestQueryClient()}
+          plugins={[
+            organizationPlugin({
+              ...(allowOrganizationCreation !== undefined && {
+                allowOrganizationCreation
+              })
+            })
+          ]}
+        >
+          <OrganizationSwitcher
+            {...(hideCreate !== undefined && { hideCreate })}
+          />
+        </AuthProvider>
+      )
+
+      const trigger = screen.getByRole("button", { name: "Organization" })
+      await waitFor(() => expect(trigger).toBeEnabled())
+      await user.click(trigger)
+      await screen.findByRole("menu")
+
+      expect(
+        screen.queryByRole("menuitem", { name: "Create organization" }) !== null
+      ).toBe(shown)
+    }
+  )
+
+  it.each([
+    { allowOrganizationCreation: undefined, shown: true },
+    { allowOrganizationCreation: false, shown: false }
+  ])(
+    "shows the empty state's create button only when allowed: %j",
+    ({ allowOrganizationCreation, shown }) => {
+      render(
+        <AuthProvider
+          authClient={createOrganizationScopeAuthClient()}
+          navigate={() => {}}
+          queryClient={createTestQueryClient()}
+          plugins={[
+            organizationPlugin({
+              ...(allowOrganizationCreation !== undefined && {
+                allowOrganizationCreation
+              })
+            })
+          ]}
+        >
+          <OrganizationsEmpty onCreatePress={() => {}} />
+        </AuthProvider>
+      )
+
+      expect(screen.getByText("No organizations")).toBeInTheDocument()
+      expect(
+        screen.queryByRole("button", { name: "Create organization" }) !== null
+      ).toBe(shown)
     }
   )
 })

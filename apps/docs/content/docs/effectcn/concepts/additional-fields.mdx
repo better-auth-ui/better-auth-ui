@@ -1,0 +1,115 @@
+---
+title: Additional Fields
+description: Add text inputs and checkboxes to EffectCN Sign Up and persist them with Better Auth.
+---
+
+Add text inputs and checkboxes to the email-only Sign Up form installed by `auth-with-sign-up`. The default `auth-view` item is still Sign In only. These settings do not add fields to Profile.
+
+## Usage
+
+Install [`auth-with-sign-up`](/docs/effectcn/components/auth/auth#opt-in-to-email-registration) from the standard or direct local registry. Follow the matching [Quick Start](/docs/effectcn) for styling and the `#app` mount element. The example assumes Better Auth handles `/api/auth` on the same origin and issues a session on registration.
+
+Merge these options into your existing Better Auth server configuration and update the database schema. The [server's `user.additionalFields`](https://www.better-auth.com/docs/concepts/database#extending-core-schema) owns persistence, validation, and defaults independently of the UI. Never expose roles or permissions as writable registration fields.
+
+```ts title="Better Auth server options"
+const registrationOptions = {
+  emailAndPassword: { enabled: true },
+  user: {
+    additionalFields: {
+      themeLabel: { type: "string", required: true },
+      nicknameHint: {
+        type: "string",
+        required: false,
+        defaultValue: "Server default"
+      },
+      showWelcome: { type: "boolean", required: false, defaultValue: true }
+    }
+  }
+} as const
+```
+
+Pass matching descriptors to `AuthSettings.layer` and use `SignUpWithEmail.layerWithAdditionalFields` instead of `signUpWithEmailLayer(authClient)`. The settings select which inputs to render; the opt-in command layer admits their values on submit.
+
+```ts title="src/main.ts"
+import { AuthSettings, SignUpWithEmail } from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { Effect, Layer } from "effect"
+import { BrowserHost } from "effect/ui/html"
+import { authViewLayer } from "./components/auth/auth"
+import { authWithSignUpFromSettings } from "./components/auth/auth-with-sign-up"
+import "./styles.css"
+import "./components/auth/sign-in.css"
+
+const authClient = createAuthClient({ basePath: "/api/auth" })
+const settings = AuthSettings.layer({
+  authClient,
+  additionalFields: [
+    {
+      name: "themeLabel",
+      label: "Theme label",
+      type: "string",
+      signUp: "above",
+      required: true
+    },
+    {
+      name: "nicknameHint",
+      label: "Nickname hint",
+      type: "string",
+      inputType: "input",
+      signUp: true,
+      defaultValue: "Starter"
+    },
+    {
+      name: "showWelcome",
+      label: "Show welcome",
+      type: "boolean",
+      inputType: "checkbox",
+      signUp: "below",
+      defaultValue: true
+    }
+  ]
+})
+const layers = Layer.mergeAll(
+  authViewLayer,
+  SignUpWithEmail.layerWithAdditionalFields
+).pipe(Layer.provideMerge(settings))
+
+const container = document.getElementById("app")
+if (!container) throw new Error("Missing Auth mount element")
+
+Effect.runFork(
+  Effect.gen(function* () {
+    const AuthWithSignUp = yield* authWithSignUpFromSettings
+    yield* Layer.launch(
+      BrowserHost.mount(AuthWithSignUp, { view: "sign-up" }, container)
+    )
+  }).pipe(Effect.provide(layers))
+)
+```
+
+## Field types
+
+| `type`      | Supported control | Submitted value                        |
+| ----------- | ----------------- | -------------------------------------- |
+| `"string"`  | Text input        | Text, or `null` for an empty input     |
+| `"boolean"` | Checkbox          | `true` when checked, `false` otherwise |
+
+Text is sent unchanged when nonempty. `required: true` prevents an empty text submission or an unchecked checkbox submission. On the server, make text optional and its column nullable if users can clear it.
+
+## Input types
+
+Use `inputType: "input"` for a single-line text input, or omit `inputType` on a string field. A boolean renders only with explicit `inputType: "checkbox"`. The Sign Up form skips read-only fields and descriptors that use unsupported controls or custom render or validation callbacks.
+
+## Examples
+
+### Required text and optional checkbox
+
+Enter `Ocean` in **Theme label** and uncheck **Show welcome**. The form submits `"Ocean"` and `false`; the server's `true` default does not replace the explicit `false`. If you leave **Theme label** empty, the form does not submit the registration.
+
+### Clear an optional text default
+
+**Nickname hint** initially displays `Starter`, the UI's `defaultValue`. If you submit without editing it, the form sends `"Starter"`. If you clear it, the form sends `null`, not an omitted key. The server default can apply when a registration request omits `nicknameHint`, not when this rendered input is cleared. The [SignUpEmail command reference](/docs/effect-ui/commands/auth/sign-up-email#additional-fields) shows how to send or omit keys from a custom caller.
+
+## Where fields render
+
+`signUp: "above"` places a field before Password. `signUp: true` or `signUp: "below"` places it after Password. Fields without one of these flags do not render on Sign Up.

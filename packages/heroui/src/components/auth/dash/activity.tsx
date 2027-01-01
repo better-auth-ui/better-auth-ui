@@ -302,18 +302,15 @@ function ActivityFeed({
     ready,
     setPagination
   ])
-  const table = useActivityTable(
-    {
-      atoms: tableState.atoms,
-      columns: activityColumns,
-      data: data?.events ?? EMPTY_EVENTS,
-      getRowId: getDashEventKey,
-      manualFiltering: true,
-      manualPagination: true,
-      rowCount: data?.total ?? 0
-    },
-    () => null
-  )
+  const table = useActivityTable({
+    atoms: tableState.atoms,
+    columns: activityColumns,
+    data: data?.events ?? EMPTY_EVENTS,
+    getRowId: getDashEventKey,
+    manualFiltering: true,
+    manualPagination: true,
+    rowCount: data?.total ?? 0
+  })
 
   return (
     <div className={cn("flex flex-col gap-3", className)}>

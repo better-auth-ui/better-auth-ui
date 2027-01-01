@@ -1,0 +1,55 @@
+---
+title: TwoFactorChallenge
+description: Verify a pending password sign-in with an authenticator, an emailed code or a backup code.
+---
+
+Mount `TwoFactorChallenge` on `/auth/two-factor` after Better Auth requests a second factor. The interactive preview lets you switch methods without signing into an account.
+
+<ZaidanStory storyId="security-two-factor--challenge" basePath="/storybook/effect-ui-kit" title="TwoFactorChallenge" height={460} />
+
+## Installation
+
+Install the [Two Factor plugin bundle](/docs/effectcn/plugins/two-factor#install-the-ui-plugin) for both views, or install only this view from the configured EffectCN registry:
+
+```npm
+npx shadcn@latest add @better-auth-ui/two-factor-challenge
+```
+
+## Usage
+
+The standalone host supplies `methods` and `signInPath`. Pass the optional [`localization` prop](/docs/effectcn/plugins/two-factor#localization) to override challenge labels such as `verify` and `trustDevice`. Include only the provider's available methods, adding `backup-code` only when you offer recovery. Pass `codeLength` and `trustDevice` to override the standalone defaults of six digits and a visible trust checkbox.
+
+```ts
+import { TwoFactorChallenge } from "@/components/auth/security-two-factor-challenge/two-factor-challenge"
+import { Effect, Layer, Match } from "effect"
+import { BrowserHost } from "effect/ui/html"
+
+export function mountChallenge(
+  root: HTMLElement,
+  methods: readonly ("totp" | "otp" | "backup-code")[],
+  clearContinuation: () => void
+) {
+  return BrowserHost.mount(TwoFactorChallenge, {
+    methods,
+    codeLength: 6,
+    trustDevice: true,
+    signInPath: "/auth/sign-in"
+  }, root, {
+    onEmit: Match.valueTags({
+      Ended: ({ abandoned }) => {
+        clearContinuation()
+        if (abandoned) window.location.assign("/auth/sign-in")
+      },
+      Confirmed: () => window.location.replace("/settings/account")
+    })
+  }).pipe(Layer.launch, Effect.runFork)
+}
+```
+
+Interrupt the returned fiber when the route unmounts. `Ended` alone does not mean the user signed in: it also fires when the user leaves. `Confirmed` requires successful provider verification **and** a fresh session matching the verified user. If that session cannot be confirmed, start again from sign-in.
+
+## Code input and delivery
+
+Partial numeric input sends no request. Completing an authenticator or email code of the configured length submits it once. Backup codes are text and use explicit submission. If device trust is offered, its checkbox starts unchecked. Only checking it sends `trustDevice: true`; the provider decides whether a later password sign-in can skip the challenge. The challenge calls Better Auth's `verifyTotp`, `verifyOtp` or `verifyBackupCode`. The email method calls `sendOtp` on request; enable it only when delivery is configured. No session or code is created by the preview.
+
+The `OtpField` mentioned in the shadcn guide is a browser input. This view owns its input; there is no separate EffectCN `OtpField` item or prop to install. [OtpEmail](/docs/effectcn/components/email/otp-email) is the server-rendered message, not the input.

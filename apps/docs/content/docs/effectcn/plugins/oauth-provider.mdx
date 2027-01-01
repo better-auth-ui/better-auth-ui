@@ -1,0 +1,463 @@
+---
+icon: Server
+title: OAuth Provider
+description: Add OAuth 2.1 consent, sign-up, account selection, and connected application management to your authentication flow.
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+The OAuth Provider plugin covers the user-facing screens Better Auth's [OAuth 2.1 Provider](https://better-auth.com/docs/plugins/oauth-provider) redirects to. It also provides connected application security settings and OAuth client developer settings.
+
+## Client management
+
+Enable personal client management to add an OAuth clients tab to user settings. The tab lists, creates, edits, deletes, and rotates secrets through Better Auth's signed-in client endpoints.
+
+```ts title="personal-clients.ts"
+import { oauthProviderPlugin } from "@/components/auth/oauth-provider-plugin"
+
+export const personalClients = oauthProviderPlugin({
+  clientManagement: true
+})
+```
+
+The client secret appears only after creation or rotation. The user must copy it before closing the dialog.
+
+Pass `clientManager` when personal clients also need server-only operations such as enable or disable. This manager uses `{ type: "user" }` as its owner. The UI shows the enable or disable control when the manager implements `setDisabled`.
+
+Organization clients need an application-owned `OAuthClientManager`. Every operation receives both the organization ID and slug. Authorize both values in your server endpoint. Do not infer the organization from active session state.
+
+```ts title="organization-clients.ts"
+import type { OAuthClientManager } from "@better-auth-ui/core/plugins/oauth-provider"
+import { oauthProviderPlugin } from "@/components/auth/oauth-provider-plugin"
+
+export function organizationClients(api: { oauthClients: Required<OAuthClientManager> }) {
+  return oauthProviderPlugin({
+    organizationClientManager: {
+      list: (owner, signal) => api.oauthClients.list(owner, signal),
+      create: (owner, input) => api.oauthClients.create(owner, input),
+      update: (owner, clientId, update) =>
+        api.oauthClients.update(owner, clientId, update),
+      delete: (owner, clientId) => api.oauthClients.delete(owner, clientId),
+      rotateSecret: (owner, clientId) =>
+        api.oauthClients.rotateSecret(owner, clientId),
+      setDisabled: (owner, clientId, disabled) =>
+        api.oauthClients.setDisabled(owner, clientId, disabled)
+    }
+  })
+}
+```
+
+Better Auth 1.7 exposes enable or disable through server admin APIs, so BAUI does not call it from the default browser adapter.
+
+It contributes:
+
+* A consent view at `/auth/oauth-consent`
+* A sign-up view at `/auth/oauth-sign-up`, for `prompt=create`
+* An account selection view at `/auth/select-account`, for `prompt=select_account`
+* A connected applications card in security settings
+* Public OAuth client metadata loading
+* Scope labels as a map, a list, or a resolver
+* Headless continuation through the request provider’s `continue` operation, for your own post-login screens
+
+## How the redirect screens fit together
+
+Better Auth owns the authorization request. When it needs user input, it redirects to one of your pages.
+
+The redirect includes the signed authorization query. Call `oauth2.continue` after the user provides the input:
+
+| Prompt           | Page                 | Continuation                           |
+| ---------------- | -------------------- | -------------------------------------- |
+| `consent`        | `consentPage`        | `oauth2.consent({ accept })`           |
+| `create`         | `signup.page`        | `oauth2.continue({ created: true })`   |
+| `select_account` | `selectAccount.page` | `oauth2.continue({ selected: true })`  |
+| None             | `postLogin.page`     | `oauth2.continue({ postLogin: true })` |
+
+Keep the query string on every one of those pages. Do not strip it, rebuild it from `redirect_uri`, or navigate to the requested redirect yourself. `oauthProviderClient()` forwards the signed query to Better Auth, and Better Auth validates it and completes the redirect.
+
+## Setup
+
+<Steps>
+<Step>
+
+### Configure the Better Auth server
+
+Install the provider package:
+
+```bash
+bun add @better-auth/oauth-provider
+```
+
+Add the JWT and OAuth Provider plugins, and point each page option at the route that renders the matching view:
+
+```ts title="lib/auth.ts"
+import { oauthProvider } from "@better-auth/oauth-provider" // [!code highlight]
+import { betterAuth } from "better-auth"
+import { jwt, multiSession } from "better-auth/plugins"
+
+export const auth = betterAuth({
+  disabledPaths: ["/token"],
+  plugins: [
+    jwt(),
+    multiSession(),
+    oauthProvider({
+      allowPublicClientPrelogin: true,
+      loginPage: "/auth/sign-in",
+      consentPage: "/auth/oauth-consent",
+      signup: {
+        page: "/auth/oauth-sign-up"
+      },
+      selectAccount: {
+        page: "/auth/select-account",
+        shouldRedirect: async () => true
+      }
+    })
+  ]
+})
+```
+
+<Callout type="warn" title="TypeScript with OAuth Provider 1.7.2">
+With `better-auth` and `@better-auth/oauth-provider` at `1.7.2`, the provider’s OpenAPI declarations cause TS2322 on `oauthProvider(...)` when `exactOptionalPropertyTypes` is enabled. If you stay on `1.7.2`, temporarily set `exactOptionalPropertyTypes: false` only in a separate TypeScript check for this server snippet. Keep it enabled for the rest of the project. The same snippet passes with the option enabled when both packages are at `1.7.30`.
+</Callout>
+
+`signup` and `selectAccount` both use `loginPage` by default. Set each `page` explicitly.
+
+Each page uses a plugin route and does not replace `/auth/sign-up`. `selectAccount.shouldRedirect` controls when the application shows the chooser.
+
+Return `true` to always show the chooser. Otherwise, use the session and scopes to make the decision.
+
+Generate or migrate your Better Auth schema after enabling the server plugin:
+
+```bash
+bunx auth@latest migrate
+```
+
+</Step>
+
+<Step>
+
+### Configure the browser client
+
+Use the installed browser client. It includes `oauthProviderClient()` to preserve Better Auth's signed authorization query and leaves navigation to the view after its redirect-origin check:
+
+```ts title="lib/auth-client.ts"
+import { createOAuthProviderUiClient } from "@/components/auth/oauth-provider-plugin"
+
+export const authClient = createOAuthProviderUiClient() // [!code highlight]
+```
+
+`multiSessionClient()` is what makes the account chooser work: it lists the device sessions and switches the active one. The installed client includes it.
+
+</Step>
+
+<Step>
+
+### Install the views
+
+```bash
+bunx --bun shadcn@latest add https://better-auth-ui.com/r/effectcn/oauth-provider.json
+```
+
+This installs:
+
+- `src/components/auth/oauth-provider-plugin.ts`
+- `src/components/auth/oauth-provider/consent/card.ts`
+- `src/components/auth/oauth-provider/consent/contract.ts`
+- `src/components/auth/oauth-provider/consent/views.ts`
+- `src/components/auth/oauth-provider/host/client.ts`
+- `src/components/auth/oauth-provider/host/slots.ts`
+- `src/components/auth/oauth-provider/management/authorized-applications.ts`
+- `src/components/auth/oauth-provider/management/client-dialogs.ts`
+- `src/components/auth/oauth-provider/management/dialog.ts`
+- `src/components/auth/oauth-provider/management/application-type.ts`
+- `src/components/auth/oauth-provider/management/index.ts`
+- `src/components/auth/oauth-provider/management/oauth-clients.ts`
+- `src/components/auth/oauth-provider/management/presentation.ts`
+
+The registry also installs the sign-up, card, and button dependencies.
+
+</Step>
+
+<Step>
+
+### Register the UI plugin
+
+The default EffectCN launcher does not register OAuth Provider. In a host that uses it, register the plugin with the same browser client you bind to its views:
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { oauthProviderPlugin } from "@/components/auth/oauth-provider-plugin"
+import { authClient } from "@/lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [oauthProviderPlugin()] // [!code highlight]
+})
+```
+
+</Step>
+
+<Step>
+
+### Allow the OAuth routes
+
+In the host that registered the plugin, bind its routes under `authSettings` with the current session and the callback origins your application trusts. Resolve the whole URL, including the signed query. Mount the returned component for a match; otherwise keep your ordinary auth route.
+
+```ts title="routes/oauth-routes.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { Effect } from "effect"
+import { bindOAuthProvider, type OAuthProviderHost } from "@/components/auth/oauth-provider-plugin"
+import { authClient } from "@/lib/auth-client"
+
+export function bindRoutes(
+  session: OAuthProviderHost["session"],
+  allowedRedirectOrigins: readonly string[]
+) {
+  return Effect.map(AuthSettings, (settings) =>
+    bindOAuthProvider(settings, {
+      client: authClient,
+      session,
+      origin: location.origin,
+      allowedRedirectOrigins,
+      navigate: (url) => location.assign(url),
+      copy: (value) => navigator.clipboard.writeText(value)
+    })
+  )
+}
+
+export function resolveAuthRoute(
+  ui: ReturnType<typeof bindOAuthProvider>,
+  url: URL
+) {
+  return ui?.authRoute(url) // [!code highlight]
+}
+```
+
+Keep these paths aligned with the server’s `consentPage`, `signup.page`, and `selectAccount.page`. Dispose mounted slots and bind again when the session changes. Mount `securityCards` in security settings, `settingsTabs` in user settings, and `organizationTabs` with the organization ID and slug from the route.
+
+</Step>
+</Steps>
+
+The consent view verifies the signed authorization query with Better Auth before showing application metadata, permissions, or the redirect destination. Enable `allowPublicClientPrelogin` on the server for this check. This option does not enable dynamic client registration.
+
+Application names and logos come from the application's developer. The consent view keeps the logo, uses a neutral fallback, and shows the actual callback destination. A name or logo does not prove that an application is official.
+
+## Scope metadata
+
+`scopeMetadata` accepts three shapes. Every requested scope remains visible.
+
+If a scope has no match, the plugin uses built-in metadata. The raw scope value is the final fallback.
+
+### Map
+
+The original form. Good when the scope set is known up front:
+
+```ts title="scope-map.ts"
+import { oauthProviderPlugin } from "@/components/auth/oauth-provider-plugin"
+
+export const plugin = oauthProviderPlugin({
+  scopeMetadata: {
+    calendar: {
+      label: "View your calendar",
+      description: "Read your calendar events and availability."
+    }
+  }
+})
+```
+
+### List
+
+Convenient when metadata comes out of a database or an API and arrives as an array:
+
+```ts title="scope-list.ts"
+import { oauthProviderPlugin } from "@/components/auth/oauth-provider-plugin"
+
+export const plugin = oauthProviderPlugin({
+  scopeMetadata: [
+    { scope: "calendar", label: "View your calendar" },
+    { scope: "files", label: "View your files" }
+  ]
+})
+```
+
+### Resolver
+
+For labels that depend on the requesting client or the rest of the scope set:
+
+```ts title="scope-resolver.ts"
+import { oauthProviderPlugin } from "@/components/auth/oauth-provider-plugin"
+
+export const plugin = oauthProviderPlugin({
+  scopeMetadata: (scope, { clientId, requestedScopes }) => {
+    if (scope.startsWith("project:")) {
+      return { label: `Access ${scope.slice("project:".length)}` }
+    }
+
+    if (scope === "admin" && requestedScopes.includes("offline_access")) {
+      return {
+        label: "Administer your workspace",
+        description: `${clientId} can act on your behalf indefinitely.`
+      }
+    }
+
+    // Fall back to the built-in or raw label.
+    return undefined
+  }
+})
+```
+
+Returning `undefined` means "use the fallback", not "hide this scope".
+
+Resolvers stay synchronous, so rendering is deterministic and behaves the same under SSR. If you need remote metadata, load it before render and pass a map or a list.
+
+## Sign-up continuation
+
+The OAuth sign-up view lives at its own route and wraps the same registration form your app already uses: it does not replace the built-in sign-up view. Users who never go through OAuth never touch it.
+
+When Better Auth redirects there with `prompt=create`, the ordinary sign-up implementation creates the account, and only after that succeeds does the view call:
+
+```ts title="signup-continuation.ts"
+import { requestProvider } from "@/components/auth/oauth-provider/host/client"
+import { authClient } from "@/lib/auth-client"
+
+export const continueAfterCreation = (url: URL, signal: AbortSignal) =>
+  requestProvider(authClient).continue({ created: true, oauth_query: url.search }, signal)
+```
+
+If the continuation request fails, the form shows a retry action. The account already exists, so do not submit the sign-up form again.
+
+Reached without `prompt=create`, it renders plain sign-up and redirects the way sign-up normally does.
+
+### Limitations
+
+Two flows deliberately do not continue on their own:
+
+* **Email verification.** When `requireEmailVerification` is on, sign-up has no usable session yet, so handle the registration form’s verification event in your host. Resume after verification using the request provider’s `continue` operation.
+* **Social sign-up.** The provider redirect leaves and re-enters your app, so there is no "sign-up just succeeded" moment to hook into. Resume from your social callback route instead.
+
+In both cases only call `{ created: true }` if the account really was created during this flow. An already signed-in user is not a newly created one.
+
+## Account selection
+
+The account chooser lists the device sessions from `multiSession` and lets the user pick one. Choosing the account that is already active continues directly. Choosing a different one calls `multiSession.setActive()` first, then continues: the switch always lands before Better Auth resumes.
+
+Sessions are compared by session ID, never by user ID or list position.
+
+The chooser has no sign-out or revoke actions on purpose. Session management belongs in security settings, not in the middle of an authorization request.
+
+## Post-login selection
+
+There is no post-login view to install. An application can select a workspace, tenant, team, project, role, or another resource.
+
+Build this selection interface in the application. When the selection is complete, use the request provider to continue:
+
+```ts title="routes/select-workspace.ts"
+import { Effect } from "effect"
+import { follow } from "@/components/auth/oauth-provider/consent/contract"
+import type { OAuthProviderHost } from "@/components/auth/oauth-provider-plugin"
+import { requestProvider } from "@/components/auth/oauth-provider/host/client"
+
+export function selectWorkspace(
+  slug: string,
+  setActiveWorkspaceSlug: (slug: string) => Promise<void>,
+  url: URL,
+  host: OAuthProviderHost
+) {
+  return Effect.gen(function* () {
+    yield* Effect.tryPromise(() => setActiveWorkspaceSlug(slug))
+    const result = yield* Effect.tryPromise((signal) =>
+      requestProvider(host.client).continue({ postLogin: true, oauth_query: url.search }, signal)
+    )
+    yield* Effect.sync(() => follow(result, host))
+  })
+}
+```
+
+Point the server's `postLogin.page` at that route.
+
+<Callout type="warn">
+  Do not use Better Auth active organizations here. Persist the selection with your own slug- or ID-based mechanism.
+</Callout>
+
+## Connected applications
+
+The connected applications card is part of security settings. It shows the client name, logo, granted scopes, and latest authorization date.
+
+The card also provides a "Remove authorization" action.
+
+Better Auth can store several consent records for one client, so records are grouped by client ID and rendered as a single application. Removing an application deletes every consent ID in that group. Each row loads its own client metadata, so one slow or missing application never blocks the rest of the card.
+
+Turn the card off with:
+
+```ts title="connected-applications.ts"
+import { oauthProviderPlugin } from "@/components/auth/oauth-provider-plugin"
+
+export const plugin = oauthProviderPlugin({ showConnectedApplications: false })
+```
+
+<Callout type="warn">
+  Removing an authorization deletes the stored consent record. The application needs the user's approval before it receives new access.
+
+  Existing access and refresh tokens stay valid until they expire. Better Auth does not provide complete token revocation through this endpoint.
+
+  Do not tell users that this action revokes existing tokens.
+</Callout>
+
+The card manages consent records only. It is not a session list or token list.
+
+The card has no revoke-all control because Better Auth does not provide the required token operations.
+
+## Consent behavior
+
+The consent view accepts or denies the complete requested scope set. It does not render per-scope controls. Omitting `scope` from the consent mutation tells Better Auth to accept the scopes from the original signed request.
+
+The public client endpoint requires a signed-in session. Direct visits with missing request data, no session, or an unknown client render an invalid-request state.
+
+Use your existing sign-in view for `loginPage`. Preserve the signed authorization query through sign-in so Better Auth can resume the request after it creates the session.
+
+## Components
+
+```ts title="oauth-components.ts"
+import { makeOAuthConsent, makeOAuthSelectAccount, makeOAuthSignUp, type OAuthRequestOptions } from "@/components/auth/oauth-provider/consent/views"
+import { makeAuthorizedApplications, type AuthorizedApplicationsHost } from "@/components/auth/oauth-provider/management"
+
+export function oauthComponents(request: OAuthRequestOptions, applications: AuthorizedApplicationsHost) {
+  return {
+    consent: makeOAuthConsent(request),
+    signUp: makeOAuthSignUp(request),
+    selectAccount: makeOAuthSelectAccount(request),
+    authorizedApplications: makeAuthorizedApplications(applications)
+  }
+}
+```
+
+| Component | Inputs |
+| --- | --- |
+| Consent and account selection | The signed query, provider operations, and navigation host. Both views accept an optional `className`. |
+| OAuth sign-up | The same request options and the routed sign-up form’s props and events. The bound route provides the sign-up services. |
+| Authorized applications | Consent listing and deletion, public client metadata, and optional scope metadata and localization. The card accepts an optional `className`. |
+
+## Plugin options
+
+| Option | What it controls |
+| --- | --- |
+| `localization` | Overrides the plugin’s default labels. |
+| `path`, `signUpPath`, `selectAccountPath` | Auth route segments. Defaults: `oauth-consent`, `oauth-sign-up`, and `select-account`. |
+| `scopeMetadata` | A map, list, or synchronous resolver. The resolver receives the scope, optional `clientId`, and the complete `requestedScopes` list. |
+| `showConnectedApplications` | Shows the connected applications security card by default. |
+| `clientManagement` | Enables the personal OAuth clients tab. Defaults to off unless a personal manager is supplied. |
+| `clientManager` | Replaces Better Auth’s personal client adapter. |
+| `organizationClientManager` | Supplies the application-owned manager for organization settings. |
+| `clientManagementPath` | Settings route segment for client management. Defaults to `oauth-clients`. |
+
+## Effect APIs
+
+The installed adapters expose the operations used by the Effect views:
+
+- `applicationsHost(client).publicClient(id, signal)` loads application metadata. On the consent screen, `requestProvider(client).verify(input, signal)` verifies the signed query before displaying metadata.
+- `requestProvider(client).consent(input, signal)` submits the user’s decision.
+- `requestProvider(client).continue(input, signal)` resumes the signed request after a redirect screen.
+- `applicationsHost(client).listConsents(signal)` lists stored authorizations.
+- `applicationsHost(client).deleteConsent(id)` removes a stored consent.
+
+Both adapters are exported from `@/components/auth/oauth-provider/host/client`. Their operations return promises; use `Effect.tryPromise` when calling them from an Effect.

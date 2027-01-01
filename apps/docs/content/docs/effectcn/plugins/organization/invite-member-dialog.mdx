@@ -1,0 +1,76 @@
+---
+title: InviteMemberDialog
+description: Create a pending invitation for the opened organization.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--invite-member-dialog" basePath="/storybook/effect-ui-kit" title="InviteMemberDialog" height={540} />
+
+Use the opened organization’s ID. Without role metadata, the dialog submits only the email and creates a pending invitation with the `member` role if the signed-in user can invite. To see that mode, open the [story in Storybook](/storybook/effect-ui-kit/?path=/story/effect-ui-kit-organizations--invite-member-dialog) and set `roleMode` to `fixed` in Controls. Invitation email delivery, if enabled, is handled by your server.
+
+With `assignableRoles` and no multi-role opt-in, **Role** is a single-role selector, as in the preview above. It initially chooses `member` when available, otherwise the first advertised option. If a selected role is no longer available, choose again; the dialog does not substitute another role. An empty list prevents submission. See the [single-role adapter contract](/docs/effectcn/plugins/organization#advertise-invitation-roles).
+
+To reflect known capacity in a standalone dialog, pass `invitationLimitReached` from the opened organization’s private People response. If the server returns `409 INVITATION_LIMIT_REACHED` instead, the dialog shows the capacity error and preserves the draft without retrying or allowing resubmission in that open dialog. See [People capacity](/docs/effectcn/plugins/organization#reflect-people-capacity).
+
+Pass the optional `roles` map to customize the labels in the selector and the selected role text. Use `readOrganizationPresentation(settings).roles` to inherit the UI plugin’s [`roles` and `additionalRoles`](/docs/effectcn/plugins/organization#options), or pass a resolved map directly in a standalone install. A supplied map replaces the default labels; omitted keys display their role IDs. Without a map, the fixed role still displays **Member**. Role IDs and submitted data are unchanged.
+
+## Multiple static roles
+
+<ZaidanStory storyId="effect-ui-kit-organizations--invite-member-dialog-multiple-roles" basePath="/storybook/effect-ui-kit" title="InviteMemberDialog with multiple roles" height={540} />
+
+Open **Invite member**, enter a test email, and use **Role** to check more than one option. Submitting in this preview shows the roles confirmed by the synthetic command. It does not send email or create a real invitation.
+
+In a standalone dialog, set `allowMultipleRoles: true` only when the opened organization’s private People response advertises it and `canInvite` is true. Use `assignableRoles` from that same response. The checkbox mode needs at least one selected role; omitting the list or passing an empty list does not fall back to fixed Member. This metadata only changes the dialog. The server must authorize each role on submission. On denial the dialog keeps the draft and does not retry or switch to `member`.
+
+This mode supports only `member`, `admin`, and `owner`. It does not assign custom or dynamic roles or edit existing membership roles. See [static multi-role invitations](/docs/effectcn/plugins/organization#static-multi-role-invitations) for server configuration, receipts, and recipient behavior.
+
+```ts
+import {
+  InviteMemberDialog,
+  type InviteMemberDialogProps
+} from "@/components/auth/organization/invite-member-dialog"
+import { BrowserHost } from "effect/ui/html"
+
+export const inviteMemberDialogDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mount(InviteMemberDialog, { organizationId }, root)
+
+export const multipleRoleInviteMemberDialogDemo = (
+  root: HTMLElement,
+  { organizationId, assignableRoles, roles }: {
+    readonly organizationId: string
+    readonly assignableRoles: NonNullable<InviteMemberDialogProps["assignableRoles"]>
+    readonly roles?: InviteMemberDialogProps["roles"]
+  }
+) =>
+  BrowserHost.mount(InviteMemberDialog, {
+    organizationId,
+    assignableRoles,
+    ...(roles === undefined ? {} : { roles }),
+    allowMultipleRoles: true
+  }, root)
+```
+
+Compose the returned mount at the application root with `organizationPeopleLayer()` from the standalone installation’s `people-live.ts`, or reuse the [grouped organization commands](/docs/effectcn/plugins/organization#register-the-organization-commands-once) if they are already registered. The root owns teardown.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/invite-member-dialog
+```
+
+The registry installs the UI and its live command layer, not the server. The layer expects an authenticated, same-origin `/api/auth/organization-settings/people/<id>` adapter. Never treat the browser’s permission state as authorization to write.
+
+## Props
+
+<TypeTable type={{
+  organizationId: { type: "string", required: true, description: "ID of the organization opened with Manage." },
+  disabled: { type: "boolean", description: "Disable the invite trigger and submission. The server still checks invitation permission on every submission." },
+  invitationLimitReached: { type: "boolean", description: "The opened organization’s optional invitation capacity hint. When true, submission is disabled. Omit when the server does not supply it." },
+  assignableRoles: { type: 'readonly ("member" | "admin" | "owner")[]', description: "Roles advertised for the signed-in user by the opened organization’s private People response. An empty list prevents submission. Omit assignableRoles and allowMultipleRoles for the fixed member role." },
+  allowMultipleRoles: { type: "true", description: "Show the checkbox menu using assignableRoles. Pass this only when the opened organization’s private People response advertises multi-role invitations and canInvite is true. This does not authorize the write." },
+  roles: { type: "Readonly<Record<string, string>>", description: "Resolved display labels keyed by role ID. Replaces the default label map; missing keys fall back to the ID. Does not change assignableRoles or the submitted role IDs." },
+  className: { type: "string", description: "Additional classes for the component." }
+}} />

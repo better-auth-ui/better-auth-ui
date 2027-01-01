@@ -1,0 +1,87 @@
+---
+icon: KeyRound
+title: SSO
+description: Discover organization sign-in from a work email and offer registered alternatives when no provider matches.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+The SSO registry item installs an email-first sign-in view. A matching organization sends the user to its identity provider. If no provider matches, the view offers password, magic link, email OTP, and other registered sign-in methods.
+
+## Setup
+
+<Steps>
+<Step>
+
+### Configure Better Auth
+
+Install `@better-auth/sso`, enable the plugin on the server and client, and apply the plugin schema. Follow the [Better Auth SSO guide](https://www.better-auth.com/docs/plugins/sso) to register a provider and verify its domain. Include the organization plugin for provider management.
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { organization } from "better-auth/plugins"
+import { sso } from "@better-auth/sso"
+
+export const auth = betterAuth({
+  plugins: [organization(), sso({ domainVerification: { enabled: true } })]
+})
+```
+
+```ts title="lib/auth-client.ts"
+import { ssoClient } from "@better-auth/sso/client"
+import { createAuthClient } from "better-auth/client"
+import { organizationClient } from "better-auth/client/plugins"
+
+export const authClient = createAuthClient({
+  disableDefaultFetchPlugins: true,
+  plugins: [ssoClient({ domainVerification: { enabled: true } }), organizationClient()]
+})
+```
+
+Use this client for SSO discovery. Disabling automatic redirects lets the view check the provider origin before navigating.
+
+</Step>
+<Step>
+
+### Install the registry item
+
+```npm
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/sso.json
+```
+
+With the [EffectCN registry configured](/docs/effectcn#configure-the-registry), use `@better-auth-ui/sso`. This installs the editable `EmailFirstSignIn` view, `ssoPlugin()` factory, and organization provider settings.
+
+</Step>
+<Step>
+
+### Register the UI plugin
+
+Register `ssoPlugin()` in `AuthSettings`. Use the view returned by `ssoSignInFromSettings` for sign-in when present, with your trusted identity provider origins.
+
+```ts title="app-layers.ts"
+import { emailOtpPlugin } from "@better-auth-ui/core/plugins/email-otp"
+import { magicLinkPlugin } from "@better-auth-ui/core/plugins/magic-link"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { Effect } from "effect"
+import { ssoPlugin } from "@/components/auth/sso-plugin"
+import { ssoSignInFromSettings } from "@/components/auth/sso/email-first-sign-in"
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [ssoPlugin(), magicLinkPlugin(), emailOtpPlugin()]
+})
+
+export const signInView = (url: URL) =>
+  ssoSignInFromSettings(authClient, {
+    origin: url.origin,
+    redirectTo: url.searchParams.get("redirectTo") ?? "/",
+    providerOrigins: ["https://idp.example.com"],
+    navigate: href => location.assign(href)
+  }).pipe(Effect.provide(authSettings))
+```
+
+</Step>
+</Steps>
+
+If no provider matches, the flow saves the submitted email in session storage. The installed [Magic Link](/docs/effectcn/plugins/magic-link) and [Email OTP](/docs/effectcn/plugins/email-otp) views use it as their initial email.

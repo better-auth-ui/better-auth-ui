@@ -1,0 +1,51 @@
+---
+title: OrganizationProfile
+description: Display and edit the profile of the organization opened in Settings.
+---
+
+## Usage
+
+<ZaidanStory storyId="effect-ui-kit-organizations--organization-profile" basePath="/storybook/effect-ui-kit" title="OrganizationProfile" height={540} />
+
+Use the ID of the organization opened with **Manage**, not the ID of the active organization in the header. The server checks membership and update permission for that ID. A member without update permission can view the profile but cannot save changes.
+
+```ts
+import { OrganizationProfile } from "@/components/auth/organization/organization-profile"
+import { BrowserHost } from "effect/ui/html"
+
+export const organizationProfileDemo = (root: HTMLElement, organizationId: string) =>
+  BrowserHost.mount(OrganizationProfile, {
+    organizationId,
+    organizationOptions: { logo: { extension: "webp" } }
+  }, root)
+```
+
+Compose the returned mount with the [organization commands at the application root](/docs/effectcn/plugins/organization#register-the-organization-commands-once). The root owns teardown. At a custom mount, pass the result of `readOrganizationOptions(settings)` as `organizationOptions` to inherit the plugin’s [slug and logo settings](/docs/effectcn/plugins/organization#options), including a [custom client resize](/docs/effectcn/plugins/organization#custom-logo-resize). This example opts in to [WebP for new uploads](/docs/effectcn/plugins/organization#logo-format); configure the profile adapter to match. Omit the extension to keep PNG, set it to `"jpg"` for JPEG, or set it to `"inherit"` to keep the verified PNG, JPEG, or WebP format (supported single-image GIFs become PNG). Changing the policy does not convert existing logos.
+
+Optional [upload and delete callbacks](/docs/effectcn/plugins/organization#logo-upload-and-delete-callbacks) run in the browser. Upload receives a validated, resized file and can return embedded raster data; delete runs only after the adapter confirms the clear. They do not configure external storage or grant write permission.
+
+Name is prefilled with the stored organization name. Slug starts empty and shows only `organization-slug`, without a route prefix. Leave it empty to keep the current slug, or enter a new slug to rename the organization. A failed save keeps your draft; a successful save clears the Slug field again. Organization links still use the configured route prefix.
+
+## Installation
+
+Use the [registry configured in Quick Start](/docs/effectcn#configure-the-registry).
+
+```npm
+npx shadcn@latest add @better-auth-ui/organization-profile
+```
+
+The registry installs the UI and its live command layer, not the server. The layer expects an authenticated, same-origin `/api/auth/organization-settings/profile/<id>` adapter. Never treat the browser’s permission state as authorization to write.
+
+## Billing code
+
+With the [matching server and UI declarations](/docs/effectcn/plugins/organization#organization-billing-code), the profile shows the code returned by the scoped profile adapter. It does not substitute the create default for a stored null. Clearing the field saves null; an unchanged or read-only field is omitted. Editing or removing the logo does not change the code.
+
+## Props
+
+<TypeTable type={{
+  organizationId: { type: "string", required: true, description: "ID of the organization whose profile is being displayed." },
+  hideSlug: { type: "boolean", description: "Override shared slug visibility. Set false to show the field even when shared options hide it. When hidden, saving omits the slug from the update and leaves it unchanged." },
+  organizationOptions: { type: '{ hideSlug?: boolean; logo?: OrganizationLogoOptions; modelFields?: OrganizationModelFields }', description: 'The slug and logo show by default. The code field requires a descriptor and a value or null from the scoped adapter. Set logo.enabled to false to hide the whole logo row, including while loading. Size caps new square logos (integer 1–256; default 256). Extension selects "png" (default), "webp", "jpg", or "inherit" for new logos. Resize, upload, and delete are optional client-only callbacks. Resize receives the selected extension. Small images are not enlarged and existing logos are unchanged.' },
+  slugPrefix: { type: "string", description: "Accepted for compatibility. The profile field never displays a prefix; configure organization routes separately." },
+  className: { type: "string", description: "Additional classes for the component." }
+}} />

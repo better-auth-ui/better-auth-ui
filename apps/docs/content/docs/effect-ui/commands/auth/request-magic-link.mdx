@@ -1,0 +1,42 @@
+---
+title: RequestMagicLink
+description: Request a sign-in link without claiming that an email arrived or a session started.
+---
+
+## Contract
+
+Use `RequestMagicLink` when someone submits their email address. The command calls `signIn.magicLink` once. It does not open the link or sign the user in.
+
+| Outcome | Meaning |
+| --- | --- |
+| `Acknowledged` | Better Auth returned `{ status: true }`. Ask the user to check their inbox. This does not confirm delivery or account existence. |
+| `Unavailable` | The request failed or Better Auth did not acknowledge it. Offer a retry without exposing provider details. |
+
+## Usage
+
+Enable [Magic Link](/docs/effectcn/plugins/magic-link#setup) on the server and configure email delivery.
+
+```ts
+import {
+  RequestMagicLink,
+  requestMagicLinkLayer
+} from "@better-auth-ui/effect-ui"
+import { createAuthClient } from "better-auth/client"
+import { magicLinkClient } from "better-auth/client/plugins"
+import { Redacted } from "effect"
+
+const client = createAuthClient({ plugins: [magicLinkClient()] })
+
+export const magicLinkLayer = requestMagicLinkLayer(client, window.location.origin)
+
+export function onSubmit(email: string) {
+  return RequestMagicLink.make({
+    email: Redacted.make(email),
+    callbackURL: Redacted.make("/account")
+  })
+}
+```
+
+Provide `magicLinkLayer` where the command runs in the browser. Pass the submitted address as a redacted string. The layer sends it as supplied.
+
+The optional `callbackURL`, `newUserCallbackURL`, and `errorCallbackURL` take redacted strings for the default, new-user, and error destinations. The layer converts same-origin URLs to paths and replaces unsafe destinations with `/`. Omit a callback to leave it out of the request.

@@ -6,7 +6,7 @@ import {
 import { type QueryClient, useMutation } from "@tanstack/solid-query"
 import type { Accessor } from "solid-js"
 import { useSession } from "../../../../hooks/queries/use-session"
-import { useActiveOrganization } from "../queries"
+import { useActiveOrganization } from "../queries/use-active-organization"
 
 /**
  * Reactive mutation options accessor for `useInviteMember`.

@@ -1,0 +1,123 @@
+---
+icon: History
+title: Last Login Method
+description: Mark the username, email or social sign-in control someone used last.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps"
+
+The last-login-method integration floats a compact “Last” indicator over the matching username, email or social sign-in control. It reads the stored method after mount so the initial render does not depend on browser cookies.
+
+## Setup
+
+<Steps>
+
+<Step>
+
+### Add the Better Auth server plugin
+
+Add Better Auth's [Last Login Method](https://www.better-auth.com/docs/plugins/last-login-method) plugin to your server configuration. If you also support username sign-in, use `customResolveMethod` to record it:
+
+```ts title="lib/auth.ts"
+import { betterAuth } from "better-auth"
+import { lastLoginMethod } from "better-auth/plugins" // [!code highlight]
+
+export const auth = betterAuth({
+  emailAndPassword: { enabled: true },
+  plugins: [
+    lastLoginMethod({ // [!code highlight]
+      customResolveMethod: ({ path }) =>
+        path === "/sign-in/username" ? "username" : null
+    })
+  ]
+})
+```
+
+</Step>
+
+<Step>
+
+### Add the matching client plugin
+
+Add `lastLoginMethodClient()` to the client passed to `AuthSettings.layer`:
+
+```ts title="lib/auth-client.ts"
+import { createAuthClient } from "better-auth/client"
+import { lastLoginMethodClient } from "better-auth/client/plugins" // [!code highlight]
+
+export const authClient = createAuthClient({
+  plugins: [lastLoginMethodClient()] // [!code highlight]
+})
+```
+
+</Step>
+
+<Step>
+
+### Install the UI integration
+
+Install the registry item. It includes the updated sign-in components, `LastUsedBadge` and the UI plugin factory:
+
+```bash
+npx shadcn@latest add https://better-auth-ui.com/r/effectcn/last-login-method.json
+```
+
+</Step>
+
+<Step>
+
+### Register the UI plugin
+
+Register the copied plugin factory in your existing `AuthSettings.layer`. Provide that layer when mounting your sign-in view:
+
+```ts title="app-layers.ts"
+import { AuthSettings } from "@better-auth-ui/effect-ui"
+import { lastLoginMethodPlugin } from "@/components/auth/last-login-method-plugin" // [!code highlight]
+import { authClient } from "./lib/auth-client"
+
+export const authSettings = AuthSettings.layer({
+  authClient,
+  plugins: [lastLoginMethodPlugin()] // [!code highlight]
+})
+```
+
+</Step>
+
+</Steps>
+
+The sign-in view now marks the username or email control, or the matching social provider, when Better Auth has stored a previous method. Sign-up controls do not show the indicator.
+
+## Localization
+
+Override the full and compact labels through the UI plugin:
+
+```ts
+lastLoginMethodPlugin({
+  localization: {
+    lastUsed: "Previously used",
+    lastUsedShort: "Previous"
+  }
+})
+```
+
+<type-table path="packages/core/src/plugins/last-login-method/last-login-method-plugin.ts" name="LastLoginMethodPluginOptions" />
+
+<type-table path="packages/core/src/plugins/last-login-method/last-login-method-localization.ts" name="LastLoginMethodLocalization" />
+
+## Custom methods
+
+Better Auth tracks email and social providers by default. To mark another method stored by `customResolveMethod`, import `LastUsedBadge` from `@/components/auth/last-used-badge` and place it beside the corresponding control in your view:
+
+```ts
+LastUsedBadge(h, { props: { method: "magic-link" } })
+```
+
+Pass an array when one control represents more than one stored method:
+
+```ts
+LastUsedBadge(h, { props: { method: ["email", "username"] } })
+```
+
+## Cookie consent
+
+Whether the plugin's browser-readable cookie is non-essential and requires consent depends on your jurisdiction and how your application uses it. Consult qualified legal counsel for guidance. When consent is required, configure Better Auth's `beforeStoreCookie` option to return a stored user-consent flag or an equivalent condition. Authentication still works when the hook returns `false`.

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme-storage-key="effect-ui-kit-example.theme">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Set the theme before the body paints, independently of the app bundle.
+      ;(() => {
+        const root = document.documentElement
+        let saved
+        try {
+          saved = window.localStorage.getItem(root.dataset.themeStorageKey)
+        } catch {
+          // System mode still works when storage is unavailable.
+        }
+        root.dataset.mode =
+          saved === "light" || saved === "dark"
+            ? saved
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+      })()
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <title>Sign In · EffectCN Example</title>
+  </head>
+  <body
+    class="flex min-h-svh flex-col bg-background text-foreground antialiased"
+  >
+    <header class="sticky top-0 z-10 border-b bg-background">
+      <div
+        class="mx-auto flex items-center justify-between gap-2 px-4 py-3 md:px-6"
+      >
+        <!-- Snap the combined min-content width to keep the account popup on device pixels. -->
+        <div
+          class="flex min-w-[calc-size(min-content,round(size,1px))] flex-1 items-center justify-between"
+        >
+          <a href="/" class="flex items-center gap-2.5" aria-label="Home">
+            <svg
+              class="size-5"
+              fill="none"
+              viewBox="0 0 60 45"
+              aria-hidden="true"
+            >
+              <path
+                fill="currentColor"
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M0 0H15V45H0V0ZM45 0H60V45H45V0ZM20 0H40V15H20V0ZM20 30H40V45H20V30Z"
+              />
+            </svg>
+            <h1 class="text-base">BETTER-AUTH. UI</h1>
+          </a>
+          <button
+            type="button"
+            disabled
+            tabindex="-1"
+            aria-label="Organization"
+            class="flex shrink-0 items-center gap-1.5 rounded-lg border border-transparent p-2 text-sm font-medium opacity-50"
+          >
+            <span class="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                class="relative flex size-8 shrink-0 rounded-full after:absolute after:inset-0 after:rounded-full after:border after:border-border after:mix-blend-darken dark:after:mix-blend-lighten"
+              >
+                <span
+                  class="flex size-full items-center justify-center rounded-full bg-muted text-muted-foreground"
+                  >OR</span
+                >
+              </span>
+              <span class="leading-tight">Organization</span>
+            </span>
+            <svg
+              class="size-4 shrink-0 text-muted-foreground"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m7 15 5 5 5-5" />
+              <path d="m7 9 5-5 5 5" />
+            </svg>
+          </button>
+        </div>
+        <div id="account-menu" class="size-8 shrink-0"></div>
+      </div>
+    </header>
+    <main id="app" class="my-auto flex justify-center p-4 md:p-6"></main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
