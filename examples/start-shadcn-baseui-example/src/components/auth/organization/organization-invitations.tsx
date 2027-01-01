@@ -55,7 +55,10 @@ import {
 import { OrganizationTableBulkAction } from "./organization-table-bulk-action"
 import { OrganizationTablePagination } from "./organization-table-pagination"
 import { OrganizationTableSelectAll } from "./organization-table-selection"
-import { useOrganizationTableState } from "./organization-table-state"
+import {
+  useClampOrganizationTablePage,
+  useOrganizationTableState
+} from "./organization-table-state"
 import { OrganizationTableViewOptions } from "./organization-table-view-options"
 
 const invitationColumnHelper = createOrganizationColumnHelper<Invitation>()
@@ -123,6 +126,7 @@ export function OrganizationInvitations({
 
   const table = useOrganizationTable({
     atoms: tableState.atoms,
+    autoResetPageIndex: false,
     columns: invitationColumns,
     data: invitations ?? EMPTY_INVITATIONS,
     enableRowSelection: (row) =>
@@ -130,6 +134,11 @@ export function OrganizationInvitations({
     globalFilterFn: "includesString",
     getRowId: (invitation) => invitation.id
   })
+  useClampOrganizationTablePage(
+    tableState,
+    table.getRowCount(),
+    invitations !== undefined
+  )
 
   const cancelInvitations = useCancelInvitation(authClient)
   const roleFilter = toStringValue(

@@ -2,6 +2,7 @@
 
 import {
   createBrowserTablePersistenceAdapters,
+  getClampedTablePageIndex,
   parseTableColumnVisibility,
   parseTableUrlState,
   serializeTableColumnVisibility,
@@ -284,6 +285,43 @@ export function useOrganizationTableState(
     setRowSelection: rowSelectionAtom.set,
     setSorting
   }
+}
+
+export function useClampOrganizationTablePage(
+  {
+    pagination,
+    ready,
+    setPagination
+  }: Pick<
+    ReturnType<typeof useOrganizationTableState>,
+    "pagination" | "ready" | "setPagination"
+  >,
+  rowCount: number,
+  loaded: boolean
+) {
+  const { pageIndex, pageSize } = pagination
+  useEffect(() => {
+    if (!ready || !loaded) return
+    const clampedPageIndex = getClampedTablePageIndex(
+      pageIndex,
+      pageSize,
+      rowCount
+    )
+    if (clampedPageIndex !== pageIndex) {
+      // Another effect may have moved the page since this render, so clamp the
+      // latest state instead of the captured index.
+      setPagination((current) => {
+        const currentClampedPageIndex = getClampedTablePageIndex(
+          current.pageIndex,
+          current.pageSize,
+          rowCount
+        )
+        return currentClampedPageIndex === current.pageIndex
+          ? current
+          : { ...current, pageIndex: currentClampedPageIndex }
+      })
+    }
+  }, [loaded, pageIndex, pageSize, ready, rowCount, setPagination])
 }
 
 export const ORGANIZATION_TABLE_PAGE_SIZE_OPTIONS = [10, 20, 50] as const

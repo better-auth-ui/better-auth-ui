@@ -87,7 +87,10 @@ import {
   OrganizationTableSelectAll,
   OrganizationTableSelectRow
 } from "./organization-table-selection"
-import { useOrganizationTableState } from "./organization-table-state"
+import {
+  useClampOrganizationTablePage,
+  useOrganizationTableState
+} from "./organization-table-state"
 import { OrganizationTableViewOptions } from "./organization-table-view-options"
 
 type Role = {
@@ -168,6 +171,7 @@ export function OrganizationRoles({
   }, [tableState.setColumnVisibility])
   const table = useOrganizationTable({
     atoms: tableState.atoms,
+    autoResetPageIndex: false,
     columns: roleColumns,
     data: roles.data ?? EMPTY_ROLES,
     enableRowSelection: canDelete.data?.success === true,
@@ -184,6 +188,11 @@ export function OrganizationRoles({
     },
     getRowId: (role) => role.id
   })
+  useClampOrganizationTablePage(
+    tableState,
+    table.getRowCount(),
+    roles.data !== undefined
+  )
   const deleteRoles = useDeleteRole(authClient, organizationId)
   const permissionFilter = toStringValue(
     table.getColumn("permissionResources")?.getFilterValue(),

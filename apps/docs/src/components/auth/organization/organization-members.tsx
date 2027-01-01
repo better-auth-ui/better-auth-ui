@@ -8,7 +8,6 @@ import {
   useState
 } from "react"
 
-import { getClampedTablePageIndex } from "@better-auth-ui/core"
 import {
   hasMemberRole,
   type OrganizationAuthClient,
@@ -62,7 +61,10 @@ import {
 import { OrganizationTableBulkAction } from "./organization-table-bulk-action"
 import { OrganizationTablePagination } from "./organization-table-pagination"
 import { OrganizationTableSelectAll } from "./organization-table-selection"
-import { useOrganizationTableState } from "./organization-table-state"
+import {
+  useClampOrganizationTablePage,
+  useOrganizationTableState
+} from "./organization-table-state"
 import { OrganizationTableViewOptions } from "./organization-table-view-options"
 
 type MemberRow = Member & { user: Partial<User> }
@@ -162,34 +164,37 @@ export function OrganizationMembers({
     previousOrganizationId.current = organizationId
   }, [activeOrganization?.id, tableState.setPagination])
 
-  const { data: membersData, isPending: membersPending } =
-    useListOrganizationMembers(authClient, {
-      enabled: !paged || tableState.ready,
-      ...(paged && { placeholderData: keepPreviousData }),
-      query: paged
-        ? {
-            limit: pagination.pageSize,
-            offset: pagination.pageIndex * pagination.pageSize,
-            ...(roleFilter === "all"
-              ? {}
-              : {
-                  filterField: "role",
-                  filterValue: roleFilter,
-                  // Roles are stored comma-joined, so an exact match would
-                  // drop anyone holding more than one.
-                  filterOperator: "contains" as const
-                }),
-            ...(sorting[0]?.id === "role"
-              ? {
-                  sortBy: "role",
-                  sortDirection: sorting[0].desc
-                    ? ("desc" as const)
-                    : ("asc" as const)
-                }
-              : {})
-          }
-        : undefined
-    })
+  const {
+    data: membersData,
+    isPending: membersPending,
+    isPlaceholderData
+  } = useListOrganizationMembers(authClient, {
+    enabled: !paged || tableState.ready,
+    ...(paged && { placeholderData: keepPreviousData }),
+    query: paged
+      ? {
+          limit: pagination.pageSize,
+          offset: pagination.pageIndex * pagination.pageSize,
+          ...(roleFilter === "all"
+            ? {}
+            : {
+                filterField: "role",
+                filterValue: roleFilter,
+                // Roles are stored comma-joined, so an exact match would
+                // drop anyone holding more than one.
+                filterOperator: "contains" as const
+              }),
+          ...(sorting[0]?.id === "role"
+            ? {
+                sortBy: "role",
+                sortDirection: sorting[0].desc
+                  ? ("desc" as const)
+                  : ("asc" as const)
+              }
+            : {})
+        }
+      : undefined
+  })
 
   // The signed-in user need not be on the loaded page, so their own role comes
   // from a dedicated endpoint rather than from the member list.
@@ -235,32 +240,9 @@ export function OrganizationMembers({
 
   const total = membersData?.total ?? membersData?.members.length ?? 0
 
-  useEffect(() => {
-    if (!paged || !tableState.ready || !membersData) return
-
-    const lastPageIndex = getClampedTablePageIndex(
-      pagination.pageIndex,
-      pagination.pageSize,
-      total
-    )
-    if (pagination.pageIndex > lastPageIndex) {
-      tableState.setPagination((current) => ({
-        ...current,
-        pageIndex: lastPageIndex
-      }))
-    }
-  }, [
-    membersData,
-    paged,
-    pagination.pageIndex,
-    pagination.pageSize,
-    tableState.ready,
-    tableState.setPagination,
-    total
-  ])
-
   const table = useOrganizationTable<MemberRow>({
     atoms: tableState.atoms,
+    autoResetPageIndex: false,
     columns: showTeams ? memberColumns : memberColumnsWithoutTeams,
     data: membersData?.members ?? EMPTY_MEMBERS,
     enableRowSelection: (row) => {
@@ -279,6 +261,11 @@ export function OrganizationMembers({
     manualSorting: paged,
     ...(paged && { rowCount: total })
   })
+  useClampOrganizationTablePage(
+    tableState,
+    table.getRowCount(),
+    !!membersData && !isPlaceholderData
+  )
 
   const removeMembers = useRemoveMember(authClient)
   const roleFacetRows = table.getColumn("role")?.getFacetedRowModel().flatRows

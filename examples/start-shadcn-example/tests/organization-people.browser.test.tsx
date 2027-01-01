@@ -1,6 +1,6 @@
 import { type AuthClient, resolveAuthConfig } from "@better-auth-ui/core"
 import { organizationPlugin } from "@better-auth-ui/core/plugins/organization"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { OrganizationInvitations } from "../src/components/auth/organization/organization-invitations"
 import { OrganizationMembers } from "../src/components/auth/organization/organization-members"
@@ -25,6 +25,9 @@ const invitation = {
   createdAt: new Date("2026-01-01T00:00:00Z")
 }
 let membersPending = true
+let activeOrganization = organization
+let members = [member]
+let invitations: (typeof invitation)[] | undefined
 let createPermissionPending = false
 let canSelect = true
 const mutation = {
@@ -44,7 +47,10 @@ vi.mock("@better-auth-ui/react", async (importOriginal) => ({
   useSession: () => ({ data: { user: { id: "viewer" } } })
 }))
 vi.mock("@better-auth-ui/react/plugins/organization", () => ({
-  useActiveOrganization: () => ({ data: organization, isPending: false }),
+  useActiveOrganization: () => ({
+    data: activeOrganization,
+    isPending: false
+  }),
   useActiveMemberRole: () => ({ data: { role: "owner" } }),
   useHasPermission: (
     _client: unknown,
@@ -60,12 +66,12 @@ vi.mock("@better-auth-ui/react/plugins/organization", () => ({
     _client: unknown,
     options?: { query?: { filterField?: string } }
   ) => ({
-    data: { members: [member], total: 2 },
+    data: { members, total: 2 },
     isPending: options?.query?.filterField ? false : membersPending
   }),
   useListOrganizationInvitations: () => ({
-    data: [invitation],
-    isPending: false
+    data: invitations,
+    isPending: invitations === undefined
   }),
   useListUserTeams: () => ({ data: [], isPending: false }),
   useListRoles: () => ({ data: undefined }),
@@ -79,6 +85,9 @@ vi.mock("@better-auth-ui/react/plugins/organization", () => ({
 
 beforeEach(() => {
   membersPending = true
+  activeOrganization = organization
+  members = [member]
+  invitations = [invitation]
   createPermissionPending = false
   canSelect = true
 })
@@ -160,4 +169,72 @@ describe("Radix organization people columns", () => {
       })
     }
   )
+})
+
+describe("organization invitation pagination", () => {
+  const rows = Array.from({ length: 25 }, (_, index) => ({
+    ...invitation,
+    id: String(index),
+    email: `invitee-${index}@example.com`
+  }))
+
+  it("restores URL pagination after invitations load and on popstate", async () => {
+    window.history.replaceState({}, "", "?organizationInvitations.page=2")
+    invitations = undefined
+    const view = render(<OrganizationInvitations />)
+
+    invitations = rows
+    view.rerender(<OrganizationInvitations />)
+    expect(await screen.findByText("Page 2 of 3")).toBeVisible()
+
+    act(() => {
+      window.history.replaceState({}, "", "?organizationInvitations.page=3")
+      window.dispatchEvent(new PopStateEvent("popstate"))
+    })
+    expect(await screen.findByText("Page 3 of 3")).toBeVisible()
+  })
+
+  it("keeps a valid page on refetch and clamps to the last page when rows are removed", async () => {
+    window.history.replaceState({}, "", "?organizationInvitations.page=3")
+    invitations = rows
+    const view = render(<OrganizationInvitations />)
+    expect(await screen.findByText("Page 3 of 3")).toBeVisible()
+
+    invitations = rows.map((row) => ({
+      ...row,
+      createdAt: new Date(row.createdAt)
+    }))
+    view.rerender(<OrganizationInvitations />)
+    expect(await screen.findByText("Page 3 of 3")).toBeVisible()
+
+    invitations = rows.slice(0, 15)
+    view.rerender(<OrganizationInvitations />)
+    expect(await screen.findByText("Page 2 of 2")).toBeVisible()
+  })
+})
+
+describe("organization member pagination", () => {
+  const rows = Array.from({ length: 45 }, (_, index) => ({
+    ...member,
+    id: `member-${index}`,
+    userId: `user-${index}`,
+    user: {
+      id: `user-${index}`,
+      name: `User ${index}`,
+      email: `user-${index}@example.com`
+    }
+  }))
+
+  it("opens the first page after switching to a smaller organization", async () => {
+    window.history.replaceState({}, "", "?organizationMembers.page=5")
+    membersPending = false
+    members = rows
+    const view = render(<OrganizationMembers />)
+    expect(await screen.findByText("Page 5 of 5")).toBeVisible()
+
+    activeOrganization = { ...organization, id: "other-org" }
+    members = rows.slice(0, 25)
+    view.rerender(<OrganizationMembers />)
+    expect(await screen.findByText("Page 1 of 3")).toBeVisible()
+  })
 })
