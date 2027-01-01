@@ -306,7 +306,18 @@ export function useClampOrganizationTablePage(
       rowCount
     )
     if (clampedPageIndex !== pageIndex) {
-      setPagination((current) => ({ ...current, pageIndex: clampedPageIndex }))
+      // Another effect may have moved the page since this render, so clamp the
+      // latest state instead of the captured index.
+      setPagination((current) => {
+        const currentClampedPageIndex = getClampedTablePageIndex(
+          current.pageIndex,
+          current.pageSize,
+          rowCount
+        )
+        return currentClampedPageIndex === current.pageIndex
+          ? current
+          : { ...current, pageIndex: currentClampedPageIndex }
+      })
     }
   }, [loaded, pageIndex, pageSize, ready, rowCount, setPagination])
 }
